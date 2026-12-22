@@ -153,7 +153,7 @@ msgstr "%s 正在加载"
 #: lua/aerial/render.lua:95
 msgctxt "outline"
 msgid "%s (not supported) [%s]"
-msgstr "%s (不支持) [%s]"
+msgstr "%s（不支持）[%s]"
 
 #: lua/aerial/command.lua:96
 msgctxt "info"
@@ -168,7 +168,7 @@ msgstr "文件类型：%s"
 #: lua/aerial/command.lua:102
 msgctxt "info"
 msgid "Aerial ignores this window: %s. See the 'ignore' config in :help aerial-options"
-msgstr "Aerial 忽略了此 Window：%s。请参阅 :help aerial-options 中的 'ignore' 配置"
+msgstr "Aerial 已忽略此 Window：%s。请参阅 :help aerial-options 中的 'ignore' 配置"
 
 #: lua/aerial/command.lua:107
 msgctxt "info"
@@ -178,24 +178,24 @@ msgstr "已配置的后端："
 #: lua/aerial/command.lua:111
 msgctxt "info"
 msgid "  %s (supported)"
-msgstr "  %s (已支持)"
+msgstr "  %s（已支持）"
 
 #: lua/aerial/command.lua:111
 #: lua/aerial/command.lua:116
 msgctxt "info"
 msgid "  %s (supported) (attached)"
-msgstr "  %s (已支持) (已附加)"
+msgstr "  %s（已支持）（已附加）"
 
 #: lua/aerial/command.lua:113
 msgctxt "info"
 msgid "  %s (not supported) [%s]"
-msgstr "  %s (不支持) [%s]"
+msgstr "  %s（不支持）[%s]"
 
 #: lua/aerial/command.lua:113
 #: lua/aerial/command.lua:116
 msgctxt "info"
 msgid "  %s (not supported) [%s] (attached)"
-msgstr "  %s (不支持) [%s] (已附加)"
+msgstr "  %s（不支持）[%s]（已附加）"
 
 #: lua/aerial/command.lua:120
 msgctxt "info"
@@ -265,7 +265,7 @@ msgstr "Buffer 未列入列表"
 #: lua/aerial/util.lua:258
 msgctxt "status"
 msgid "Buftype '%s' is \"special\""
-msgstr "Buftype '%s' 为特殊类型"
+msgstr "Buftype '%s' 属于 \"special\" 特殊类型"
 
 #: lua/aerial/util.lua:262
 #: lua/aerial/util.lua:266
@@ -286,7 +286,7 @@ msgstr "正在查看差异对比"
 #: lua/aerial/util.lua:299
 msgctxt "status"
 msgid "Wintype '%s' is \"special\""
-msgstr "Wintype '%s' 为特殊类型"
+msgstr "Wintype '%s' 属于 \"special\" 特殊类型"
 
 #: lua/aerial/util.lua:302
 msgctxt "status"
@@ -296,7 +296,7 @@ msgstr "Wintype '%s' 已忽略"
 #: lua/aerial/init.lua:212
 msgctxt "notification"
 msgid "aerial is deprecated for Neovim <0.12. Please use a nvim-0.x branch or upgrade Neovim"
-msgstr "aerial 已停止支持 Neovim <0.12，请使用 nvim-0.x 分支或升级 Neovim"
+msgstr "aerial 已不再支持 Neovim <0.12，请改用 nvim-0.x 分支或升级 Neovim"
 
 #: lua/aerial/backends/init.lua:175
 msgctxt "notification"

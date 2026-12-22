@@ -17,17 +17,17 @@ msgstr "在此提交中新增的文件"
 #: lua/gitsigns/actions/preview.lua:151
 msgctxt "popup"
 msgid "Hunk %d of %d"
-msgstr "第 %d / %d 个 Hunk"
+msgstr "第 %d / %d 个变更块"
 
 #: lua/gitsigns/actions/blame_line.lua:97
 msgctxt "popup"
 msgid " (guessed: %s%d offset from original line)"
-msgstr "（推测：距原始行偏移 %s%d）"
+msgstr " （推测：距原始行偏移 %s%d）"
 
 #: lua/gitsigns/actions/blame_line.lua:186
 msgctxt "popup"
 msgid "Loading..."
-msgstr "正在加载..."
+msgstr "正在加载……"
 
 #: lua/gitsigns/file_tree.lua:619
 msgctxt "popup"
@@ -139,12 +139,12 @@ msgstr "关闭差异视图"
 #: lua/gitsigns/actions.lua:332
 msgctxt "echo"
 msgid "No hunk to stage"
-msgstr "没有可暂存的 Hunk"
+msgstr "没有可暂存的变更块"
 
 #: lua/gitsigns/actions.lua:410
 msgctxt "echo"
 msgid "No hunk to reset"
-msgstr "没有可重置的 Hunk"
+msgstr "没有可重置的变更块"
 
 #: lua/gitsigns/actions.lua:435
 msgctxt "echo"
@@ -154,7 +154,7 @@ msgstr "当前 Buffer 中没有可重置的未暂存更改"
 #: lua/gitsigns/actions.lua:467
 msgctxt "echo"
 msgid "No hunks to undo"
-msgstr "没有可撤销的 Hunk"
+msgstr "没有可撤销的变更块"
 
 #: lua/gitsigns/actions.lua:511
 msgctxt "echo"
@@ -169,17 +169,17 @@ msgstr "错误：Buffer 未附加。"
 #: lua/gitsigns/actions/nav.lua:127
 msgctxt "echo"
 msgid "No hunks"
-msgstr "没有 Hunk"
+msgstr "没有变更块"
 
 #: lua/gitsigns/actions/nav.lua:144
 msgctxt "echo"
 msgid "No more hunks"
-msgstr "没有更多 Hunk"
+msgstr "没有更多变更块"
 
 #: lua/gitsigns/actions/nav.lua:195
 msgctxt "echo"
 msgid "Hunk %d of %d"
-msgstr "第 %d / %d 个 Hunk"
+msgstr "第 %d / %d 个变更块"
 
 #: lua/gitsigns.lua:240
 msgctxt "echo"
@@ -189,22 +189,22 @@ msgstr "gitsigns：PATH 中未找到 git，已中止初始化"
 #: lua/gitsigns/actions.lua:338
 msgctxt "notification"
 msgid "Buffer changed while preparing hunks; retry staging"
-msgstr "准备 Hunk 时 Buffer 已更改；请重试暂存"
+msgstr "准备变更块时 Buffer 已更改，请重试暂存"
 
 #: lua/gitsigns/actions.lua:472
 msgctxt "notification"
 msgid "Unstaging hunks is not supported for files with Git filters"
-msgstr "不支持对带有 Git 过滤器的文件取消暂存 Hunk"
+msgstr "不支持对带有 Git 过滤器的文件取消暂存变更块"
 
 #: lua/gitsigns/actions/diff.lua:870
 msgctxt "notification"
 msgid "Invalid diff mode: %s (expected none, split, or unified)"
-msgstr "无效的差异模式：%s（应为 none、split 或 unified）"
+msgstr "差异模式无效：%s（应为 none、split 或 unified）"
 
 #: lua/gitsigns/actions/diff.lua:874
 msgctxt "notification"
 msgid "Invalid patch layout: none (expected split or unified)"
-msgstr "无效的补丁布局：none（应为 split 或 unified）"
+msgstr "补丁布局无效：none（应为 split 或 unified）"
 
 #: lua/gitsigns/actions/diff.lua:883
 msgctxt "notification"
@@ -214,7 +214,7 @@ msgstr "不在 Git 仓库中"
 #: lua/gitsigns/actions/diff.lua:932
 msgctxt "notification"
 msgid "Unable to read revision"
-msgstr "无法读取版本修订"
+msgstr "无法读取修订版本"
 
 #: lua/gitsigns/cli.lua:123
 msgctxt "notification"
@@ -252,4 +252,4 @@ msgstr ""
 #: lua/gitsigns/diff_buffers.lua:158
 msgctxt "notification"
 msgid "Git filter changed; reload the index buffer before writing"
-msgstr "Git 筛选器已更改；写入前请重新加载索引 Buffer"
+msgstr "Git 过滤器已更改，写入前请重新加载索引 Buffer"

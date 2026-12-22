@@ -24,9 +24,9 @@ def find_files(ui, enabled):
 
 def notification(ui, enabled):
     ui.command('Telescope quickfix')
-    ui.expect('没有快速修复项' if enabled else 'No quickfix items')
+    ui.expect('没有 Quickfix 条目' if enabled else 'No quickfix items')
     ui.command('lua vim.notify("[telescope.builtin.quickfix]: No quickfix items", nil, {title="telescope.nvim"})')
-    ui.expect('No quickfix items', reject=('没有快速修复项',))
+    ui.expect('No quickfix items', reject=('没有 Quickfix 条目',))
 
 
 def notification_matrix(ui, enabled):
@@ -97,7 +97,7 @@ def refine(ui, enabled):
     ui.send('TELESCOPE')
     ui.expect('fixture-one.txt')
     ui.send(b'\x00')  # <C-space> sends NUL through a PTY; real mapping
-    expected = '查找单词 (TELESCOPE)' if enabled else 'Find Word (TELESCOPE)'
+    expected = '查找单词（TELESCOPE）' if enabled else 'Find Word (TELESCOPE)'
     frame = ui.expect(expected)
     if enabled:
         assert 'Find Word (TELESCOPE)' not in frame, frame
@@ -118,12 +118,12 @@ def which_key(ui, enabled):
     ui.send(b'\x1b')
     ui.pump(0.4)
     ui.send(b'?')
-    title = '普通模式按键映射' if enabled else 'Normal Mode Keymaps'
+    title = '普通模式键映射' if enabled else 'Normal Mode Keymaps'
     frame = ui.expect(title)
     if enabled:
         assert 'Normal Mode Keymaps' not in frame, frame
     else:
-        assert '普通模式按键映射' not in frame, frame
+        assert '普通模式键映射' not in frame, frame
     # The float renders its keymap rows in the same border; the popup is closed with
     # <Esc> and the picker underneath keeps its own (projected) title.
     ui.expect('查找文件' if enabled else 'Find Files')
@@ -159,9 +159,9 @@ def input_prompts(ui, enabled):
     # asserting it proves the argument list still crosses the projection intact.
     _open_branches(ui, enabled)
     ui.send(b'\x04')
-    frame = ui.expect('确实要删除选中的分支吗？[Y/n] y' if enabled
+    frame = ui.expect('确定删除选中的分支？[Y/n] y' if enabled
                       else 'Do you really want to delete the selected branches? [Y/n] y')
-    _assert(ui, enabled, frame, '确实要删除选中的分支吗？[Y/n]',
+    _assert(ui, enabled, frame, '确定删除选中的分支？[Y/n]',
             'Do you really want to delete the selected branches? [Y/n]')
 
 
@@ -171,9 +171,9 @@ def input_prompts_merge(ui, enabled):
     # survive.
     _open_branches(ui, enabled)
     ui.send(b'\x19')
-    frame = ui.expect('确实要合并分支 zz-keep-branch 吗？[Y/n] y' if enabled
+    frame = ui.expect('确定合并分支 zz-keep-branch？[Y/n] y' if enabled
                       else 'Do you really want to merge branch zz-keep-branch? [Y/n] y')
-    _assert(ui, enabled, frame, '确实要合并分支 zz-keep-branch 吗？[Y/n]',
+    _assert(ui, enabled, frame, '确定合并分支 zz-keep-branch？[Y/n]',
             'Do you really want to merge branch zz-keep-branch? [Y/n]')
 
 
@@ -182,9 +182,9 @@ def input_prompts_rebase(ui, enabled):
     # only part that differs in the catalog entry.
     _open_branches(ui, enabled)
     ui.send(b'\x12')
-    frame = ui.expect('确实要变基到分支 zz-keep-branch 吗？[Y/n] y' if enabled
+    frame = ui.expect('确定变基到分支 zz-keep-branch？[Y/n] y' if enabled
                       else 'Do you really want to rebase branch zz-keep-branch? [Y/n] y')
-    _assert(ui, enabled, frame, '确实要变基到分支 zz-keep-branch 吗？[Y/n]',
+    _assert(ui, enabled, frame, '确定变基到分支 zz-keep-branch？[Y/n]',
             'Do you really want to rebase branch zz-keep-branch? [Y/n]')
 
 
@@ -225,8 +225,8 @@ def action_output(ui, enabled):
     ui.send(b'\x1b')
     ui.pump(0.6)
     ui.command('messages')
-    frame = ui.expect('享受天文吧！你查看了：' if enabled else 'Enjoy astronomy! You viewed:', 'earth')
-    _assert(ui, enabled, frame, '享受天文吧！你查看了：', 'Enjoy astronomy! You viewed:')
+    frame = ui.expect('探索星空吧！已查看：' if enabled else 'Enjoy astronomy! You viewed:', 'earth')
+    _assert(ui, enabled, frame, '探索星空吧！已查看：', 'Enjoy astronomy! You viewed:')
     # The selected planet is user data and stays byte-identical.
     assert ' earth' in frame, frame
 

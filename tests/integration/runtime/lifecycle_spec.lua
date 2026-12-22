@@ -23,10 +23,10 @@ local result
 zh.refresh(function(value) result = value end)
 assert(result and not result.ok, 'adapter failure was not reported')
 assert(vim.deep_equal(previous, zh.status().config), 'partial configuration survived rollback')
-assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用的信息')
+assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用信息')
 fs.write(paths.config(), '{bad json')
 zh.refresh(function(value) result = value end)
-assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用的信息',
+assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用信息',
   'failed apply became last-good configuration')
 vim.uv.fs_unlink(paths.config())
 zh.refresh()
@@ -39,7 +39,7 @@ native_backend.start = original_start
 assert(result and not result.ok and result.error_code == 'native_failed', 'native start failure was not reported')
 assert(zh.status().version.active_bundle == previous_bundle, 'native start failure published candidate resources')
 assert(vim.deep_equal(previous, zh.status().config), 'native start failure leaked candidate configuration')
-assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用的信息',
+assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用信息',
   'native start failure leaked candidate catalog')
 
 fs.write(paths.config(), '{"schema":1,"modules":{"ui":{"notify":false}}}')

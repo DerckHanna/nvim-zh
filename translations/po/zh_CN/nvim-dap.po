@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: nvim-zh\n"
-"PO-Revision-Date: 2026-11-18 23:45+0800\n"
+"PO-Revision-Date: 2026-12-22 00:00+0800\n"
 "Last-Translator: nvim-zh maintainers\n"
 "Language-Team: Simplified Chinese\n"
 "MIME-Version: 1.0\n"
@@ -28,7 +28,7 @@ msgstr "适配器类型 %s 无效，应为 `executable`、`server` 或 `pipe`"
 #: lua/dap.lua:540
 msgctxt "notification"
 msgid "Configuration provider %s must return a list of configurations. Got: %s"
-msgstr "配置提供器 %s 必须返回配置列表，实际为：%s"
+msgstr "配置提供程序 %s 必须返回配置列表，实际返回：%s"
 
 #: lua/dap.lua:546
 msgctxt "notification"
@@ -53,7 +53,7 @@ msgstr "配置引用了不存在的适配器 `%s`，可用适配器：%s"
 #: lua/dap.lua:661
 msgctxt "notification"
 msgid "Invalid adapter `%s` for config `%s`. Expected a table or function. Read :help dap-adapter and define a valid adapter."
-msgstr "适配器 `%s` 对配置 `%s` 无效。应为 table 或 function。请阅读 :help dap-adapter 并定义有效适配器。"
+msgstr "适配器 `%s` 对配置 `%s` 无效，应为 table 或 function。请参阅 :help dap-adapter 并定义有效适配器。"
 
 #: lua/dap.lua:679
 msgctxt "notification"
@@ -93,7 +93,7 @@ msgstr "线程 %s 已暂停"
 #: lua/dap.lua:806
 msgctxt "notification"
 msgid "dap.stop() is deprecated. Call dap.close() instead"
-msgstr "dap.stop() 已弃用，请改为调用 dap.close()"
+msgstr "dap.stop() 已弃用，请改用 dap.close()"
 
 #: lua/dap.lua:842
 msgctxt "notification"
@@ -128,12 +128,12 @@ msgstr "没有活动会话，无法使用 run_to_cursor"
 #: lua/dap.lua:1091
 msgctxt "notification"
 msgid "run_to_cursor can only be used if stopped at a breakpoint"
-msgstr "run_to_cursor 只能在断点停止时使用"
+msgstr "run_to_cursor 只能在停于断点时使用"
 
 #: lua/dap.lua:1232
 msgctxt "notification"
 msgid "No active session. Doing nothing."
-msgstr "没有活动会话，不执行任何操作。"
+msgstr "没有活动会话，未执行任何操作。"
 
 #: lua/dap.lua:1247
 msgctxt "notification"
@@ -161,12 +161,12 @@ msgstr "未知错误"
 #: lua/dap/session.lua:156
 msgctxt "notification"
 msgid "Terminal exited %d running %s %s"
-msgstr "终端退出，退出码 %d；运行命令：%s %s"
+msgstr "终端已退出（退出码 %d），运行命令：%s %s"
 
 #: lua/dap/session.lua:242
 msgctxt "notification"
 msgid "Requested external terminal, but none configured. Fallback to integratedTerminal"
-msgstr "请求使用外部终端，但尚未配置。回退到 integratedTerminal"
+msgstr "请求使用外部终端但尚未配置，已回退到 integratedTerminal"
 
 #: lua/dap/session.lua:246
 msgctxt "notification"
@@ -181,7 +181,7 @@ msgstr "获取异常信息时出错：%s"
 #: lua/dap/session.lua:403
 msgctxt "notification"
 msgid "Adapter reported frame in buf %d line %d:%d, but: %s. Ensure executable is up2date and if using a source mapping ensure it is correct"
-msgstr "适配器报告的帧位于 Buffer %d 的第 %d:%d 行，但：%s。请确保可执行文件为最新；若使用源码映射，请确保映射正确"
+msgstr "调试适配器报告的栈帧位于 Buffer %d 的第 %d:%d 行，但：%s。请确保可执行文件为最新；若使用源码映射，请确保映射正确"
 
 #: lua/dap/session.lua:539
 msgctxt "notification"
@@ -191,7 +191,7 @@ msgstr "已停在第 %s 行，但 `switchbuf` 设置阻止跳转到目标位置�
 #: lua/dap/session.lua:587 lua/dap/session.lua:596
 msgctxt "notification"
 msgid "Source missing, cannot jump to frame: %s"
-msgstr "缺少源码，无法跳转到帧：%s"
+msgstr "缺少源码，无法跳转到栈帧：%s"
 
 #: lua/dap/session.lua:719
 msgctxt "notification"
@@ -206,17 +206,17 @@ msgstr "收到 stopped 事件，但未提供 threadId 或 allThreadsStopped"
 #: lua/dap/session.lua:787
 msgctxt "notification"
 msgid "Error retrieving stack traces: %s"
-msgstr "获取栈跟踪时出错：%s"
+msgstr "获取堆栈跟踪时出错：%s"
 
 #: lua/dap/session.lua:795
 msgctxt "notification"
 msgid "Debug adapter stopped at unavailable location"
-msgstr "调试适配器停止在不可用位置"
+msgstr "调试适配器停在不可用位置"
 
 #: lua/dap/session.lua:893
 msgctxt "notification"
 msgid "No current frame available, cannot use goto"
-msgstr "没有当前帧，无法使用 goto"
+msgstr "没有可用的当前栈帧，无法使用 goto"
 
 #: lua/dap/session.lua:897
 msgctxt "notification"
@@ -276,7 +276,7 @@ msgstr "设置异常断点时出错：%s"
 #: lua/dap/session.lua:1167
 msgctxt "notification"
 msgid "Invalid adapter definition. Expected a table with type `executable` or `server`: %s"
-msgstr "适配器定义无效。应为 type 为 `executable` 或 `server` 的 table：%s"
+msgstr "适配器定义无效，应为 type 为 `executable` 或 `server` 的 table：%s"
 
 #: lua/dap/session.lua:1196
 msgctxt "notification"
@@ -286,7 +286,7 @@ msgstr "无法连接 startDebugging 子会话 %s:%s：%s"
 #: lua/dap/session.lua:1290
 msgctxt "notification"
 msgid "command `%s` of adapter `%s` exited with %d. Run :DapShowLog to open logs"
-msgstr "命令 `%s`（适配器 `%s`）以退出码 %d 退出。运行 :DapShowLog 打开日志"
+msgstr "命令 `%s`（适配器 `%s`）已退出，退出码为 %d。运行 :DapShowLog 打开日志"
 
 # Session.spawn reports the same three spawn failures through a bare vim.notify
 # (:1628, no title) instead of utils.notify (:1358); the adapter projects them
@@ -294,7 +294,7 @@ msgstr "命令 `%s`（适配器 `%s`）以退出码 %d 退出。运行 :DapShowL
 #: lua/dap/session.lua:1305 lua/dap/session.lua:1627
 msgctxt "notification"
 msgid "Executable `%s` not found, fix the adapter definition for `%s` (%s)"
-msgstr "找不到可执行文件 `%s`，请修正 `%s` 的适配器定义（%s）"
+msgstr "未找到可执行文件 `%s`，请修正 `%s` 的适配器定义（%s）"
 
 #: lua/dap/session.lua:1311 lua/dap/session.lua:1627
 msgctxt "notification"
@@ -334,17 +334,17 @@ msgstr "没有可停止的线程，不执行暂停……"
 #: lua/dap/session.lua:1710
 msgctxt "notification"
 msgid "Debug Adapter does not support restart frame"
-msgstr "调试适配器不支持重启帧"
+msgstr "调试适配器不支持重启栈帧"
 
 #: lua/dap/session.lua:1715
 msgctxt "notification"
 msgid "Current frame not set. Debug adapter needs to be stopped at breakpoint to use restart frame"
-msgstr "未设置当前帧。调试适配器必须停在断点处才能使用 restart frame"
+msgstr "未设置当前栈帧。调试适配器必须停在断点处才能使用 restart frame"
 
 #: lua/dap/session.lua:1727
 msgctxt "notification"
 msgid "No frame available that can be restarted"
-msgstr "没有可重启的帧"
+msgstr "没有可重启的栈帧"
 
 #: lua/dap/session.lua:1742
 msgctxt "notification"
@@ -374,22 +374,22 @@ msgstr "无法初始化调试适配器：%s"
 #: lua/dap/session.lua:1976
 msgctxt "notification"
 msgid "Debug adapter didn't respond. Either the adapter is slow (then wait and ignore this) or there is a problem with your adapter or `%s` configuration. Check the logs for errors (:help dap.set_log_level)"
-msgstr "调试适配器未响应。可能是适配器较慢（可等待并忽略此消息），也可能是适配器或 `%s` 配置有问题。请检查日志中的错误（:help dap.set_log_level）"
+msgstr "调试适配器未响应。可能是适配器较慢（可稍候并忽略此消息），也可能是适配器或 `%s` 配置有误。请检查日志中的错误（:help dap.set_log_level）"
 
 #: lua/dap/session.lua:2036
 msgctxt "notification"
 msgid "Cannot move frame if not stopped"
-msgstr "未停止时无法移动帧"
+msgstr "未停止时无法移动栈帧"
 
 #: lua/dap/session.lua:2049
 msgctxt "notification"
 msgid "Can't move past first frame"
-msgstr "不能越过第一帧"
+msgstr "无法越过第一个栈帧"
 
 #: lua/dap/session.lua:2052
 msgctxt "notification"
 msgid "Can't move past last frame"
-msgstr "不能越过最后一帧"
+msgstr "无法越过最后一个栈帧"
 
 #: lua/dap/entity.lua:101
 msgctxt "notification"
@@ -409,12 +409,12 @@ msgstr "没有活动会话，无法设置变量"
 #: lua/dap/entity.lua:180
 msgctxt "notification"
 msgid "Session has no active frame, cannot set variable"
-msgstr "会话没有活动帧，无法设置变量"
+msgstr "当前会话没有活动栈帧，无法设置变量"
 
 #: lua/dap/entity.lua:185
 msgctxt "notification"
 msgid "Cannot set variable on %s, couldn't find its parent container"
-msgstr "无法设置变量 %s，找不到其父容器"
+msgstr "无法设置变量 %s：未找到其父容器"
 
 #: lua/dap/entity.lua:203
 msgctxt "notification"
@@ -444,7 +444,7 @@ msgstr "continue 出错：%s"
 #: lua/dap/repl.lua:181 lua/dap/ui/widgets.lua:288
 msgctxt "notification"
 msgid "Cannot navigate to frame without active session"
-msgstr "没有活动会话，无法跳转到帧"
+msgstr "没有活动会话，无法跳转到栈帧"
 
 #: lua/dap/repl.lua:603
 msgctxt "notification"
@@ -469,7 +469,7 @@ msgstr "vscode launch.json 中的输入类型不受支持：%s"
 #: lua/dap/ext/vscode.lua:109
 msgctxt "notification"
 msgid "No input with id `%s` found in inputs"
-msgstr "在 inputs 中找不到 id 为 `%s` 的输入"
+msgstr "在 inputs 中未找到 id 为 `%s` 的输入"
 
 # Prompt strings are projected by dap.ui.pick_one(_sync), not global vim.ui.select.
 #: lua/dap.lua:555
@@ -495,7 +495,7 @@ msgstr "未聚焦任何已停止线程> "
 #: lua/dap.lua:1162
 msgctxt "prompt"
 msgid "Session active, but not stopped at breakpoint> "
-msgstr "会话活动，但未停在断点处> "
+msgstr "会话活跃，但未停在断点处> "
 
 #: lua/dap.lua:1206
 msgctxt "prompt"
@@ -515,7 +515,7 @@ msgstr "选择哪个线程？ "
 #: lua/dap/session.lua:1732
 msgctxt "prompt"
 msgid "Can't restart current frame, pick another frame to restart: "
-msgstr "无法重启当前帧，请选择要重启的其他帧： "
+msgstr "无法重启当前栈帧，请选择其他要重启的栈帧： "
 
 #: lua/dap/session.lua:1798
 msgctxt "prompt"
@@ -600,7 +600,7 @@ msgstr "恢复已停止的线程"
 #: lua/dap/repl.lua:174 lua/dap/entity.lua:399 lua/dap/ui/widgets.lua:279
 msgctxt "action"
 msgid "Jump to frame"
-msgstr "跳转到帧"
+msgstr "跳转到栈帧"
 
 #: lua/dap/ui/widgets.lua:331
 msgctxt "action"
@@ -661,7 +661,7 @@ msgstr "描述：%s"
 #: lua/dap/session.lua:364
 msgctxt "diagnostic"
 msgid "Stack trace:"
-msgstr "栈跟踪："
+msgstr "堆栈跟踪："
 
 #: lua/dap/session.lua:368
 msgctxt "diagnostic"
@@ -687,7 +687,7 @@ msgstr "自定义命令："
 #: lua/dap/repl.lua:169
 msgctxt "repl_hint"
 msgid "(press enter on line to jump to frame)"
-msgstr "（在行上按 Enter 跳转到帧）"
+msgstr "（在对应行按 Enter 跳转到栈帧）"
 
 #: lua/dap/repl.lua:62
 msgctxt "mapping"
@@ -738,7 +738,7 @@ msgstr "缺少必需的 `command` 属性"
 #: lua/dap/health.lua:10
 msgctxt "health"
 msgid "`command` is not executable. Check path and permissions. Use vim.fn.expand to handle ~ or $HOME:\n   %s"
-msgstr "`command` 不可执行。请检查路径和权限。使用 vim.fn.expand 处理 ~ 或 $HOME：\n   %s"
+msgstr "`command` 不可执行，请检查路径和权限。使用 vim.fn.expand 处理 ~ 或 $HOME：\n   %s"
 
 #: lua/dap/health.lua:17
 msgctxt "health"
@@ -758,7 +758,7 @@ msgstr "dap.adapter：%s"
 #: lua/dap/health.lua:33
 msgctxt "health"
 msgid "Adapter is a function. Can't validate it"
-msgstr "适配器是函数，无法验证"
+msgstr "适配器为函数，无法验证"
 
 #: lua/dap/health.lua:41
 msgctxt "health"
@@ -793,7 +793,7 @@ msgstr "  id：%s\n  类型：%s"
 #: lua/dap/health.lua:66
 msgctxt "health"
 msgid "\n  id: %s\n  type: %s\n  started, but not initialized. Either the adapter definition or the used configuration is wrong, or the defined adapter doesn't speak DAP"
-msgstr "\n  id：%s\n  类型：%s\n  已启动，但尚未初始化。适配器定义或所用配置有误，或者所定义的适配器未实现 DAP 通信"
+msgstr "\n  id：%s\n  类型：%s\n  已启动但尚未初始化。适配器定义或所用配置有误，或者所定义的适配器未实现 DAP 协议"
 
 # Fixed messages rendered by dap.ui.widgets through the shared ui.layer.render
 # path. The adapter projects xs[1] only when the layer.render call site is one of
@@ -812,7 +812,7 @@ msgstr "未停在任何断点处，没有可用的栈帧"
 #: lua/dap/ui/widgets.lua:261
 msgctxt "widget"
 msgid "Stopped thread (%d) not found. Can't display frames"
-msgstr "未找到已停止的线程（%d）。无法显示栈帧"
+msgstr "未找到已停止的线程（%d），无法显示栈帧"
 
 #: lua/dap/ui/widgets.lua:271
 msgctxt "widget"
@@ -844,4 +844,4 @@ msgstr "dap.utils.to_dict 已弃用，将在 nvim-dap 0.10.0 中移除"
 #: lua/dap/ext/vscode.lua:212
 msgctxt "deprecation"
 msgid "dap.ext.vscode.load_launchjs is deprecated as it is no longer needed. ./.vscode/launch.json files are read automatically on-demand. See :help dap-providers"
-msgstr "dap.ext.vscode.load_launchjs 已弃用，不再需要。./.vscode/launch.json 文件会按需自动读取。参见 :help dap-providers"
+msgstr "dap.ext.vscode.load_launchjs 已弃用且不再需要，./.vscode/launch.json 文件会按需自动读取。参见 :help dap-providers"

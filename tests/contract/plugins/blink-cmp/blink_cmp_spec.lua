@@ -71,7 +71,7 @@ equal(raw_msg[1][1], 'No build log available', 'original chunk array not mutated
 health_mod.check()
 equal(health_logs[1], 'start:系统环境', 'health System translated')
 equal(health_logs[2], 'ok:curl 已安装', 'health curl installed translated')
-equal(health_logs[3], 'ok:你的系统支持预编译二进制文件 (x86_64-unknown-linux-gnu)', 'health system triple translated')
+equal(health_logs[3], 'ok:当前系统支持预编译二进制文件（x86_64-unknown-linux-gnu）', 'health system triple translated')
 equal(health_logs[4], 'start:补全源', 'health Sources translated')
 equal(health_logs[5], 'start:默认补全源', 'health Default sources translated')
 

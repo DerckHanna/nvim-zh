@@ -65,7 +65,7 @@ msgstr "提示"
 #: lua/mini/statusline.lua:577
 msgctxt "mode"
 msgid "Shell"
-msgstr "终端命令"
+msgstr "外部命令"
 
 #: lua/mini/statusline.lua:578
 msgctxt "mode"
@@ -127,7 +127,7 @@ msgstr "未找到包围符 %s（范围：%d 行内，`config.search_method = '%s
 #: lua/mini/surround.lua:1988
 msgctxt "echo"
 msgid "Reminder to press %s surrounding id "
-msgstr "请按下 %s 的包围符标识符 "
+msgstr "请按下 %s 包围符标识符 "
 
 #: lua/mini/ai.lua:679
 msgctxt "echo"
@@ -142,12 +142,12 @@ msgstr "未找到覆盖区域的文本对象 %s（范围：%d 行内，`search_m
 #: lua/mini/ai.lua:679
 msgctxt "echo"
 msgid "No textobject %s found covering region %d times within %d line and `search_method = '%s'`."
-msgstr "未找到覆盖区域的文本对象 %s（%d 次，%d 行内，`search_method = '%s'`）。"
+msgstr "未找到覆盖区域的文本对象 %s（%d 次，范围：%d 行内，`search_method = '%s'`）。"
 
 #: lua/mini/ai.lua:679
 msgctxt "echo"
 msgid "No textobject %s found covering region %d times within %d lines and `search_method = '%s'`."
-msgstr "未找到覆盖区域的文本对象 %s（%d 次，%d 行内，`search_method = '%s'`）。"
+msgstr "未找到覆盖区域的文本对象 %s（%d 次，范围：%d 行内，`search_method = '%s'`）。"
 
 #: lua/mini/ai.lua:1177
 msgctxt "echo"
@@ -157,4 +157,4 @@ msgstr "文本对象区域为空，未执行任何操作。"
 #: lua/mini/ai.lua:2044
 msgctxt "echo"
 msgid "Reminder to press `%s` textobject id "
-msgstr "请按下 `%s` 的文本对象标识符 "
+msgstr "请按下 `%s` 文本对象标识符 "

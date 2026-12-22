@@ -89,7 +89,7 @@ def widget(ui, enabled):
     case('expression', '没有活动会话', 'No active session', 'No active session')
     case('frames-notstopped', '未停在任何断点处，没有可用的栈帧',
          'Not stopped at any breakpoint. No frames available', 'Not stopped at any breakpoint')
-    case('frames-missing', '未找到已停止的线程（7）。无法显示栈帧',
+    case('frames-missing', '未找到已停止的线程（7），无法显示栈帧',
          "Stopped thread (7) not found. Can't display frames", "not found. Can't display frames")
     case('frames-noframes', '已停止的线程没有栈帧', 'Stopped thread has no frames',
          'Stopped thread has no frames')
@@ -120,7 +120,7 @@ def diagnostic(ui, enabled):
     ui.expect('DAP_DIAG_DESC=' + ('描述：fixture description text' if enabled
                                   else 'Description: fixture description text'),
               reject=('DAP_DIAG_DESC=Description:',) if enabled else ())
-    ui.expect('DAP_DIAG_TRACE=' + ('栈跟踪：' if enabled else 'Stack trace:'),
+    ui.expect('DAP_DIAG_TRACE=' + ('堆栈跟踪：' if enabled else 'Stack trace:'),
               reject=('DAP_DIAG_TRACE=Stack trace:',) if enabled else ())
     # The stack trace body and the inner exception payload stay verbatim.
     ui.expect('DAP_DIAG_BODY=at main (fixture.py:3)',
@@ -148,7 +148,7 @@ def spawn_error(ui, enabled):
     # Real Session.spawn failure branch (session.lua:1621-1630): bare vim.notify
     # with no title. The spawn templates are shared with the utils.notify path.
     ui.command('lua FixtureSpawnError()')
-    expected = '找不到可执行文件 `/nonexistent-fixture-binary`，请修正 `fixture` 的适配器定义（' if enabled         else 'Executable `/nonexistent-fixture-binary` not found, fix the adapter definition for `fixture` ('
+    expected = '未找到可执行文件 `/nonexistent-fixture-binary`，请修正 `fixture` 的适配器定义（' if enabled         else 'Executable `/nonexistent-fixture-binary` not found, fix the adapter definition for `fixture` ('
     ui.expect('DAP_SPAWN=' + expected,
               reject=('DAP_SPAWN=Executable `/nonexistent-fixture-binary` not found',) if enabled else ())
     # A non-matching notification raised while the scoped proxy is active reaches
@@ -323,7 +323,7 @@ function FixtureExceptionInfo()
     for _, line in ipairs(lines) do
       if line:match('^描述：') or line:match('^Description: ') then
         report[#report + 1] = 'DAP_DIAG_DESC=' .. line
-      elseif line:match('^栈跟踪：') or line == 'Stack trace:' then
+      elseif line:match('^堆栈跟踪：') or line == 'Stack trace:' then
         report[#report + 1] = 'DAP_DIAG_TRACE=' .. line
       elseif line:match('^at main ') then
         report[#report + 1] = 'DAP_DIAG_BODY=' .. line
@@ -404,7 +404,7 @@ function FixtureSpawnError()
     -- failure arrives here already translated; match either wording.
     if type(msg) == 'string'
       and (msg:find('not found, fix the adapter definition', 1, true)
-        or msg:find('找不到可执行文件', 1, true)) then
+        or msg:find('未找到可执行文件', 1, true)) then
       report[#report + 1] = 'DAP_SPAWN=' .. msg
     elseif type(msg) == 'string' and msg:find('unrelated notification', 1, true) then
       report[#report + 1] = 'DAP_SPAWN_UNRELATED=' .. msg

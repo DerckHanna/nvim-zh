@@ -27,7 +27,7 @@ local entries = {
     ['Custom commands:'] = '自定义命令：',
   },
   repl_hint = {
-    ['(press enter on line to jump to frame)'] = '（在行上按 Enter 跳转到帧）',
+    ['(press enter on line to jump to frame)'] = '（在对应行按 Enter 跳转到栈帧）',
   },
   mapping = {
     ['Move to next prompt'] = '移动到下一个提示符',
@@ -42,7 +42,7 @@ local entries = {
   },
   health = {
     ['Missing required `command` property'] = '缺少必需的 `command` 属性',
-    ['Adapter is a function. Can\'t validate it'] = '适配器是函数，无法验证',
+    ['Adapter is a function. Can\'t validate it'] = '适配器为函数，无法验证',
     ['%s must be one of: executable, server or pipe'] = '%s 必须是以下值之一：executable、server 或 pipe',
     ['dap: Adapters'] = 'dap：适配器',
     ['dap: Sessions'] = 'dap：会话',
@@ -230,7 +230,7 @@ health.check()
 equal(vim.health, health_sink, 'health proxy was not restored')
 local health_text = table.concat(health_messages, '\n')
 check(health_text:find('缺少必需的 `command` 属性', 1, true) ~= nil, 'real health missing command')
-check(health_text:find('适配器是函数，无法验证', 1, true) ~= nil, 'real health function adapter')
+check(health_text:find('适配器为函数，无法验证', 1, true) ~= nil, 'real health function adapter')
 check(health_text:find('invalid 必须是以下值之一：executable、server 或 pipe', 1, true) ~= nil,
   'real health dynamic adapter type')
 check(health_text:find('没有活动会话', 1, true) ~= nil, 'real health sessions')

@@ -40,7 +40,7 @@ def mappings(ui, enabled):
 
 def notification(ui, enabled):
     ui.command('WhichKey unsupported_mode')
-    ui.expect('找不到模式' if enabled else 'No mappings found for mode')
+    ui.expect('未找到模式' if enabled else 'No mappings found for mode')
 
 
 def footer(ui, enabled):
@@ -67,7 +67,7 @@ def footer(ui, enabled):
 
 def health(ui, enabled):
     ui.command('checkhealth which-key')
-    ui.expect('检查你的配置' if enabled else 'Checking your config', timeout=10)
+    ui.expect('检查配置' if enabled else 'Checking your config', timeout=10)
     ui.expect('检查重叠的键映射' if enabled else 'checking for overlapping keymaps')
     ui.expect('未发现重复映射' if enabled else 'No duplicate mappings found')
     # Dynamic values (provider names, modes, keys) stay verbatim.

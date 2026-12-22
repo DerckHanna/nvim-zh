@@ -117,11 +117,11 @@ def panel(ui, enabled):
     capture(ui, 'breakpoint-click', tr(enabled, '暂无断点', 'No breakpoints'))
     open_view(ui, 'breakpoints')
     mapping(ui, enabled, 'breakpoints', (
-        ('d', '删除断点', 'delete breakpoint'), ('<CR>', '跳到断点', 'jump to breakpoint'),
+        ('d', '删除断点', 'delete breakpoint'), ('<CR>', '跳转到断点', 'jump to breakpoint'),
         ('<C-w><CR>', '强制跳转', 'force jump'),
         ('g?', '显示帮助', 'show help'), ('L', '变量', 'Scopes'),
         (']v', '前往下一个视图', 'go to next view'), ('[v', '前往上一个视图', 'go to prev view'),
-        ('[V', '跳到第一个视图', 'jump to first view'), (']V', '跳到最后一个视图', 'jump to last view'),
+        ('[V', '跳转到第一个视图', 'jump to first view'), (']V', '跳转到最后一个视图', 'jump to last view'),
     ))
     ui.send('W')
     capture(ui, 'watches-empty', tr(enabled, '暂无监视表达式', 'No expressions'))
@@ -130,10 +130,10 @@ def panel(ui, enabled):
         probe(ui, f'require("dap-view.state").current_section == "{section}"')
         capture(ui, section + '-no-session', no_session)
     for section, keys in {
-        'scopes': (('<CR>', '展开或折叠', 'toggle'), ('[[', '跳到父节点', 'jump to parent'),
+        'scopes': (('<CR>', '展开或折叠', 'toggle'), ('[[', '跳转到父节点', 'jump to parent'),
                    ('s', '设置值', 'set value')),
         'threads': (('t', '切换隐蔽栈帧显示', 'toggle subtle frames'), ('f', '筛选栈帧', 'filter frames'),
-                    ('o', '反转筛选', 'invert filter'), ('<CR>', '跳到栈帧', 'jump to frame'),
+                    ('o', '反转筛选', 'invert filter'), ('<CR>', '跳转到栈帧', 'jump to frame'),
                     ('<C-w><CR>', '强制跳转', 'force jump')),
         'watches': (('a', '追加表达式', 'append expression'), ('i', '插入表达式', 'insert expression'),
                     ('d', '删除表达式', 'delete expression'), ('e', '编辑表达式', 'edit expression'),
@@ -364,17 +364,17 @@ def diagnostics(ui, enabled):
             probe(ui, f'DvNotices[#DvNotices].level == vim.log.levels.{level}')
 
     notice('jump-unconfigured', 'vim.cmd.DapViewJump("absent")',
-           '无法跳到未配置的视图：absent', "Can't jump to unconfigured view: absent")
+           '无法跳转到未配置的视图：absent', "Can't jump to unconfigured view: absent")
     notice('show-unconfigured', 'vim.cmd.DapViewShow("absent")',
            '无法显示未配置的视图：absent', "Can't show unconfigured view: absent")
     notice('jump-closed', 'vim.cmd.DapViewJump("scopes")',
-           '无法跳到视图：找不到 Window', "Can't jump to view: couldn't find the window")
+           '无法跳转到视图：未找到 Window', "Can't jump to view: couldn't find the window")
     notice('show-closed', 'vim.cmd.DapViewShow("scopes")',
-           '无法显示视图：找不到 Window', "Can't show view: couldn't find the window")
+           '无法显示视图：未找到 Window', "Can't show view: couldn't find the window")
     notice('navigate-closed', 'vim.cmd.DapViewNavigate("1")',
-           '无法在视图间导航：找不到 Window', "Can't navigate within views: couldn't find the window")
+           '无法在视图间导航：未找到 Window', "Can't navigate within views: couldn't find the window")
     notice('navigate-sessions', 'require("dap-view").navigate({count=1,type="sessions",wrap=true})',
-           '无法在会话间导航：当前没有运行的会话', "Can't navigate within sessions: no session running")
+           '无法在会话间导航：当前没有正在运行的会话', "Can't navigate within sessions: no session running")
     notice('guard-no-session', 'require("dap-view.guard").expect_stopped()', *NO_ACTIVE)
     lua(ui, 'vim.notify("No active session")')
     capture(ui, 'foreign-notice', 'No active session')
@@ -383,9 +383,9 @@ def diagnostics(ui, enabled):
     ui.command('DapViewOpen')
     notice('navigate-missing-object', 'local s=require("dap-view.state"); local current=s.current_section; '
            's.current_section="missing"; vim.cmd.DapViewNavigate("1"); s.current_section=current',
-           '无法导航：找不到当前位置对应的对象', "Can't navigate: couldn't find the current object")
+           '无法导航：未找到当前位置对应的对象', "Can't navigate: couldn't find the current object")
     notice('missing-view-once', 'require("dap-view.options.winbar").wrapped_action("absent")',
-           '找不到视图「absent」', "View 'absent' not found", 'WARN')
+           "未找到视图 'absent'", "View 'absent' not found", 'WARN')
     probe(ui, '''(function()
       local before = #DvNotices
       require("dap-view.options.winbar").wrapped_action("absent")
@@ -412,11 +412,11 @@ def diagnostics(ui, enabled):
     fixture(ui, 'stopped')
     open_view(ui, 'threads')
     ui.send('gg\r')
-    capture(ui, 'jump-thread-not-frame', tr(enabled, '只能跳到栈帧', 'Can only jump to a frame'))
+    capture(ui, 'jump-thread-not-frame', tr(enabled, '只能跳转到栈帧', 'Can only jump to a frame'))
     probe(ui, 'DvNotices[#DvNotices].level == vim.log.levels.INFO')
     fixture(ui, 'missing_file')
     ui.send('ggj\r')
-    capture(ui, 'missing-file', tr(enabled, '找不到文件：', 'File not found: ') + '/invalid/No active session.cpp')
+    capture(ui, 'missing-file', tr(enabled, '未找到文件：', 'File not found: ') + '/invalid/No active session.cpp')
     dismiss_error(ui)
     probe(ui, 'DvNotices[#DvNotices].level == vim.log.levels.ERROR')
     lua(ui, 'require("dap-view.state").threads_error="No stopped thread"')
@@ -448,7 +448,7 @@ def diagnostics(ui, enabled):
     probe(ui, 'DvNotices[#DvNotices].level == vim.log.levels.WARN')
     ui.command('DapViewWatch Local')
     ui.send('c')
-    capture(ui, 'clipboard-unsupported', tr(enabled, '调试适配器不支持为剪贴板求值',
+    capture(ui, 'clipboard-unsupported', tr(enabled, '调试适配器不支持剪贴板求值',
                                            "Adapter doesn't support clipboard evaluation"))
     lua(ui, 'DvSession.capabilities.supportsClipboardContext=true; vim.g.clipboard={name="fixture",'
             'copy={["+"]=function(lines) DvEvents.clipboard=lines[1] end, ["*"]=function() end},'
@@ -478,7 +478,7 @@ def diagnostics(ui, enabled):
     ui.send('q')
     lua(ui, 'DvSession.capabilities.supportsSetVariable=false')
     ui.send('Gs\r')
-    capture(ui, 'missing-evaluate-name', tr(enabled, '无法设置 General Purpose Registers 的值，缺少 `evaluateName`',
+    capture(ui, 'missing-evaluate-name', tr(enabled, '无法设置 General Purpose Registers 的值：缺少 `evaluateName`',
                                           "Can't set value for General Purpose Registers because it lacks an `evaluateName`"))
     lua(ui, 'DvSession.capabilities.supportsSetExpression=false')
     ui.send('Gs\r')

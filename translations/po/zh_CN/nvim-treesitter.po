@@ -30,8 +30,8 @@ msgid ""
 "Please make sure that Neovim is linked against a recent tree-sitter library when building or raise an issue at your Neovim packager. Parsers must be compatible with runtime ABI."
 msgstr ""
 "Neovim 编译时使用的 tree-sitter 运行时 ABI 版本为 %d。\n"
-"nvim-treesitter 需要至少 ABI 版本 %d\n"
-"请确保构建 Neovim 时链接了较新的 tree-sitter 库，或向你的 Neovim 打包维护者反馈。解析器必须与运行时 ABI 兼容。"
+"nvim-treesitter 至少需要 ABI 版本 %d\n"
+"请确保构建 Neovim 时链接了较新的 tree-sitter 库，或向 Neovim 打包维护者反馈。解析器必须与运行时 ABI 兼容。"
 
 #: lua/nvim-treesitter/health.lua:60
 msgctxt "health"
@@ -111,17 +111,17 @@ msgstr "语言 \"%s\" 没有可用的解析器"
 #: lua/nvim-treesitter/install.lua:202
 msgctxt "log"
 msgid "Generating parser.c from %s..."
-msgstr "正在从 %s 生成 parser.c..."
+msgstr "正在从 %s 生成 parser.c……"
 
 #: lua/nvim-treesitter/install.lua:213
 msgctxt "log"
 msgid "Error during \"tree-sitter generate\": %s"
-msgstr "\"tree-sitter generate\" 出错：%s"
+msgstr "执行 \"tree-sitter generate\" 出错：%s"
 
 #: lua/nvim-treesitter/install.lua:237
 msgctxt "log"
 msgid "Downloading %s..."
-msgstr "正在下载 %s..."
+msgstr "正在下载 %s……"
 
 #: lua/nvim-treesitter/install.lua:251
 msgctxt "log"
@@ -156,7 +156,7 @@ msgstr "正在编译解析器"
 #: lua/nvim-treesitter/install.lua:315
 msgctxt "log"
 msgid "Error during \"tree-sitter build\": %s"
-msgstr "\"tree-sitter build\" 出错：%s"
+msgstr "执行 \"tree-sitter build\" 出错：%s"
 
 #: lua/nvim-treesitter/install.lua:325
 msgctxt "log"
@@ -186,7 +186,7 @@ msgstr "已安装 %d/%d 个语言解析器"
 #: lua/nvim-treesitter/install.lua:572
 msgctxt "log"
 msgid "All parsers are up-to-date"
-msgstr "所有解析器均已是最新"
+msgstr "所有解析器均为最新"
 
 #: lua/nvim-treesitter/install.lua:611
 msgctxt "log"

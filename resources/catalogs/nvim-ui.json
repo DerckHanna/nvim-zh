@@ -9,7 +9,7 @@
     {
       "context": "",
       "msgid": "Invalid server TextDocumentSyncKind for textDocumentSync",
-      "msgstr": "textDocumentSync 的 TextDocumentSyncKind 无效"
+      "msgstr": "服务器用于 textDocumentSync 的 TextDocumentSyncKind 无效"
     },
     {
       "context": "",
@@ -19,7 +19,7 @@
     {
       "context": "",
       "msgid": "No code actions available",
-      "msgstr": "没有可用的代码操作"
+      "msgstr": "没有可用的代码动作"
     },
     {
       "context": "",
@@ -34,7 +34,7 @@
     {
       "context": "",
       "msgid": "No information available",
-      "msgstr": "没有可用的信息"
+      "msgstr": "没有可用信息"
     },
     {
       "context": "",
@@ -64,7 +64,7 @@
     {
       "context": "",
       "msgid": "[LSP] Rename, no matching language servers with rename capability.",
-      "msgstr": "[LSP] 重命名：没有支持重命名能力的语言服务器。"
+      "msgstr": "[LSP] 重命名：没有支持重命名功能的语言服务器。"
     },
     {
       "context": "",
@@ -74,7 +74,7 @@
     {
       "context": "",
       "msgid": "documentColor is not enabled for this buffer.",
-      "msgstr": "该 buffer 未启用 documentColor。"
+      "msgstr": "当前 Buffer 未启用 documentColor。"
     },
     {
       "context": "input",
@@ -84,7 +84,7 @@
     {
       "context": "select",
       "msgid": "Code actions:",
-      "msgstr": "代码操作："
+      "msgstr": "代码动作："
     },
     {
       "context": "select",
@@ -101,7 +101,7 @@
       "Language-Team": "Simplified Chinese",
       "Last-Translator": "nvim-zh maintainers",
       "MIME-Version": "1.0",
-      "PO-Revision-Date": "2026-11-03 00:00+0800",
+      "PO-Revision-Date": "2026-12-22 00:00+0800",
       "Project-Id-Version": "nvim-zh",
       "X-Generator": "nvim-zh catalog_tool"
     },

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: nvim-zh\n"
-"PO-Revision-Date: 2026-11-03 00:00+0800\n"
+"PO-Revision-Date: 2026-12-22 00:00+0800\n"
 "Last-Translator: nvim-zh maintainers\n"
 "Language-Team: Simplified Chinese\n"
 "MIME-Version: 1.0\n"
@@ -14,49 +14,49 @@ msgstr ""
 # LSP features. All sources are pinned Neovim 0.12.6 Lua files; the msgid must
 # match the upstream literal exactly, otherwise it never triggers.
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:131
 msgid "No information available"
-msgstr "没有可用的信息"
+msgstr "没有可用信息"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:129
 msgid "Empty hover response"
 msgstr "悬停响应为空"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:248
 msgid "No locations found"
 msgstr "未找到位置"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:892
 msgid "No references found"
 msgstr "未找到引用"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:1251
 msgid "No code actions available"
-msgstr "没有可用的代码操作"
+msgstr "没有可用的代码动作"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:430
 msgid "No signature help available"
 msgstr "没有可用的签名帮助"
 
-#: lua/vim/lsp/codelens.lua
+#: lua/vim/lsp/codelens.lua:414
 msgid "No codelens at current line"
 msgstr "当前行没有代码透镜"
 
 # Prompt strings Neovim passes as opts.prompt to vim.ui.input()/vim.ui.select().
-# Trailing spaces follow the upstream literal; the translation keeps the same
-# "label: " shape so the prompt still reads naturally next to typed input.
+# Full-width Chinese colons provide visual separation before user input.
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:817
+#: lua/vim/lsp/buf.lua:847
 msgctxt "input"
 msgid "New Name: "
 msgstr "新名称："
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:1346
 msgctxt "select"
 msgid "Code actions:"
-msgstr "代码操作："
+msgstr "代码动作："
 
-#: lua/vim/lsp/codelens.lua
+#: lua/vim/lsp/codelens.lua:420
 msgctxt "select"
 msgid "Code lenses: "
 msgstr "代码透镜："
@@ -66,34 +66,34 @@ msgstr "代码透镜："
 # color. Each msgid is verified against the pinned Neovim 0.12.6 source by
 # tests/integration/nvim/lsp_literals_spec.lua.
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:643
 msgid "[LSP] Format request failed, no matching language servers."
 msgstr "[LSP] 格式化请求失败，没有匹配的语言服务器。"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:733
 msgid "[LSP] Rename, no matching language servers with rename capability."
-msgstr "[LSP] 重命名：没有支持重命名能力的语言服务器。"
+msgstr "[LSP] 重命名：没有支持重命名功能的语言服务器。"
 
-#: lua/vim/lsp/buf.lua
+#: lua/vim/lsp/buf.lua:996
 msgid "No item resolved"
 msgstr "未解析出条目"
 
-#: lua/vim/lsp/handlers.lua
+#: lua/vim/lsp/handlers.lua:331
 msgid "Language server couldn't provide rename result"
 msgstr "语言服务器无法提供重命名结果"
 
-#: lua/vim/lsp/document_color.lua
+#: lua/vim/lsp/document_color.lua:318
 msgid "documentColor is not enabled for this buffer."
-msgstr "该 buffer 未启用 documentColor。"
+msgstr "当前 Buffer 未启用 documentColor。"
 
-#: lua/vim/lsp/document_color.lua
+#: lua/vim/lsp/document_color.lua:324
 msgid "No color information under cursor."
 msgstr "光标下没有颜色信息。"
 
-#: lua/vim/lsp/linked_editing_range.lua
+#: lua/vim/lsp/linked_editing_range.lua:246
 msgid "[LSP] Server does not support linked editing ranges"
 msgstr "[LSP] 服务器不支持关联编辑范围"
 
-#: lua/vim/lsp/protocol.lua
+#: lua/vim/lsp/protocol.lua:669
 msgid "Invalid server TextDocumentSyncKind for textDocumentSync"
-msgstr "textDocumentSync 的 TextDocumentSyncKind 无效"
+msgstr "服务器用于 textDocumentSync 的 TextDocumentSyncKind 无效"

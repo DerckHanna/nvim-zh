@@ -17,8 +17,8 @@ def popups(ui, enabled):
         "{{{'Hunk 1 of 2', 'Title'}}, {{'Loading...', 'Title'}}}, "
         "{ relative = 'editor', row = 2, col = 2, width = 30, height = 4 }, 'hunk')"
     )
-    ui.expect('第 1 / 2 个 Hunk' if enabled else 'Hunk 1 of 2')
-    ui.expect('正在加载...' if enabled else 'Loading...')
+    ui.expect('第 1 / 2 个变更块' if enabled else 'Hunk 1 of 2')
+    ui.expect('正在加载……' if enabled else 'Loading...')
     ui.command("lua require('gitsigns.popup').close('hunk')")
 
 

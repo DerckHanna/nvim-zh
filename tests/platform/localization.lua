@@ -30,7 +30,7 @@ assert(vim.api.nvim_buf_get_name(0):match('options%.cnx$'), vim.api.nvim_buf_get
 vim.cmd.help('credits')
 assert(vim.api.nvim_buf_get_name(0):match('credits%.txt$'), vim.api.nvim_buf_get_name(0))
 vim.notify('No information available')
-assert(seen == '没有可用的信息', vim.inspect(seen))
+assert(seen == '没有可用信息', vim.inspect(seen))
 vim.notify('Platform marker (untranslated)')
 assert(seen == 'Platform marker (untranslated)', vim.inspect(seen))
 zh.teardown()

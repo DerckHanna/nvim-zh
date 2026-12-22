@@ -12,7 +12,7 @@ return {
       ["Language-Team"] = "Simplified Chinese",
       ["Last-Translator"] = "nvim-zh maintainers",
       ["MIME-Version"] = "1.0",
-      ["PO-Revision-Date"] = "2026-11-03 00:00+0800",
+      ["PO-Revision-Date"] = "2026-12-22 00:00+0800",
       ["Project-Id-Version"] = "nvim-zh",
       ["X-Generator"] = "nvim-zh catalog_tool",
     },
@@ -23,15 +23,15 @@ return {
       msgid = "Empty hover response",
       msgstr = "悬停响应为空",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:129",
       },
     },
     {
       context = "",
       msgid = "Invalid server TextDocumentSyncKind for textDocumentSync",
-      msgstr = "textDocumentSync 的 TextDocumentSyncKind 无效",
+      msgstr = "服务器用于 textDocumentSync 的 TextDocumentSyncKind 无效",
       references = {
-        "lua/vim/lsp/protocol.lua",
+        "lua/vim/lsp/protocol.lua:669",
       },
     },
     {
@@ -39,15 +39,15 @@ return {
       msgid = "Language server couldn't provide rename result",
       msgstr = "语言服务器无法提供重命名结果",
       references = {
-        "lua/vim/lsp/handlers.lua",
+        "lua/vim/lsp/handlers.lua:331",
       },
     },
     {
       context = "",
       msgid = "No code actions available",
-      msgstr = "没有可用的代码操作",
+      msgstr = "没有可用的代码动作",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:1251",
       },
     },
     {
@@ -55,7 +55,7 @@ return {
       msgid = "No codelens at current line",
       msgstr = "当前行没有代码透镜",
       references = {
-        "lua/vim/lsp/codelens.lua",
+        "lua/vim/lsp/codelens.lua:414",
       },
     },
     {
@@ -63,15 +63,15 @@ return {
       msgid = "No color information under cursor.",
       msgstr = "光标下没有颜色信息。",
       references = {
-        "lua/vim/lsp/document_color.lua",
+        "lua/vim/lsp/document_color.lua:324",
       },
     },
     {
       context = "",
       msgid = "No information available",
-      msgstr = "没有可用的信息",
+      msgstr = "没有可用信息",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:131",
       },
     },
     {
@@ -79,7 +79,7 @@ return {
       msgid = "No item resolved",
       msgstr = "未解析出条目",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:996",
       },
     },
     {
@@ -87,7 +87,7 @@ return {
       msgid = "No locations found",
       msgstr = "未找到位置",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:248",
       },
     },
     {
@@ -95,7 +95,7 @@ return {
       msgid = "No references found",
       msgstr = "未找到引用",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:892",
       },
     },
     {
@@ -103,7 +103,7 @@ return {
       msgid = "No signature help available",
       msgstr = "没有可用的签名帮助",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:430",
       },
     },
     {
@@ -111,15 +111,15 @@ return {
       msgid = "[LSP] Format request failed, no matching language servers.",
       msgstr = "[LSP] 格式化请求失败，没有匹配的语言服务器。",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:643",
       },
     },
     {
       context = "",
       msgid = "[LSP] Rename, no matching language servers with rename capability.",
-      msgstr = "[LSP] 重命名：没有支持重命名能力的语言服务器。",
+      msgstr = "[LSP] 重命名：没有支持重命名功能的语言服务器。",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:733",
       },
     },
     {
@@ -127,15 +127,15 @@ return {
       msgid = "[LSP] Server does not support linked editing ranges",
       msgstr = "[LSP] 服务器不支持关联编辑范围",
       references = {
-        "lua/vim/lsp/linked_editing_range.lua",
+        "lua/vim/lsp/linked_editing_range.lua:246",
       },
     },
     {
       context = "",
       msgid = "documentColor is not enabled for this buffer.",
-      msgstr = "该 buffer 未启用 documentColor。",
+      msgstr = "当前 Buffer 未启用 documentColor。",
       references = {
-        "lua/vim/lsp/document_color.lua",
+        "lua/vim/lsp/document_color.lua:318",
       },
     },
     {
@@ -143,15 +143,16 @@ return {
       msgid = "New Name: ",
       msgstr = "新名称：",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:817",
+        "lua/vim/lsp/buf.lua:847",
       },
     },
     {
       context = "select",
       msgid = "Code actions:",
-      msgstr = "代码操作：",
+      msgstr = "代码动作：",
       references = {
-        "lua/vim/lsp/buf.lua",
+        "lua/vim/lsp/buf.lua:1346",
       },
     },
     {
@@ -159,7 +160,7 @@ return {
       msgid = "Code lenses: ",
       msgstr = "代码透镜：",
       references = {
-        "lua/vim/lsp/codelens.lua",
+        "lua/vim/lsp/codelens.lua:420",
       },
     },
   },

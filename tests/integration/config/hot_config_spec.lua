@@ -59,7 +59,7 @@ uv.fs_unlink(paths.config())
 vim.api.nvim_exec_autocmds('FocusGained', {})
 wait_for(function() return next(zh.status().config.overrides) == nil end, 'deleted configuration did not restore base')
 assert(#zh.status().config.modules.plugins.disabled == 1)
-assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用的信息')
+assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用信息')
 local snapshot = zh.status()
 snapshot.config.modules.core.enabled = true
 assert(not zh.status().config.modules.core.enabled, 'status leaked mutable config')

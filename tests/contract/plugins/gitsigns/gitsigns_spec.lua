@@ -82,7 +82,7 @@ local raw_spec = {
   { { 'local x = 1', { { hl_group = 'DiffAdd', start_row = 0 } } } },
 }
 popup_mod.create(raw_spec)
-equal(created_spec[1][1][1], '第 1 / 3 个 Hunk', 'popup header translated')
+equal(created_spec[1][1][1], '第 1 / 3 个变更块', 'popup header translated')
 equal(created_spec[2][1][1], 'local x = 1', 'diff code line preserved untouched')
 equal(raw_spec[1][1][1], 'Hunk 1 of 3', 'original lines_spec not mutated')
 
@@ -91,7 +91,7 @@ equal(notified[1], 'foo_act 不是有效的函数或动作', 'message.error tran
 
 actions_mod.stage_hunk()
 actions_mod.reset_buffer()
-equal(echoed[1], '没有可暂存的 Hunk', 'stage_hunk echo translated')
+equal(echoed[1], '没有可暂存的变更块', 'stage_hunk echo translated')
 equal(echoed[2], '当前 Buffer 中没有可重置的未暂存更改', 'reset_buffer echo translated')
 
 adapter.detach()

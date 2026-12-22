@@ -75,7 +75,7 @@ msgstr "%s 不可用：尝试继承不存在的内置格式化器 '%s'"
 #: lua/conform/health.lua:46
 msgctxt "health"
 msgid "%s ready (%s)"
-msgstr "%s 就绪 (%s)"
+msgstr "%s 就绪（%s）"
 
 #: lua/conform/health.lua:76
 msgctxt "info"
@@ -100,7 +100,7 @@ msgstr "%s 错误：%s"
 #: lua/conform/health.lua:117
 msgctxt "info"
 msgid "%s ready (%s) %s"
-msgstr "%s 就绪 (%s) %s"
+msgstr "%s 就绪（%s）%s"
 
 #: lua/conform/health.lua:146
 msgctxt "info"
@@ -182,7 +182,7 @@ msgstr "格式化器 '%s' 不可用：%s"
 #: lua/conform/init.lua:471
 msgctxt "notification"
 msgid "Formatter failed. See :ConformInfo for details"
-msgstr "格式化器执行失败。详见 :ConformInfo"
+msgstr "格式化器执行失败，详见 :ConformInfo"
 
 #: lua/conform/init.lua:549
 msgctxt "notification"
@@ -203,7 +203,7 @@ msgstr "无法打开 conform.nvim 日志文件：%s"
 #: lua/conform/runner.lua:462
 msgctxt "notification"
 msgid "Formatter '%s' error: %s"
-msgstr "格式化器 '%s' 错误：%s"
+msgstr "格式化器 '%s' 出错：%s"
 
 #: lua/conform/runner.lua:457
 #: lua/conform/runner.lua:727

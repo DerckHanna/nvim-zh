@@ -82,7 +82,7 @@ check(adapter.info(ctx).active, 'aerial adapter should be active')
 
 util_mod.render_centered_text(0, { 'No symbols', 'treesitter (not supported) [No treesitter parser for lua]' })
 equal(rendered_lines[1], '暂无符号', 'No symbols translated')
-equal(rendered_lines[2], 'treesitter (不支持) [未找到 lua 的 Treesitter 解析器]', 'not supported line translated')
+equal(rendered_lines[2], 'treesitter（不支持）[未找到 lua 的 Treesitter 解析器]', 'not supported line translated')
 
 keymap_util_mod.show_help()
 local help_lines = vim.api.nvim_buf_get_lines(help_buf, 0, -1, false)
@@ -97,8 +97,8 @@ _G.print = orig_print
 equal(printed[1], 'Aerial 信息', 'Aerial Info title translated')
 equal(printed[2], '文件类型：lua', 'Filetype line translated')
 equal(printed[3], '已配置的后端：', 'Configured backends translated')
-equal(printed[4], '  treesitter (不支持) [未找到 lua 的 Treesitter 解析器]', 'backend not supported translated')
-equal(printed[5], '  lsp (已支持) (已附加)', 'backend supported attached translated')
+equal(printed[4], '  treesitter（不支持）[未找到 lua 的 Treesitter 解析器]', 'backend not supported translated')
+equal(printed[5], '  lsp（已支持）（已附加）', 'backend supported attached translated')
 equal(printed[6], '显示符号：Class, Function', 'Show symbols translated')
 
 adapter.detach()

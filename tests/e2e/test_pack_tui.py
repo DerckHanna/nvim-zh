@@ -227,7 +227,7 @@ end
 move(f.translated)
 update(false)
 assert(zh.status().version.active_bundle==old_bundle,'cancel activated resources')
-assert(zh.translate({domain='nvim-ui',msgid='No information available'})=='没有可用的信息')
+assert(zh.translate({domain='nvim-ui',msgid='No information available'})=='没有可用信息')
 update(true,function(s) return s.version.active_bundle~=old_bundle end)
 assert(zh.translate({domain='nvim-ui',msgid='No information available'})=='来自包管理器的新译文')
 assert(zh.status().version.active_bundle~=old_bundle)
@@ -248,7 +248,7 @@ move(f.initial); update(true,function(s)
   return s.version.active_bundle==old_bundle and not s.runtime.restart_required
 end)
 assert(zh.status().version.active_bundle==old_bundle,'package rollback did not restore complete resource set')
-assert(zh.translate({domain='nvim-ui',msgid='No information available'})=='没有可用的信息')
+assert(zh.translate({domain='nvim-ui',msgid='No information available'})=='没有可用信息')
 if native_enabled then assert(vim.fn.gettext(probe)~='来自包管理器的欢迎译文','MO rollback failed') end
 assert(not zh.status().runtime.restart_required)
 print('VIM_PACK_INTEGRATION=PASS renamed_package standard_confirm cancel ui_help_mo_update frozen_code corrupt_release rollback native=' .. tostring(native_enabled))

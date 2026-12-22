@@ -5,12 +5,12 @@ from adapter_tui import run
 
 def layout(ui, enabled):
     ui.command('lua require("dapui").open()')
-    ui.expect('没有监视表达式' if enabled else 'No Expressions')
+    ui.expect('暂无监视表达式' if enabled else 'No Expressions')
     ui.resize(24, 86)
-    ui.expect('没有监视表达式' if enabled else 'No Expressions')
+    ui.expect('暂无监视表达式' if enabled else 'No Expressions')
     ui.command('lua require("dapui").close()')
     ui.command('lua require("dapui").open()')
-    ui.expect('没有监视表达式' if enabled else 'No Expressions')
+    ui.expect('暂无监视表达式' if enabled else 'No Expressions')
 
 
 def selection(ui, enabled):
@@ -19,7 +19,7 @@ def selection(ui, enabled):
     watch = re.search(r'(\d+): (?:监视|watches|Watches)\b', frame)
     assert watch, frame
     ui.send(watch[1] + '\r')
-    ui.expect('没有监视表达式' if enabled else 'No Expressions')
+    ui.expect('暂无监视表达式' if enabled else 'No Expressions')
 
 
 def notification(ui, enabled):
@@ -38,7 +38,7 @@ def window_prompt(ui, enabled):
 
 def mappings(ui, enabled):
     ui.command('lua require("dapui").open()')
-    ui.expect('没有监视表达式' if enabled else 'No Expressions')
+    ui.expect('暂无监视表达式' if enabled else 'No Expressions')
     ui.command('lua FixturePrintMapping()')
     ui.expect('ACTION=展开' if enabled else 'ACTION=expand')
 

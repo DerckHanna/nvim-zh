@@ -64,7 +64,7 @@ logger:info('Language installed')
 logger:warn('skipping unsupported language: %s', 'foo_lang')
 local err_ret = logger:error('Parser not available for language "%s"', 'foo_lang')
 
-equal(echoed[1], '[nvim-treesitter]: 正在下载 tree-sitter-lua...', 'info Downloading translated')
+equal(echoed[1], '[nvim-treesitter]: 正在下载 tree-sitter-lua……', 'info Downloading translated')
 equal(echoed[2], '[nvim-treesitter]: 正在编译解析器', 'info Compiling parser translated')
 equal(echoed[3], '[nvim-treesitter]: 语言解析器已安装', 'info Language installed translated')
 equal(echoed[4], '[nvim-treesitter] warning: 跳过不支持的语言：foo_lang', 'warn skipping unsupported language translated')

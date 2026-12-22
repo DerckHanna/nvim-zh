@@ -70,11 +70,11 @@ h.setup({ notify = true, prompts = true, select_items = false, echo = false })
 
 -- (msgid, upstream file, expected translation)
 local messages = {
-  { 'No information available', 'vim/lsp/buf.lua', '没有可用的信息' },
+  { 'No information available', 'vim/lsp/buf.lua', '没有可用信息' },
   { 'Empty hover response', 'vim/lsp/buf.lua', '悬停响应为空' },
   { 'No locations found', 'vim/lsp/buf.lua', '未找到位置' },
   { 'No references found', 'vim/lsp/buf.lua', '未找到引用' },
-  { 'No code actions available', 'vim/lsp/buf.lua', '没有可用的代码操作' },
+  { 'No code actions available', 'vim/lsp/buf.lua', '没有可用的代码动作' },
   { 'No signature help available', 'vim/lsp/buf.lua', '没有可用的签名帮助' },
   { 'No codelens at current line', 'vim/lsp/codelens.lua', '当前行没有代码透镜' },
   -- Strings a user hits while formatting, renaming, or walking hierarchy and
@@ -87,7 +87,7 @@ local messages = {
   {
     '[LSP] Rename, no matching language servers with rename capability.',
     'vim/lsp/buf.lua',
-    '[LSP] 重命名：没有支持重命名能力的语言服务器。',
+    '[LSP] 重命名：没有支持重命名功能的语言服务器。',
   },
   { 'No item resolved', 'vim/lsp/buf.lua', '未解析出条目' },
   {
@@ -98,7 +98,7 @@ local messages = {
   {
     'documentColor is not enabled for this buffer.',
     'vim/lsp/document_color.lua',
-    '该 buffer 未启用 documentColor。',
+    '当前 Buffer 未启用 documentColor。',
   },
   { 'No color information under cursor.', 'vim/lsp/document_color.lua', '光标下没有颜色信息。' },
   {
@@ -109,7 +109,7 @@ local messages = {
   {
     'Invalid server TextDocumentSyncKind for textDocumentSync',
     'vim/lsp/protocol.lua',
-    'textDocumentSync 的 TextDocumentSyncKind 无效',
+    '服务器用于 textDocumentSync 的 TextDocumentSyncKind 无效',
   },
 }
 for _, row in ipairs(messages) do
@@ -136,7 +136,7 @@ equal(input_opts.scope, 'cursor', 'rename prompt changed unrelated opts')
 
 assert_present('Code actions:', 'vim/lsp/buf.lua')
 vim.ui.select({ 'a' }, { prompt = 'Code actions:', kind = 'code_action' }, function() end)
-equal(select_opts.prompt, '代码操作：', 'code action prompt translation')
+equal(select_opts.prompt, '代码动作：', 'code action prompt translation')
 equal(select_opts.kind, 'code_action', 'code action prompt changed unrelated opts')
 
 assert_present('Code lenses: ', 'vim/lsp/codelens.lua')

@@ -97,11 +97,11 @@ def help_buffer(ui, enabled):
     ui.expect('tree-fixture.txt')
     ui.send('g?')
     if enabled:
-        ui.expect('nvim-tree 映射', '退出：q', '按描述排序：s',
+        ui.expect('nvim-tree 键映射', '退出：q', '按描述排序：s',
                   reject=('nvim-tree mappings', 'exit: q', 'sort by description: s'))
     else:
         ui.expect('nvim-tree mappings', 'exit: q', 'sort by description: s',
-                  reject=('nvim-tree 映射', '退出：q'))
+                  reject=('nvim-tree 键映射', '退出：q'))
     # The `s` key still toggles the sort method, and the second header line
     # follows it.
     ui.send('s')
@@ -114,9 +114,9 @@ def help_buffer(ui, enabled):
     ui.send('q')
     # The help-local keymaps still close the buffer.
     ui.send('g?')
-    ui.expect('nvim-tree 映射' if enabled else 'nvim-tree mappings')
+    ui.expect('nvim-tree 键映射' if enabled else 'nvim-tree mappings')
     ui.send('q')
-    ui.expect('tree-fixture.txt', reject=('nvim-tree 映射', 'nvim-tree mappings'))
+    ui.expect('tree-fixture.txt', reject=('nvim-tree 键映射', 'nvim-tree mappings'))
 
 
 def file_info(ui, enabled):

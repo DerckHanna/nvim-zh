@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: nvim-zh\n"
-"PO-Revision-Date: 2026-11-18 13:34+0800\n"
+"PO-Revision-Date: 2026-12-22 00:00+0800\n"
 "Last-Translator: nvim-zh maintainers\n"
 "Language-Team: Simplified Chinese\n"
 "MIME-Version: 1.0\n"
@@ -9,487 +9,487 @@ msgstr ""
 "Language: zh_CN\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:60
 msgctxt "mapping"
 msgid "CD"
 msgstr "切换目录"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:61
 msgctxt "mapping"
 msgid "Open: In Place"
 msgstr "原地打开"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:62
 msgctxt "mapping"
 msgid "Info"
 msgstr "信息"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:63
 msgctxt "mapping"
 msgid "Rename: Omit Filename"
 msgstr "重命名：省略文件名"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:64
 msgctxt "mapping"
 msgid "Open: New Tab"
 msgstr "打开：新标签页"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:65
 msgctxt "mapping"
 msgid "Open: Vertical Split"
 msgstr "打开：垂直分屏"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:66
 msgctxt "mapping"
 msgid "Open: Horizontal Split"
 msgstr "打开：水平分屏"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:67
 msgctxt "mapping"
 msgid "Close Directory"
 msgstr "关闭目录"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:68
 msgctxt "mapping"
 msgid "Open"
 msgstr "打开"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:69
 msgctxt "mapping"
 msgid "Delete"
 msgstr "删除"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:70
 msgctxt "mapping"
 msgid "Open Preview"
 msgstr "打开预览"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:71
 msgctxt "mapping"
 msgid "Next Sibling"
 msgstr "下一个同级节点"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:72
 msgctxt "mapping"
 msgid "Previous Sibling"
 msgstr "上一个同级节点"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:73
 msgctxt "mapping"
 msgid "Run Command"
 msgstr "运行命令"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:74
 msgctxt "mapping"
 msgid "Up"
 msgstr "上级目录"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:75
 msgctxt "mapping"
 msgid "Create File Or Directory"
 msgstr "创建文件或目录"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:76
 msgctxt "mapping"
 msgid "Delete Bookmarked"
 msgstr "删除书签节点"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:77
 msgctxt "mapping"
 msgid "Trash Bookmarked"
 msgstr "将书签节点移到回收站"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:78
 msgctxt "mapping"
 msgid "Move Bookmarked"
 msgstr "移动书签节点"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:79
 msgctxt "mapping"
 msgid "Toggle Filter: No Buffer"
 msgstr "切换过滤器：无 Buffer"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:80
 msgctxt "mapping"
 msgid "Copy"
 msgstr "复制"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:81
 msgctxt "mapping"
 msgid "Toggle Filter: Git Clean"
 msgstr "切换过滤器：Git 无改动"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:82
 msgctxt "mapping"
 msgid "Prev Git"
 msgstr "上一个 Git 变更"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:83
 msgctxt "mapping"
 msgid "Next Git"
 msgstr "下一个 Git 变更"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:85
 msgctxt "mapping"
 msgid "Trash"
 msgstr "移到回收站"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:86
 msgctxt "mapping"
 msgid "Expand All"
 msgstr "展开全部"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:87
 msgctxt "mapping"
 msgid "Rename: Basename"
 msgstr "重命名：主文件名"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:88
 msgctxt "mapping"
 msgid "Next Diagnostic"
 msgstr "下一个诊断"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:89
 msgctxt "mapping"
 msgid "Prev Diagnostic"
 msgstr "上一个诊断"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:90
 msgctxt "mapping"
 msgid "Live Filter: Clear"
 msgstr "实时过滤：清除"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:91
 msgctxt "mapping"
 msgid "Live Filter: Start"
 msgstr "实时过滤：开始"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:92
 msgctxt "mapping"
 msgid "Help"
 msgstr "帮助"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:93
 msgctxt "mapping"
 msgid "Copy Absolute Path"
 msgstr "复制绝对路径"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:94
 msgctxt "mapping"
 msgid "Copy Basename"
 msgstr "复制主文件名"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:95
 msgctxt "mapping"
 msgid "Toggle Filter: Dotfiles"
 msgstr "切换过滤器：点文件"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:96
 msgctxt "mapping"
 msgid "Toggle Filter: Git Ignored"
 msgstr "切换过滤器：Git 忽略"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:97
 msgctxt "mapping"
 msgid "Last Sibling"
 msgstr "最后一个同级节点"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:98
 msgctxt "mapping"
 msgid "First Sibling"
 msgstr "第一个同级节点"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:99
 msgctxt "mapping"
 msgid "Toggle Group Empty"
 msgstr "切换空目录组"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:100
 msgctxt "mapping"
 msgid "Toggle Filter: No Bookmark"
 msgstr "切换过滤器：无书签"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:101
 msgctxt "mapping"
 msgid "Toggle Bookmark"
 msgstr "切换书签"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:103
 msgctxt "mapping"
 msgid "Open: No Window Picker"
 msgstr "打开：不使用 Window 选择器"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:104
 msgctxt "mapping"
 msgid "Paste"
 msgstr "粘贴"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:105
 msgctxt "mapping"
 msgid "Move"
 msgstr "移动"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:106
 msgctxt "mapping"
 msgid "Parent Directory"
 msgstr "父目录"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:107
 msgctxt "mapping"
 msgid "Close"
 msgstr "关闭"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:108
 msgctxt "mapping"
 msgid "Rename"
 msgstr "重命名"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:109
 msgctxt "mapping"
 msgid "Refresh"
 msgstr "刷新"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:110
 msgctxt "mapping"
 msgid "Run System"
 msgstr "使用系统打开"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:111
 msgctxt "mapping"
 msgid "Search"
 msgstr "搜索"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:112
 msgctxt "mapping"
 msgid "Rename: Full Path"
 msgstr "重命名：完整路径"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:113
 msgctxt "mapping"
 msgid "Toggle Filter: Custom"
 msgstr "切换过滤器：自定义"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:114
 msgctxt "mapping"
 msgid "Collapse All"
 msgstr "折叠全部"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:115
 msgctxt "mapping"
 msgid "Cut"
 msgstr "剪切"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:116
 msgctxt "mapping"
 msgid "Copy Name"
 msgstr "复制名称"
 
-#: lua/nvim-tree/keymap.lua
+#: lua/nvim-tree/keymap.lua:117
 msgctxt "mapping"
 msgid "Copy Relative Path"
 msgstr "复制相对路径"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:38
 msgctxt "notification"
 msgid "Invalid bookmarks.persist, disabling persistence: %s"
-msgstr "bookmarks.persist 无效，禁用持久化：%s"
+msgstr "bookmarks.persist 无效，已禁用持久化：%s"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:83
 msgctxt "notification"
 msgid "Failed to load bookmarks: %s"
 msgstr "书签加载失败：%s"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:132
 msgctxt "notification"
 msgid "Failed to save bookmarks: %s"
 msgstr "书签保存失败：%s"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:190
 msgctxt "notification"
 msgid "No bookmarks to delete."
 msgstr "没有可删除的书签。"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:219
 msgctxt "notification"
 msgid "No bookmarks to trash."
 msgstr "没有可移到回收站的书签。"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:248
 msgctxt "notification"
 msgid "No bookmarks to move."
 msgstr "没有可移动的书签。"
 
-#: lua/nvim-tree/marks/init.lua
+#: lua/nvim-tree/marks/init.lua:273
 msgctxt "notification"
 msgid "%s is not writable, cannot move."
 msgstr "%s 不可写，无法移动。"
 
-#: lua/nvim-tree/session.lua
+#: lua/nvim-tree/session.lua:27
 msgctxt "notification"
 msgid "Invalid session file (%s): %s"
 msgstr "会话文件无效（%s）：%s"
 
-#: lua/nvim-tree/session.lua
+#: lua/nvim-tree/session.lua:40
 msgctxt "notification"
 msgid "Failed to decode session file (%s): %s"
 msgstr "无法解码会话文件（%s）：%s"
 
-#: lua/nvim-tree/session.lua
+#: lua/nvim-tree/session.lua:54
 msgctxt "notification"
 msgid "Failed to write session file (%s): %s"
 msgstr "无法写入会话文件（%s）：%s"
 
-#: lua/nvim-tree/git/runner.lua
+#: lua/nvim-tree/git/runner.lua:219
 msgctxt "notification"
 msgid "%d git jobs have timed out after git.timeout %dms, disabling git integration."
-msgstr "%d 个 Git 任务在 git.timeout %dms 后超时，正在禁用 Git 集成。"
+msgstr "%d 个 Git 任务在 git.timeout %d ms 后超时，正在禁用 Git 集成。"
 
-#: lua/nvim-tree/actions/node/open-file.lua
+#: lua/nvim-tree/actions/node/open-file.lua:70
 msgctxt "notification"
 msgid "More windows (%d) than actions.open_file.window_picker.chars (%d)."
 msgstr "Window 数量（%d）超过 actions.open_file.window_picker.chars（%d）。"
 
-#: lua/nvim-tree/lib.lua
+#: lua/nvim-tree/lib.lua:100
 msgctxt "notification"
 msgid "current working directory unavailable: %s"
 msgstr "当前工作目录不可用：%s"
 
-#: lua/nvim-tree/actions/fs/trash.lua
+#: lua/nvim-tree/actions/fs/trash.lua:38
 msgctxt "notification"
 msgid "trash.cmd '%s' is not an executable."
 msgstr "trash.cmd '%s' 不是可执行程序。"
 
-#: lua/nvim-tree/actions/fs/trash.lua
+#: lua/nvim-tree/actions/fs/trash.lua:65
 msgctxt "notification"
 msgid "trash failed: %s; please see :help nvim-tree.trash"
 msgstr "回收站操作失败：%s；请参阅 :help nvim-tree.trash"
 
-#: lua/nvim-tree/actions/fs/create-file.lua lua/nvim-tree/actions/fs/rename-file.lua
+#: lua/nvim-tree/actions/fs/create-file.lua:93 lua/nvim-tree/actions/fs/rename-file.lua:86
 msgctxt "notification"
 msgid "Could not create folder %s"
 msgstr "无法创建目录 %s"
 
-#: lua/nvim-tree/actions/fs/rename-file.lua
+#: lua/nvim-tree/actions/fs/rename-file.lua:95
 msgctxt "notification"
 msgid "%s -> %s"
 msgstr "%s -> %s"
 
-#: lua/nvim-tree/actions/fs/remove-file.lua
+#: lua/nvim-tree/actions/fs/remove-file.lua:115
 msgctxt "notification"
 msgid "Could not remove %s"
 msgstr "无法删除 %s"
 
-#: lua/nvim-tree/actions/fs/remove-file.lua
+#: lua/nvim-tree/actions/fs/remove-file.lua:141
 msgctxt "notification"
 msgid "%s was properly removed."
 msgstr "已删除 %s。"
 
-#: lua/nvim-tree/actions/fs/remove-file.lua
+#: lua/nvim-tree/actions/fs/remove-file.lua:181
 msgctxt "notification"
 msgid "%d nodes properly removed."
 msgstr "已删除 %d 个节点。"
 
-#: lua/nvim-tree/actions/fs/create-file.lua
+#: lua/nvim-tree/actions/fs/create-file.lua:19
 msgctxt "notification"
 msgid "Could not create file %s"
 msgstr "无法创建文件 %s"
 
-#: lua/nvim-tree/actions/fs/create-file.lua
+#: lua/nvim-tree/actions/fs/create-file.lua:66
 msgctxt "notification"
 msgid "Cannot create: path already exists: %s"
 msgstr "无法创建：路径已存在：%s"
 
-#: lua/nvim-tree/actions/fs/create-file.lua
+#: lua/nvim-tree/actions/fs/create-file.lua:101
 msgctxt "notification"
 msgid "%s was properly created"
 msgstr "已创建 %s"
 
-#: lua/nvim-tree/actions/fs/clipboard.lua
+#: lua/nvim-tree/actions/fs/clipboard.lua:143
 msgctxt "notification"
 msgid "%s removed from clipboard."
 msgstr "已从剪贴板移除 %s。"
 
-#: lua/nvim-tree/actions/fs/clipboard.lua
+#: lua/nvim-tree/actions/fs/clipboard.lua:155
 msgctxt "notification"
 msgid "Clipboard has been emptied."
 msgstr "剪贴板已清空。"
 
-#: lua/nvim-tree/actions/fs/clipboard.lua
+#: lua/nvim-tree/actions/fs/clipboard.lua:182
 msgctxt "notification"
 msgid "%d nodes removed from clipboard."
 msgstr "已从剪贴板移除 %d 个节点。"
 
-#: lua/nvim-tree/explorer/watch.lua
+#: lua/nvim-tree/explorer/watch.lua:112
 msgctxt "notification"
 msgid "Observed %d consecutive file system events with interval < %dms, exceeding filesystem_watchers.max_events=%s. Disabling watcher for directory '%s'. Consider adding this directory to filesystem_watchers.ignore_dirs"
-msgstr "连续观察到 %d 个文件系统事件，间隔小于 %dms，超过 filesystem_watchers.max_events=%s。正在禁用目录 '%s' 的监视器。请考虑将此目录加入 filesystem_watchers.ignore_dirs"
+msgstr "连续检测到 %d 个文件系统事件，间隔小于 %d ms，超过 filesystem_watchers.max_events=%s。正在禁用目录 '%s' 的监视器，建议将该目录加入 filesystem_watchers.ignore_dirs"
 
-#: lua/nvim-tree/watcher.lua
+#: lua/nvim-tree/watcher.lua:72
 msgctxt "notification"
 msgid "Could not initialize an fs_event watcher for path %s : %s"
 msgstr "无法为路径 %s 初始化 fs_event 监视器：%s"
 
-#: lua/nvim-tree/watcher.lua
+#: lua/nvim-tree/watcher.lua:91
 msgctxt "notification"
 msgid "File system watcher failed (%s) for path %s, halting watcher."
-msgstr "文件系统监视器失败（%s），路径 %s，正在停止监视器。"
+msgstr "文件系统监视器出错（%s），路径为 %s，正在停止监视器。"
 
-#: lua/nvim-tree/watcher.lua
+#: lua/nvim-tree/watcher.lua:112
 msgctxt "notification"
 msgid "Could not start the fs_event watcher for path %s : %s"
 msgstr "无法启动路径 %s 的 fs_event 监视器：%s"
 
-#: lua/nvim-tree/watcher.lua
+#: lua/nvim-tree/watcher.lua:144
 msgctxt "notification"
 msgid "Could not stop the fs_event watcher for path %s : %s"
 msgstr "无法停止路径 %s 的 fs_event 监视器：%s"
 
-#: lua/nvim-tree/watcher.lua
+#: lua/nvim-tree/watcher.lua:239
 msgctxt "notification"
 msgid "Disabling watchers: %s"
 msgstr "正在禁用监视器：%s"
 
-#: lua/nvim-tree/renderer/builder.lua
+#: lua/nvim-tree/renderer/builder.lua:477
 msgctxt "notification"
 msgid "Problem occurred in the function ``opts.renderer.hidden_display`` see nvim-tree.renderer.hidden_display on :h nvim-tree"
-msgstr "函数 ``opts.renderer.hidden_display`` 出错，请参阅 :h nvim-tree 中的 nvim-tree.renderer.hidden_display"
+msgstr "函数 ``opts.renderer.hidden_display`` 发生错误，请参阅 :h nvim-tree 中的 nvim-tree.renderer.hidden_display"
 
-#: lua/nvim-tree/node/directory.lua
+#: lua/nvim-tree/node/directory.lua:286
 msgctxt "notification"
 msgid "Invalid return type for field renderer.group_empty. Expected string, got %s"
 msgstr "字段 renderer.group_empty 的返回类型无效：应为 string，实际为 %s"
 
-#: lua/nvim-tree/node/directory.lua
+#: lua/nvim-tree/node/directory.lua:311
 msgctxt "notification"
 msgid "expansion iteration was halted after %d discovered folders"
 msgstr "展开迭代在发现 %d 个目录后中止"
 
-#: lua/nvim-tree/renderer/decorator/git.lua
+#: lua/nvim-tree/renderer/decorator/git.lua:162
 msgctxt "notification"
 msgid "Unrecognized git state '%s'"
 msgstr "无法识别的 Git 状态 '%s'"
 
-#: lua/nvim-tree/actions/node/buffer.lua
+#: lua/nvim-tree/actions/node/buffer.lua:40
 msgctxt "notification"
 msgid "No loaded buffer coincides with %s"
 msgstr "没有与 %s 对应的已加载 Buffer"
 
-#: lua/nvim-tree/actions/node/buffer.lua
+#: lua/nvim-tree/actions/node/buffer.lua:48
 msgctxt "notification"
 msgid "Buffer for file %s is modified"
 msgstr "文件 %s 的 Buffer 已修改"
 
-#: lua/nvim-tree.lua
+#: lua/nvim-tree.lua:22
 msgctxt "notification"
 msgid "nvim-tree.lua requires Nvim >= 0.10. You may use a compat-nvim-0.X tag for earlier Nvim versions, however they will receive no updates or support."
 msgstr "nvim-tree.lua 需要 Nvim >= 0.10。较早的 Nvim 版本可使用 compat-nvim-0.X 标签，但这些版本不会获得更新或支持。"
 
-#: lua/nvim-tree/config.lua
+#: lua/nvim-tree/config.lua:551
 msgctxt "notification"
 msgid "invalid config type \"%s\" passed to setup, using defaults"
-msgstr "setup 收到的配置类型 \"%s\" 无效，使用默认配置"
+msgstr "传给 setup 的配置类型 \"%s\" 无效，将使用默认配置"
 
-#: lua/nvim-tree/actions/fs/rename-file.lua
+#: lua/nvim-tree/actions/fs/rename-file.lua:123
 msgctxt "notification"
 msgid "Modifier %s is not in allowed list : %s"
 msgstr "修饰符 %s 不在允许列表中：%s"
@@ -511,7 +511,7 @@ msgstr "已剪切"
 #: lua/nvim-tree/actions/fs/clipboard.lua:128
 msgctxt "notification"
 msgid "Could not %s %s - %s"
-msgstr "无法%s %s - %s"
+msgstr "无法 %s %s - %s"
 
 #: lua/nvim-tree/actions/fs/clipboard.lua:148
 msgctxt "notification"
@@ -546,7 +546,7 @@ msgstr "绝对路径"
 #: lua/nvim-tree/actions/fs/rename-file.lua:33
 msgctxt "notification"
 msgid "Cannot rename %s -> %s: %s"
-msgstr "无法把 %s 重命名为 %s：%s"
+msgstr "无法将 %s 重命名为 %s：%s"
 
 #: lua/nvim-tree/actions/fs/rename-file.lua:55
 msgctxt "notification"
@@ -611,7 +611,7 @@ msgstr "focus_empty_on_setup 已移除：https://github.com/nvim-tree/nvim-tree.
 #: lua/nvim-tree/legacy.lua:145
 msgctxt "notification"
 msgid "create_in_closed_folder has been removed and is now the default behaviour. You may use api.fs.create to add a file under your desired node."
-msgstr "create_in_closed_folder 已移除，现为默认行为。可以用 api.fs.create 在目标节点下新建文件。"
+msgstr "create_in_closed_folder 已移除并成为默认行为，可使用 api.fs.create 在目标节点下新建文件。"
 
 #: lua/nvim-tree/legacy.lua:152
 msgctxt "notification"
@@ -778,7 +778,7 @@ msgstr "全部跳过"
 #: lua/nvim-tree/help.lua:90
 msgctxt "help_buffer"
 msgid "nvim-tree mappings"
-msgstr "nvim-tree 映射"
+msgstr "nvim-tree 键映射"
 
 #: lua/nvim-tree/help.lua:91
 msgctxt "help_buffer"

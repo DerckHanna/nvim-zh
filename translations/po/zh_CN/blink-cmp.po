@@ -25,12 +25,12 @@ msgstr "%s 已安装"
 #: lua/blink/cmp/health.lua:19
 msgctxt "health"
 msgid "Your system is supported by pre-built binaries (%s)"
-msgstr "你的系统支持预编译二进制文件 (%s)"
+msgstr "当前系统支持预编译二进制文件（%s）"
 
 #: lua/blink/cmp/health.lua:23
 msgctxt "health"
 msgid "Your system (%s/%s) is not supported by pre-built binaries. You must run cargo build --release via your package manager. See the README for more info."
-msgstr "你的系统 (%s/%s) 不支持预编译二进制文件。你必须通过插件管理器运行 cargo build --release。详见 README。"
+msgstr "当前系统（%s/%s）不支持预编译二进制文件。需通过插件管理器运行 cargo build --release，详见 README。"
 
 #: lua/blink/cmp/health.lua:34
 msgctxt "health"
@@ -80,17 +80,17 @@ msgstr " 配置中存在未知字段！"
 #: lua/blink/cmp/fuzzy/build/init.lua:41
 msgctxt "notification"
 msgid "Building fuzzy matching library from source..."
-msgstr "正在从源码构建模糊匹配库..."
+msgstr "正在从源码构建模糊匹配库……"
 
 #: lua/blink/cmp/fuzzy/build/init.lua:57
 msgctxt "notification"
 msgid "Successfully built fuzzy matching library. "
-msgstr "已成功构建模糊匹配库。"
+msgstr "模糊匹配库构建成功。"
 
 #: lua/blink/cmp/fuzzy/build/init.lua:65
 msgctxt "notification"
 msgid "Failed to build fuzzy matching library! "
-msgstr "构建模糊匹配库失败！"
+msgstr "模糊匹配库构建失败！"
 
 #: lua/blink/cmp/fuzzy/build/log.lua:21
 msgctxt "notification"
@@ -142,7 +142,7 @@ msgstr " "
 #: lua/blink/cmp/fuzzy/download/init.lua:61
 msgctxt "notification"
 msgid "Couldn't update fuzzy matching library due to github downloads being disabled."
-msgstr "由于已禁用 GitHub 下载，无法更新模糊匹配库。"
+msgstr "无法更新模糊匹配库：已禁用 GitHub 下载。"
 
 #: lua/blink/cmp/fuzzy/download/init.lua:100
 #: lua/blink/cmp/fuzzy/download/init.lua:113
@@ -163,7 +163,7 @@ msgstr "正在下载预编译二进制文件"
 #: lua/blink/cmp/fuzzy/download/init.lua:142
 msgctxt "notification"
 msgid "Downloaded pre-built binary successfully"
-msgstr "已成功下载预编译二进制文件"
+msgstr "预编译二进制文件下载完成"
 
 #: lua/blink/cmp/fuzzy/download/init.lua:161
 msgctxt "notification"
@@ -178,7 +178,7 @@ msgstr "Lua 实现"
 #: lua/blink/cmp/fuzzy/download/init.lua:163
 msgctxt "notification"
 msgid " due to error while downloading pre-built binary, set "
-msgstr "（因下载预编译二进制文件出错），可将 "
+msgstr "（下载预编译二进制文件出错），可设置 "
 
 #: lua/blink/cmp/fuzzy/download/init.lua:170
 msgctxt "notification"
@@ -193,7 +193,7 @@ msgstr "。"
 #: lua/blink/cmp/fuzzy/download/init.lua:202
 msgctxt "notification"
 msgid "Your system is not supported by "
-msgstr "你的系统不支持 "
+msgstr "当前系统不支持 "
 
 #: lua/blink/cmp/fuzzy/download/init.lua:203
 msgctxt "notification"

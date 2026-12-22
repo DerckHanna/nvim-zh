@@ -37,7 +37,7 @@ local winid, bufnr = popup.create({
   { { 'File added in commit', 'Title' } },
 }, { relative = 'editor', row = 1, col = 1, width = 30, height = 4 }, 'test_hunk')
 local lines = vim.api.nvim_buf_get_lines(bufnr, 0, -1, false)
-equal(lines[1], '第 2 / 5 个 Hunk', 'real popup.create Hunk header translated')
+equal(lines[1], '第 2 / 5 个变更块', 'real popup.create Hunk header translated')
 equal(lines[2], '在此提交中新增的文件', 'real popup.create File added header translated')
 pcall(vim.api.nvim_win_close, winid, true)
 

@@ -4,7 +4,7 @@ local domains = require('nvim-zh.catalog').builtin_domains()
 assert(vim.deep_equal(domains, { 'nvim-ui' }))
 assert(not next(zh.status().adapters) and not next(zh.status().packs), 'clean setup installed optional packs')
 local text, status = zh.translate({ domain = 'nvim-ui', msgid = 'No information available' })
-assert(text == '没有可用的信息' and status == 'translated', 'production catalog unavailable')
+assert(text == '没有可用信息' and status == 'translated', 'production catalog unavailable')
 local found = false
 for _, row in ipairs(zh.stats().static.domains) do
   assert(row.coverage == nil and row.total == nil, 'inventory claims coverage')

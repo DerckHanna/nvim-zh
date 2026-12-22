@@ -230,7 +230,7 @@ msgstr "项目列表"
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
 msgid "Registers"
-msgstr "Register"
+msgstr "Register 列表"
 
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
@@ -335,7 +335,7 @@ msgstr " 通知历史 "
 #: lua/snacks/bufdelete.lua:55
 msgctxt "prompt"
 msgid "Save changes to %s?"
-msgstr "是否保存对 %s 的更改？"
+msgstr "保存对 %s 的更改？"
 
 #: lua/snacks/bufdelete.lua:55
 msgctxt "prompt"
@@ -351,7 +351,7 @@ msgstr ""
 #: lua/snacks/dashboard.lua:773
 msgctxt "notification"
 msgid "No picker found for %s"
-msgstr "未找到用于 %s 的选择器"
+msgstr "未找到 %s 的选择器"
 
 #: lua/snacks/picker/core/picker.lua:729
 msgctxt "notification"
@@ -394,7 +394,7 @@ msgstr "未找到分支或提交"
 #: lua/snacks/picker/actions.lua:479
 msgctxt "notification"
 msgid "Checkout %s"
-msgstr "已切换到 %s"
+msgstr "已检出 %s"
 
 #: lua/snacks/picker/actions.lua:495
 msgctxt "notification"
@@ -443,12 +443,12 @@ msgid ""
 "Check for any errors."
 msgstr ""
 "终端已退出，退出码为 %d。\n"
-"请检查是否有错误。"
+"请检查是否存在错误。"
 
 #: lua/snacks/indent.lua:419
 msgctxt "notification"
 msgid "Invalid animate style: %s"
-msgstr "无效的动画样式：%s"
+msgstr "动画样式无效：%s"
 
 #: lua/snacks/health.lua:34
 msgctxt "health"
@@ -473,7 +473,7 @@ msgstr "`snacks.nvim` 不应延迟加载，请在插件配置中添加 `lazy=fal
 #: lua/snacks/health.lua:48
 msgctxt "health"
 msgid "`snacks.nvim` should have a priority of 1000 or higher. Add `priority=1000` to the plugin spec"
-msgstr "`snacks.nvim` 的优先级应为 1000 或更高，请在插件配置中添加 `priority=1000`"
+msgstr "`snacks.nvim` 的优先级应不低于 1000，请在插件配置中添加 `priority=1000`"
 
 #: lua/snacks/health.lua:51
 msgctxt "health"

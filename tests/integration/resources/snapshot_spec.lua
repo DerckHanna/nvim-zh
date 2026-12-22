@@ -67,7 +67,7 @@ fs.write = function(path, value)
   return write(path, value)
 end
 reject('failed state publication')
-assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用的信息', 'failed commit leaked new catalogs')
+assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '没有可用信息', 'failed commit leaked new catalogs')
 fs.write = write
 assert(refresh().ok, 'valid resource update failed')
 assert(zh.translate({ domain = 'nvim-ui', msgid = 'No information available' }) == '新资源已生效')

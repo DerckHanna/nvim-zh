@@ -9,7 +9,7 @@ msgstr ""
 #: lua/cmp/init.lua:300
 msgctxt "status"
 msgid "ready source names"
-msgstr "就绪的补全源"
+msgstr "已就绪的补全源"
 
 #: lua/cmp/init.lua:308
 msgctxt "status"
@@ -27,16 +27,22 @@ msgid "unknown source names"
 msgstr "未知的补全源"
 
 #: lua/cmp/config.lua:185
+#: lua/cmp/config.lua:200
+#: lua/cmp/config.lua:218
 msgctxt "deprecation"
 msgid " is deprecated.\n"
 msgstr " 已弃用。\n"
 
 #: lua/cmp/config.lua:186
+#: lua/cmp/config.lua:201
+#: lua/cmp/config.lua:219
 msgctxt "deprecation"
 msgid "[nvim-cmp] Please use "
 msgstr "[nvim-cmp] 请改用 "
 
 #: lua/cmp/config.lua:188
+#: lua/cmp/config.lua:203
+#: lua/cmp/config.lua:221
 msgctxt "deprecation"
 msgid " instead."
 msgstr "。"

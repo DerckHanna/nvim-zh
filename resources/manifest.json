@@ -7,8 +7,8 @@
         "size": 79
       },
       "catalogs/nvim-ui.json": {
-        "sha256": "8bfe4d5d9fc213de315cc5cfb79b961fb551365167fea9aeb0584de6a09f1f54",
-        "size": 2949
+        "sha256": "ab2c408a3eefc570407c3ebc32ee0c338729e22b4eef49ff58e4d3cdc22cf96c",
+        "size": 2965
       },
       "help/doc/api-ui-events.cnx": {
         "sha256": "05274fc6480f2865cf68e7295716b1f5e89c61af6462629226431472b711d09b",
@@ -567,7 +567,7 @@
         "size": 597
       }
     },
-    "id": "ae2be19de2ca07cb36deee40b9bb520d5b2aa991cf2bce86c34fb1ba15ffa0fc"
+    "id": "0a284e3a70ca9a80220942f86f8b2a2cbf8441a4ac4e28a8b3bdf697f559379e"
   },
   "implementation": {
     "files": {

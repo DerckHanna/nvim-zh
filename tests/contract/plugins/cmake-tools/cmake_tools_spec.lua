@@ -64,7 +64,7 @@ equal(last_prompt, '选择构建 Target', 'select_build_target prompt translated
 
 log_mod.notify('Cannot find CMakeLists.txt at cwd (/tmp/proj).', vim.log.levels.ERROR)
 log_mod.notify('You need to configure it first', vim.log.levels.WARN)
-equal(notifications[1].msg, '在当前工作目录 (/tmp/proj) 下找不到 CMakeLists.txt。', 'missing CMakeLists notification translated')
+equal(notifications[1].msg, '在当前工作目录（/tmp/proj）下未找到 CMakeLists.txt。', 'missing CMakeLists notification translated')
 equal(notifications[2].msg, '请先执行 CMake 配置', 'configure first notification translated')
 
 adapter.detach()

@@ -29,7 +29,7 @@ _G.print = orig_print
 
 equal(printed[1], 'Aerial 信息', 'real AerialInfo header translated')
 equal(printed[4], '已配置的后端：', 'real AerialInfo Configured backends translated')
-check(printed[5]:find('lsp (不支持) [未找到支持符号的 LSP 客户端]', 1, true) ~= nil,
+check(printed[5]:find('lsp（不支持）[未找到支持符号的 LSP 客户端]', 1, true) ~= nil,
   'real AerialInfo lsp backend line translated')
 
 vim.cmd('enew')

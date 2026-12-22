@@ -19,8 +19,8 @@ class ResourceTests(TempNeovimCase):
         before = json.loads(bundle.contents(source)['manifest.json'])
         po = source / 'translations/po/zh_CN/nvim-ui.po'
         original = po.read_text()
-        self.assertIn('msgstr "没有可用的信息"', original)
-        po.write_text(original.replace('msgstr "没有可用的信息"', 'msgstr "暂时没有可用的信息"'))
+        self.assertIn('msgstr "没有可用信息"', original)
+        po.write_text(original.replace('msgstr "没有可用信息"', 'msgstr "暂时没有可用信息"'))
         catalog_tool.build(source / 'translations/po/zh_CN', source / 'lua/nvim-zh/catalogs/generated',
                            source / 'translations/glossary/zh_CN.toml')
         after = json.loads(bundle.contents(source)['manifest.json'])

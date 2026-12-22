@@ -147,7 +147,7 @@ dapui.open()
 local watches_buffer = dapui.elements.watches.buffer()
 check(vim.wait(5000, function()
   local lines = vim.api.nvim_buf_get_lines(watches_buffer, 0, -1, false)
-  return table.concat(lines, '\n'):find('没有监视表达式', 1, true) ~= nil
+  return table.concat(lines, '\n'):find('暂无监视表达式', 1, true) ~= nil
 end, 10), 'first real open did not render Chinese watches placeholder')
 local translated_lines = vim.api.nvim_buf_get_lines(watches_buffer, 0, -1, false)
 equal(#translated_lines, #baseline_lines, 'translated real Buffer line count changed')
@@ -180,7 +180,7 @@ for _, mark in ipairs(marks) do
   if mark[4].hl_group == 'DapUIWatchesEmpty' then empty_mark = mark end
 end
 check(empty_mark ~= nil, 'real empty highlight missing')
-equal(empty_mark[4].end_col, #'没有监视表达式', 'Chinese highlight byte width')
+equal(empty_mark[4].end_col, #'暂无监视表达式', 'Chinese highlight byte width')
 local real_canvas = require('dapui.render.canvas').new()
 real_canvas:write('Condition:', { group = 'DapUIBreakpointsInfo' })
 equal(real_canvas:line_width(), #'条件：', 'Canvas line width not based on projected bytes')

@@ -9,42 +9,42 @@ msgstr ""
 "Language: zh_CN\n"
 "X-Generator: nvim-zh catalog_tool\n"
 
-#: lua/dap-view/config.lua:196
+#: lua/dap-view/config.lua:199
 msgctxt "section"
 msgid "Breakpoints"
 msgstr "断点"
 
-#: lua/dap-view/config.lua:197
+#: lua/dap-view/config.lua:200
 msgctxt "section"
 msgid "Scopes"
 msgstr "变量"
 
-#: lua/dap-view/config.lua:198
+#: lua/dap-view/config.lua:201
 msgctxt "section"
 msgid "Exceptions"
 msgstr "异常"
 
-#: lua/dap-view/config.lua:199
+#: lua/dap-view/config.lua:202
 msgctxt "section"
 msgid "Watches"
 msgstr "监视"
 
-#: lua/dap-view/config.lua:200
+#: lua/dap-view/config.lua:203
 msgctxt "section"
 msgid "Threads"
 msgstr "线程"
 
-#: lua/dap-view/config.lua:201
+#: lua/dap-view/config.lua:204
 msgctxt "section"
 msgid "REPL"
 msgstr "调试交互（REPL）"
 
-#: lua/dap-view/config.lua:202
+#: lua/dap-view/config.lua:205
 msgctxt "section"
 msgid "Sessions"
 msgstr "会话"
 
-#: lua/dap-view/config.lua:203
+#: lua/dap-view/config.lua:206
 msgctxt "section"
 msgid "Console"
 msgstr "终端"
@@ -256,13 +256,13 @@ msgstr "前往上一个视图"
 #: lua/dap-view/views/keymaps/init.lua:27
 msgctxt "mapping"
 msgid "jump to last view"
-msgstr "跳到最后一个视图"
+msgstr "跳转到最后一个视图"
 
 #: lua/dap-view/base/keymaps.lua:25
 #: lua/dap-view/views/keymaps/init.lua:33
 msgctxt "mapping"
 msgid "jump to first view"
-msgstr "跳到第一个视图"
+msgstr "跳转到第一个视图"
 
 #: lua/dap-view/base/keymaps.lua:31
 #: lua/dap-view/views/keymaps/init.lua:38
@@ -293,7 +293,7 @@ msgstr "设置命中条件"
 #: lua/dap-view/breakpoints/keymaps.lua:39
 msgctxt "mapping"
 msgid "jump to breakpoint"
-msgstr "跳到断点"
+msgstr "跳转到断点"
 
 #: lua/dap-view/breakpoints/keymaps.lua:50
 #: lua/dap-view/threads/keymaps.lua:57
@@ -339,7 +339,7 @@ msgstr "展开或折叠"
 #: lua/dap-view/hover/init.lua:60
 msgctxt "mapping"
 msgid "jump to parent"
-msgstr "跳到父节点"
+msgstr "跳转到父节点"
 
 #: lua/dap-view/scopes/keymaps.lua:29
 #: lua/dap-view/watches/keymaps.lua:77
@@ -376,7 +376,7 @@ msgstr "反转筛选"
 #: lua/dap-view/threads/keymaps.lua:46
 msgctxt "mapping"
 msgid "jump to frame"
-msgstr "跳到栈帧"
+msgstr "跳转到栈帧"
 
 #: lua/dap-view/watches/keymaps.lua:43
 msgctxt "mapping"
@@ -439,7 +439,7 @@ msgstr "    `s`  设置变量的值"
 #: lua/dap-view/views/keymaps/help.lua:59
 msgctxt "help_line"
 msgid "   `[[`  Jump to parent"
-msgstr "   `[[`  跳到父节点"
+msgstr "   `[[`  跳转到父节点"
 
 #: lua/dap-view/views/keymaps/help.lua:39
 msgctxt "help_line"
@@ -449,12 +449,12 @@ msgstr "### 线程"
 #: lua/dap-view/views/keymaps/help.lua:40
 msgctxt "help_line"
 msgid " `<CR>`  Jump to a frame. Use `<C-w><CR>` to force a specific behavior."
-msgstr " `<CR>`  跳到栈帧。用 `<C-w><CR>` 选择跳转方式。"
+msgstr " `<CR>`  跳转到栈帧。用 `<C-w><CR>` 选择跳转方式。"
 
 #: lua/dap-view/views/keymaps/help.lua:41
 msgctxt "help_line"
 msgid "    `t`  Toggle subtle frames"
-msgstr "    `t`  切换隐蔽栈帧的显示"
+msgstr "    `t`  切换隐蔽栈帧显示"
 
 #: lua/dap-view/views/keymaps/help.lua:42
 msgctxt "help_line"
@@ -479,7 +479,7 @@ msgstr "### 断点"
 #: lua/dap-view/views/keymaps/help.lua:46
 msgctxt "help_line"
 msgid " `<CR>`  Jump to a breakpoint. Use `<C-w><CR>` to force a specific behavior."
-msgstr " `<CR>`  跳到断点。用 `<C-w><CR>` 选择跳转方式。"
+msgstr " `<CR>`  跳转到断点。用 `<C-w><CR>` 选择跳转方式。"
 
 #: lua/dap-view/views/keymaps/help.lua:47
 msgctxt "help_line"
@@ -599,7 +599,7 @@ msgstr "   `s`  设置变量的值"
 #: lua/dap-view/views/keymaps/help.lua:72
 msgctxt "help_line"
 msgid "  `[[`  Jump to parent"
-msgstr "  `[[`  跳到父节点"
+msgstr "  `[[`  跳转到父节点"
 
 #: lua/dap-view/views/keymaps/help.lua:73
 msgctxt "help_line"
@@ -654,7 +654,7 @@ msgstr "无法创建 nvim-dap-view Window"
 #: lua/dap-view/actions.lua:253
 msgctxt "notification"
 msgid "Can't jump to unconfigured view: %s"
-msgstr "无法跳到未配置的视图：%s"
+msgstr "无法跳转到未配置的视图：%s"
 
 #: lua/dap-view/actions.lua:255
 msgctxt "notification"
@@ -664,7 +664,7 @@ msgstr "无法跳转到已禁用的视图：%s"
 #: lua/dap-view/actions.lua:260
 msgctxt "notification"
 msgid "Can't jump to view: couldn't find the window"
-msgstr "无法跳到视图：找不到 Window"
+msgstr "无法跳转到视图：未找到 Window"
 
 #: lua/dap-view/actions.lua:267
 msgctxt "notification"
@@ -679,22 +679,22 @@ msgstr "无法显示已禁用的视图：%s"
 #: lua/dap-view/actions.lua:275
 msgctxt "notification"
 msgid "Can't show view: couldn't find the window"
-msgstr "无法显示视图：找不到 Window"
+msgstr "无法显示视图：未找到 Window"
 
 #: lua/dap-view/actions.lua:295
 msgctxt "notification"
 msgid "Can't navigate within views: couldn't find the window"
-msgstr "无法在视图间导航：找不到 Window"
+msgstr "无法在视图间导航：未找到 Window"
 
 #: lua/dap-view/actions.lua:302
 msgctxt "notification"
 msgid "Can't navigate within sessions: no session running"
-msgstr "无法在会话间导航：当前没有运行的会话"
+msgstr "无法在会话间导航：当前没有正在运行的会话"
 
 #: lua/dap-view/actions.lua:313
 msgctxt "notification"
 msgid "Can't navigate: couldn't find the current object"
-msgstr "无法导航：找不到当前位置对应的对象"
+msgstr "无法导航：未找到当前位置对应的对象"
 
 #: lua/dap-view/breakpoints/view.lua:87
 #: lua/dap-view/threads/view.lua:185
@@ -773,7 +773,7 @@ msgstr "无法设置 %s 视图的 Buffer"
 #: lua/dap-view/options/winbar/init.lua:56
 msgctxt "notification"
 msgid "View '%s' not found"
-msgstr "找不到视图「%s」"
+msgstr "未找到视图 '%s'"
 
 #: lua/dap-view/sessions/actions.lua:12
 msgctxt "notification"
@@ -783,7 +783,7 @@ msgstr "光标下没有会话"
 #: lua/dap-view/threads/actions.lua:33
 msgctxt "notification"
 msgid "Can only jump to a frame"
-msgstr "只能跳到栈帧"
+msgstr "只能跳转到栈帧"
 
 #: lua/dap-view/threads/actions.lua:48
 msgctxt "notification"
@@ -844,7 +844,7 @@ msgstr "调试适配器不支持 `setExpression` 请求"
 #: lua/dap-view/views/set.lua:86
 msgctxt "notification"
 msgid "Can't set value for %s because it lacks an `evaluateName`"
-msgstr "无法设置 %s 的值，缺少 `evaluateName`"
+msgstr "无法设置 %s 的值：缺少 `evaluateName`"
 
 #: lua/dap-view/views/set.lua:92
 msgctxt "notification"
@@ -854,7 +854,7 @@ msgstr "调试适配器不支持 `setExpression` 和 `setVariable` 请求"
 #: lua/dap-view/views/util.lua:16
 msgctxt "notification"
 msgid "File not found: %s"
-msgstr "找不到文件：%s"
+msgstr "未找到文件：%s"
 
 #: lua/dap-view/virtual-text.lua:78
 msgctxt "assertion"
@@ -886,7 +886,7 @@ msgstr "已将变量 %s 复制到剪贴板"
 #: lua/dap-view/watches/eval.lua:84
 msgctxt "notification"
 msgid "Adapter doesn't support clipboard evaluation"
-msgstr "调试适配器不支持为剪贴板求值"
+msgstr "调试适配器不支持剪贴板求值"
 
 #: lua/dap-view/setup/validate/init.lua:23
 msgctxt "validation"

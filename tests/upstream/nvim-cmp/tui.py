@@ -63,7 +63,7 @@ end
 
 
 def status(ui, enabled):
-    headings = ('就绪的补全源', '不可用的补全源', '未启用的补全源', '未知的补全源') if enabled else (
+    headings = ('已就绪的补全源', '不可用的补全源', '未启用的补全源', '未知的补全源') if enabled else (
         'ready source names', 'unavailable source names', 'unused source names', 'unknown source names')
     ui.command('CmpStatus')
     ui.expect(*headings, 'fixture_ready', 'fixture_unavailable', 'fixture_unused', 'fixture_unknown')

@@ -35,7 +35,7 @@ equal(echoes[#echoes], '[nvim-treesitter] warning: 跳过不支持的语言：no
   'real norm_languages unsupported language warning translated')
 
 log.info('All parsers are up-to-date')
-equal(echoes[#echoes], '[nvim-treesitter]: 所有解析器均已是最新', 'real log.info translated')
+equal(echoes[#echoes], '[nvim-treesitter]: 所有解析器均为最新', 'real log.info translated')
 
 vim.api.nvim_echo = orig_echo
 require('nvim-zh.plugins').teardown()

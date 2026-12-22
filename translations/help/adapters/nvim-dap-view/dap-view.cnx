@@ -1,6 +1,6 @@
 *dap-view.txt*
 
-nvim-dap-view 是 nvim-dap 的调试界面。
+nvim-dap-view 是 nvim-dap 的调试界面（请参阅 |dap.txt|）。
 
 警告：如果所用插件会覆盖 |winbar| 选项，请务必对 nvim-dap-view 的 buffer
 禁用该选项（见 |dap-view-filetypes|）。
@@ -34,7 +34,10 @@ nvim-dap-view 是 nvim-dap 的调试界面。
 token
 
 - 跳转到断点所在位置
+- 显示断点条件和日志消息（如果存在）
+- 为断点设置条件和日志消息
 - 删除断点
+- 停用（Deactivate）一个断点（将其保留在列表中，但不会触发停止）
 
 异常视图 ~
 
@@ -175,6 +178,7 @@ nvim-dap-view 自带一个 nvim-dap-virtual-text 的最小重实现：它用 “
                 toggle_subtle_frames = "t",
                 filter = "f",
                 invert_filter = "o",
+                exclude_caller = "x",
                 jump_to_frame = { "<CR>", "<2-LeftMouse>" },
                 force_jump = "<C-w><CR>",
             },
@@ -188,6 +192,10 @@ nvim-dap-view 自带一个 nvim-dap-virtual-text 的最小重实现：它用 “
             },
             breakpoints = {
                 delete_breakpoint = "d",
+                toggle_breakpoint = "i",
+                set_condition = "s",
+                set_log_message = "m",
+                set_hit_condition = "c",
                 jump_to_breakpoint = { "<CR>", "<2-LeftMouse>" },
                 force_jump = "<C-w><CR>",
             },
@@ -200,6 +208,8 @@ nvim-dap-view 自带一个 nvim-dap-virtual-text 的最小重实现：它用 “
             },
         },
         icons = {
+            breakpoint = "●",
+            pending = "",
             collapsed = "󰅂 ",
             disabled = "",
             disconnect = "",
@@ -363,21 +373,24 @@ API 提供与命令相同的功能。
 
 打开 ~
     >lua
-    require("dap-view").open()
+    ---@param just_views? boolean
+    require("dap-view").open(just_views)
 
 打开两个 nvim-dap-view window：视图与 console。
+
+顾名思义，`just_views` 用于跳过打开 console。
 
 关闭 ~
     >lua
     ---@param hide_terminal? boolean
-    require("dap-view").close()
+    require("dap-view").close(hide_terminal)
 
 关闭视图 window。如指定参数，还可隐藏 terminal window。
 
 切换 ~
     >lua
     ---@param hide_terminal? boolean
-    require("dap-view").toggle()
+    require("dap-view").toggle(hide_terminal)
 
 如果没有视图 window，则调用 `require("dap-view").open()`；否则行为同
 `require("dap-view").close()`。
@@ -492,7 +505,7 @@ nvim-dap-view 会设置以下 filetype：`dap-view`、`dap-view-term`、
             default = default and default.condition,
         }, function(input)
             if input then
-                require("dap").set_breakpoint(input)
+                require("dap").set_breakpoint(input, default and default.hitCondition, default and default.logMessage)
             end
         end)
     end)
@@ -511,7 +524,7 @@ nvim-dap-view 会设置以下 filetype：`dap-view`、`dap-view-term`、
             default = default and default.logMessage,
         }, function(input)
             if input then
-                require("dap").set_breakpoint(nil, nil, input)
+                require("dap").set_breakpoint(default and default.condition, default and default.hitCondition, input)
             end
         end)
     end)
@@ -773,12 +786,13 @@ nvim-dap-view 为控制栏提供了一些默认按钮，但你也可以添加自
 
 你可以编写自己的视图。
 
-编写自定义视图与编写自定义按钮类似。一个视图由 ID 与 4 个字段组成：
+编写自定义视图与编写自定义按钮类似。一个视图由一个 ID 和最多 5 个字段组成：
 
 1. `label`，将显示在用户 winbar 中的字符串
 2. 用于渲染该组件的 `action` 函数
 3. `keymap`，用于触发该 action
 4. `buffer` 函数，用于创建新 buffer 并返回其 `bufnr`
+5. 一个 `cond` 函数，用于控制视图的显示时机
 
 action 触发之后的逻辑不由 nvim-dap-view 处理。
 
@@ -818,7 +832,9 @@ action 触发之后的逻辑不由 nvim-dap-view 处理。
 注册视图 ~
 
 如果你是插件作者，可以用 `register_view` 函数确保你的视图被加载。这样做之后，
-用户就不必“手动”创建该自定义视图了。
+用户就不必“手动”创建该自定义视图了。此外，你可能还想为视图的 Buffer 使用
+`set_base_keymaps`，这样当你的视图被选中时，“跳转到下一个视图”等常用操作
+才能生效。
 
 ==============================================================================
 高级 switchbuf                                            *dap-view-switchbuf*
@@ -848,6 +864,84 @@ window 号。
 包含所有可用选项的列表来覆盖自己的设置，且只影响当前这次跳转。
 
 ==============================================================================
+调试模式                                                 *dap-view-debug-mode*
+
+`nvim-dap-view` 不提供“调试模式”。
+
+“调试模式”的设计理念是在调试会话进行期间，将一些易于触及的按键映射到与调试
+相关的操作。与使用三键组合来设置断点等方式相比，这种方式要符合人体工程学得多。
+通常，这些“易于触及”的按键都是与编辑相关的普通模式按键。
+
+若想在无需任何额外插件的情况下实现类似效果，可以使用类似这样的方法：
+    >lua
+    local dap = require("dap")
+
+    dap.listeners.before.initialize["debug-mode-config"] = function()
+        local sessions = dap.sessions()
+
+        ---@param lhs string|string[]
+        ---@param rhs string|function
+        ---@param opts? vim.keymap.set.Opts
+        local keymap = function(lhs, rhs, opts)
+            vim.keymap.set("n", lhs, rhs, opts)
+        end
+
+        -- This creates the keymaps automatically, when starting the first session
+        -- You may prefer creating the keymaps on demand by using a command / mapping, see below
+        if vim.tbl_count(sessions) == 1 then
+            -- These are just examples, assign your own mappings
+            keymap("o", dap.step_over)
+            keymap("i", dap.step_into)
+            keymap("q", dap.step_out)
+            keymap("c", dap.continue, { nowait = true })
+            keymap("C", dap.run_to_cursor)
+            -- toggle_breakpoint, etc
+        end
+    end
+
+    local auto_close = { "event_terminated", "disconnect" }
+
+    for _, listener in ipairs(auto_close) do
+        dap.listeners.before[listener]["debug-mode-config"] = function()
+            local sessions = dap.sessions()
+
+            -- This wipes the mappings automatically, when the last session ends
+            -- Likewise, you might prefer doing this on demand with a command or mapping, see below
+            if vim.tbl_count(sessions) == 1 then
+                -- Using a list requires +0.13, on older versions you need to use a loop
+                vim.keymap.del("n", { "o", "i", "q", "c", "C" })
+            end
+        end
+    end
+
+通过这种“自动”设置，如果你需要一个“指示器”（例如，用于搭配你喜欢的状态栏），
+请使用 `vim.tbl_isempty()` 配合 `require"dap".sessions()`。如果你更喜欢
+“手动”设置，则采用以下方案：
+    >lua
+    vim.keymap.set("n", "<leader>x", function()
+        if vim.g.debug_mode then
+            return
+        end
+
+        vim.g.debug_mode = true
+
+        -- Set mappings...
+    end, { desc = "Enable debug mode" })
+
+
+    vim.keymap.set("n", "<leader>X", function()
+        if vim.g.debug_mode == nil then
+            return
+        end
+
+        vim.g.debug_mode = nil
+
+        -- Delete mappings...
+    end, { desc = "Disable debug mode" })
+
+在此处，功能指示符就是 `vim.g.debug_mode` 本身。
+
+==============================================================================
 动态布局                                             *dap-view-dynamic-layout*
 
 你可以用函数为 nvim-dap-view 的 window 指定不同的位置与尺寸。这带来了很高
@@ -873,16 +967,16 @@ window 号。
                     return prev
                 end
 
-                return vim.tbl_count(vim.iter(wins)
-                    :filter(function(win)
-                        local buf = vim.api.nvim_win_get_buf(win)
-                        local valid_buftype =
-                            vim.tbl_contains({ "", "help", "prompt", "quickfix", "terminal" }, vim.bo[buf].buftype)
-                        local dapview_win = vim.w[win].dapview_win or vim.w[win].dapview_win_term
-                        return valid_buftype and not dapview_win
-                    end)
-                    :totable()) > 1 and "below" or "right"
-            end,
+                local eligible_wins = vim.tbl_filter(function(win)
+                    local buf = vim.api.nvim_win_get_buf(win)
+                    local valid_buftype =
+                        vim.tbl_contains({ "", "help", "prompt", "quickfix", "terminal" }, vim.bo[buf].buftype)
+                    local dapview_win = vim.w[win].dapview_win or vim.w[win].dapview_win_term
+                    return valid_buftype and not dapview_win
+                end, wins)
+
+                return vim.tbl_count(eligible_wins) > 1 and "below" or "right"
+        end,
             size = function(pos)
                 return pos == "below" and 0.25 or 0.5
             end,
@@ -970,6 +1064,7 @@ nvim-dap-view 挂接到这套会话系统中来恢复自己的内部状态。目
 
 - 选中的“视图”（分区）
 - 被监视表达式的完整状态，包括变量的展开情况
+- 已停用的（非活动）断点，包括其条件
 
 设置 ~
 

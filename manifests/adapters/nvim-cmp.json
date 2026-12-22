@@ -94,7 +94,7 @@
   },
   "targets": {
     "baseline": {
-      "commit": "2ffe79f1f021def8dd1fcd81deb16f1bb0d989f3",
+      "commit": "fe29aba4117227a6df637bc41e4b4fb4e98864a0",
       "dependencies": [
         "lspkind"
       ],
@@ -106,7 +106,7 @@
         "lua/cmp/config/default.lua": "2c6ec1dac07f4cf5de74e844915a3fef02f5dd8376980ec0a3039b74e3a4c0cc",
         "lua/cmp/context.lua": "4aa773a9b11028c473a097396a3c3c75a7b700835dd034d5d225c2cd2e2e4278",
         "lua/cmp/core.lua": "dbdab04e485aede14dae3cec908a99e5f2fbb252e6342cd14c6daba82b65560c",
-        "lua/cmp/entry.lua": "810422a540f640ba6783d1adfddc1c6d9600d3c397a0dd495ff21ea669e756b5",
+        "lua/cmp/entry.lua": "576c1f50565e352f88f179f04c0a7fd148e9cf9810da7c7ab44e44d60dba4240",
         "lua/cmp/init.lua": "f6070a511d27c9dc39bea910ba3078a84651025bbd1657ce291680aa3bf108aa",
         "lua/cmp/types/lsp.lua": "4da12d1b2140226498bb03b4c8ca8ca9de5c29faded9368f361aa6d1438fc6a8",
         "lua/cmp/view/custom_entries_view.lua": "8dcff78ad95c0636d343be171e2ee3bc4a34e074aacdb6e43c429727410939f1",

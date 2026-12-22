@@ -12,6 +12,7 @@ ID = re.compile(r'[a-z0-9][a-z0-9_.-]*\Z')
 SHA = re.compile(r'[a-f0-9]{40}\Z')
 DIGEST = re.compile(r'[a-f0-9]{64}\Z')
 REPO = re.compile(r'https://github\.com/[\w.-]+/[\w.-]+\Z', re.ASCII)
+PACK_PATH = re.compile(r'[A-Za-z0-9_./-]+\Z', re.ASCII)
 STATUS = {'implemented', 'inventory_only', 'draft'}
 
 
@@ -33,6 +34,12 @@ def relative(name, prefix=''):
            and not name.startswith('/') and all(p not in ('', '.', '..') for p in name.split('/')),
            f'invalid relative path: {name!r}')
     return PurePosixPath(name)
+
+
+def is_pack_relative(name):
+    return (isinstance(name, str) and len(name) < 240 and bool(PACK_PATH.fullmatch(name))
+            and not name.startswith('/') and '..' not in name and '//' not in name
+            and all(p not in ('', '.', '..') for p in name.split('/')))
 
 
 def owned(root, name, prefix):
@@ -119,6 +126,7 @@ def validate(root=ROOT):
             require(id not in combo['dependencies'], 'self dependency')
             for source, sha in combo['sources'].items():
                 relative(source)
+                require(is_pack_relative(source), f'invalid pack source path: {source}')
                 require(DIGEST.fullmatch(sha), f'invalid source digest: {source}')
             require(status == 'draft' or combo['sources'], f'target {target} has no reviewed sources')
         if status != 'implemented':

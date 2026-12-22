@@ -138,20 +138,19 @@ vim.pack.add({
 
 ## nvim-dap-view
 
-固定上游为 `1c3b9cc295303fc173f24d442739a8557e23e987`。
+固定上游为 `e5a14a9dbbf8ffe53b590adcc097a8e7f3dd4d60`。
 
 - 默认视图标签和按键描述随面板创建。例如只把变量视图的键改为 `L`，标签显示为「变量 [L]」。显式标题、动态标题函数、自定义视图和分区键使用 `dap-view.setup()` 提供的配置。
 - 面板和悬浮求值的空状态、`g?`、输入与跳转选择、通知和配置错误在上游显示时翻译。DAP 错误正文、自定义格式、用户输入和回调收到的数据保留来源值。使用 Neovim 原有的通知去重键。
 - 未配置边框时，中文 `g?` 浮窗使用单线边框显示标题。显式的 `help.border` 和 `'winborder'` 优先。
 - CodeLLDB 的四个作用域、寄存器分组和 C++ 异常标签使用中文。作用域和异常选项以已启动的 `codelldb` 可执行文件及对应 DAP 字段确认来源。折叠状态、DAP 引用、过滤器 ID 和请求使用原始数据。其它适配器或无法确认来源的命令沿用原标签。
-- 固定版本在异常条件虚拟行使用了 Neovim 0.12.6 不接受的 `wrap` 参数。已验证加载路径采用该版本支持的 `scroll`，因此在中文和英文模式都能显示条件和示例。
 - `:help dap-view.txt` 和各主题标签提供与固定英文原文对应的全文翻译。
 - 在首次 `require('dap-view')` 前启用 `nvim-zh` 或登记源码目录，让加载器记录源码证据。首次 `F5` 自动打开面板和手动 `:DapViewOpen` 共用显示入口。已有 Buffer、已创建映射和已打开浮窗在自然重建时采用新的语言设置。
 
 ## lazy.nvim 与 nvim-cmp
 
 - lazy.nvim 提供 `User LazyLoad`，用于发现受支持插件。Lazy 主面板、安装进度、插件自有通知和 Help 沿用上游。
-- nvim-cmp 汉化包以 `2ffe79f1` 为上游组合，使用 SDK 2。`:CmpStatus` 的四组标题、三项配置弃用提示、自定义视图的默认类别和完整中文 Help 已纳入适配。
+- nvim-cmp 汉化包以 `fe29aba4` 为上游组合，使用 SDK 2。`:CmpStatus` 的四组标题、三项配置弃用提示、自定义视图的默认类别和完整中文 Help 已纳入适配。
 - 只有使用 nvim-cmp 默认 formatter 的自定义菜单才投影类别标签。用户 formatter 与 lspkind 持有自己的输出。原生菜单、候选名称、来源字段、筛选、编辑、snippet 和 resolve 使用上游值。
 - 固定代码接缝在目标源码首次加载时取证。晚安装仍可使用已核对上游文档摘要的中文 Help。
 
@@ -164,7 +163,7 @@ vim.pack.add({
 
 ## blink.cmp
 
-固定上游：`78336bc89ee5365633bcf754d93df01678b5c08f`。
+固定上游：`78336bc89ee5365633bcf754d93df01678b5c08f`（稳定发布标签 `v1.10.2`）。
 
 - 已接入：`blink.cmp.lib.utils.notify` 分段通知消息（预编译二进制下载、源码构建、配置未知字段、构建日志状态等）、精确 `blink.cmp` 通知标题路由以及 `:checkhealth blink.cmp` 报告。
 - 边界：补全候选项、提供程序 ID、模块名、系统三元组及原始构建日志正文保持原文。
@@ -185,7 +184,7 @@ vim.pack.add({
 
 ## gitsigns.nvim
 
-固定上游：`c0862d382a35b7b45757d8d151a6a634c09bf3ce`。
+固定上游：`af9d944f1975414b5642cc189fb80af65f04d547`。
 
 - 已接入：精确 `gitsigns` 通知标题路由及 `message.{warn,error,error_once}`；Hunk 暂存、重置、撤销与导航的同步提示；`popup.{create,update}` 中的 Hunk 标题、Blame 提示与 Diff 帮助浮窗（仅翻译字符串高亮片段，不触碰差异代码正文）。
 - 边界：差异正文、提交说明、作者名、SHA 和原始 git stderr 保持原文。

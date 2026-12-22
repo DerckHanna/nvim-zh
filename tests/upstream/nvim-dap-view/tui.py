@@ -295,7 +295,9 @@ def interaction(ui, enabled):
     ui.send('ggs')
     capture(ui, 'exception-condition', cond)
     ui.send('No active session\r')
-    capture(ui, 'exception-example', tr(enabled, '示例：No active session', 'Example: No active session'),
+    capture(ui, 'exception-example',
+            tr(enabled, '条件：No active session', 'Condition: No active session'),
+            tr(enabled, '（示例：No active session）', '(example: No active session)'),
             'C++: on throw')
     probe(ui, 'DvEvents.setExceptionBreakpoints.filterOptions[1].filterId == "cpp_throw" and '
           'DvEvents.setExceptionBreakpoints.filterOptions[1].condition == "No active session"')
@@ -390,9 +392,13 @@ def diagnostics(ui, enabled):
       assert(not vim.notify_once("View 'absent' not found", vim.log.levels.WARN))
       return #DvNotices == before
     end)()'''.replace('\n', ' '))
-    lua(ui, 'DvSetup({winbar={sections={"scopes","not_configured"}, default_section="scopes"}})')
-    notice('missing-view-setup', 'vim.cmd.DapViewOpen()',
-           '找不到视图「not_configured」，跳过设置', "View 'not_configured' not found, skipping setup", 'WARN')
+    lua(ui, 'DvSetup({winbar={sections={"scopes","gated"}, default_section="scopes", '
+            'custom_sections={gated={label="gated", keymap="G", cond=function() return false end, '
+            'buffer=function() return -1 end, action=function() end}}}})')
+    notice('jump-disabled', 'vim.cmd.DapViewJump("gated")',
+           '无法跳转到已禁用的视图：gated', "Can't jump to disabled view: gated")
+    notice('show-disabled', 'vim.cmd.DapViewShow("gated")',
+           '无法显示已禁用的视图：gated', "Can't show disabled view: gated")
     lua(ui, 'DvSetup({winbar={sections={"scopes","broken"}, custom_sections={broken={'
             'label="broken", keymap="M", buffer=function() return -1 end, action=function() DvCustom=true end}}}})')
     ui.command('DapViewJump broken')
@@ -555,7 +561,7 @@ def diagnostics(ui, enabled):
                    'local s=require("dap-view.state"); s.hover="Local"; '
                    'local ok,err=pcall(require("dap-view.hover.view").show,0); s.hover=nil',
                    '应有悬浮求值状态', 'has hover state', 'hover/view.lua:106')
-    for method, label, line in (('nvim_create_buf', 'Buffer', 68), ('nvim_open_win', 'Window', 145)):
+    for method, label, line in (('nvim_create_buf', 'Buffer', 77), ('nvim_open_win', 'Window', 154)):
         upstream_error('assert-create-' + label.lower(),
                        f'local api=vim.api; local old=api.{method}; api.{method}=function() return 0 end; '
                        f'local ok,err=pcall(require("dap-view").open); api.{method}=old',
@@ -568,19 +574,19 @@ def diagnostics(ui, enabled):
     ui.command('DapViewOpen')
     upstream_error('assert-thread-separator',
                    'local ok,err=pcall(require("dap-view.threads.view").show)',
-                   '分隔符长度最多为 1 个字符', 'Separator length must not exceeed 1 character', 'threads/view.lua:158')
+                   '分隔符长度最多为 1 个字符', 'Separator length must not exceeed 1 character', 'threads/view.lua:183')
     lua(ui, 'DvSetup({render={breakpoints={format=function() return {{text="raw",separator="xx"}} end}}}); '
             'require("dap").toggle_breakpoint()')
     upstream_error('assert-breakpoint-separator',
                    'local ok,err=pcall(require("dap-view.breakpoints.view").show)',
-                   '分隔符长度最多为 1 个字符', 'Separator length must not exceeed 1 character', 'breakpoints/view.lua:54')
+                   '分隔符长度最多为 1 个字符', 'Separator length must not exceeed 1 character', 'breakpoints/view.lua:85')
     upstream_error('assert-virtual-text-frame',
                    'local frame=DvSession.current_frame; DvSession.current_frame=nil; local reads=0; '
                    'setmetatable(DvSession,{__index=function(_,key) if key=="current_frame" then '
                    'reads=reads+1; if reads<=5 then return frame end end end}); '
                    'local ok,err=pcall(vim.cmd.DapViewVirtualTextEnable); '
                    'setmetatable(DvSession,nil); DvSession.current_frame=frame',
-                   '应有栈帧', 'has frame', 'virtual-text.lua:74')
+                   '应有栈帧', 'has frame', 'virtual-text.lua:78')
 
 
 def help_topics(ui, enabled):
@@ -598,10 +604,14 @@ def help_topics(ui, enabled):
         'faq': ('常见问题', 'FAQ'), 'highlight-groups': ('高亮组', 'HIGHLIGHT GROUPS'),
         'control-bar': ('控制栏', 'CONTROL BAR'), 'custom-formatting': ('自定义格式化', 'CUSTOM FORMATTING'),
         'custom-views': ('自定义视图', 'CUSTOM VIEWS'), 'switchbuf': ('高级 switchbuf', 'ADVANCED SWITCHBUF'),
+        'debug-mode': ('调试模式', 'DEBUG MODE'),
         'dynamic-layout': ('动态布局', 'DYNAMIC LAYOUT'), 'restoring-sessions': ('恢复会话', 'RESTORING SESSIONS'),
     }
+    lua(ui, 'local root = vim.fn.tempname(); vim.fn.mkdir(root .. "/doc", "p"); '
+            'assert(vim.uv.fs_copyfile(vim.env.NVIM_ZH_TEST_NVIM_DAP_VIEW .. "/doc/dap-view.txt", root .. "/doc/dap-view.txt")); '
+            'vim.cmd.helptags(root .. "/doc"); vim.opt.rtp:append(root)')
     ui.command('help dap-view.txt')
-    capture(ui, 'main-help', tr(enabled, 'nvim-dap-view 是 nvim-dap 的调试界面', 'nvim-dap-view is a UI for nvim-dap.'))
+    capture(ui, 'main-help', tr(enabled, 'nvim-dap-view 是 nvim-dap 的调试界面', 'nvim-dap-view is a UI for nvim-dap'))
     probe(ui, 'vim.bo.buftype == "help" and vim.fn.expand("%:e") == "' + tr(enabled, 'cnx', 'txt') + '"')
     for tag, (chinese, english) in headings.items():
         ui.command('help dap-view-' + tag)

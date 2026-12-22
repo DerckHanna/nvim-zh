@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: nvim-zh\n"
-"PO-Revision-Date: 2026-11-19 00:00+0800\n"
+"PO-Revision-Date: 2026-12-22 00:00+0800\n"
 "Language-Team: Simplified Chinese\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -9,49 +9,49 @@ msgstr ""
 "Language: zh_CN\n"
 "X-Generator: nvim-zh catalog_tool\n"
 
-#: lua/dap-view/config.lua:192
+#: lua/dap-view/config.lua:196
 msgctxt "section"
 msgid "Breakpoints"
 msgstr "断点"
 
-#: lua/dap-view/config.lua:193
+#: lua/dap-view/config.lua:197
 msgctxt "section"
 msgid "Scopes"
 msgstr "变量"
 
-#: lua/dap-view/config.lua:194
+#: lua/dap-view/config.lua:198
 msgctxt "section"
 msgid "Exceptions"
 msgstr "异常"
 
-#: lua/dap-view/config.lua:195
+#: lua/dap-view/config.lua:199
 msgctxt "section"
 msgid "Watches"
 msgstr "监视"
 
-#: lua/dap-view/config.lua:196
+#: lua/dap-view/config.lua:200
 msgctxt "section"
 msgid "Threads"
 msgstr "线程"
 
-#: lua/dap-view/config.lua:197
+#: lua/dap-view/config.lua:201
 msgctxt "section"
 msgid "REPL"
 msgstr "调试交互（REPL）"
 
-#: lua/dap-view/config.lua:198
+#: lua/dap-view/config.lua:202
 msgctxt "section"
 msgid "Sessions"
 msgstr "会话"
 
-#: lua/dap-view/config.lua:199
+#: lua/dap-view/config.lua:203
 msgctxt "section"
 msgid "Console"
 msgstr "终端"
 
-#: lua/dap-view/actions.lua:193
+#: lua/dap-view/actions.lua:202
 #: lua/dap-view/scopes/view.lua:113
-#: lua/dap-view/threads/view.lua:29
+#: lua/dap-view/threads/view.lua:34
 #: lua/dap-view/exceptions/view.lua:17
 #: lua/dap-view/sessions/view.lua:47
 #: lua/dap-view/console/view.lua:49
@@ -69,7 +69,7 @@ msgctxt "panel_message"
 msgid "No scopes for the current frame"
 msgstr "当前栈帧没有作用域"
 
-#: lua/dap-view/scopes/view.lua:147
+#: lua/dap-view/scopes/view.lua:148
 msgctxt "panel_message"
 msgid "No eligible scopes returned from adapter"
 msgstr "调试适配器未返回可显示的作用域"
@@ -79,17 +79,17 @@ msgctxt "panel_message"
 msgid "No variables returned from adapter"
 msgstr "调试适配器未返回变量"
 
-#: lua/dap-view/threads/view.lua:38
+#: lua/dap-view/threads/view.lua:43
 msgctxt "panel_message"
 msgid "No stopped thread"
 msgstr "没有暂停的线程"
 
-#: lua/dap-view/threads/view.lua:42
+#: lua/dap-view/threads/view.lua:47
 msgctxt "panel_message"
 msgid "Debug adapter returned no threads"
 msgstr "调试适配器未返回线程"
 
-#: lua/dap-view/breakpoints/view.lua:26
+#: lua/dap-view/breakpoints/view.lua:42
 msgctxt "panel_message"
 msgid "No breakpoints"
 msgstr "暂无断点"
@@ -99,20 +99,36 @@ msgctxt "panel_message"
 msgid "No expressions"
 msgstr "暂无监视表达式"
 
-#: lua/dap-view/exceptions/view.lua:23
+#: lua/dap-view/exceptions/view.lua:26
 msgctxt "panel_message"
 msgid "Not supported by the debug adapter"
 msgstr "调试适配器不支持此功能"
 
-#: lua/dap-view/console/view.lua:61
+#: lua/dap-view/console/view.lua:63
 msgctxt "panel_message"
 msgid "No terminal for the current session"
 msgstr "当前会话没有终端"
 
-#: lua/dap-view/exceptions/view.lua:52
+#: lua/dap-view/exceptions/view.lua:56
 msgctxt "panel_message"
-msgid "\tExample: %s"
-msgstr "\t示例：%s"
+msgid " (example: %s)"
+msgstr " （示例：%s）"
+
+#: lua/dap-view/exceptions/view.lua:58
+#: lua/dap-view/breakpoints/view.lua:143
+msgctxt "panel_message"
+msgid "Condition: %s"
+msgstr "条件：%s"
+
+#: lua/dap-view/breakpoints/view.lua:148
+msgctxt "panel_message"
+msgid "Log Message: %s"
+msgstr "日志消息：%s"
+
+#: lua/dap-view/breakpoints/view.lua:155
+msgctxt "panel_message"
+msgid "Hit Condition: %s"
+msgstr "命中条件：%s"
 
 #: lua/dap-view/scopes/view.lua:177
 msgctxt "codelldb_scope"
@@ -149,12 +165,12 @@ msgctxt "codelldb_register"
 msgid "Advanced Vector Extensions"
 msgstr "高级向量扩展"
 
-#: lua/dap-view/exceptions/view.lua:57
+#: lua/dap-view/exceptions/view.lua:61
 msgctxt "codelldb_exception"
 msgid "C++: on throw"
 msgstr "C++：抛出时"
 
-#: lua/dap-view/exceptions/view.lua:57
+#: lua/dap-view/exceptions/view.lua:61
 msgctxt "codelldb_exception"
 msgid "C++: on catch"
 msgstr "C++：捕获时"
@@ -162,26 +178,37 @@ msgstr "C++：捕获时"
 #: lua/dap-view/hover/actions.lua:20
 #: lua/dap-view/hover/actions.lua:40
 #: lua/dap-view/scopes/actions.lua:22
-#: lua/dap-view/watches/actions.lua:134
+#: lua/dap-view/watches/actions.lua:136
 msgctxt "prompt"
 msgid "New value: "
 msgstr "新值： "
 
-#: lua/dap-view/watches/actions.lua:169
+#: lua/dap-view/watches/actions.lua:171
 #: lua/dap-view/watches/keymaps.lua:6
 msgctxt "prompt"
 msgid "Expression: "
 msgstr "表达式： "
 
-#: lua/dap-view/threads/keymaps.lua:18
+#: lua/dap-view/threads/keymaps.lua:24
 msgctxt "prompt"
 msgid "Filter: "
 msgstr "筛选： "
 
-#: lua/dap-view/exceptions/actions.lua:31
+#: lua/dap-view/exceptions/actions.lua:33
+#: lua/dap-view/breakpoints/actions.lua:48
 msgctxt "prompt"
 msgid "Condition: "
 msgstr "条件： "
+
+#: lua/dap-view/breakpoints/actions.lua:48
+msgctxt "prompt"
+msgid "Log Message: "
+msgstr "日志消息： "
+
+#: lua/dap-view/breakpoints/actions.lua:48
+msgctxt "prompt"
+msgid "Hit Condition: "
+msgstr "命中条件： "
 
 #: lua/dap-view/views/windows/init.lua:50
 msgctxt "prompt"
@@ -214,47 +241,62 @@ msgid "custom"
 msgstr "自定义"
 
 #: lua/dap-view/base/keymaps.lua:7
-#: lua/dap-view/views/keymaps/init.lua:14
+#: lua/dap-view/views/keymaps/init.lua:15
 msgctxt "mapping"
 msgid "go to next view"
 msgstr "前往下一个视图"
 
 #: lua/dap-view/base/keymaps.lua:13
-#: lua/dap-view/views/keymaps/init.lua:18
+#: lua/dap-view/views/keymaps/init.lua:21
 msgctxt "mapping"
 msgid "go to prev view"
 msgstr "前往上一个视图"
 
 #: lua/dap-view/base/keymaps.lua:19
-#: lua/dap-view/views/keymaps/init.lua:22
+#: lua/dap-view/views/keymaps/init.lua:27
 msgctxt "mapping"
 msgid "jump to last view"
 msgstr "跳到最后一个视图"
 
 #: lua/dap-view/base/keymaps.lua:25
-#: lua/dap-view/views/keymaps/init.lua:26
+#: lua/dap-view/views/keymaps/init.lua:33
 msgctxt "mapping"
 msgid "jump to first view"
 msgstr "跳到第一个视图"
 
 #: lua/dap-view/base/keymaps.lua:31
-#: lua/dap-view/views/keymaps/init.lua:30
+#: lua/dap-view/views/keymaps/init.lua:38
 msgctxt "mapping"
 msgid "show help"
 msgstr "显示帮助"
 
-#: lua/dap-view/breakpoints/keymaps.lua:15
+#: lua/dap-view/breakpoints/keymaps.lua:9
 msgctxt "mapping"
 msgid "delete breakpoint"
 msgstr "删除断点"
 
-#: lua/dap-view/breakpoints/keymaps.lua:21
+#: lua/dap-view/breakpoints/keymaps.lua:15
+msgctxt "mapping"
+msgid "disable breakpoint"
+msgstr "禁用断点"
+
+#: lua/dap-view/breakpoints/keymaps.lua:27
+msgctxt "mapping"
+msgid "set log message"
+msgstr "设置日志消息"
+
+#: lua/dap-view/breakpoints/keymaps.lua:33
+msgctxt "mapping"
+msgid "set hit condition"
+msgstr "设置命中条件"
+
+#: lua/dap-view/breakpoints/keymaps.lua:39
 msgctxt "mapping"
 msgid "jump to breakpoint"
 msgstr "跳到断点"
 
-#: lua/dap-view/breakpoints/keymaps.lua:29
-#: lua/dap-view/threads/keymaps.lua:51
+#: lua/dap-view/breakpoints/keymaps.lua:50
+#: lua/dap-view/threads/keymaps.lua:57
 msgctxt "mapping"
 msgid "force jump"
 msgstr "强制跳转"
@@ -275,6 +317,7 @@ msgid "toggle filter"
 msgstr "切换筛选器"
 
 #: lua/dap-view/exceptions/keymaps.lua:15
+#: lua/dap-view/breakpoints/keymaps.lua:21
 msgctxt "mapping"
 msgid "set condition"
 msgstr "设置条件"
@@ -284,21 +327,21 @@ msgctxt "mapping"
 msgid "clear condition"
 msgstr "清除条件"
 
-#: lua/dap-view/scopes/keymaps.lua:15
+#: lua/dap-view/scopes/keymaps.lua:13
 #: lua/dap-view/watches/keymaps.lua:37
 #: lua/dap-view/hover/init.lua:54
 msgctxt "mapping"
 msgid "toggle"
 msgstr "展开或折叠"
 
-#: lua/dap-view/scopes/keymaps.lua:21
+#: lua/dap-view/scopes/keymaps.lua:19
 #: lua/dap-view/watches/keymaps.lua:25
 #: lua/dap-view/hover/init.lua:60
 msgctxt "mapping"
 msgid "jump to parent"
 msgstr "跳到父节点"
 
-#: lua/dap-view/scopes/keymaps.lua:33
+#: lua/dap-view/scopes/keymaps.lua:29
 #: lua/dap-view/watches/keymaps.lua:77
 #: lua/dap-view/hover/init.lua:76
 msgctxt "mapping"
@@ -315,17 +358,22 @@ msgctxt "mapping"
 msgid "toggle subtle frames"
 msgstr "切换隐蔽栈帧显示"
 
-#: lua/dap-view/threads/keymaps.lua:26
+#: lua/dap-view/threads/keymaps.lua:20
+msgctxt "mapping"
+msgid "exclude caller"
+msgstr "排除调用方"
+
+#: lua/dap-view/threads/keymaps.lua:32
 msgctxt "mapping"
 msgid "filter frames"
 msgstr "筛选栈帧"
 
-#: lua/dap-view/threads/keymaps.lua:34
+#: lua/dap-view/threads/keymaps.lua:40
 msgctxt "mapping"
 msgid "invert filter"
 msgstr "反转筛选"
 
-#: lua/dap-view/threads/keymaps.lua:40
+#: lua/dap-view/threads/keymaps.lua:46
 msgctxt "mapping"
 msgid "jump to frame"
 msgstr "跳到栈帧"
@@ -356,7 +404,7 @@ msgid "copy value"
 msgstr "复制值"
 
 #: lua/dap-view/hover/init.lua:39
-#: lua/dap-view/views/keymaps/help.lua:84
+#: lua/dap-view/views/keymaps/help.lua:89
 msgctxt "mapping"
 msgid "close"
 msgstr "关闭"
@@ -377,7 +425,7 @@ msgid "### Scopes"
 msgstr "### 变量"
 
 #: lua/dap-view/views/keymaps/help.lua:36
-#: lua/dap-view/views/keymaps/help.lua:66
+#: lua/dap-view/views/keymaps/help.lua:70
 msgctxt "help_line"
 msgid " `<CR>`  Expand or collapse a variable"
 msgstr " `<CR>`  展开或折叠变量"
@@ -388,7 +436,7 @@ msgid "    `s`  Set the value of a variable"
 msgstr "    `s`  设置变量的值"
 
 #: lua/dap-view/views/keymaps/help.lua:38
-#: lua/dap-view/views/keymaps/help.lua:55
+#: lua/dap-view/views/keymaps/help.lua:59
 msgctxt "help_line"
 msgid "   `[[`  Jump to parent"
 msgstr "   `[[`  跳到父节点"
@@ -420,232 +468,272 @@ msgstr "    `o`  隐藏匹配结果（反转筛选）"
 
 #: lua/dap-view/views/keymaps/help.lua:44
 msgctxt "help_line"
+msgid "    `x`  Exclude caller"
+msgstr "    `x`  排除调用方"
+
+#: lua/dap-view/views/keymaps/help.lua:45
+msgctxt "help_line"
 msgid "### Breakpoints"
 msgstr "### 断点"
 
-#: lua/dap-view/views/keymaps/help.lua:45
+#: lua/dap-view/views/keymaps/help.lua:46
 msgctxt "help_line"
 msgid " `<CR>`  Jump to a breakpoint. Use `<C-w><CR>` to force a specific behavior."
 msgstr " `<CR>`  跳到断点。用 `<C-w><CR>` 选择跳转方式。"
 
-#: lua/dap-view/views/keymaps/help.lua:46
+#: lua/dap-view/views/keymaps/help.lua:47
 msgctxt "help_line"
 msgid "    `d`  Delete a breakpoint"
 msgstr "    `d`  删除断点"
 
-#: lua/dap-view/views/keymaps/help.lua:47
+#: lua/dap-view/views/keymaps/help.lua:48
+msgctxt "help_line"
+msgid "    `s`  Set breakpoint condition"
+msgstr "    `s`  设置断点条件"
+
+#: lua/dap-view/views/keymaps/help.lua:49
+msgctxt "help_line"
+msgid "    `m`  Set breakpoint log message"
+msgstr "    `m`  设置断点日志消息"
+
+#: lua/dap-view/views/keymaps/help.lua:50
+msgctxt "help_line"
+msgid "    `i`  Toggle (deactivate) a breakpoint"
+msgstr "    `i`  切换（停用）断点"
+
+#: lua/dap-view/views/keymaps/help.lua:51
 msgctxt "help_line"
 msgid "### Watches"
 msgstr "### 监视"
 
-#: lua/dap-view/views/keymaps/help.lua:48
+#: lua/dap-view/views/keymaps/help.lua:52
 msgctxt "help_line"
 msgid " `<CR>`  Expand or collapse a variable or expression"
 msgstr " `<CR>`  展开或折叠变量或表达式"
 
-#: lua/dap-view/views/keymaps/help.lua:49
+#: lua/dap-view/views/keymaps/help.lua:53
 msgctxt "help_line"
 msgid "    `a`  Append an expression"
 msgstr "    `a`  追加表达式"
 
-#: lua/dap-view/views/keymaps/help.lua:50
+#: lua/dap-view/views/keymaps/help.lua:54
 msgctxt "help_line"
 msgid "    `i`  Insert an expression"
 msgstr "    `i`  插入表达式"
 
-#: lua/dap-view/views/keymaps/help.lua:51
+#: lua/dap-view/views/keymaps/help.lua:55
 msgctxt "help_line"
 msgid "    `d`  Delete an expression"
 msgstr "    `d`  删除表达式"
 
-#: lua/dap-view/views/keymaps/help.lua:52
+#: lua/dap-view/views/keymaps/help.lua:56
 msgctxt "help_line"
 msgid "    `e`  Edit an expression"
 msgstr "    `e`  编辑表达式"
 
-#: lua/dap-view/views/keymaps/help.lua:53
+#: lua/dap-view/views/keymaps/help.lua:57
 msgctxt "help_line"
 msgid "    `c`  Copy the value of an expression or variable"
 msgstr "    `c`  复制表达式或变量的值"
 
-#: lua/dap-view/views/keymaps/help.lua:54
+#: lua/dap-view/views/keymaps/help.lua:58
 msgctxt "help_line"
 msgid "    `s`  Set the value of an expression or variable"
 msgstr "    `s`  设置表达式或变量的值"
 
-#: lua/dap-view/views/keymaps/help.lua:56
+#: lua/dap-view/views/keymaps/help.lua:60
 msgctxt "help_line"
 msgid "### Exceptions"
 msgstr "### 异常"
 
-#: lua/dap-view/views/keymaps/help.lua:57
+#: lua/dap-view/views/keymaps/help.lua:61
 msgctxt "help_line"
 msgid " `<CR>`  Toggle filter"
 msgstr " `<CR>`  切换筛选器"
 
-#: lua/dap-view/views/keymaps/help.lua:58
+#: lua/dap-view/views/keymaps/help.lua:62
 msgctxt "help_line"
 msgid "    `s`  Set filter condition"
 msgstr "    `s`  设置筛选条件"
 
-#: lua/dap-view/views/keymaps/help.lua:59
+#: lua/dap-view/views/keymaps/help.lua:63
 msgctxt "help_line"
 msgid "    `x`  Clear filter condition"
 msgstr "    `x`  清除筛选条件"
 
-#: lua/dap-view/views/keymaps/help.lua:60
+#: lua/dap-view/views/keymaps/help.lua:64
 msgctxt "help_line"
 msgid "### Sessions"
 msgstr "### 会话"
 
-#: lua/dap-view/views/keymaps/help.lua:61
+#: lua/dap-view/views/keymaps/help.lua:65
 msgctxt "help_line"
 msgid " `<CR>`  Switch to another session"
 msgstr " `<CR>`  切换到另一个会话"
 
-#: lua/dap-view/views/keymaps/help.lua:62
+#: lua/dap-view/views/keymaps/help.lua:66
 msgctxt "help_line"
 msgid "### Console"
 msgstr "### 终端"
 
-#: lua/dap-view/views/keymaps/help.lua:63
+#: lua/dap-view/views/keymaps/help.lua:67
 msgctxt "help_line"
 msgid "   `]s`  Go to next session"
 msgstr "   `]s`  前往下一个会话"
 
-#: lua/dap-view/views/keymaps/help.lua:64
+#: lua/dap-view/views/keymaps/help.lua:68
 msgctxt "help_line"
 msgid "   `[s`  Go to previous session"
 msgstr "   `[s`  前往上一个会话"
 
-#: lua/dap-view/views/keymaps/help.lua:65
+#: lua/dap-view/views/keymaps/help.lua:69
 msgctxt "help_line"
 msgid "## Hover"
 msgstr "## 悬浮求值"
 
-#: lua/dap-view/views/keymaps/help.lua:67
+#: lua/dap-view/views/keymaps/help.lua:71
 msgctxt "help_line"
 msgid "   `s`  Set the value of a variable"
 msgstr "   `s`  设置变量的值"
 
-#: lua/dap-view/views/keymaps/help.lua:68
+#: lua/dap-view/views/keymaps/help.lua:72
 msgctxt "help_line"
 msgid "  `[[`  Jump to parent"
 msgstr "  `[[`  跳到父节点"
 
-#: lua/dap-view/views/keymaps/help.lua:69
+#: lua/dap-view/views/keymaps/help.lua:73
 msgctxt "help_line"
 msgid "   `q`  Close"
 msgstr "   `q`  关闭"
 
-#: lua/dap-view/views/keymaps/help.lua:70
+#: lua/dap-view/views/keymaps/help.lua:74
 msgctxt "help_line"
 msgid "## Navigation"
 msgstr "## 导航"
 
-#: lua/dap-view/views/keymaps/help.lua:71
+#: lua/dap-view/views/keymaps/help.lua:75
 msgctxt "help_line"
 msgid "  `]v`  Go to next view"
 msgstr "  `]v`  前往下一个视图"
 
-#: lua/dap-view/views/keymaps/help.lua:72
+#: lua/dap-view/views/keymaps/help.lua:76
 msgctxt "help_line"
 msgid "  `[v`  Go to previous view"
 msgstr "  `[v`  前往上一个视图"
 
-#: lua/dap-view/views/keymaps/help.lua:73
+#: lua/dap-view/views/keymaps/help.lua:77
 msgctxt "help_line"
 msgid "  `[V`  Go to first view"
 msgstr "  `[V`  前往第一个视图"
 
-#: lua/dap-view/views/keymaps/help.lua:74
+#: lua/dap-view/views/keymaps/help.lua:78
 msgctxt "help_line"
 msgid "  `]V`  Go to last view"
 msgstr "  `]V`  前往最后一个视图"
 
-#: lua/dap-view/views/keymaps/help.lua:75
+#: lua/dap-view/views/keymaps/help.lua:79
 msgctxt "help_line"
 msgid "## Help"
 msgstr "## 帮助"
 
-#: lua/dap-view/views/keymaps/help.lua:76
+#: lua/dap-view/views/keymaps/help.lua:80
 msgctxt "help_line"
 msgid "  `q`  Close"
 msgstr "  `q`  关闭"
 
-#: lua/dap-view/actions.lua:68
+#: lua/dap-view/actions.lua:77
 msgctxt "assertion"
 msgid "Failed to create nvim-dap-view buffer"
 msgstr "无法创建 nvim-dap-view Buffer"
 
-#: lua/dap-view/actions.lua:145
+#: lua/dap-view/actions.lua:154
 msgctxt "assertion"
 msgid "Failed to create nvim-dap-view window"
 msgstr "无法创建 nvim-dap-view Window"
 
-#: lua/dap-view/actions.lua:244
+#: lua/dap-view/actions.lua:253
 msgctxt "notification"
 msgid "Can't jump to unconfigured view: %s"
 msgstr "无法跳到未配置的视图：%s"
 
-#: lua/dap-view/actions.lua:251
+#: lua/dap-view/actions.lua:255
+msgctxt "notification"
+msgid "Can't jump to disabled view: %s"
+msgstr "无法跳转到已禁用的视图：%s"
+
+#: lua/dap-view/actions.lua:260
 msgctxt "notification"
 msgid "Can't jump to view: couldn't find the window"
 msgstr "无法跳到视图：找不到 Window"
 
-#: lua/dap-view/actions.lua:258
+#: lua/dap-view/actions.lua:267
 msgctxt "notification"
 msgid "Can't show unconfigured view: %s"
 msgstr "无法显示未配置的视图：%s"
 
-#: lua/dap-view/actions.lua:266
+#: lua/dap-view/actions.lua:271
+msgctxt "notification"
+msgid "Can't show disabled view: %s"
+msgstr "无法显示已禁用的视图：%s"
+
+#: lua/dap-view/actions.lua:275
 msgctxt "notification"
 msgid "Can't show view: couldn't find the window"
 msgstr "无法显示视图：找不到 Window"
 
-#: lua/dap-view/actions.lua:286
+#: lua/dap-view/actions.lua:295
 msgctxt "notification"
 msgid "Can't navigate within views: couldn't find the window"
 msgstr "无法在视图间导航：找不到 Window"
 
-#: lua/dap-view/actions.lua:293
+#: lua/dap-view/actions.lua:302
 msgctxt "notification"
 msgid "Can't navigate within sessions: no session running"
 msgstr "无法在会话间导航：当前没有运行的会话"
 
-#: lua/dap-view/actions.lua:302
+#: lua/dap-view/actions.lua:313
 msgctxt "notification"
 msgid "Can't navigate: couldn't find the current object"
 msgstr "无法导航：找不到当前位置对应的对象"
 
-#: lua/dap-view/breakpoints/view.lua:54
-#: lua/dap-view/threads/view.lua:160
+#: lua/dap-view/breakpoints/view.lua:87
+#: lua/dap-view/threads/view.lua:185
 msgctxt "assertion"
 msgid "Separator length must not exceeed 1 character"
 msgstr "分隔符长度最多为 1 个字符"
 
-#: lua/dap-view/complete.lua:51
+#: lua/dap-view/complete.lua:46
 msgctxt "notification"
 msgid "completions request failed: %s"
 msgstr "补全请求失败：%s"
 
-#: lua/dap-view/console/view.lua:220
-#: lua/dap-view/console/view.lua:249
+#: lua/dap-view/console/view.lua:228
+#: lua/dap-view/console/view.lua:257
 #: lua/dap-view/hover/eval.lua:13
 #: lua/dap-view/hover/view.lua:108
-#: lua/dap-view/threads/actions.lua:27
+#: lua/dap-view/threads/actions.lua:29
 #: lua/dap-view/views/set.lua:10
-#: lua/dap-view/views/set.lua:30
-#: lua/dap-view/views/set.lua:63
+#: lua/dap-view/views/set.lua:32
+#: lua/dap-view/views/set.lua:65
 #: lua/dap-view/watches/eval.lua:9
-#: lua/dap-view/watches/eval.lua:66
-#: lua/dap-view/watches/eval.lua:90
+#: lua/dap-view/watches/eval.lua:67
+#: lua/dap-view/watches/eval.lua:91
 msgctxt "assertion"
 msgid "has active session"
 msgstr "应有活动调试会话"
 
+#: lua/dap-view/threads/actions.lua:43
+msgctxt "assertion"
+msgid "has session"
+msgstr "应有调试会话"
+
+#: lua/dap-view/exceptions/init.lua:60
+msgctxt "notification"
+msgid "Error setting exception breakpoints: %s"
+msgstr "设置异常断点时出错：%s"
+
 #: lua/dap-view/exceptions/actions.lua:24
-#: lua/dap-view/exceptions/actions.lua:54
+#: lua/dap-view/exceptions/actions.lua:56
 msgctxt "notification"
 msgid "Condition not supported"
 msgstr "不支持条件"
@@ -660,9 +748,9 @@ msgctxt "notification"
 msgid "No stopped thread"
 msgstr "没有暂停的线程"
 
-#: lua/dap-view/hover/actions.lua:86
-#: lua/dap-view/scopes/actions.lua:86
-#: lua/dap-view/watches/actions.lua:212
+#: lua/dap-view/hover/actions.lua:92
+#: lua/dap-view/scopes/actions.lua:80
+#: lua/dap-view/watches/actions.lua:214
 msgctxt "notification"
 msgid "Nothing to expand"
 msgstr "没有可展开的内容"
@@ -687,20 +775,41 @@ msgctxt "notification"
 msgid "View '%s' not found"
 msgstr "找不到视图「%s」"
 
-#: lua/dap-view/options/winbar/init.lua:108
-msgctxt "notification"
-msgid "View '%s' not found, skipping setup"
-msgstr "找不到视图「%s」，跳过设置"
-
 #: lua/dap-view/sessions/actions.lua:12
 msgctxt "notification"
 msgid "No session under the cursor"
 msgstr "光标下没有会话"
 
-#: lua/dap-view/threads/actions.lua:31
+#: lua/dap-view/threads/actions.lua:33
 msgctxt "notification"
 msgid "Can only jump to a frame"
 msgstr "只能跳到栈帧"
+
+#: lua/dap-view/threads/actions.lua:48
+msgctxt "notification"
+msgid "Feature only available for the JS Debug Adapater"
+msgstr "此功能仅适用于 JS 调试适配器"
+
+#: lua/dap-view/threads/actions.lua:60
+msgctxt "notification"
+msgid "Thread has no frames"
+msgstr "线程没有栈帧"
+
+#: lua/dap-view/threads/actions.lua:69
+msgctxt "notification"
+msgid "Can't exclude top caller"
+msgstr "无法排除顶层调用方"
+
+#: lua/dap-view/threads/actions.lua:113
+#: lua/dap-view/listeners.lua:43
+msgctxt "notification"
+msgid "Error setting excluded callers: %s"
+msgstr "设置排除调用方时出错：%s"
+
+#: lua/dap-view/threads/actions.lua:122
+msgctxt "notification"
+msgid "Can only exclude a frame"
+msgstr "只能排除栈帧"
 
 #: lua/dap-view/views/init.lua:12
 msgctxt "assertion"
@@ -712,32 +821,32 @@ msgctxt "assertion"
 msgid "has nvim-dap-view buffer"
 msgstr "应有 nvim-dap-view Buffer"
 
-#: lua/dap-view/views/set.lua:18
+#: lua/dap-view/views/set.lua:20
 msgctxt "notification"
 msgid "Failed to set variable %s to value %s"
 msgstr "无法将变量 %s 的值设为 %s"
 
-#: lua/dap-view/views/set.lua:22
+#: lua/dap-view/views/set.lua:24
 msgctxt "notification"
 msgid "Adapter doesn't support `setVariable` request"
 msgstr "调试适配器不支持 `setVariable` 请求"
 
-#: lua/dap-view/views/set.lua:40
+#: lua/dap-view/views/set.lua:42
 msgctxt "notification"
 msgid "Failed to set expression %s to value %s"
 msgstr "无法将表达式 %s 的值设为 %s"
 
-#: lua/dap-view/views/set.lua:49
+#: lua/dap-view/views/set.lua:51
 msgctxt "notification"
 msgid "Adapter doesn't support `setExpression` request"
 msgstr "调试适配器不支持 `setExpression` 请求"
 
-#: lua/dap-view/views/set.lua:88
+#: lua/dap-view/views/set.lua:86
 msgctxt "notification"
 msgid "Can't set value for %s because it lacks an `evaluateName`"
 msgstr "无法设置 %s 的值，缺少 `evaluateName`"
 
-#: lua/dap-view/views/set.lua:93
+#: lua/dap-view/views/set.lua:92
 msgctxt "notification"
 msgid "Adapter lacks support for both `setExpression` and `setVariable` requests"
 msgstr "调试适配器不支持 `setExpression` 和 `setVariable` 请求"
@@ -747,34 +856,34 @@ msgctxt "notification"
 msgid "File not found: %s"
 msgstr "找不到文件：%s"
 
-#: lua/dap-view/virtual-text.lua:74
+#: lua/dap-view/virtual-text.lua:78
 msgctxt "assertion"
 msgid "has frame"
 msgstr "应有栈帧"
 
-#: lua/dap-view/watches/actions.lua:58
+#: lua/dap-view/watches/actions.lua:60
 msgctxt "notification"
 msgid "No expression under the under cursor"
 msgstr "光标下没有表达式"
 
-#: lua/dap-view/watches/actions.lua:77
+#: lua/dap-view/watches/actions.lua:79
 msgctxt "notification"
 msgid "Missing `evaluateName`, can't copy variable"
 msgstr "缺少 `evaluateName`，无法复制变量"
 
-#: lua/dap-view/watches/actions.lua:80
-#: lua/dap-view/watches/actions.lua:105
-#: lua/dap-view/watches/actions.lua:215
+#: lua/dap-view/watches/actions.lua:82
+#: lua/dap-view/watches/actions.lua:107
+#: lua/dap-view/watches/actions.lua:217
 msgctxt "notification"
 msgid "No expression or variable under the under cursor"
 msgstr "光标下没有表达式或变量"
 
-#: lua/dap-view/watches/eval.lua:79
+#: lua/dap-view/watches/eval.lua:80
 msgctxt "notification"
 msgid "Variable %s copied to clipboard"
 msgstr "已将变量 %s 复制到剪贴板"
 
-#: lua/dap-view/watches/eval.lua:83
+#: lua/dap-view/watches/eval.lua:84
 msgctxt "notification"
 msgid "Adapter doesn't support clipboard evaluation"
 msgstr "调试适配器不支持为剪贴板求值"

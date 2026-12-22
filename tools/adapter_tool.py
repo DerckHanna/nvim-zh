@@ -99,6 +99,8 @@ def audit(root, spec, baseline, lock, base):
                      if p.is_file() and not p.is_symlink()
                      and p.suffix in ('.lua', '.vim', '.txt', '.cnx'))
     for relative in sorted(paths):
+        if relative.startswith('lua/vim/') and relative in sources:
+            continue
         before, after = old / relative, new / relative
         old_bytes = before.read_bytes() if before.is_file() else None
         new_bytes = after.read_bytes() if after.is_file() else None
@@ -130,8 +132,16 @@ def audit(root, spec, baseline, lock, base):
                                             source=relative, line=int(line) if line.isdecimal() else None,
                                             context=entry.get('msgctxt', ''), msgid=entry['msgid']))
     candidate = dict(lock['sources'][id])
-    candidate['sources'] = {name: hashlib.sha256((new / name).read_bytes()).hexdigest()
-                            for name in sorted(paths) if (new / name).is_file() and not (new / name).is_symlink()}
+    candidate_sources = {name: sha for name, sha in sources.items() if name.startswith('lua/vim/')}
+    for name in sorted(paths):
+        if name.startswith('lua/vim/') and name in sources:
+            continue
+        if not manifest.is_pack_relative(name):
+            continue
+        target_path = new / name
+        if target_path.is_file() and not target_path.is_symlink():
+            candidate_sources[name] = hashlib.sha256(target_path.read_bytes()).hexdigest()
+    candidate['sources'] = dict(sorted(candidate_sources.items()))
     candidate_lock = {**lock, 'sources': {**lock['sources'], id: candidate}}
     return dict(schema=1, id=id, baseline=baseline['sources'][id]['commit'],
                 candidate=lock['sources'][id]['commit'], candidate_lock=candidate_lock, diagnostics=diagnostics)

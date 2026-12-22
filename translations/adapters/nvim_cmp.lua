@@ -71,11 +71,11 @@ function M.project_source(module, bytes, path, current)
     change(53, 'format = function', 'format = cmpzh.default(function')
     change(55, 'end,', 'end),')
   elseif module == 'cmp.entry' then
-    change(274, 'suggest_offset, entries_buf)', 'suggest_offset, entries_buf, display_kind)')
-    change(275, 'local item = self:get_vim_item(suggest_offset)',
+    change(284, 'suggest_offset, entries_buf)', 'suggest_offset, entries_buf, display_kind)')
+    change(285, 'local item = self:get_vim_item(suggest_offset)',
       "local item = self:get_vim_item(suggest_offset); local key; if display_kind then item, key = cmpzh.kind(self, item) end")
-    change(276, 'tostring(entries_buf)', "tostring(entries_buf) .. (key and (':' .. key) or '')")
-    change(378, 'vim_item = config.get().formatting.format(self, vim_item)',
+    change(286, 'tostring(entries_buf)', "tostring(entries_buf) .. (key and (':' .. key) or '')")
+    change(388, 'vim_item = config.get().formatting.format(self, vim_item)',
       'local format = config.get().formatting.format; vim_item = format(self, vim_item); cmpzh.mark(vim_item, format)')
   elseif module == 'cmp.view.custom_entries_view' then
     change(67, 'self.offset, buf)', 'self.offset, buf, true)')

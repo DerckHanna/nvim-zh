@@ -24,9 +24,9 @@ if not upstream:
     raise SystemExit(1)
 root = Path(upstream).resolve()
 manifest = upstreams(ROOT / 'manifests' / 'upstreams.json')['upstreams']['nvim-cmp']
-require(manifest['commit'] == '2ffe79f1f021def8dd1fcd81deb16f1bb0d989f3', 'unexpected nvim-cmp commit')
 spec = json.loads((ROOT / 'manifests/adapters/nvim-cmp.json').read_text(encoding='utf-8'))
 require(spec['status'] == 'implemented', 'nvim-cmp adapter policy changed')
+require(manifest['commit'] == spec['targets']['baseline']['commit'], 'unexpected nvim-cmp commit')
 require('lua/cmp/entry.lua' in manifest['sources'], 'nvim-cmp entry.lua is not pinned')
 for name, metadata in manifest['sources'].items():
     data = (root / name).read_bytes()
@@ -46,4 +46,4 @@ require(Counter(example_blocks(chinese)) == Counter(example_blocks(english)), 'n
 # This pinned example has no opening fence.
 icon_example = re.search(r'^      local function set_colors\(str\)\n(?:[^\n]+\n)+?(?=^<$)', english, re.M)
 require(icon_example is not None and icon_example[0] in chinese, 'nvim-cmp icon formatter example changed')
-print(f'CMP_PUBLIC_SEAM_SMOKE=PASS nvim-cmp=2ffe79f hashes={len(manifest["sources"])} formatter=identity help=full')
+print(f'CMP_PUBLIC_SEAM_SMOKE=PASS nvim-cmp={manifest["commit"][:7]} hashes={len(manifest["sources"])} formatter=identity help=full')

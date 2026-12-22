@@ -53,9 +53,17 @@ jobs:
           echo "/tmp/nvim-zh-ci/${{ matrix.asset }}/bin" >> "$GITHUB_PATH"
       - name: Install gettext and terminal test dependencies
         run: |
+          set -euo pipefail
           if ! command -v msgfmt >/dev/null || ! pkg-config --exists vterm; then
-            sudo apt-get update
-            sudo apt-get install -y gettext libvterm-dev pkg-config
+            for attempt in 1 2 3; do
+              if sudo apt-get -o Acquire::Retries=5 update && sudo apt-get -o Acquire::Retries=5 install -y --fix-missing gettext libvterm-dev pkg-config; then
+                break
+              fi
+              if [[ "$attempt" -eq 3 ]]; then
+                exit 1
+              fi
+              sleep $((attempt * 5))
+            done
           fi
       - name: Syntax, catalogs, resources, offline suites and release gates
         if: ${{ !matrix.experimental }}
@@ -88,8 +96,16 @@ jobs:
           echo /tmp/nvim-linux-x86_64/bin >> "$GITHUB_PATH"
       - name: Install terminal and debug test dependencies
         run: |
-          sudo apt-get update
-          sudo apt-get install -y g++ libvterm-dev ripgrep unzip
+          set -euo pipefail
+          for attempt in 1 2 3; do
+            if sudo apt-get -o Acquire::Retries=5 update && sudo apt-get -o Acquire::Retries=5 install -y --fix-missing g++ libvterm-dev ripgrep unzip; then
+              break
+            fi
+            if [[ "$attempt" -eq 3 ]]; then
+              exit 1
+            fi
+            sleep $((attempt * 5))
+          done
       - name: Install CodeLLDB 1.12.3
         run: |
           set -euo pipefail

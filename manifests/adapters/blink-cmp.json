@@ -206,7 +206,7 @@
   },
   "upstream": {
     "follow": {
-      "kind": "default_branch"
+      "kind": "release"
     },
     "repository": "https://github.com/saghen/blink.cmp"
   }

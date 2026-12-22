@@ -106,6 +106,53 @@ class AdapterToolTests(unittest.TestCase):
         with self.assertRaisesRegex(manifest.AdapterError, 'Help link'):
             check('fixture', 'example.cnx', original, excerpt.replace('|example|', '|missing|'), {'section'})
 
+    def test_audit_preserves_runtime_pins_and_skips_invalid_pack_paths(self):
+        root = self.fixture()
+        spec = manifest.load(root)['blink-cmp']
+        old_commit = '1' * 40
+        new_commit = '2' * 40
+        runtime_sha = 'a' * 64
+        old_tree = self.temp / 'sources' / 'blink-cmp' / old_commit
+        new_tree = self.temp / 'sources' / 'blink-cmp' / new_commit
+        for tree, body in ((old_tree, b'return 1\n'), (new_tree, b'return 2\n')):
+            lua_file = tree / 'lua/blink/cmp/init.lua'
+            lua_file.parent.mkdir(parents=True, exist_ok=True)
+            lua_file.write_bytes(body)
+        bad_fixture = new_tree / 'tests/bad%dir/bad%file.lua'
+        bad_fixture.parent.mkdir(parents=True, exist_ok=True)
+        bad_fixture.write_bytes(b'return 3\n')
+        old_sha = adapter_tool.hashlib.sha256(b'return 1\n').hexdigest()
+        new_sha = adapter_tool.hashlib.sha256(b'return 2\n').hexdigest()
+        baseline = {
+            'schema': 1, 'id': 'blink-cmp', 'target': 'baseline', 'neovim': '0.12.6',
+            'sources': {
+                'blink-cmp': {
+                    'repository': spec['upstream']['repository'],
+                    'commit': old_commit,
+                    'sources': {
+                        'lua/blink/cmp/init.lua': old_sha,
+                        'lua/vim/health.lua': runtime_sha,
+                    },
+                },
+            },
+        }
+        candidate = {
+            'schema': 1, 'id': 'blink-cmp', 'target': 'baseline', 'neovim': '0.12.6',
+            'sources': {
+                'blink-cmp': {
+                    'repository': spec['upstream']['repository'],
+                    'commit': new_commit,
+                    'sources': {},
+                },
+            },
+        }
+        report = adapter_tool.audit(root, spec, baseline, candidate, self.temp / 'sources')
+        cand_sources = report['candidate_lock']['sources']['blink-cmp']['sources']
+        self.assertEqual(cand_sources['lua/vim/health.lua'], runtime_sha)
+        self.assertEqual(cand_sources['lua/blink/cmp/init.lua'], new_sha)
+        self.assertNotIn('tests/bad%dir/bad%file.lua', cand_sources)
+        self.assertTrue(all(manifest.is_pack_relative(path) for path in cand_sources))
+
 
 if __name__ == '__main__':
     unittest.main()

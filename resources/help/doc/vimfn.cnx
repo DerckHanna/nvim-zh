@@ -4,15 +4,19 @@
 		  NVIM REFERENCE MANUAL
 
 
+==============================================================================
 Vimscript 函数				*vimscript-functions* *builtin.txt*
 
 按用途分组的函数见 |function-list|。
 
 				      输入 |gO| 查看目录。
+
 ==============================================================================
 1. 详情						*vimscript-functions-details*
 
 abs({expr})                                                              *abs()*
+		Lua：优先使用 |math.abs()|。
+
 		返回 {expr} 的绝对值。当 {expr} 求值为 |Float| 时，abs() 返回
 		|Float|。当 {expr} 可转换为 |Number| 时，abs() 返回 |Number|。
 		否则 abs() 给出错误信息并返回 -1。
@@ -31,6 +35,8 @@ abs({expr})                                                              *abs()*
                   (`number`)
 
 acos({expr})                                                            *acos()*
+		Lua：优先使用 |math.acos()|。
+
 		返回 {expr} 的弧余弦，以弧度为单位，为 [0, pi] 范围内的
 		|Float|。
 		{expr} 必须求值为 [-1, 1] 范围内的 |Float| 或 |Number|。
@@ -49,8 +55,10 @@ acos({expr})                                                            *acos()*
                   (`number`)
 
 add({object}, {expr})                                                    *add()*
+		Lua：对于列表，优先使用 |table.insert()|；对于二进制大对象，优先使用 `..`。
+
 		将条目 {expr} 追加到 |List| 或 |Blob| {object}。返回所得的
-		|List| 或 |Blob|。示例： >vim
+		生成的 |List| 或 |Blob|。示例： >vim
 			let alist = add([1, 2, 3], item)
 			call add(mylist, "woodstock")
 <		注意当 {expr} 是 |List| 时，它作为单个条目被追加。使用
@@ -68,6 +76,8 @@ add({object}, {expr})                                                    *add()*
                   |List| 或 |Blob| 则为 1。
 
 and({expr}, {expr})                                                      *and()*
+		Lua：优先使用 |bit.band()|。
+
 		对两个参数做按位 AND。参数会被转换为数值。List、Dict 或 Float
 		参数会导致错误。另见 |or()| 和 |xor()|。
 		示例： >vim
@@ -88,10 +98,15 @@ api_info()                                                          *api_info()*
 		       lua vim.print(vim.fn.api_info())
 <
 
+                属性：~
+                  |api-fast|
+
                 返回值: ~
                   (`table`)
 
 append({lnum}, {text})                                                *append()*
+		Lua：优先使用 |nvim_buf_set_lines()|。
+
 		当 {text} 是 |List| 时：将 |List| 的每个条目作为文本行追加到当前
 		buffer 第 {lnum} 行之下。
 		否则将 {text} 作为一行文本追加到当前 buffer 第 {lnum} 行之下。
@@ -99,7 +114,7 @@ append({lnum}, {text})                                                *append()*
 		{lnum} 可以为零，以在第一行之前插入一行。
 		{lnum} 的用法同 |getline()|。
 		失败时（{lnum} 超出范围或内存不足）返回 1，成功时返回 0。
-		当 {text} 是空列表时返回 0，不论 {lnum} 取何值。示例： >vim
+		无论 {lnum} 的值如何。示例： >vim
 			let failed = append(line('$'), "# THE END")
 			let failed = append(0, ["Chapter 1", "the beginning"])
 <
@@ -112,6 +127,8 @@ append({lnum}, {text})                                                *append()*
                   (`0|1`)
 
 appendbufline({buf}, {lnum}, {text})                           *appendbufline()*
+		Lua：优先使用 |nvim_buf_set_lines()|。
+
 		类似 |append()|，但在 buffer {buf} 中追加文本。
 
 		本函数只对已加载的 buffer 有效。必要时先调用 |bufload()|。
@@ -125,7 +142,7 @@ appendbufline({buf}, {lnum}, {text})                           *appendbufline()*
 		成功时返回 0，失败时返回 1。
 
 		若 {buf} 不是有效的 buffer，或 {lnum} 无效，则给出错误信息。
-		示例： >vim
+		出现错误消息。 示例： >vim
 			let failed = appendbufline(13, 0, "# THE START")
 <		但是，当 {text} 是空列表时，即使 {lnum} 无效也不给出错误，
 		因为此时 {lnum} 实际上未被使用。
@@ -202,6 +219,8 @@ argv([{nr} [, {winid}]])                                                *argv()*
                   (`string|string[]`)
 
 asin({expr})                                                            *asin()*
+		Lua：优先使用 |math.asin()|。
+
 		返回 {expr} 的弧正弦，以弧度为单位，为 [-pi/2, pi/2] 范围内的
 		|Float|。
 		{expr} 必须求值为 [-1, 1] 范围内的 |Float| 或 |Number|。
@@ -231,6 +250,8 @@ assert_beeps({cmd})                                             *assert_beeps()*
                   (`0|1`)
 
 assert_equal({expected}, {actual} [, {msg}])                    *assert_equal()*
+		Lua：优先使用 |assert()| 和 |vim.deep_equal()|。
+
 		当 {expected} 与 {actual} 不相等时，向 |v:errors| 添加错误信息并
 		返回 1。否则返回零。|assert-return|
 		错误的形式为 "Expected {expected} but got {actual}"。若给出了
@@ -285,13 +306,11 @@ assert_exception({error} [, {msg}])                         *assert_exception()*
                 返回值: ~
                   (`0|1`)
 
-                                                                *assert_fails()*
-assert_fails({cmd} [, {error} [, {msg} [, {lnum} [, {context}]]]])
-		运行 {cmd}，若它未产生错误，或错误信息中找不到 {error}，则向
-		|v:errors| 添加错误信息。另见 |assert-return|。
+assert_fails({cmd} [, {error} [, {msg} [, {lnum} [, {context}]]]])  *assert_fails()*
+		运行 {cmd}，如果它未产生错误，或错误信息中未找到 {error}，则将错误消息添加到 |v:errors| 中。另请参阅 |assert-return|。
 
 		当 {error} 是字符串时，它必须按字面出现在第一条报告的错误中。
-		通常这就是错误码，含冒号，例如 "E123:"。 >vim
+		包括冒号，例如 "E123:"。 >vim
 			call assert_fails('bad cmd', 'E987:')
 <
 		当 {error} 是含一到两个字符串的 |List| 时，它们被用作模式。
@@ -325,6 +344,8 @@ assert_fails({cmd} [, {error} [, {msg} [, {lnum} [, {context}]]]])
                   (`0|1`)
 
 assert_false({actual} [, {msg}])                                *assert_false()*
+		Lua：优先使用 |assert()|。
+
 		当 {actual} 不为 false 时，向 |v:errors| 添加错误信息，与
 		|assert_equal()| 类似。
 		错误的形式为 "Expected False but got {actual}"。若给出了 {msg}，
@@ -341,6 +362,8 @@ assert_false({actual} [, {msg}])                                *assert_false()*
                   (`0|1`)
 
 assert_inrange({lower}, {upper}, {actual} [, {msg}])          *assert_inrange()*
+		Lua：优先使用 |assert()|。
+
 		这断言数值与 |Float| 值。当 {actual} 低于 {lower} 或高于
 		{upper} 时，向 |v:errors| 添加错误信息。另见 |assert-return|。
 		错误的形式为 "Expected range {lower} - {upper}, but got
@@ -427,6 +450,8 @@ assert_report({msg})                                           *assert_report()*
                   (`0|1`)
 
 assert_true({actual} [, {msg}])                                  *assert_true()*
+		Lua：优先使用 |assert()|。
+
 		当 {actual} 不为 true 时，向 |v:errors| 添加错误信息，与
 		|assert_equal()| 类似。另见 |assert-return|。
 		当值为非零数值或 |v:true| 时它是 |TRUE|。当 {actual} 不是数值或
@@ -442,6 +467,8 @@ assert_true({actual} [, {msg}])                                  *assert_true()*
                   (`0|1`)
 
 atan({expr})                                                            *atan()*
+		Lua：优先使用 |math.atan()|。
+
 		返回 {expr} 的反正切主值，以弧度为单位，范围为 [-pi/2, +pi/2]，
 		为 |Float|。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -459,6 +486,8 @@ atan({expr})                                                            *atan()*
                   (`number`)
 
 atan2({expr1}, {expr2})                                                *atan2()*
+		Lua：优先使用 |math.atan2()|。
+
 		返回 {expr1} / {expr2} 的反正切，以弧度为单位，为 [-pi, pi]
 		范围内的 |Float|。
 		{expr1} 和 {expr2} 必须求值为 |Float| 或 |Number|。
@@ -526,16 +555,18 @@ browsedir({title}, {initdir})                                      *browsedir()*
                   (`0|1`)
 
 bufadd({name})                                                        *bufadd()*
-		向 buffer 列表添加一个名为 {name} 的 buffer（必须是 String）。
-		若文件 {name} 的 buffer 已存在，则返回该 buffer 号。否则返回新
-		创建 buffer 的 buffer 号。当 {name} 是空字符串时，总是新建一个
-		buffer。
-		该 buffer 不会设置 'buflisted'，也尚未加载。要向其添加一些文本，
-		这样做： >vim
-			let bufnr = bufadd('someName')
-			call bufload(bufnr)
-			call setbufline(bufnr, 1, ['some', 'text'])
-<		出错时返回 0。
+		将缓冲区 {name} 按原样添加到 |buffer-list| 中：不对任何特殊
+		字符或展开（包括 "~"）进行处理。返回新缓冲区（或已存在的匹配缓冲区）的编号，
+		出错时返回 0。
+
+		缓冲区尚未加载，且未设置 'buflisted'。当
+		{name} 为空字符串时，总会创建一个新缓冲区。
+
+		示例 (Lua)： >lua
+			local buf = vim.fn.bufadd(vim.fs.normalize('someName'))
+			-- Set 'buflisted'; trigger BufReadPre/BufReadPost/FileType.
+			vim.api.nvim_buf_call(buf, vim.cmd.edit)
+<
 
                 参数: ~
                   • {name} (`string`)
@@ -544,6 +575,9 @@ bufadd({name})                                                        *bufadd()*
                   (`integer`)
 
 bufexists({buf})                                                   *bufexists()*
+		Lua：在将 {buf} 解析为
+		bufnr 后，应优先使用 |nvim_buf_is_valid()|。
+
 		检查名为或号为 {buf} 的 buffer 是否存在。若存在则返回 |TRUE|，
 		否则返回 |FALSE|。
 		若 {buf} 参数是数值，则使用 buffer 号。
@@ -570,6 +604,8 @@ bufexists({buf})                                                   *bufexists()*
                   (`0|1`)
 
 buflisted({buf})                                                   *buflisted()*
+		Lua：在将 {buf} 解析为缓冲区编号后，请优先使用 |vim.bo| 或 |nvim_get_option_value()|。
+
 		检查名为 {buf} 的 buffer 是否存在且已列出（设置了 'buflisted'
 		选项）。若是则返回 |TRUE|，否则返回 |FALSE|。
 		{buf} 参数的用法同 |bufexists()|。
@@ -592,6 +628,8 @@ bufload({buf})                                                       *bufload()*
                   • {buf} (`any`)
 
 bufloaded({buf})                                                   *bufloaded()*
+		Lua：在将 {buf} 解析为缓冲区编号后，请优先使用 |nvim_buf_is_loaded()|。
+
 		检查名为 {buf} 的 buffer 是否存在且已加载（显示在某个 window
 		中或隐藏）。若是则返回 |TRUE|，否则返回 |FALSE|。
 		{buf} 参数的用法同 |bufexists()|。
@@ -603,8 +641,13 @@ bufloaded({buf})                                                   *bufloaded()*
                   (`0|1`)
 
 bufname([{buf}])                                                     *bufname()*
+		Lua：在将 {buf} 解析为缓冲区编号后，请优先使用 |nvim_buf_get_name()|。
+
+		结果是缓冲区的名称。通常与显示名称相同
 		结果是某个 buffer 的名称。大体上就是 `:ls` 命令显示的形式，但
-		不使用 "[No Name]" 这类特殊名称。
+		“[无名称]”。如果缓冲区表示一个目录，其名称
+		会以路径分隔符结尾，除非该分隔符已被 |:file| 或
+		|nvim_buf_set_name()|.
 		若未给出 {buf} 则使用当前 buffer。
 		若 {buf} 是 Number，则给出该 buffer 号的名称。
 		号零是当前 window 的替代 buffer。
@@ -617,6 +660,9 @@ bufname([{buf}])                                                     *bufname()*
 		先找到已列出的 buffer。若与某个已列出 buffer 只有一个匹配，就返
 		回它。接下来搜索未列出的 buffer。
 		若 {buf} 是 String，但你想把它当作 buffer 号使用，可通过给它加零
+模式。
+已列出的缓冲区会优先查找。如果只有一个已列出缓冲区的匹配项，则返回该缓冲区。接着会搜索未列出的缓冲区。
+如果 {buf} 是一个字符串，但您想将其用作缓冲区
 		来强制转换为 Number： >vim
 			echo bufname("3" + 0)
 <		若该 buffer 不存在，或没有名称，
@@ -634,6 +680,8 @@ bufname([{buf}])                                                     *bufname()*
                   (`string`)
 
 bufnr([{buf} [, {create}]])                                            *bufnr()*
+		Lua：如果省略，请优先使用 |nvim_get_current_buf()|；若需创建，则使用 |nvim_create_buf()| 配合 |nvim_buf_set_name()|；名称查找、"$"、"%"、"#" 以及 {create} 的语义各不相同。
+
 		结果是某个 buffer 的号，即 `:ls` 命令显示的形式。{buf} 的用法
 		见上面的 |bufname()|。
 		若该 buffer 不存在则返回 -1。或者，若 {create} 参数存在且为
@@ -656,10 +704,12 @@ bufnr([{buf} [, {create}]])                                            *bufnr()*
                   (`integer`)
 
 bufwinid({buf})                                                     *bufwinid()*
+		Lua：在解析完 {buf} 后，请优先使用 |nvim_tabpage_list_wins()| 配合 |nvim_win_get_buf()|；此时仅检查当前标签页，且无匹配项的语义有所不同。
+
 		结果是与该 buffer {buf} 关联的第一个 window 的 |window-ID|。
 		{buf} 的用法见上面的 |bufname()|。
 		若 buffer {buf} 不存在，或没有这样的 window，则返回 -1。示
-		例： >vim
+		被返回。 示例： >vim
 
 			echo "A window containing buffer 1 is " .. (bufwinid(1))
 <
@@ -672,9 +722,13 @@ bufwinid({buf})                                                     *bufwinid()*
                   (`integer`)
 
 bufwinnr({buf})                                                     *bufwinnr()*
+		Lua：在解决 {buf} 后，请优先使用 |nvim_tabpage_list_wins()|，后接
+		|nvim_win_get_buf()| 和 |nvim_win_get_number()|；仅检查当前标签页，且
+		无匹配项的语义有所不同。
+
 		类似 |bufwinid()|，但返回 |window-number| 而非 |window-ID|。
 		若 buffer {buf} 不存在，或没有这样的 window，则返回 -1。示
-		例： >vim
+		被返回。 示例： >vim
 
 			echo "A window containing buffer 1 is " .. (bufwinnr(1))
 
@@ -702,6 +756,10 @@ byte2line({byte})                                                  *byte2line()*
                   (`integer`)
 
 byteidx({expr}, {nr} [, {utf16}])                                    *byteidx()*
+		Lua：对于包含
+		`"utf-32"` 或 `"utf-16"` 和 `strict_indexing = false` 的字符串输入，请优先使用 |vim.str_byteindex()|；
+		组合字符和超出范围的语义有所不同。
+
 		返回 String {expr} 中第 {nr} 个字符的字节索引。第一个字符用
 		零，此时返回零。
 		若其中没有多字节字符，则返回值等于 {nr}。
@@ -730,6 +788,9 @@ byteidx({expr}, {nr} [, {utf16}])                                    *byteidx()*
 			echo byteidx('a😊😊', 3, 1)	" returns 5
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {expr} (`any`)
                   • {nr} (`integer`)
@@ -739,13 +800,20 @@ byteidx({expr}, {nr} [, {utf16}])                                    *byteidx()*
                   (`integer`)
 
 byteidxcomp({expr}, {nr} [, {utf16}])                            *byteidxcomp()*
-		类似 |byteidx()|，只是组合字符被当作独立字符计数。示例： >vim
+		Lua：请优先使用 |vim.str_byteindex()| 并搭配 `"utf-32"` 或
+		`"utf-16"` 和 `strict_indexing = false`。
+
+		与 |byteidx()| 类似，但会将一个组合字符计为
+		一个独立的字符。示例： >vim
 			let s = 'e' .. nr2char(0x301)
 			echo byteidx(s, 1)
 			echo byteidxcomp(s, 1)
 			echo byteidxcomp(s, 2)
 <		第一和第三个 echo 的结果为 3（'e' 加组合字符是 3 字节），第
 		二个 echo 的结果为 1（'e' 是一个字节）。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`any`)
@@ -772,6 +840,8 @@ call({func}, {arglist} [, {dict}])                                 *call()* *E69
                   (`any`)
 
 ceil({expr})                                                            *ceil()*
+		Lua：建议使用 |math.ceil()|。
+
 		返回大于或等于 {expr} 的最小整数值，类型为 |Float|（向上取
 		整）。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -817,29 +887,37 @@ changenr()                                                          *changenr()*
                   (`integer`)
 
 chansend({id}, {data})                                              *chansend()*
+		Lua：对于字符串（二进制）数据，请优先使用 |nvim_chan_send()|。
+
 		向 channel {id} 发送数据。对 job 而言，它写入进程的 stdin。
 		对 stdio channel |channel-stdio| 而言，它写入 Nvim 的 stdout。
 		若写入成功则返回写入的字节数，否则返回 0。
 		更多信息见 |channel-bytes|。
 
-		{data} 可以是 String、可转换为字符串的值、|Blob| 或 List。
-		若 {data} 是 List，各项将以换行连接；项内的任何换行将作为
-		NUL 发送。要发送末尾换行，请包含一个末尾空字符串。示例： >vim
+		{data} 可以是字符串、可转换为字符串的值、|Blob| 或列表。
+
+如果 {data} 是一个列表，则列表项之间将以换行符连接；任何
+		列表项中的换行符都将以 NUL 发送；如需发送最终的
+		换行符，请在末尾添加一个空字符串。|NL-used-for-Nul|
+
+		示例： >vim
 			call chansend(id, ["abc", "123\n456", ""])
 <		将发送 "abc<NL>123<NUL>456<NL>"。
 
-		chansend() 写入的是原始数据，不是 RPC 消息。若该 channel 是以
-		`"rpc":v:true` 创建的，则它期望 RPC 消息，请改用 |rpcnotify()| 和
-		|rpcrequest()|。
+		chansend() 写入的是原始数据，而非 RPC 消息。如果该通道
+		是使用 `"rpc":v:true` 创建的，则该通道期望接收 RPC
+		消息，请改用 |vim.rpcnotify()| 和 |vim.rpcrequest()|。
 
                 参数: ~
                   • {id} (`number`)
                   • {data} (`string|string[]`)
 
                 返回值: ~
-                  (`0|1`)
+                  (`integer`)
 
 char2nr({string} [, {utf8}])                                         *char2nr()*
+		Lua：建议使用 |string.byte()|：仅支持 ASCII。
+
 		返回 {string} 中第一个字符的 Number 值。
 		示例： >vim
 			echo char2nr(" ")	" returns 32
@@ -853,6 +931,9 @@ char2nr({string} [, {utf8}])                                         *char2nr()*
 		|nr2char()| 做相反的事。
 
 		若 {string} 不是 |String| 则返回 0。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {string} (`string`)
@@ -878,11 +959,15 @@ charclass({string})                                                *charclass()*
                   (`0|1|2|3|'other'`)
 
 charcol({expr} [, {winid}])                                          *charcol()*
+		Lua：对于 "."，请优先使用 |nvim_win_get_cursor()| 搭配 |vim.str_utfindex()|；对于 "$"，则使用 |nvim_get_current_line()| 搭配
+		|vim.str_utfindex()|；它们的标记、列表输入和窗口
+		语义各不相同。
+
 		与 |col()| 相同，但返回 {expr} 所给列位置的字符索引，而不再
 		是字节位置。
 
 		示例：
-		当光标在第 5 行文本 "여보세요" 中的 '세' 上时： >vim
+		当光标位于第 5 行的 '세' 上，且该行文本为 "여보세요" 时： >vim
 			echo charcol('.')	" returns 3
 			echo col('.')		" returns 7
 <
@@ -895,6 +980,10 @@ charcol({expr} [, {winid}])                                          *charcol()*
                   (`integer`)
 
 charidx({string}, {idx} [, {countcc} [, {utf16}]])                   *charidx()*
+		Lua：对于包含
+		`"utf-32"` 或 `"utf-16"` 和 `strict_indexing = false` 的字符串输入，请优先使用 |vim.str_utfindex()|；
+		`countcc = false` 与超出范围的语义不同。
+
 		返回 {string} 中字节位置 {idx} 处所在字符的字符索引。第一个
 		字符的索引为零。
 		若其中没有多字节字符，则返回值等于 {idx}。
@@ -922,6 +1011,9 @@ charidx({string}, {idx} [, {countcc} [, {utf16}]])                   *charidx()*
 			echo charidx('a😊😊', 4, 0, 1)	" returns 2
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
                   • {idx} (`integer`)
@@ -932,23 +1024,23 @@ charidx({string}, {idx} [, {countcc} [, {utf16}]])                   *charidx()*
                   (`integer`)
 
 chdir({dir} [, {scope}])                                               *chdir()*
-		把当前工作目录切换到 {dir}。该改变的生效范围确定如下：
-		若 {scope} 不存在，则按当前目录的范围改变工作目录：
-		    - 若设置了 window 局部目录（|:lcd|），则为该范围改变当
-		      前工作目录。
-		    - 否则，若设置了 tabpage 局部目录（|:tcd|），则为该范围
-		      改变当前目录。
-		    - 否则，为该范围改变全局目录。
+		设置指定 {scope} 的 |current-directory|：
+		    - "buffer"    更改缓冲区本地目录。|:bcd|
+		    - "窗口"    更改窗口本地目录。  |:lcd|
+		    - "标签页"   更改标签页本地目录。  |:tcd|
+		    - "全局"    更改全局目录。  |:cd|
 
-		若 {scope} 存在，则为指定范围改变当前工作目录：
-		    "window"	改变 window 局部目录。|:lcd|
-		    "tabpage"	改变 tabpage 局部目录。|:tcd|
-		    "global"	改变全局目录。|:cd|
+		如果未提供 {scope}，则按如下方式决定：
+		    - 如果设置了缓冲区本地目录 (|:bcd|)，则作用域为
+		      "buffer"。
+		    - 如果设置了窗口本地目录 (|:lcd|)，则作用域为
+		      "window"。
+		    - 如果已设置标签页本地目录 (|:tcd|)，则作用域为
+		      "tabpage"。
+		    - 否则，作用域为 "global"。
 
-		{dir} 必须是 String。
-		若成功，则返回先前的工作目录。把这个值传给另一次 chdir() 即
-		可恢复该目录。
-		失败时返回空字符串。
+		如果成功，则返回之前的工作目录。
+		如果失败，则返回空字符串。
 
 		示例： >vim
 			let save_dir = chdir(newdir)
@@ -1008,6 +1100,10 @@ cmdcomplete_info()                                          *cmdcomplete_info()*
                   (`table<string,any>`)
 
 col({expr} [, {winid}])                                                  *col()*
+		Lua：对于 "." 优先使用 |nvim_win_get_cursor()|（加 1），或在 |nvim_get_current_line()| 上使用 Lua
+		`#` 以处理 "$"；标记、列表输入
+		和 `virtualedit` 有所不同。
+
 		返回 {expr} 所给列位置的字节索引。
 		可接受的位置见 |getpos()|。
 		当 {expr} 为 "$" 时，表示光标所在行的行尾，因此
@@ -1048,9 +1144,12 @@ col({expr} [, {winid}])                                                  *col()*
                   (`integer`)
 
 complete({startcol}, {matches})                                *complete()* *E785*
+		设置插入模式补全的匹配项。只能在使用
 		设置 Insert 模式补全的匹配项。只能在 Insert 模式下使用。通常
 		由带 CTRL-R = 的映射调用（见 |i_CTRL-R|），但也可以从
 		|<Cmd>| 映射调用。它在 CTRL-O 之后或表达式映射中不可用。
+		表达式映射。
+		{startcol} 是已完成文本在行中开始处的字节偏移量。光标前的文本是原始文本
 		{startcol} 是行内已完成文本起始处的字节偏移。光标之前的文本
 		是原始文本，将被匹配项替换。要得到空字符串请用 col('.')。
 		"col('.') - 1" 会用一个匹配替换一个字符。
@@ -1059,7 +1158,17 @@ complete({startcol}, {matches})                                *complete()* *E78
 		'completeopt' 中的 "longest" 被忽略。
 		注意调用此函数之后，需避免插入任何会导致补全停止的内容。
 		匹配项可像通常的 Insert 模式补全那样用 CTRL-N 和 CTRL-P 选
+		可像通常的插入模式补全一样，使用 CTRL-N 和 CTRL-P 选择匹配项。如果
 		择。若指定了弹出菜单则会显示，见 |ins-completion-menu|。
+		与其他 |ins-completion| 模式不同，在此补全活动期间，可以映射 CTRL-N 和
+		CTRL-P 键。
+		例如，要让 CTRL-N 在不
+		插入匹配项的情况下移动选区： >vim
+
+		inoremap <expr> <C-N> complete_info().mode ==# 'eval'
+					\ ? '<Down>' : '<C-N>'
+<
+
 		示例： >vim
 
 		inoremap <F5> <C-R>=ListMonths()<CR>
@@ -1104,28 +1213,43 @@ complete_check()                                              *complete_check()*
 complete_info([{what}])                                        *complete_info()*
 		返回一个 |Dictionary|，含 Insert 模式补全的信息。见
 		|ins-completion|。
+项目如下：
+		   auto		当 Vim 自行启动此补全时（即 'autocomplete' 所做的操作），|TRUE|
+并在 |FALSE| 键被请求时，例如
+				|i_CTRL-X_CTRL-O|.  A |complete-functions|
+				函数可以读取此值以区分这两种情况。
+				仅在 {what} 中请求时返回。
+		   completed	返回一个包含以下条目的字典：
 		各项为：
 		   completed	返回一个字典，含当前选中索引项的条目。
 		   items	所有补全候选的 List。每项是一个字典，含条
-				目 "word"、"abbr"、"menu"、"kind"、"info"
-				和 "user_data"。
+				"abbr"、"menu"、"kind"、"info"、
+				"abbr_hlgroup"、"kind_hlgroup" 和
+				"user_data"。高亮组条目保存
+				添加该项目时使用的名称，
+				或为空字符串。
+				"equal"、"preselect" 和 "commit_chars" 仅
+				在设置了这些值的项目中包含。
 				见 |complete-items|。
 		   matches	与 "items" 相同，但只返回匹配当前查询的项。
 				若 "what" 中同时有 "matches" 和 "items"，
 				返回的列表仍名为 "items"，但每项会多一个
 				"match" 字段。
 		   mode		当前补全模式名称字符串。
+		   mode		当前补全模式名称字符串。
 				取值见 |complete_info_mode|。
 		   preinserted_text
-				实际预插入的文本，见 |preinserted()|。
+		   preinserted_text
+				|preinserted()|.
 		   pum_visible	若弹出菜单可见则为 |TRUE|。见
 				|pumvisible()|。
-		   selected	被选中项的索引。第一个索引为零。
 				若没有选中项则为 -1（只显示已键入的
 				文本，或在使用 <Up> 或 <Down> 键时没有
 				选中项而显示最后一次补全）
+				选中项而显示最后一次补全）
 		   preview_winid     信息浮动预览 window 的 id。
 		   preview_bufnr     信息浮动预览 buffer 的 id。
+		   preview_bufnr     信息悬浮预览缓冲区 ID。
 
 							*complete_info_mode*
 		mode 的取值为：
@@ -1226,6 +1350,8 @@ confirm({msg} [, {choices} [, {default} [, {type}]]])                *confirm()*
                   (`integer`)
 
 copy({expr})                                                            *copy()*
+		Lua：优先使用 |vim.deepcopy()|；其层级比 Vimscript 的 |copy()| 更深。
+
 		制作 {expr} 的副本。对 Number 和 String 而言，这与直接使用
 		{expr} 没有区别。
 		当 {expr} 是 |List| 时创建浅拷贝。这意味着可以在不改动副本的
@@ -1241,6 +1367,8 @@ copy({expr})                                                            *copy()*
                   (`T`)
 
 cos({expr})                                                              *cos()*
+		Lua：优先使用 |math.cos()|。
+
 		返回 {expr} 的余弦，以弧度为单位，类型为 |Float|。
 		{expr} 必须求值为 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number| 则返回 0.0。
@@ -1257,6 +1385,8 @@ cos({expr})                                                              *cos()*
                   (`number`)
 
 cosh({expr})                                                            *cosh()*
+		Lua：优先使用 |math.cosh()|。
+
 		返回 {expr} 的双曲余弦，类型为 |Float|，范围为
 		[1, inf]。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -1265,7 +1395,7 @@ cosh({expr})                                                            *cosh()*
 			echo cosh(0.5)
 <			1.127626 >vim
 			echo cosh(-0.5)
-<			-1.127626
+<			1.127626
 
                 参数: ~
                   • {expr} (`number`)
@@ -1294,56 +1424,12 @@ count({comp}, {expr} [, {ic} [, {start}]])                        *count()* *E70
                 返回值: ~
                   (`integer`)
 
-ctxget([{index}])                                                     *ctxget()*
-		返回一个 |Dictionary|，表示 |context-stack| 中从顶部起第
-		{index} 个位置的 |context|（见 |context-dict|）。若未给出
-		{index}，则视为 0（即顶部）。
-
-                参数: ~
-                  • {index} (`integer?`)
-
-                返回值: ~
-                  (`table`)
-
-ctxpop()                                                              *ctxpop()*
-		弹出并恢复 |context-stack| 顶部的 |context|。
-
-                返回值: ~
-                  (`any`)
-
-ctxpush([{types}])                                                   *ctxpush()*
-		把当前编辑器状态（|context|）压入 |context-stack|。
-		若给出 {types} 且它是 |String| 组成的 |List|，则它指定压入的
-		context 中要包含哪些 |context-types|。否则包含所有 context 类型。
-
-                参数: ~
-                  • {types} (`string[]?`)
-
-                返回值: ~
-                  (`any`)
-
-ctxset({context} [, {index}])                                         *ctxset()*
-		把 |context-stack| 中从顶部起第 {index} 个 |context| 设为
-		{context} 所表示的那个。
-		{context} 是含 context 数据的 Dictionary（|context-dict|）。
-		若未给出 {index}，则视为 0（即顶部）。
-
-                参数: ~
-                  • {context} (`table`)
-                  • {index} (`integer?`)
-
-                返回值: ~
-                  (`integer`)
-
-ctxsize()                                                            *ctxsize()*
-		返回 |context-stack| 的大小。
-
-                返回值: ~
-                  (`any`)
-
 cursor({lnum}, {col} [, {off}])                                       *cursor()*
 cursor({list})
-		把光标定位到 {lnum} 行的第 {col} 列（按字节计数）。第一列为 1。
+		Lua：优先使用 |nvim_win_set_cursor()| 配合 `{lnum, col - 1}`；
+		`off`、`curswant` 以及失败语义有所不同。
+
+		将光标定位到第 {col} 行的第 {lnum} 列（字节数）。第一列为 1。
 
 		当只有一个参数 {list} 时，它被当作含有两、三或四项的 |List|：
 			[{lnum}, {col}]
@@ -1374,6 +1460,8 @@ cursor({list})
                   (`any`)
 
 debugbreak({pid})                                                 *debugbreak()*
+		Lua：建议优先使用 |uv.kill()| 配合 `"sigtrap"`（或在非 MS-Windows 系统上使用 `"sigint"`）；二者的确切语义有所不同。
+
 		专门用于中断正在被调试的程序。它会使进程 {pid} 收到 SIGTRAP。
 		对其他进程的行为未定义。见 |terminal-debug|。
 		（对非 MS-Windows 的进程 {pid} 发送 SIGINT）
@@ -1387,6 +1475,8 @@ debugbreak({pid})                                                 *debugbreak()*
                   (`any`)
 
 deepcopy({expr} [, {noref}])                                   *deepcopy()* *E698*
+		Lua：建议优先使用 |vim.deepcopy()|。
+
 		制作 {expr} 的副本。对 Number 和 String 而言，这与直接使用
 		{expr} 没有区别。
 		当 {expr} 是 |List| 时创建完整拷贝。这意味着可以在不改动副本
@@ -1411,7 +1501,7 @@ deepcopy({expr} [, {noref}])                                   *deepcopy()* *E69
                   (`T`)
 
 delete({fname} [, {flags}])                                           *delete()*
-		Lua：见 |vim.fs.rm()|。
+		Lua：优先使用 |vim.fs.rm()|。
 
 		不带 {flags} 或 {flags} 为空：删除名为 {fname} 的文件。
 
@@ -1436,11 +1526,13 @@ delete({fname} [, {flags}])                                           *delete()*
                   (`integer`)
 
 deletebufline({buf}, {first} [, {last}])                       *deletebufline()*
+		Lua：优先使用 |nvim_buf_set_lines()|。
+
 		删除 buffer {buf} 中从 {first} 到 {last}（含端点）的行。
 		若省略 {last}，则只删除第 {first} 行。
 		成功时返回 0，失败时返回 1。
 
-		此函数只对已加载的 buffer 有效。必要时先调用 |bufload()|。
+		本函数只对已加载的 buffer 有效。必要时先调用 |bufload()|。
 
 		{buf} 的用法见上面的 |bufname()|。
 
@@ -1521,16 +1613,25 @@ did_filetype()                                                  *did_filetype()*
 		事件是否已对当前 buffer 触发过。这使得某个开始编辑另一个 buffer
 		的自动命令可以设置 'filetype' 并加载语法文件。
 
+                属性：~
+                  |api-fast|
+
                 返回值: ~
                   (`integer`)
 
 diff_filler({lnum})                                              *diff_filler()*
-		返回 {lnum} 行上方的填充行数。这些是为了对齐另一个处于 diff 的
-		window 而在该处插入的行。这些填充行显示在屏幕上，但并不存在于
-		buffer 中。
-		{lnum} 的用法与 |getline()| 相同。因此 "." 是当前行，"'m" 是
-		标记 m，等等。
-		若当前 window 不处于 diff 模式则返回 0。
+		返回第 {lnum} 行上方的填充行数。
+		这些行是在另一个经过 diff 比较的窗口中
+		插入到该位置的。这些填充行会显示在
+		屏幕上，但实际并不存在于缓冲区中。
+		{lnum} 的用法与 |getline()| 相同。因此，"." 表示当前
+		行，"'m" 表示标记 m，以此类推。
+
+		要获取最后一个缓冲区行之后的填充行，请使用： >vim
+			echo diff_filler(line('$')+1)
+<
+		如果当前窗口未处于差异模式，或已通过 'diffopt' 禁用填充行，则返回 0。
+		
 
                 参数: ~
                   • {lnum} (`integer|string`)
@@ -1640,6 +1741,9 @@ digraph_setlist({digraphlist})                               *digraph_setlist()*
                   (`any`)
 
 empty({expr})                                                          *empty()*
+		Lua：优先使用纯 Lua 的空值检查，或针对表使用 |vim.tbl_isempty()|。
+		
+
 		若 {expr} 为空则返回 Number 1，否则返回 0。
 		- |List| 或 |Dictionary| 不含任何项时为空。
 		- |String| 长度为 0 时为空。
@@ -1654,12 +1758,18 @@ empty({expr})                                                          *empty()*
                   (`integer`)
 
 environ()                                                            *environ()*
+		Lua：建议使用 |uv.os_environ()| 获取完整的环境表；
+		使用 |vim.env| 进行键值访问。
+
 		以字典形式返回所有环境变量。可以这样检查某个环境变量是否存
-		在： >vim
+		可按如下方式检查环境变量是否存在： >vim
 			echo has_key(environ(), 'HOME')
 <		注意变量名可能是 CamelCase；若要忽略大小写，请这样用： >vim
 			echo index(keys(environ()), 'HOME', 0, 1) != -1
 <
+
+                属性：~
+                  |api-fast|
 
                 返回值: ~
                   (`any`)
@@ -1671,6 +1781,9 @@ escape({string}, {chars})                                             *escape()*
 <		结果为： >
 			c:\\program\ files\\vim
 <		另见 |shellescape()| 和 |fnameescape()|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {string} (`string`)
@@ -1726,6 +1839,9 @@ executable({expr})                                                *executable()*
 			0	不存在
 		|exepath()| 可用于获取可执行文件的完整路径。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {expr} (`string`)
 
@@ -1733,6 +1849,8 @@ executable({expr})                                                *executable()*
                   (`0|1`)
 
 execute({command} [, {silent}])                                      *execute()*
+		Lua：建议使用 |nvim_exec()| 或 |vim.cmd()|。
+
 		执行 {command} 并捕获其输出。
 		若 {command} 是 |String|，返回 {command} 的输出。
 		若 {command} 是 |List|，返回各输出拼接后的结果。
@@ -1770,6 +1888,9 @@ exepath({expr})                                                      *exepath()*
 		若 {expr} 是可执行文件，且以（部分或完整）路径给出或在 $PATH
 		中找到，则返回它的完整路径。否则返回空字符串。
 		若 {expr} 以 "./" 开头，则使用 |current-directory|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`string`)
@@ -1863,6 +1984,8 @@ exists({expr})                                                        *exists()*
                   (`0|1`)
 
 exp({expr})                                                              *exp()*
+Lua：优先使用 |math.exp()|。
+
 		以 |Float| 返回 {expr} 的指数，范围为 [0, inf]。
 		{expr} 必须求值为 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number| 则返回 0.0。
@@ -1967,10 +2090,14 @@ expand({string} [, {nosuf} [, {list}]])                               *expand()*
                   (`string`)
 
 expandcmd({string} [, {options}])                                  *expandcmd()*
-		展开 String {string} 中的特殊项，与 `:edit` 之类的 Ex 命令所
-		做的相同。它会像 |expand()| 那样展开特殊关键字和环境变量，
-		位置可在 {string} 的任意处。"~user" 和 "~/path" 只在开头
-		展开。
+扩展字符串 {string} 中的特殊项目，其方式与处理
+		Ex 命令（如 `:edit`）时相同。这会扩展特殊关键字
+		（例如使用 |expand()| 的情况）以及任何位置的环境变量，
+		均在 {string} 中展开。“~user”和“~/path”仅在
+		字符串开头时展开。
+		展开过程分两步进行：首先求值特殊关键字，然后处理“~”和环境变量。
+		在结果中展开。因此 `expand('%:~')` 保留 "~"，
+		而 `expandcmd('%:~')` 返回完整路径。
 
 		{options} Dict 参数中支持以下项：
 		    errmsg	若设为 TRUE，则展开期间遇到错误时会
@@ -1995,6 +2122,10 @@ expandcmd({string} [, {options}])                                  *expandcmd()*
                   (`any`)
 
 extend({expr1}, {expr2} [, {expr3}])                                  *extend()*
+		Lua：对于列表，优先使用 |vim.list_extend()|；
+		对于字典，则使用 |vim.tbl_extend()| 和 |vim.tbl_deep_extend()|；
+		它们的插入行为以及 keep/force/error 行为各不相同。
+
 		{expr1} 与 {expr2} 必须同为 |Lists|，或同为 |Dictionaries|。
 
 		若它们是 |Lists|：把 {expr2} 追加到 {expr1}。
@@ -2035,6 +2166,8 @@ extend({expr1}, {expr2} [, {expr3}])                                  *extend()*
                   (`any`)
 
 extendnew({expr1}, {expr2} [, {expr3}])                            *extendnew()*
+		Lua：对于列表，复制时优先使用 |vim.list_extend()|；对于字典，则优先使用 |vim.tbl_extend()| 和 |vim.tbl_deep_extend()|；它们的插入行为以及 keep/force/error 行为各不相同。
+
 		类似 |extend()|，但不是把条目加到 {expr1}，而是创建一个新的
 		List 或 Dictionary 并返回。{expr1} 保持不变。
 
@@ -2047,6 +2180,8 @@ extendnew({expr1}, {expr2} [, {expr3}])                            *extendnew()*
                   (`any`)
 
 feedkeys({string} [, {mode}])                                       *feedkeys()*
+		Lua：优先使用 |nvim_feedkeys()|。
+
 		{string} 中的字符会被排队处理，就像它们来自映射或由用户输入
 		的一样。
 
@@ -2062,6 +2197,8 @@ feedkeys({string} [, {mode}])                                       *feedkeys()*
 		|<Ignore>| 键码可用于退出等待字符状态而不做任何事。
 
 		{mode} 是一个 String，可包含以下字符标志：
+
+		标志	含义 ~
 		'm'	重映射按键。这是默认值。若省略 {mode}，
 			按键会被重映射。
 		'n'	不重映射按键。
@@ -2081,6 +2218,7 @@ feedkeys({string} [, {mode}])                                       *feedkeys()*
 		'!'	与 'x' 一起使用时不会结束插入模式。当设置了定时器
 			以便稍后退出插入模式时，可在测试中使用。对测试
 			CursorHoldI 有用。
+		'!'	与 'x' 一起使用时，不会退出插入模式。可在测试中使用，当定时器被设置为稍后退出插入模式时。用于测试 CursorHoldI 很有用。
 
 		返回值总是 0。
 
@@ -2092,6 +2230,8 @@ feedkeys({string} [, {mode}])                                       *feedkeys()*
                   (`any`)
 
 filecopy({from}, {to})                                              *filecopy()*
+		Lua：建议将 |uv.fs_copyfile()| 与 `{ excl = true }` 一起使用；返回值的语义不同。
+
 		把名为 {from} 的文件复制到 {to}。结果是 Number，若复制成功
 		则为 |TRUE|，失败则为 |FALSE|。
 		若名为 {to} 的文件已存在，则失败。
@@ -2107,13 +2247,16 @@ filecopy({from}, {to})                                              *filecopy()*
                   (`0|1`)
 
 filereadable({file})                                            *filereadable()*
+		Lua：优先使用 |uv.fs_access()| 配合 `"R"` 和 |uv.fs_stat()| 来
+		排除目录。
+
 		若 {file} 存在、可读且不是目录，则返回 |TRUE|，否则返回
 		|FALSE|。
 
 		{file} 是任意表达式，按 String 使用。若你不在意文件是否可读，
 		可以使用 |glob()|。
 
-		{file} 按原样使用，你可能想先展开通配符： >vim
+		{file} 会按原样使用，您可能需要先展开通配符： >vim
 			echo filereadable('~/.vimrc')
 <		 >
 			0
@@ -2123,6 +2266,9 @@ filereadable({file})                                            *filereadable()*
 			1
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {file} (`string`)
 
@@ -2130,9 +2276,15 @@ filereadable({file})                                            *filereadable()*
                   (`0|1`)
 
 filewritable({file})                                            *filewritable()*
+		Lua：如果您需要 Vim 对目录返回的 `2`，
+		则优先使用 |uv.fs_access()| 配合 `"W"` 和 |uv.fs_stat()|。
+
 		检查名为 {file} 的文件是否存在且可写。若如此则返回 1。若
 		{file} 不存在或不可写，结果为 0。若 {file} 是目录且可向它写
 		入，结果为 2。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {file} (`string`)
@@ -2141,6 +2293,9 @@ filewritable({file})                                            *filewritable()*
                   (`0|1`)
 
 filter({expr1}, {expr2})                                              *filter()*
+		Lua：对于列表，请优先使用 |vim.tbl_filter()|；字典、字符串和
+		blob 则有所不同。
+
 		{expr1} 必须是 |List|、|String|、|Blob| 或 |Dictionary|。
 		对 {expr1} 中的每个条目求值 {expr2}，若结果为零或 false，则
 		从 |List| 或 |Dictionary| 中移除该条目。对 |Blob| 中的每个
@@ -2164,9 +2319,10 @@ filter({expr1}, {expr2})                                              *filter()*
 		注意 {expr2} 是表达式的结果，随后又被作为表达式使用。通常
 		最好使用 |literal-string| 以避免把反斜杠写两遍。
 
-		若 {expr2} 是 |Funcref|，它必须接受两个参数：
-			1. 当前条目的键或索引。
-			2. 当前条目的值。
+		如果 {expr2} 是一个 |Funcref|，则它必须接受两个参数：
+			1. 当前项的键或索引。
+			2. 当前项的值。
+
 		若该条目应被保留，函数必须返回 |TRUE|。
 		保留 list 中奇数条目的示例： >vim
 			func Odd(idx, val)
@@ -2196,6 +2352,9 @@ filter({expr1}, {expr2})                                              *filter()*
                   (`any`)
 
 finddir({name} [, {path} [, {count}]])                               *finddir()*
+		Lua：优先使用 |vim.fs.find()| 和 `type = 'directory'`；`path`、
+		`count` 的返回语义有所不同。
+
 		在 {path} 中查找目录 {name}。同时支持向下和向上的递归目录
 		搜索。{path} 的语法见 |file-searching|。
 
@@ -2220,6 +2379,9 @@ finddir({name} [, {path} [, {count}]])                               *finddir()*
                   (`string|string[]`)
 
 findfile({name} [, {path} [, {count}]])                             *findfile()*
+		Lua：优先使用 |vim.fs.find()|；`path`、`count` 的返回
+		语义以及 |'suffixesadd'| 的处理方式有所不同。
+
 		与 |finddir()| 相同，但查找的是文件而非目录。使用
 		'suffixesadd'。
 		示例： >vim
@@ -2235,6 +2397,8 @@ findfile({name} [, {path} [, {count}]])                             *findfile()*
                   (`string|string[]`)
 
 flatten({list} [, {maxdepth}])                                       *flatten()*
+		Lua：对于新的展平列表，请优先使用 `vim.iter(list):flatten():totable()`；原地更新与 `maxdepth` 有所不同。
+
 		把 {list} 展平至多 {maxdepth} 层。不给 {maxdepth} 时，结果是
 		不带嵌套的 |List|，如同 {maxdepth} 是一个非常大的数。
 		{list} 会被就地改变，若你不希望如此请使用 |flattennew()|。
@@ -2258,6 +2422,8 @@ flatten({list} [, {maxdepth}])                                       *flatten()*
                   (`any[]|0`)
 
 flattennew({list} [, {maxdepth}])                                 *flattennew()*
+		Lua：对于新的展平列表，请优先使用 `vim.iter(list):flatten():totable()`；`maxdepth` 有所不同。
+
 		类似 |flatten()|，但先复制一份 {list}。
 
                 参数: ~
@@ -2268,6 +2434,8 @@ flattennew({list} [, {maxdepth}])                                 *flattennew()*
                   (`any[]|0`)
 
 float2nr({expr})                                                    *float2nr()*
+		Lua：请优先使用 |math.modf()|（第一个返回值）。
+
 		通过去掉小数点之后的部分，把 {expr} 转换为 Number。
 		{expr} 必须求值为 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number| 则返回 0。
@@ -2295,6 +2463,8 @@ float2nr({expr})                                                    *float2nr()*
                   (`any`)
 
 floor({expr})                                                          *floor()*
+		Lua：优先使用 |math.floor()|。
+
 		返回小于或等于 {expr} 的最大整数值，类型为 |Float|（向下
 		取整）。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -2314,6 +2484,8 @@ floor({expr})                                                          *floor()*
                   (`any`)
 
 fmod({expr1}, {expr2})                                                  *fmod()*
+		Lua：优先使用 |math.fmod()|。
+
 		返回 {expr1} / {expr2} 的余数，即使该除法不可精确表示。返回
 		{expr1} - i * {expr2}，其中整数 i 使得：若 {expr2} 非零，结
 		果与 {expr1} 同号且绝对值小于 {expr2} 的绝对值。若 {expr2}
@@ -2333,10 +2505,15 @@ fmod({expr1}, {expr2})                                                  *fmod()*
                 返回值: ~
                   (`any`)
 
-fnameescape({string})                                            *fnameescape()*
-		转义 {string} 以便用作文件名命令的参数。所有具有特殊含义的
-		字符，例如 `'%'` 和 `'|'`，都会用反斜杠转义。对大多数系统而
-		言，被转义的字符为： >
+fnameescape({filepath})                                          *fnameescape()*
+		转义 {filepath}，以便作为命令参数使用。
+
+		（注意：若要以编程方式打开字面文件路径，请使用
+		`bufadd(vim.fs.normalize(…))`，参见 |open-file|。）
+
+		所有具有特殊含义的字符（例如 `'%'` 和
+		`'|'`）都使用反斜杠进行转义。对于大多数系统而言，
+		需要转义的字符如下： >
 			\t\n *?[{`$\\%#'\"|!<
 <		对于文件名中会出现反斜杠的系统，这取决于 'isfname' 的值。
 		开头的 '+' 和 '>' 也会被转义（在 |:edit| 和 |:write| 之后有
@@ -2349,13 +2526,20 @@ fnameescape({string})                                            *fnameescape()*
 			edit \+some\ str\%nge\|name
 <
 
-                参数: ~
-                  • {string} (`string`)
+                属性：~
+                  |api-fast|
+
+                参数：~
+                  • {filepath} (`string`)
 
                 返回值: ~
                   (`string`)
 
 fnamemodify({fname}, {mods})                                     *fnamemodify()*
+		Lua：对于常见的路径
+		修饰符，请优先使用 |vim.fs.dirname()|、|vim.fs.basename()|、
+		|vim.fs.abspath()| 和 |vim.fs.normalize()|；各修饰符的覆盖范围有所不同。
+
 		按 {mods} 修改文件名 {fname}。{mods} 是一串字符，与命令行上
 		文件名所使用的相同。见 |filename-modifiers|。
 		示例： >vim
@@ -2367,6 +2551,9 @@ fnamemodify({fname}, {mods})                                     *fnamemodify()*
 		`:cd` 一起使用。这与没有 buffer 名字时 expand('%:h') 的
 		行为不同，后者返回空字符串。
 		注意：环境变量在 {fname} 中不起作用，请先用 |expand()|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {fname} (`string`)
@@ -2445,6 +2632,8 @@ foldtextresult({lnum})                                        *foldtextresult()*
                   (`string`)
 
 foreach({expr1}, {expr2})                                            *foreach()*
+		Lua：请优先使用 |pairs()| 或 |ipairs()|。
+
 		{expr1} 必须是 |List|、|String|、|Blob| 或 |Dictionary|。
 		对 {expr1} 中的每个条目执行 {expr2}。{expr1} 本身不被修改；
 		其值可能被修改，如同 |:lockvar| 1。|E741|
@@ -2464,11 +2653,13 @@ foreach({expr1}, {expr2})                                            *foreach()*
 		注意 {expr2} 是表达式的结果，随后又被作为命令使用。通常最好
 		使用 |literal-string| 以避免把反斜杠写两遍。
 
-		若 {expr2} 是 |Funcref|，它必须接受两个参数：
-			1. 当前条目的键或索引。
-			2. 当前条目的值。
-		使用 lambda 时，若它只接受一个参数，你不会得到错误。
-		若函数返回值，该值会被忽略。
+		如果 {expr2} 是一个 |Funcref|，则它必须接受两个参数：
+			1. 当前项的键或索引。
+			2. 当前项的值。
+
+		使用 lambda 时，如果它只接受一个
+		参数，则不会报错。
+		如果函数返回一个值，该值会被忽略。
 
 		任何情况下都返回 {expr1}。
 		执行 {expr2} 时若遇到错误，{expr1} 中后续的条目不再处理。
@@ -2490,8 +2681,16 @@ fullcommand({name})                                              *fullcommand()*
 		若命令不存在或其有歧义（对用户自定义命令而言）则返回空
 		字符串。
 
-		例如 `fullcommand('s')`、`fullcommand('sub')`、
-		`fullcommand(':%substitute')` 都返回 "substitute"。
+		注意：不会执行命令验证。结果取决于
+		Vim 内部针对各命令的识别规则。
+		示例：
+>vim
+		  echo [fullcommand('s')]		|" ['substitute']
+		  echo [fullcommand('sub')]		|" ['substitute']
+		  echo [fullcommand(': mark word')]	|" ['mark']
+		  echo [fullcommand(': markword')]	|" ['']
+		  echo [fullcommand('en')]		|" ['endif']
+<
 
                 参数: ~
                   • {name} (`string`)
@@ -2695,11 +2894,13 @@ getbufinfo([{dict}])
 
 		不带参数时返回所有 Buffer 的信息。
 
-		当参数是 |Dictionary| 时只返回符合指定条件的 Buffer。
-		可以在 {dict} 中指定以下键：
-			buflisted	只包含已列出的 Buffer。
-			bufloaded	只包含已加载的 Buffer。
-			bufmodified	只包含已修改的 Buffer。
+		当参数为 |Dictionary| 时，仅返回匹配
+		指定条件的缓冲区。可在 {dict} 中指定以下键：
+
+			键		描述 ~
+			buflisted	仅包含已列出的缓冲区。
+			bufloaded	仅包含已加载的缓冲区。
+			bufmodified	仅包含已修改的缓冲区。
 
 		否则 {buf} 指定要返回其信息的某个 Buffer。{buf} 的用法
 		见上文的 |bufname()|。若找到该 Buffer，返回的 List 只有
@@ -2719,7 +2920,7 @@ getbufinfo([{dict}])
 					使用的行号。仅在该 Buffer 过去曾
 					在此 window 中显示过时有效。若你
 					想要某个 window 中已知的最后光标
-					位置所在行号，用 |line()|： >vim
+					窗口，请使用 |line()|: >vim
 						echo line('.', {winid})
 <
 			linecount	该 Buffer 中的行数（仅在已加载时
@@ -2757,11 +2958,13 @@ getbufinfo([{dict}])
                   (`vim.fn.getbufinfo.ret.item[]`)
 
 getbufline({buf}, {lnum} [, {end}])                               *getbufline()*
+		Lua：优先使用 |nvim_buf_get_lines()|。
+
 		返回 Buffer {buf} 中从 {lnum} 到 {end}（含两端）的
 		各行的 |List|。若省略 {end}，则返回只含 {lnum} 这一行
 		的 |List|。只想取得一行时见 `getbufoneline()`。
 
-		{buf} 的用法见上文的 |bufname()|。
+		{buf} 的用法见上面的 |bufname()|。
 
 		对于 {lnum} 和 {end}，可用 "$" 表示 Buffer 的最后一行。
 		否则必须用数字。
@@ -2789,6 +2992,8 @@ getbufline({buf}, {lnum} [, {end}])                               *getbufline()*
                   (`string[]`)
 
 getbufoneline({buf}, {lnum})                                   *getbufoneline()*
+		Lua：优先使用 |nvim_buf_get_lines()|。
+
 		与 `getbufline()` 相同，但只取得一行并以字符串返回。
 
                 参数: ~
@@ -2799,20 +3004,27 @@ getbufoneline({buf}, {lnum})                                   *getbufoneline()*
                   (`string`)
 
 getbufvar({buf}, {varname} [, {def}])                              *getbufvar()*
-		结果是 Buffer {buf} 中选项或 Buffer 局部变量 {varname}
-		的值。注意必须使用不带 "b:" 的名字。
-		{varname} 参数是字符串。
-		当 {varname} 为空时返回含所有 Buffer 局部变量的
-		|Dictionary|。
-		当 {varname} 等于 "&" 时返回含所有 Buffer 局部选项的
-		|Dictionary|。
-		否则，当 {varname} 以 "&" 开头时返回某个 Buffer 局部
-		选项的值。
-		这对全局选项或 Buffer 局部选项也有效，但对全局变量、
-		window 局部变量或 window 局部选项无效。
-		{buf} 的用法见上文的 |bufname()|。
-		当该 Buffer 或变量不存在时返回 {def} 或空字符串，且不会
-		报错。
+		Lua：在将 {buf} 解析为 bufnr 后，优先使用 |nvim_buf_get_var()| 或 |vim.b|；选项名请使用 |nvim_get_option_value()|
+		或 |vim.bo|。
+
+		获取缓冲区 {buf} 中缓冲区局部变量或选项 {varname} 的值。
+
+		{varname} 是一个字符串：
+		- 变量名称（不含 "b:")。
+		- 如果为空，则获取所有缓冲区局部变量的 |Dictionary|。
+		- 如果为 "&"，则获取所有缓冲区局部选项的 |Dictionary|。
+		- 如果以 "&" 开头，则获取某个缓冲区局部选项的值。
+		  
+
+		{buf} 的格式与 |bufname()| 中的相同。
+
+		也适用于全局或缓冲区本地选项。但不适用于
+		全局变量、窗口本地变量或窗口本地
+		选项。
+
+		如果缓冲区或变量不存在，则返回 {def} 或空
+		字符串；不会报错。
+
 		示例： >vim
 			let bufmodified = getbufvar(1, "&mod")
 			echo "todo myvar = " .. getbufvar("todo", "myvar")
@@ -2959,13 +3171,13 @@ getcharmod()                                                      *getcharmod()*
                   (`integer`)
 
 getcharpos({expr})                                                *getcharpos()*
-		取得 String {expr} 的位置。与 |getpos()| 相同，但返回的
-		List 中的列号是字符索引而非字节索引。
-		若 |getpos()| 返回一个非常大的列号（等于 |v:maxcol|），
-		则 getcharpos() 会返回最后一个字符的字符索引。
+		与 |getpos()| 相同，但列号是按字符（UTF-8）索引，而非按字节索引。
+
+		如果 |getpos()| 返回 |v:maxcol|，则 getcharpos() 返回
+		最后一个字符的索引。
 
 		示例：
-		当光标位于第 5 行文本 "여보세요" 中的 '세' 上时： >vim
+		当光标位于第 5 行的 '세' 上，且该行文本为 "여보세요" 时： >vim
 			getcharpos('.')		returns [0, 5, 3, 0]
 			getpos('.')		returns [0, 5, 7, 0]
 <
@@ -2979,14 +3191,18 @@ getcharpos({expr})                                                *getcharpos()*
 getcharsearch()                                                *getcharsearch()*
 		以 {dict} 返回当前字符搜索信息，含下列条目：
 
-		    char	先前用于字符搜索的字符（|t|、|f|、|T| 或
-				|F|）；若未执行过字符搜索则为空字符串
-		    forward	字符搜索的方向；1 表示向前，0 表示向后
-		    until	字符搜索的类型；1 表示 |t| 或 |T| 字符搜索，
-				0 表示 |f| 或 |F| 字符搜索
+键		描述 ~
+		    字符	先前用于字符搜索的字符
+				(|t|、|f|、|T| 或 |F|)；
+				如果尚未执行字符搜索，则为空字符串
+		    方向	字符搜索的方向；1 表示正向，
+				0 表示反向
+		    类型	字符搜索的类型；1 表示 |t| 或 |T|
+				字符搜索，0 表示 |f| 或 |F|
+				字符搜索
 
 		这在不管先前字符搜索的方向、总让 |;| 与 |,| 向前/向后
-		搜索时有用： >vim
+		字符搜索： >vim
 			nnoremap <expr> ; getcharsearch().forward ? ';' : ','
 			nnoremap <expr> , getcharsearch().forward ? ',' : ';'
 <		另见 |setcharsearch()|。
@@ -3188,21 +3404,21 @@ getcompletiontype({pat})                                   *getcompletiontype()*
                   (`string`)
 
 getcurpos([{winid}])                                               *getcurpos()*
-		取得光标位置。与 getpos('.') 类似，但 list 中多一个
-		"curswant" 条目：
-		    [0, lnum, col, off, curswant] ~
-		"curswant" 数值是垂直移动光标时偏好的列。执行 |$| 命令后
-		它将是一个非常大的数，等于 |v:maxcol|。另见
-		|getcursorcharpos()| 和 |getpos()|。
-		第一个 "bufnum" 条目始终为零。光标的字节位置在 "col" 中
-		返回。要取得字符位置，用 |getcursorcharpos()|。
+		Lua：优先使用 |nvim_win_get_cursor()|；返回形状、从 0 开始的
+		列号，且 `curswant`/invalid-window 的语义有所不同。
+
+		获取光标位置。这与 getpos('.') 类似，但
+在列表中额外包含一个“curswant”项目： >
+		    [0, lnum, col, off, curswant]
+<“curswant”数值是垂直移动光标时的首选列。执行 |$| 命令后，该数值将变为一个与 |v:maxcol| 相等的大数值。另请参阅 |getcursorcharpos()| 和 |getpos()|。
+第一个“bufnum”项始终为零。光标的字节位置通过“col”返回。要获取字符位置，请使用 |getcursorcharpos()|。
 
 		可选的 {winid}（|window-number| 或 |window-ID|）指定
 		window。返回最后已知的光标位置；若它不是当前 window，
 		该位置对 buffer 的当前值可能无效。
 		若 {winid} 无效，则返回全零的 list。
 
-		这可用于保存并恢复光标位置： >vim
+		这可用于保存和恢复光标位置： >vim
 			let save_cursor = getcurpos()
 			MoveTheCursorAround
 			call setpos('.', save_cursor)
@@ -3231,35 +3447,58 @@ getcursorcharpos([{winid}])                                 *getcursorcharpos()*
                 返回值: ~
                   (`any`)
 
-getcwd([{winnr} [, {tabnr}]])                                         *getcwd()*
-		无参数时返回生效的 |current-directory| 的名字。带 {winnr}
-		或 {tabnr} 时返回该作用域的工作目录，并忽略 'autochdir'。
-		tab 与 window 各以其编号标识，0 表示当前 tab 或 window。
-		缺少 tab 编号时隐含为 0。因此以下写法等价： >vim
-			getcwd(0)
-			getcwd(0, 0)
-<		若 {winnr} 为 -1 则忽略它，只解析 tab。
-		{winnr} 是 |window-number| 或 |window-ID|。
-		若 {winnr} 与 {tabnr} 都为 -1，则返回全局工作目录。
-		注意：{tabnr} 为 -1 时 Vim 返回空字符串以表示它无效，
-		而 Nvim 在 {winnr} 为 -1 时返回全局工作目录，否则返回
-		{winnr} 所指示的 window 的工作目录。
-		参数无效时抛出错误。|E5000| |E5001| |E5002|
+getcwd([{winnr} [, {tabnr} [, {bufnr}]]])     *getcwd()* *E5000* *E5002* *E5006* *E5007*
+		不带参数时，返回有效的 |current-directory|。
+		若使用 {winnr}（|window-number| 或 |window-ID|）、{tabnr} 或
+		{bufnr}，则返回该作用域的工作目录，
+		并忽略 'autochdir'。
+
+		- 如果 {winnr} 为 -1：获取标签页的目录。
+		- 如果 {winnr} 和 {tabnr} 都为 -1：获取全局
+		  目录。
+		  - 注意：当 {tabnr} 为 -1 时，Vim 会返回空字符串。
+		- 如果提供了 {bufnr}：获取缓冲区本地目录。
+		  （{winnr} 和 {tabnr} 必须为 -1。）
+		- 仅当前面的参数均为 -1 时，参数才可为 -1。 *E5001*
+
+		标签页、窗口和缓冲区通过各自的编号来标识，0 表示当前标签页/window/buffer。缺少 {tabnr}
+		表示 0（缺少 {bufnr} 则不表示；见下文）。因此
+		以下各项等价： >vim
+		    getcwd(0)
+		    getcwd(0, 0)
+<
+		每种形式都会报告其自身的范围或“更宽”的范围，因此例如 {winnr}
+		绝不会报告缓冲区本地目录。{bufnr} 形式
+		会回退到全局目录，因为缓冲区不属于
+		任何特定的窗口或标签页。
+
+		示例： >vim
+		      getcwd(-1, -1, 0)  " Get current buffer's directory
+		      getcwd(-1, -1, 3)  " Get directory of buffer 3
+		      getcwd(-1, -1, -1) " Get global directory
+		      getcwd(-1, -1)     " Get global directory
+<
 
                 参数: ~
                   • {winnr} (`integer?`)
                   • {tabnr} (`integer?`)
+                  • {bufnr} (`integer?`)
 
                 返回值: ~
                   (`string`)
 
 getenv({name})                                                        *getenv()*
+		Lua：优先使用 |vim.env|。
+
 		返回环境变量 {name} 的值。{name} 参数是字符串，不带前导
-		的 '$'。示例： >vim
+		参数是一个字符串，且不含前导 '$'。 示例： >vim
 			myHome = getenv('HOME')
 
 <		变量不存在时返回 |v:null|。这与设为空字符串的变量不同。
 		另见 |expr-env|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {name} (`string`)
@@ -3284,17 +3523,22 @@ getfontname([{name}])                                            *getfontname()*
                   (`string`)
 
 getfperm({fname})                                                   *getfperm()*
+		Lua：建议使用 |uv.fs_stat()|。
+
 		以 String 返回给定文件 {fname} 的文件权限。若 {fname}
 		不存在或其目录不可读，则返回空字符串。
 		结果的形式为 "rwxrwxrwx"，其中每组 "rwx" 标志依次表示
 		文件属主、文件所属组以及其他用户的权限。若某用户没有
-		某项权限，该标志被替换为字符串 "-"。示例： >vim
+		会被替换为字符串 "-"。 示例： >vim
 			echo getfperm("/etc/passwd")
 			echo getfperm(expand("~/.config/nvim/init.vim"))
 <		从安全角度看，这有望显示字符串 "rw-r--r--"，甚至
 		"rw-------"。
 
 		设置权限请用 |setfperm()|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {fname} (`string`)
@@ -3303,10 +3547,15 @@ getfperm({fname})                                                   *getfperm()*
                   (`string`)
 
 getfsize({fname})                                                   *getfsize()*
+		Lua：建议使用 |uv.fs_stat()|。
+
 		以字节为单位返回给定文件 {fname} 的大小。
 		若 {fname} 是目录，则返回 0。
 		若找不到文件 {fname}，则返回 -1。
 		若 {fname} 的大小太大而无法放入 Number，则返回 -2。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {fname} (`string`)
@@ -3315,10 +3564,15 @@ getfsize({fname})                                                   *getfsize()*
                   (`integer`)
 
 getftime({fname})                                                   *getftime()*
+		Lua：建议使用 |uv.fs_stat()|。
+
 		返回文件 {fname} 的最后修改时间（"mtime"）。该值以自
 		1970 年 1 月 1 日以来的秒数计量，可传递给 |strftime()|。
 		另见 |localtime()| 和 |strftime()|。
 		若找不到文件 {fname}，则返回 -1。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {fname} (`string`)
@@ -3327,6 +3581,8 @@ getftime({fname})                                                   *getftime()*
                   (`integer`)
 
 getftype({fname})                                                   *getftype()*
+		Lua：建议使用 |uv.fs_stat()|。
+
 		以 String 返回文件 {fname} 类型的描述。若 {fname} 不
 		存在则返回空字符串。
 		下面是一张不同种类文件及其结果的表：
@@ -3343,6 +3599,9 @@ getftype({fname})                                                   *getftype()*
 <		注意像 "link" 这样的类型只会在支持它的系统上返回。在
 		某些系统上只返回 "dir" 和 "file"。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {fname} (`string`)
 
@@ -3350,6 +3609,9 @@ getftype({fname})                                                   *getftype()*
                   (`'file'|'dir'|'link'|'bdev'|'cdev'|'socket'|'fifo'|'other'`)
 
 getjumplist([{winnr} [, {tabnr}]])                               *getjumplist()*
+		Lua：当前跳转历史记录建议使用 |nvim_get_context()|；
+		window/tab 的参数和返回值结构不同。
+
 		返回指定 window 的 |jumplist|。
 
 		无参数时使用当前 window。
@@ -3374,9 +3636,12 @@ getjumplist([{winnr} [, {tabnr}]])                               *getjumplist()*
                 返回值: ~
                   (`vim.fn.getjumplist.ret`)
 
-getline({lnum} [, {end}])                                            *getline()*
+getline({lnum})                                                      *getline()*
+		Lua：建议使用 |nvim_get_current_line()| 或
+		|nvim_buf_get_lines()|。
+
 		不带 {end} 时结果为 String，即当前 buffer 的第 {lnum} 行。
-		示例： >vim
+		来自当前缓冲区。示例： >vim
 			getline(1)
 <		当 {lnum} 是不以数字开头的 String 时，调用 |line()| 把
 		该 String 转换为 Number。
@@ -3384,6 +3649,15 @@ getline({lnum} [, {end}])                                            *getline()*
 			getline(".")
 <		当 {lnum} 是小于 1 或大于 buffer 行数的数字时，返回空
 		字符串。
+
+                参数: ~
+                  • {lnum} (`integer|string`)
+
+                返回值: ~
+                  (`string`)
+
+getline({lnum}, {end})
+		Lua：请改用 |nvim_buf_get_lines()|。
 
 		给出 {end} 时结果为 |List|，其中每个条目是当前 buffer 中
 		{lnum} 到 {end} 范围内的一行，含 {end} 行。
@@ -3400,12 +3674,12 @@ getline({lnum} [, {end}])                                            *getline()*
 
                 参数: ~
                   • {lnum} (`integer|string`)
-                  • {end} (`nil|false?`)
+                  • {end} (`integer|string`)
 
                 返回值: ~
-                  (`string`)
+                  (`string[]`)
 
-getloclist({nr} [, {what}])                                       *getloclist()*
+getloclist({nr})                                                  *getloclist()*
 		返回 |List|，含 window {nr}（|window-number| 或
 		|window-ID|）的 location list 中所有条目。
 		当 {nr} 为零时使用当前 window。
@@ -3413,8 +3687,17 @@ getloclist({nr} [, {what}])                                       *getloclist()*
 		对于 location list 的 window，返回所显示的 location list。
 		对于无效的 {nr}，返回空 list。否则与 |getqflist()| 相同。
 
-		若给出可选的 {what} dictionary 参数，则返回 {what} 中所列
-		条目组成的 dictionary。{what} 中支持的条目见 |getqflist()|。
+                参数: ~
+                  • {nr} (`integer`)
+
+                返回值：~
+                  (`vim.fn.getqflist.ret.item[]`)
+
+getloclist({nr}, {what})
+		如果提供了可选的 {what} 字典参数，则
+		将以字典形式返回 {what} 中列出的项目。有关
+		{what} 中支持的项目，请参阅
+		|getqflist()|。
 
 		除 |getqflist()| 在 {what} 中支持的条目外，|getloclist()|
 		还支持以下条目：
@@ -3427,25 +3710,27 @@ getloclist({nr} [, {what}])                                       *getloclist()*
 		若 window {nr} 没有 location list，则返回带默认值的
 		|Dictionary|。若 window {nr} 不存在，则返回空 Dictionary。
 
-		示例（另见 |getqflist-examples|）： >vim
+		示例（另请参阅 |getqflist-examples|）： >vim
 			echo getloclist(3, {'all': 0})
 			echo getloclist(5, {'filewinid': 0})
 <
 
                 参数: ~
                   • {nr} (`integer`)
-                  • {what} (`table?`)
+                  • {what} (`vim.fn.getloclist.what`)
 
-                返回值: ~
-                  (`any`)
+                返回：~
+                  (`vim.fn.getloclist.ret`)
 
 getmarklist([{buf}])                                             *getmarklist()*
 		不带 {buf} 参数时返回 |List|，含所有全局 mark 的信息。
 		|mark|
 
-		若指定可选的 {buf} 参数，则返回 buffer {buf} 中定义的
-		局部 mark。{buf} 的用法见 |bufname()|。若 {buf} 无效，
-		则返回空 list。
+		如果指定了可选的 {buf} 参数，则返回
+		缓冲区 {buf} 中定义的本地标记。有关 {buf} 的用法，
+		请参阅 |bufname()|。如果 {buf} 无效，则返回一个空列表。
+		对于 |prompt-buffer|，结果会包含
+		|':| 标记。
 
 		返回的 List 中每个条目是 |Dict|，含以下内容：
 		    mark   以 "'" 为前缀的 mark 名
@@ -3529,27 +3814,37 @@ getmousepos()                                                    *getmousepos()*
                   (`vim.fn.getmousepos.ret`)
 
 getpid()                                                              *getpid()*
+		Lua：优先使用 |uv.os_getpid()|。
+
 		返回一个 Number，即 Vim 进程的进程 ID。此编号唯一，
 		直到 Vim 退出。
+
+                属性：~
+                  |api-fast|
 
                 返回值: ~
                   (`integer`)
 
 getpos({expr})                                                        *getpos()*
+		Lua：对于 "." 优先使用 |nvim_win_get_cursor()|，
+		对于标记则使用 |nvim_buf_get_mark()|；返回的 shape、`off` 和
+		特殊位置语义有所不同。
+
 		取得一个位置，其中 {expr} 是以下之一：
 		    .	   光标位置。
 		    $	   当前 buffer 的最后一行。
 		    'x	   mark x 的位置（若该 mark 未设置，则所有值都
 			   返回 0）。
 		    w0	   当前 window 中可见的第一行（若显示未更新则为
-			   1，例如在 silent Ex 模式下）。
+			    显示不会更新，例如在 |silent-mode| 中。
 		    w$	   当前 window 中可见的最后一行（若没有可见行，
 			   这比 "w0" 小一）。
 		    v	   当前 Visual 选择的结尾（不同于 |'<| 与
 			   |'>|，后者给出上一次而非当前的 Visual
 			   选择），若不在 Visual 模式下则为光标位置。
+			    模式。
 
-			   要取得当前选中的区域： >vim
+			    要获取当前选中的区域： >vim
 			      let region = getregionpos(getpos('v'), getpos('.'))
 <			   说明：在 Visual 模式下 "v" 与 "." 互相补充。
 			   "." 指光标位置，而 "v" 指 |v_o| 会移动光标
@@ -3593,7 +3888,7 @@ getpos({expr})                                                        *getpos()*
                 返回值: ~
                   (`[integer, integer, integer, integer]`)
 
-getqflist([{what}])                                                *getqflist()*
+getqflist()                                                        *getqflist()*
 		返回 |List|，含所有当前的 quickfix 错误。每个 list 条目
 		是带以下条目的 dictionary：
 			bufnr	含有该文件名的 buffer 编号，用
@@ -3612,24 +3907,34 @@ getqflist([{what}])                                                *getqflist()*
 			type	该错误的类型，如 'E'、'1' 等
 			valid	|TRUE|: 已识别的错误消息
 			user_data
-				与该条目关联的自定义数据，可为
-				任意类型。
+				任何类型。仅当为此项目设置了用户数据时，才存在此条目。
+				
 
 		没有错误 list 或它为空时，返回空 list。buffer 编号不
 		存在的 quickfix list 条目以 "bufnr" 置零返回（注意：
 		某些函数接受 buffer 编号零表示备用 buffer，你可能需要
 		显式检查是否为零）。
 
-		有用的应用：在多个文件中找出模式匹配并对它们做些什么： >vim
+		实用应用：在多个文件中查找模式匹配项并
+		对它们执行某些操作： >vim
 			vimgrep /theword/jg *.c
 			for d in getqflist()
 			   echo bufname(d.bufnr) ':' d.lnum '=' d.text
 			endfor
+<
+
+                返回值：~
+                  (`vim.fn.getqflist.ret.item[]`)
+
+getqflist({what})
+		如果提供了可选的 {what} 字典参数，则
 <		若给出可选的 {what} dictionary 参数，则只返回 {what} 中
 		所列条目组成的 dictionary。{what} 中支持以下字符串条目：
 			changedtick	取得对该 list 所做修改的总数
 					|quickfix-changedtick|
 			context	取得 |quickfix-context|
+			efm	errorformat 用于解析 "lines" 时的格式。如果
+				不存在，则使用 'errorformat' 选项
 			efm	解析 "lines" 时使用的 errorformat。若不
 				存在，则使用 'errorformat' 选项的值。
 			id	取得具有 |quickfix-ID| 的 quickfix list
@@ -3641,6 +3946,7 @@ getqflist([{what}])                                                *getqflist()*
 			items	quickfix list 条目
 			lines	用 'efm' 解析一组行并返回结果条目。
 				只接受 |List| 类型。当前 quickfix
+				即可。当前快速修复列表不会
 				list 不被修改。见 |quickfix-parse|。
 			nr	取得此 quickfix list 的信息；零表示当前
 				quickfix list，"$" 表示最后一个
@@ -3648,6 +3954,11 @@ getqflist([{what}])                                                *getqflist()*
 			qfbufnr quickfix window 中所显示 buffer 的编号。若
 				quickfix buffer 不存在则返回 0。见
 				|quickfix-buffer|。
+		    quickfixtextfunc
+				用于获取 quickfix window 中要显示文本的
+				快速修复窗口。如果该列表未为此函数设置
+				值，则返回空字符串。请参阅
+				|quickfix-window-function|.
 			size	quickfix list 中的条目数
 			title	取得该 list 的标题 |quickfix-title|
 			winid	取得 quickfix 的 |window-ID|
@@ -3667,8 +3978,8 @@ getqflist([{what}])                                                *getqflist()*
 		返回的 dictionary 含以下条目：
 			changedtick	对该 list 所做修改的总数
 					|quickfix-changedtick|
-			context	quickfix list 的 context。见
 				|quickfix-context|。若不存在则设为 ""。
+				如果不存在，则设为 ""。
 			id	quickfix list 的 ID |quickfix-ID|。若不
 				存在则设为 0。
 			idx	quickfix 条目在该 list 中的索引。若不
@@ -3676,25 +3987,29 @@ getqflist([{what}])                                                *getqflist()*
 			items	quickfix list 条目。若不存在则设为
 				空 list。
 			nr	quickfix list 的编号。若不存在则设为 0
-			qfbufnr quickfix window 中所显示 buffer 的编号。
+				0
 				若不存在则设为 0。
 			size	quickfix list 中的条目数。若不存在则
+		    quickfixtextfunc
+				列表的 'quickfixtextfunc' 设置。如果
+				不存在，则设为 ""。
 				设为 0。
-			title	quickfix list 的标题文本。若不存在则
+				存在则设为 0。
+				设为 ""。
 				设为 ""。
 			winid	quickfix 的 |window-ID|。若不存在则设为 0
 
-		示例（另见 |getqflist-examples|）： >vim
+		示例（另请参阅 |getqflist-examples|）： >vim
 			echo getqflist({'all': 1})
 			echo getqflist({'nr': 2, 'title': 1})
 			echo getqflist({'lines' : ["F1:10:L10"]})
 <
 
-                参数: ~
-                  • {what} (`table?`)
+                参数：~
+                  • {what} (`vim.fn.getqflist.what`)
 
-                返回值: ~
-                  (`any`)
+                返回：~
+                  (`vim.fn.getqflist.ret`)
 
 getreg([{regname} [, 1 [, {list}]]])                                  *getreg()*
 		以 String 返回 register {regname} 的内容。
@@ -3725,20 +4040,24 @@ getreg([{regname} [, 1 [, {list}]]])                                  *getreg()*
                   (`string`)
 
 getreginfo([{regname}])                                           *getreginfo()*
-		以 Dictionary 返回 register {regname} 的详细信息，含以下
-		条目：
+		返回有关寄存器 {regname} 的详细信息，以
+		包含以下条目的字典形式呈现：
+
+			键		描述 ~
 			regcontents	register {regname} 所含的行组成的
 					List，如同
-					getreg({regname}, 1, 1)。
+					getreg({regname}, 1, 1)，参见 |getreg()|。
 			regtype		register {regname} 的类型，如
-					|getregtype()| 中所述。
+					|getregtype()|.
 			isunnamed	Boolean 标志，若该 register 当前被
 					未命名 register 指向则为 v:true。
 			points_to	对于未命名 register，给出当前被
 					指向的 register 的单个字母名（见
+					寄存器的单字母名称
 					|quotequote|）。例如用 `dd` 删除
 					一行之后，该字段将为 "1"，即取得
 					所删文本的那个 register。
+					即保存了已删除文本的寄存器。
 
 		{regname} 参数是字符串。若 {regname} 无效或未设置，将返回
 		空 Dictionary。
@@ -3808,7 +4127,7 @@ getregionpos({pos1}, {pos2} [, {opts}])                         *getregionpos()*
 		与 |getregion()| 相同，但返回一个位置 list，
 		描述由 {pos1} 与 {pos2} 界定的 buffer 文本片段。
 		这些片段是每一行一对位置： >
-			[[{start_pos}, {end_pos}], ...]
+			[[{startpos}, {endpos}], ...]
 <
 		位置是一个含四个数字的 |List|：
 		    [bufnum, lnum, col, off]
@@ -3835,11 +4154,28 @@ getregionpos({pos1}, {pos2} [, {opts}])                         *getregionpos()*
 					两个位置都使用 "col" 值 0。
 					（默认：|FALSE|）
 
+			边界		如果为 |TRUE|，则仅返回该区域的
+					外部边界，表示为一个
+					数对： >
+						[[{startpos}, {endpos}]]
+<					{startpos} 是区域首行的起始位置，
+					{endpos} 是区域末行的结束位置。
+					中间的各行不会被访问，因此处理
+					大区域时会快得多。
+					（默认：|FALSE|）
+
+		使用与 {opts} 相同的 "bounds" 等同于获取
+完整结果的外部位置： >vim
+			let full = getregionpos(pos1, pos2, opts)
+			let bounds = [[full[0][0], full[-1][1]]]
+<当完整结果为空时，例如因为 {pos1} 和 {pos2} 位于不同的缓冲区中，结果也会为空。请注意，此时这两个位置来自不同的行，因此它们描述的是该区域的一条对角线，而非其形状。对于块状区域，它们分别是第一行的起始位置和最后一行的结束位置，而不是该块的角点。同样地，当第一行为空且 "eol" 为 |FALSE| 时，
+		{startpos} 的 "col" 为 0，而 {endpos} 可能并非如此。
+
                 参数: ~
                   • {pos1} (`[integer, integer, integer, integer]`)
                   • {pos2} (`[integer, integer, integer, integer]`)
                   • {opts}
-                    (`{type?:string, exclusive?:boolean, eol?:boolean}?`)
+                    (`{type?:string, exclusive?:boolean, eol?:boolean, bounds?:boolean}?`)
 
                 返回值: ~
                   (`[ [integer, integer, integer, integer], [integer, integer, integer, integer] ][]`)
@@ -3865,12 +4201,15 @@ getscriptinfo([{opts}])                                        *getscriptinfo()*
 		返回一个 |List|，含所有已 source 的 Vim 脚本的信息，
 		顺序为它们被 source 的顺序，与 `:scriptnames` 显示的相同。
 
-		可选的 Dict 参数 {opts} 支持以下可选项：
-		    name	脚本名匹配模式。若指定了它且未指定 "sid"，
-				则返回名字匹配 "name" 模式的脚本的信息。
-		    sid		脚本 ID |<SID>|。若指定了它，则只返回
-				ID 为 "sid" 的那个脚本的信息，"name"
-				被忽略。
+		可选的 Dict 参数 {opts} 支持以下可选项目：
+
+键		描述 ~
+		    name	脚本名称匹配模式。如果指定了该参数，
+				且未指定 "sid"，则会返回名称与
+				"name" 模式匹配的脚本的相关信息。
+		    sid		脚本 ID |<SID>|。如果指定了该参数，则仅
+				返回 ID 为 "sid" 的脚本的相关信息，
+				并忽略 "name" 参数。
 
 		返回的 List 中每一项是一个 |Dict|，含以下项：
 		    autoload	总是设为 FALSE。
@@ -3896,15 +4235,19 @@ getscriptinfo([{opts}])                                        *getscriptinfo()*
                   (`vim.fn.getscriptinfo.ret[]`)
 
 getstacktrace()                                                *getstacktrace()*
-		返回 Vim 脚本当前的调用栈。
-		调用栈是一个 |List|，其中每一项是一个 |Dictionary|，
-		含以下项：
-		    funcref	若该栈帧位于某函数中，则为该 funcref，
-				否则该项被省略。
-		    event	若该栈帧位于某 autocmd 事件中，则为该事件
-				描述的字符串，否则该项被省略。
-		    lnum	栈上脚本中的行号。
-		    filepath	栈上脚本的文件路径。
+		Lua：优先使用 |debug.traceback()|。
+
+		返回 Vim 脚本的当前堆栈跟踪。
+		堆栈跟踪是一个 |List|，其中每一项都是一个 |Dictionary|
+		，包含以下项目：
+
+键		描述 ~
+		    funcref	如果栈位于某个函数处，则显示该函数的引用；
+				否则省略此项。
+		    event	如果栈位于某个 autocmd 事件处，则显示事件描述的字符串；
+				否则省略此项。
+		    lnum	栈中脚本的行号。
+		    filepath	栈中脚本的文件路径。
 
                 返回值: ~
                   (`table[]`)
@@ -3916,9 +4259,12 @@ gettabinfo([{tabnr}])                                             *gettabinfo()*
 		不存在则返回空 List。
 
 		每个 List 项是一个 |Dictionary|，含以下条目：
+
+			键		描述 ~
 			tabnr		|tabpage-number|
-			variables	指向含 tabpage 局部变量的字典的引用
-			windows		该 tabpage 中 |window-ID| 的 List。
+			variables	a 对包含
+					标签页局部变量的字典的引用
+			windows		标签页中 |window-ID| 的列表。
 
                 参数: ~
                   • {tabnr} (`integer?`)
@@ -3927,6 +4273,8 @@ gettabinfo([{tabnr}])                                             *gettabinfo()*
                   (`any`)
 
 gettabvar({tabnr}, {varname} [, {def}])                            *gettabvar()*
+		Lua：优先使用 |nvim_tabpage_get_var()| 或 |vim.t|。
+
 		获取 tabpage {tabnr} 中 tab 局部变量 {varname} 的值。
 		|t:var|
 		tab 编号从 1 开始。
@@ -3945,27 +4293,34 @@ gettabvar({tabnr}, {varname} [, {def}])                            *gettabvar()*
                   (`any`)
 
 gettabwinvar({tabnr}, {winnr}, {varname} [, {def}])             *gettabwinvar()*
-		获取 tabpage {tabnr} 中 window {winnr} 里 window 局部
-		变量 {varname} 的值。
-		{varname} 参数是一个字符串。当 {varname} 为空时，
-		返回一个含所有 window 局部变量的字典。
-		当 {varname} 等于 "&" 时，以 |Dictionary| 获取所有
-		window 局部选项的值。
-		否则，当 {varname} 以 "&" 开头时，获取某个 window 局部
-		选项的值。
-		注意 {varname} 必须是不带 "w:" 的名字。
-		tab 编号从 1 开始。对当前 tabpage 请使用 |getwinvar()|。
-		{winnr} 是 |window-number| 或 |window-ID|。
+		Lua：在将 |nvim_win_get_var()| 或 |vim.w| 解析为窗口 ID 后，请优先使用 {tabnr} 和 {winnr}；选项名称请使用 |nvim_get_option_value()| 或 |vim.wo|。
+
+		获取 |tabpage-number| {tabnr} 中 {winnr}（|window-number| 或 |window-ID|）的窗口局部变量 {varname} 的值。
+
+		{varname} 是一个字符串：
+		- 变量名称（不含 "w:").
+		- 如果为空，则获取包含所有窗口局部变量的字典。
+		- 如果为 "&"，则获取所有窗口局部选项的值，并存入
+		  一个 |Dictionary| 中。
+		- 如果以 "&" 开头，则获取窗口本地选项的值。
+
+		要获取当前标签页中的窗口本地变量，请使用
+		|getwinvar()|。
+
 		当 {winnr} 为 0 时使用当前 window。
-		这同样适用于全局选项、buffer 局部选项和
-		window 局部选项，但对全局变量或 buffer 局部变量不适用。
-		当该 tab、window 或变量不存在时，返回 {def} 或空字符串，
-		不会报错。
+
+		也适用于全局选项、缓冲区本地选项、
+		窗口本地选项和标签页本地选项（'cmdheight'）。
+		但不适用于全局变量或缓冲区本地变量。
+
+		当标签页、窗口或变量不存在时，会返回 {def} 或
+		空字符串；不会报错。
+
 		示例： >vim
 			let list_is_on = gettabwinvar(1, 2, '&list')
 			echo "myvar = " .. gettabwinvar(3, 1, 'myvar')
 <
-		获取所有 window 局部变量用： >vim
+		要获取所有窗口局部变量： >vim
 			gettabwinvar({tabnr}, {winnr}, '&')
 <
 
@@ -3984,20 +4339,27 @@ gettagstack([{winnr}])                                           *gettagstack()*
 		未指定 {winnr} 时使用当前 window。
 		当 window {winnr} 不存在时返回空 Dict。
 
-		返回的字典含以下条目：
-			curidx		该栈中的当前索引。位于栈顶时
-					设为（长度 + 1）。栈底索引为 1。
-			items		该栈中各项的 list。每一项是一个
-					字典，含下文描述的条目。
-			length		该栈中的条目数。
+		返回的 dictionary 含以下条目：
 
-		该栈中每一项是一个字典，含以下条目：
-			bufnr		当前跳转的 buffer 编号
-			from		tag 跳转前的光标位置。
-					返回 list 的格式见 |getpos()|。
-			matchnr		当前匹配的 tag 编号。当一个名字
-					找到多个匹配的 tag 时使用。
-			tagname		该 tag 的名字
+			键		描述 ~
+			curidx		栈中的当前索引。当位于栈顶时，
+					其值设为 (length + 1)。
+					栈底的索引为 1。
+			items		栈中项目的列表。每个项目
+					都是一个字典，包含
+					下文描述的条目。
+			length		栈中条目的数量。
+
+调用栈中的每一项都是一个字典，包含以下条目：
+
+键		描述 ~
+			bufnr		当前跳转的缓冲区编号
+			from		跳转至标签前的光标位置。
+					有关返回列表的格式，请参阅 |getpos()|。
+			matchnr		当前匹配的标签编号。当
+					为一个名称找到多个匹配的标签时，
+					会使用此编号。
+			tagname		标签名称
 
 		关于 tag 栈的更多信息见 |tagstack|。
 
@@ -4031,6 +4393,9 @@ getwininfo([{winid}])                                             *getwininfo()*
 		不给 {winid} 时，返回所有 tabpage 中所有 window 的信息。
 
 		每个 List 项是一个 |Dictionary|，含以下条目：
+
+			键		描述 ~
+			botline		最后完整显示的缓冲区行
 			botline		最后一行完整显示的 buffer 行
 			bufnr		该 window 中 buffer 的编号
 			height		window 高度（不含 winbar）
@@ -4047,6 +4412,9 @@ getwininfo([{winid}])                                             *getwininfo()*
 			width		window 宽度
 			winbar		该 window 有工具栏时为 1，否则为 0
 			wincol		window 最左侧的屏幕列；
+			winbar		如果窗口有工具栏则为 1，否则为 0
+				
+			wincol		窗口最左侧的屏幕列；
 					|win_screenpos()| 的 "col"
 			winid		|window-ID|
 			winnr		|window-number|
@@ -4099,6 +4467,10 @@ getwinposy()                                                      *getwinposy()*
                   (`integer`)
 
 getwinvar({winnr}, {varname} [, {def}])                            *getwinvar()*
+		Lua：解决后请优先使用 |nvim_win_get_var()| 或 |vim.w|
+		{winnr}；选项名请使用 |nvim_get_option_value()| 或
+		|vim.wo|。
+
 		与 |gettabwinvar()| 相同，但作用于当前 tabpage。
 		示例： >vim
 			let list_is_on = getwinvar(2, '&list')
@@ -4287,6 +4659,9 @@ has({feature})                                                           *has()*
 			endif
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {feature} (`string`)
 
@@ -4294,6 +4669,8 @@ has({feature})                                                           *has()*
                   (`0|1`)
 
 has_key({dict}, {key})                                               *has_key()*
+Lua：优先使用 `dict[key] ~= nil`。
+
 		检查 |Dictionary| {dict} 是否含键为 {key} 的条目。
 		若有则返回 TRUE，否则返回 FALSE。{key} 参数是一个字符串。
 
@@ -4304,26 +4681,29 @@ has_key({dict}, {key})                                               *has_key()*
                 返回值: ~
                   (`0|1`)
 
-haslocaldir([{winnr} [, {tabnr}]])                               *haslocaldir()*
-		检查该 window 或 tabpage 是否设置了局部工作目录。
-		当该 window 通过 |:lcd| 设置了局部路径，或 {winnr} 为 -1
-		且该 tabpage 通过 |:tcd| 设置了局部路径时返回 1，否则
-		返回 0。
+haslocaldir([{winnr} [, {tabnr} [, {bufnr} ]]])                  *haslocaldir()*
+检查标签页、窗口或缓冲区是否设置了本地工作目录。当窗口通过 |:lcd| 设置了本地路径，或当 {winnr} 为 -1 且标签页通过 |:tcd| 设置了本地路径，或当 {winnr} 和 {tabnr} 均为 -1 且 {bufnr} 通过 |:bcd| 设置了本地路径时，返回 1；否则返回 0。
 
-		tab 与 window 以其各自的编号标识，0 表示当前 tab 或
+标签页、窗口和缓冲区通过其各自的编号来标识，0 表示当前标签页/window/buffer。缺少 {winnr} 或 {tabnr} 时，表示 0（缺少 {bufnr} 时则不表示；见下文）。
 		window。参数缺失时隐含为 0。因此以下三者等价： >vim
 			echo haslocaldir()
 			echo haslocaldir(0)
 			echo haslocaldir(0, 0)
-<		给出 {winnr} 时使用当前 tabpage 中的该 window。
-		给出 {winnr} 与 {tabnr} 时使用该 tabpage 中的 window。
-		{winnr} 是 |window-number| 或 |window-ID|。
-		若 {winnr} 为 -1 则它被忽略，只解析 tab。
-		若参数非法则抛错。|E5000| |E5001| |E5002|
+<使用 {winnr} 时，请在当前标签页中使用该窗口。
+使用 {winnr} 和 {tabnr} 时，请在该标签页中使用该窗口。
+{winnr} 是一个 |window-number| 或 |window-ID|。
+如果 {winnr} 为 -1，则将其忽略，仅解析标签页。
+如果提供了 {bufnr}，则 {winnr} 和 {tabnr} 必须为 -1，并且仅解析缓冲区。只有当所有前置参数均为 -1 时，参数才可能为 -1。
+		缓冲区使用示例： >vim
+		  haslocaldir(-1, -1, 0) " Current buf has a local directory?
+		  haslocaldir(-1, -1, 3) " Buf #3 has a local directory?
+<		如果参数无效，则抛出错误。
+		|E5000| |E5001| |E5002| |E5006| |E5007|
 
                 参数: ~
                   • {winnr} (`integer?`)
                   • {tabnr} (`integer?`)
+                  • {bufnr} (`integer?`)
 
                 返回值: ~
                   (`0|1`)
@@ -4463,10 +4843,12 @@ histnr({history})                                                     *histnr()*
                   (`integer`)
 
 hlID({name})                                                            *hlID()*
+		Lua：建议使用 |nvim_get_hl()|。
+
 		返回名为 {name} 的高亮组的数字 ID。当该高亮组不存在时
 		返回 0。
 		可用它获取高亮组的信息。例如获取 "Comment" 组的背景
-		色： >vim
+		“注释”组： >vim
 			echo synIDattr(synIDtrans(hlID("Comment")), "bg")
 <
 
@@ -4477,24 +4859,32 @@ hlID({name})                                                            *hlID()*
                   (`integer`)
 
 hlexists({name})                                                    *hlexists()*
+		Lua：建议使用 |nvim_get_hl()|。
+
 		检查名为 {name} 的高亮组是否存在。
 		若该组已以某种方式定义则返回 TRUE。不一定已为它定义
 		过高亮，它也可能被某个语法项使用过。
 
-                参数: ~
-                  • {name} (`string`)
+                参数：~
+                  • {name} (`string|number|boolean|nil`)
 
                 返回值: ~
                   (`0|1`)
 
 hostname()                                                          *hostname()*
-		返回当前运行 Nvim 服务器（而非 UI 客户端）的机器的
-		主机名。超过 256 个字符的名称会被截断。
+		Lua：优先使用 |uv.os_gethostname()|。
+
+		返回当前运行 Nvim 服务器（而非 UI 客户端）的计算机的主机名。
+
+                属性：~
+                  |api-fast|
 
                 返回值: ~
                   (`string`)
 
 iconv({string}, {from}, {to})                                          *iconv()*
+		Lua：优先使用 |vim.iconv()|。
+
 		把 {string} 的编码从 {from} 转换为 {to}。
 		返回转换后的 String。
 		当转换完全失败时返回空字符串。当某些字符无法转换时，
@@ -4504,6 +4894,9 @@ iconv({string}, {from}, {to})                                          *iconv()*
 		注意 Vim 对所有 Unicode 编码使用 UTF-8，从/向 UCS-2 的
 		转换会自动改用 UTF-8。无论如何你都无法在字符串中使用
 		UCS-2，因为有 NUL 字节。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {string} (`string`)
@@ -4550,6 +4943,10 @@ indent({lnum})                                                        *indent()*
                   (`integer`)
 
 index({object}, {expr} [, {start} [, {ic}]])                           *index()*
+		Lua：对于列表，优先使用 |vim.iter()| 配合 |Iter:enumerate()| 和
+		|Iter:find()|；结果从 1 开始计数，且 `start`、`ic`
+		和 Blob 的语义有所不同。
+
 		在 {object} 中查找 {expr} 并返回其索引。用 lambda 选择
 		项的用法见 |indexof()|。
 
@@ -4585,6 +4982,10 @@ index({object}, {expr} [, {start} [, {ic}]])                           *index()*
                   (`integer`)
 
 indexof({object}, {expr} [, {opts}])                                 *indexof()*
+		Lua：对于列表谓词，请优先使用 |vim.iter()| 配合 |Iter:enumerate()| 和
+		|Iter:find()|；结果为 1 起始，且
+		`startidx` 与 Blob 的语义不同。
+
 		返回 {object} 中满足 {expr} 为 v:true 的项的索引。
 		{object} 必须是 |List| 或 |Blob|。
 
@@ -4601,10 +5002,12 @@ indexof({object}, {expr} [, {opts}])                                 *indexof()*
 		该项的值。如果 {object} 是 |Blob|，在 {expr} 内部
 		|v:key| 为当前字节的索引，|v:val| 为字节值。
 
-		若 {expr} 是 |Funcref|，它必须接受两个参数：
+		如果 {expr} 是一个 |Funcref|，则它必须接受两个参数：
 			1. 当前项的键或索引。
 			2. 当前项的值。
-		找到该项且应停止搜索时，函数必须返回 |TRUE|。
+
+		如果找到该项，函数必须返回 |TRUE|，并且搜索
+		应停止。
 
 		可选的 {opts} 参数是一个 Dict，支持以下各项：
 		    startidx	从具有该索引的项开始求值 {expr}；可为负数，
@@ -4626,6 +5029,8 @@ indexof({object}, {expr} [, {opts}])                                 *indexof()*
                   (`integer`)
 
 input({prompt} [, {text} [, {completion}]])                            *input()*
+		Lua：对于基于回调的输入，请优先使用 |vim.ui.input()|。
+
 
                 参数: ~
                   • {prompt} (`string`)
@@ -4636,9 +5041,9 @@ input({prompt} [, {text} [, {completion}]])                            *input()*
                   (`string`)
 
 input({opts})
-		在命令行上提示用户输入文本，并把该文本作为 String
-		返回。{prompt} 参数要么是提示字符串，要么是空字符串
-		（表示无提示）。提示中可用 '\n' 开始新的一行。
+		Lua：对于基于回调的输入，请优先使用 |vim.ui.input()|。
+
+提示用户在命令行中输入文本，并返回该文本作为字符串。{prompt} 参数可以是提示字符串，也可以是空字符串（表示无提示）。可以在提示中使用 '\n' 来换行。
 
 		第二种形式接受单个字典，包含以下键，其中任一个都可以
 		省略：
@@ -4741,6 +5146,9 @@ input({opts})
                   (`string`)
 
 inputlist({textlist})                                              *inputlist()*
+		Lua：对于简单的选择菜单，请优先使用 |vim.ui.select()|；
+		回调、返回项以及越界语义有所不同。
+
 		显示一个字符串列表并提示用户输入编号来选择其中一项。
 		{textlist} 必须是字符串的 |List|。返回用户输入的编号。
 		若命令行中启用了鼠标（'mouse' 为 "a" 或包含 "c"），
@@ -4796,6 +5204,9 @@ inputsecret({prompt} [, {text}])                                 *inputsecret()*
                   (`string`)
 
 insert({object}, {item} [, {idx}])                                    *insert()*
+		Lua：对于列表，请优先使用 |table.insert()|；blob 插入和
+		负数索引有所不同。
+
 		当 {object} 是 |List| 或 |Blob| 时，把 {item} 插入到它
 		的开头。
 
@@ -4804,7 +5215,7 @@ insert({object}, {item} [, {idx}])                                    *insert()*
 		{idx} 也可以为负数，见 |list-index|。-1 表示插到最后
 		一项之前。
 
-		返回结果 |List| 或 |Blob|。示例： >vim
+		返回最终的 |List| 或 |Blob|。 示例： >vim
 			let mylist = insert([2, 3, 5], 1)
 			call insert(mylist, 4, -1)
 			call insert(mylist, 6, len(mylist))
@@ -4837,8 +5248,10 @@ interrupt()                                                        *interrupt()*
                   (`any`)
 
 invert({expr})                                                        *invert()*
+		Lua：请改用 |bit.bnot()|。
+
 		按位取反。参数会被转换为数值。List、Dict 或 Float 参数
-		会导致错误。示例： >vim
+		传入 List、Dict 或 Float 类型的参数会导致错误。示例： >vim
 			let bits = invert(bits)
 <
 
@@ -4862,6 +5275,9 @@ isabsolutepath({path})                                        *isabsolutepath()*
 			echo isabsolutepath('\\remote\file')	" 1
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {path} (`string`)
 
@@ -4869,9 +5285,14 @@ isabsolutepath({path})                                        *isabsolutepath()*
                   (`0|1`)
 
 isdirectory({directory})                                         *isdirectory()*
+		Lua：请改用 |uv.fs_stat()| 并检查 `type == "directory"`。
+
 		若 {directory} 存在则返回 |TRUE|，若它不存在或不是
 		目录则返回 |FALSE|。{directory} 是任意表达式，它被当作
 		String 使用。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {directory} (`string`)
@@ -4880,8 +5301,11 @@ isdirectory({directory})                                         *isdirectory()*
                   (`0|1`)
 
 isinf({expr})                                                          *isinf()*
+		Lua：优先使用
+		`expr == math.huge and 1 or expr == -math.huge and -1 or 0`。
+
 		若 {expr} 为正无穷则返回 1，若为负无穷则返回 -1，否则
-		返回 0。 >vim
+		无穷大，否则为 0。 >vim
 			echo isinf(1.0 / 0.0)
 <			1 >vim
 			echo isinf(-1.0 / 0.0)
@@ -4914,6 +5338,8 @@ islocked({expr})                                               *islocked()* *E78
                   (`0|1`)
 
 isnan({expr})                                                          *isnan()*
+		Lua：优先使用 `expr ~= expr`。
+
 		若 {expr} 是值为 NaN 的 float 则返回 |TRUE|。 >vim
 			echo isnan(0.0 / 0.0)
 <			1
@@ -4925,6 +5351,8 @@ isnan({expr})                                                          *isnan()*
                   (`0|1`)
 
 items({expr})                                                          *items()*
+		Lua：请优先使用 |pairs()| 或 |ipairs()|。
+
 		返回一个 |List|，包含 {expr} 的所有键/索引与值对。
 		每个 |List| 项是一个含两项的列表：
 		- 对 |Dict| 而言：键和值
@@ -4951,6 +5379,9 @@ items({expr})                                                          *items()*
                   (`any`)
 
 jobpid({job})                                                         *jobpid()*
+		Lua：优先使用 |vim.system()| 对象 `.pid`；|job-id| 和通道
+		语义有所不同。
+
 		返回 |job-id| {job} 的 PID（进程 id）。
 
                 参数: ~
@@ -4973,7 +5404,9 @@ jobresize({job}, {width}, {height})                                *jobresize()*
                   (`any`)
 
 jobstart({cmd} [, {opts}])                                          *jobstart()*
-		Lua：优先使用 |vim.system()|（除非要用 `rpc`、`pty` 或 `term`）。
+		Lua：对于简单流程，优先使用 |vim.system()|；|RPC|、
+		PTY/终端、流式回调以及 shell 字符串行为
+		有所不同。
 
 		把 {cmd} 作为 job 启动。
 		若 {cmd} 是 List，它被直接运行（不经过 'shell'）。
@@ -4987,12 +5420,8 @@ jobstart({cmd} [, {opts}])                                          *jobstart()*
 		示例：在一个连接到当前 buffer 的 |terminal| 中启动 job： >vim
 		  call jobstart(['nvim', '-h'], {'term':v:true})
 <
-		成功时返回 |job-id|，参数非法时（或 job 表已满）返回 0，
-		若 {cmd}[0] 或 'shell' 不可执行则返回 -1。
-		返回的 job-id 是有效的 |channel-id|，代表该 job 的
-		stdio 流。用 |chansend()|（或在启用了 "rpc" 时用
-		|rpcnotify()| 与 |rpcrequest()|）向 stdin 发送数据，用
-		|chanclose()| 关闭流而不停止该 job。
+成功时返回 |job-id|，参数无效时（或作业表已满）返回 0，若 {cmd}[0] 或 'shell' 不可执行则返回 -1。
+		返回的作业 ID 是一个有效的 |channel-id|，用于表示该作业的标准输入/输出流。使用 |chansend()|（或在启用“rpc”时使用 |vim.rpcnotify()| 和 |vim.rpcrequest()|）向标准输入发送数据，并使用 |chanclose()| 在不终止作业的情况下关闭这些流。
 
 		见 |job-control| 与 |RPC|。
 
@@ -5039,7 +5468,11 @@ jobstart({cmd} [, {opts}])                                          *jobstart()*
 		  pty:	      (boolean) 把 job 连接到一个新的伪终端，并把
 			      它的流连接到主文件描述符。`on_stdout` 接收
 			      所有输出，`on_stderr` 被忽略。
-			      |terminal-start|
+`on_stderr` 会被忽略。注意：如果子进程写入
+			      一个查询（DA1、OSC 等），它可能会在等待
+			      响应时挂起或超时！为避免这种情况，`on_stdout` 应
+			      通过 |nvim_chan_send()| 在子进程的 stdin 上作出响应。
+			      请参阅 |terminal-start| |terminal-concepts|
 		  rpc:	      (boolean) 用 |msgpack-rpc| 通过 stdio 与 job
 			      通信。此时 `on_stdout` 被忽略，但仍可用
 			      `on_stderr`。
@@ -5050,12 +5483,10 @@ jobstart({cmd} [, {opts}])                                          *jobstart()*
 		  stdin:      (string) 要么为 "pipe"（默认），把 job 的
 			      stdin 连接到一个 channel；要么为 "null"，
 			      断开 stdin。
-		  term:	     (boolean) 在新伪终端会话中启动 {cmd}，该会话
-			      连接到当前（未修改的）buffer。隐含 "pty"。
-			      默认的 "height" 与 "width" 被设为当前 window
-			      的尺寸。|jobstart()|。默认把 $TERM 设为
-			      "xterm-256color"。
-		  width:      (number) `pty` 终端的宽度。
+term:       (布尔值) 在当前（未修改）缓冲区连接的新伪终端会话中生成 {cmd}。
+			      隐含 "pty" 选项。默认将 "height" 和 "width" 设置为当前窗口的尺寸。
+			      默认将 $TERM 设置为 "xterm-256color"。
+		  width:      (数字) `pty` 伪终端的宽度。
 
 		{opts} 作为 |self| 字典传给回调；调用者可以设置其它键来
 		传递应用特定的数据。
@@ -5074,6 +5505,9 @@ jobstart({cmd} [, {opts}])                                          *jobstart()*
                   (`integer`)
 
 jobstop({id})                                                        *jobstop()*
+		Lua：优先在 |vim.system()| 对象上使用 |SystemObj:kill()|；
+		|job-id| 的语义不同。
+
 		向 job 进程发送 SIGTERM 以停止 |job-id| {id}。若该进程在
 		超时后仍未终止，则会发送 SIGKILL。当 job 终止时，它的
 		|on_exit| 处理器（若存在）会被调用。
@@ -5089,6 +5523,9 @@ jobstop({id})                                                        *jobstop()*
                   (`integer`)
 
 jobwait({jobs} [, {timeout}])                                        *jobwait()*
+		Lua：优先在 |vim.system()| 对象上使用 |SystemObj:wait()|；
+		列表输入和状态值不同。
+
 		等待 job 及其 |on_exit| 处理器完成。
 
 		{jobs} 是要等待的 |job-id| 的 List。
@@ -5116,10 +5553,13 @@ jobwait({jobs} [, {timeout}])                                        *jobwait()*
                   (`integer[]`)
 
 join({list} [, {sep}])                                                  *join()*
+		Lua：字符串列表优先使用 |table.concat()|；非字符串
+		值的字符串化方式不同。
+
 		将 {list} 中的各项连接成一个 String。
 		指定 {sep} 时会把它放在各项之间。若省略 {sep}，则使用
 		单个空格。
-		注意 {sep} 不会加在末尾。你可能还想在那里也加上： >vim
+		也将其添加至此处： >vim
 			let lines = join(mylist, "\n") .. "\n"
 <			String 项按原样使用。|Lists| 与 |Dictionaries| 会像
 		|string()| 那样转换成一个字符串。
@@ -5133,6 +5573,8 @@ join({list} [, {sep}])                                                  *join()*
                   (`string`)
 
 json_decode({expr})                                              *json_decode()*
+		Lua：优先使用 |vim.json.decode()|。
+
 		将 {expr} 由 JSON 对象转换过来。输入可以是 |readfile()| 风格的
 		List，也可以是普通字符串。可输出任意 Vim 值。在下列情况下
 		它会输出 |msgpack-special-dict|：
@@ -5152,6 +5594,8 @@ json_decode({expr})                                              *json_decode()*
                   (`any`)
 
 json_encode({expr})                                              *json_encode()*
+		Lua：优先使用 |vim.json.encode()|。
+
 		将 {expr} 转换成一个 JSON 字符串。输入接受
 		|msgpack-special-dict|。不会转换 |Funcref|、键不是字符串的
 		映射（可以作为 |msgpack-special-dict| 创建）、含有自引用容器
@@ -5168,6 +5612,8 @@ json_encode({expr})                                              *json_encode()*
                   (`string`)
 
 keys({dict})                                                            *keys()*
+		Lua：优先使用 |vim.tbl_keys()|。
+
 		返回一个 |List|，含 {dict} 的所有键。该 |List| 的顺序是
 		任意的。另见 |items()| 与 |values()|。
 
@@ -5183,6 +5629,9 @@ keytrans({string})                                                  *keytrans()*
 			echo keytrans(xx)
 <			<C-Home>
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
 
@@ -5190,6 +5639,9 @@ keytrans({string})                                                  *keytrans()*
                   (`string`)
 
 len({expr})                                                         *len()* *E701*
+		Lua：对于字符串和列表，优先使用 Lua `#` 运算符；对于字典，则优先使用
+		`#vim.tbl_keys(expr)`。
+
 		返回参数的长度。
 		当 {expr} 是 String 或 Number 时，使用按字节计的长度，
 		与 |strlen()| 相同。
@@ -5205,6 +5657,8 @@ len({expr})                                                         *len()* *E70
                   (`integer`)
 
 libcall({libname}, {funcname}, {argument})                 *libcall()* *E364* *E368*
+		Lua：优先使用 |package.loadlib()| 或 `ffi.load()`。
+
 		以单个参数 {argument} 调用运行期库 {libname} 中的函数
 		{funcname}。
 		这适用于调用你专为配合 Vim 使用而编写的库中的函数。由于
@@ -5246,6 +5700,8 @@ libcall({libname}, {funcname}, {argument})                 *libcall()* *E364* *E
                   (`any`)
 
 libcallnr({libname}, {funcname}, {argument})                       *libcallnr()*
+		Lua：优先使用 |package.loadlib()| 或 `ffi.load()`。
+
 		与 |libcall()| 一样，但用于返回 int 而不是字符串的函数。
 		示例： >vim
 			echo libcallnr("/usr/lib/libc.so", "getpid", "")
@@ -5262,12 +5718,15 @@ libcallnr({libname}, {funcname}, {argument})                       *libcallnr()*
                   (`any`)
 
 line({expr} [, {winid}])                                                *line()*
+		Lua：对于 "." 请优先使用 |nvim_win_get_cursor()|，对于
+		"$" 请优先使用 |nvim_buf_line_count()|；标记、列表及其他
+		位置表达式的处理方式有所不同。
+
 		可接受的位置见 |getpos()|。
 
 		要取得列号请用 |col()|。两者都要则用 |getpos()|。
 
-		带上可选的 {winid} 参数时，取的是该 window 而非当前
-		window 中的值。
+		带可选参数 {winid} 时，取的是该 window 而非当前 window 的值。
 
 		对于无效的 {expr} 与 {winid} 值返回 0。
 
@@ -5288,10 +5747,13 @@ line({expr} [, {winid}])                                                *line()*
                   (`integer`)
 
 line2byte({lnum})                                                  *line2byte()*
+		Lua：请优先将 |nvim_buf_get_offset()| 与 `lnum - 1` 结合使用；
+		'fileformat' 与无效行的语义有所不同。
+
 		返回 buffer 起始处到行 {lnum} 的字节数。这会包含行尾字符，
 		具体取决于当前 buffer 的 'fileformat' 选项。第一行返回 1。
 		使用 UTF-8 编码，'fileencoding' 被忽略。这也可用来取得最后一行
-		下面那一行的字节数： >vim
+		紧接最后一行下方的行： >vim
 			echo line2byte(line("$") + 1)
 <		这是 buffer 大小加一。若 'fileencoding' 为空，则是文件大小加
 		一。{lnum} 的用法与 |getline()| 相同。当 {lnum} 无效时返回
@@ -5333,8 +5795,8 @@ list2blob({list})                                                  *list2blob()*
                   (`string`)
 
 list2str({list} [, {utf8}])                                         *list2str()*
-		把 {list} 中的每个数值转换成一个字符，可以全部拼接起来。
-		示例： >vim
+		将 {list} 中的每个码点转换为 UTF-8 字符，然后
+		返回拼接后的字符串。示例： >vim
 			echo list2str([32])		" returns " "
 			echo list2str([65, 66, 67])	" returns "ABC"
 <		下面这种写法（较慢）也能做到： >vim
@@ -5355,6 +5817,8 @@ list2str({list} [, {utf8}])                                         *list2str()*
                   (`string`)
 
 localtime()                                                        *localtime()*
+		Lua：优先使用 |os.time()|。
+
 		返回当前时间，以自 1970 年 1 月 1 日起的秒数计量。另见
 		|strftime()|、|strptime()| 与 |getftime()|。
 
@@ -5362,6 +5826,8 @@ localtime()                                                        *localtime()*
                   (`integer`)
 
 log({expr})                                                              *log()*
+		Lua：优先使用 |math.log()|。
+
 		以 |Float| 形式返回 {expr} 的自然对数（以 e 为底）。
 		{expr} 必须求值为 (0, inf] 范围内的 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number|，则返回 0.0。
@@ -5378,6 +5844,8 @@ log({expr})                                                              *log()*
                   (`number`)
 
 log10({expr})                                                          *log10()*
+		Lua：优先使用 |math.log10()|。
+
 		以 |Float| 形式返回 Float {expr} 的以 10 为底的对数。
 		{expr} 必须求值为 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number|，则返回 0.0。
@@ -5394,6 +5862,8 @@ log10({expr})                                                          *log10()*
                   (`number`)
 
 luaeval({expr} [, {expr}])                                           *luaeval()*
+		Lua：优先直接使用纯 Lua 表达式和值。
+
 		求值 Lua 表达式 {expr} 并把它的结果转换成 Vim 数据结构后
 		返回。详情见 |lua-eval|。
 
@@ -5407,6 +5877,9 @@ luaeval({expr} [, {expr}])                                           *luaeval()*
                   (`any`)
 
 map({expr1}, {expr2})                                                    *map()*
+		Lua：对于类数组表，请优先使用 |vim.tbl_map()|；dict、
+		string、blob 以及原地行为的处理方式各不相同。
+
 		{expr1} 必须是 |List|、|String|、|Blob| 或 |Dictionary|。
 		当 {expr1} 是 |List| 或 |Dictionary| 时，把 {expr1} 中的每一项
 		替换为求值 {expr2} 的结果。
@@ -5425,15 +5898,17 @@ map({expr1}, {expr2})                                                    *map()*
 			call map(mylist, '"> " .. v:val .. " <"')
 <		这会在 "mylist" 中每一项之前放上 "> "，之后放上 " <"。
 
-		注意 {expr2} 是一个表达式的结果，随后又被当作表达式使用。
-		通常使用 |literal-string| 比较好，这样可以避免双写反斜杠。
-		你仍然得双写 ' 引号。
+		请注意，{expr2} 是一个表达式的结果，之后
+		会再次作为表达式使用。通常最好使用
+		|literal-string|，以避免必须重复使用反斜杠。不过，
+		单引号 (') 仍然需要转义。
 
-		若 {expr2} 是 |Funcref|，调用它时会传两个参数：
+		如果 {expr2} 是一个 |Funcref|，则它会以两个参数被调用：
 			1. 当前项的键或索引。
 			2. 当前项的值。
+
 		该函数必须返回该项的新值。下面这个示例按 "key-value" 改变
-		每个值： >vim
+		它将每个值更改为“键-值”形式： >vim
 			func KeyValue(key, val)
 			  return a:key .. '-' .. a:val
 			endfunc
@@ -5556,7 +6031,7 @@ mapcheck({name} [, {mode} [, {abbr}]])                              *mapcheck()*
 		一个的 RHS。若 RHS 为空，这会返回 "<Nop>"。
 		当前 buffer 局部的映射先被检查，然后再看全局映射。
 		这个函数可用来检查某个映射能否在不产生歧义的情况下添加。
-		示例： >vim
+		而不会产生歧义。 示例： >vim
 			if mapcheck("_vv") == ""
 			   map _vv :set guifont=7x13<CR>
 			endif
@@ -5608,6 +6083,9 @@ maplist([{abbr}])                                                    *maplist()*
                   (`table[]`)
 
 mapnew({expr1}, {expr2})                                              *mapnew()*
+Lua：对于表，请优先使用 |vim.tbl_map()|；字符串、blob 和
+	`v:key` 回调的行为有所不同。
+
 		与 |map()| 类似，但不替换 {expr1} 中的项，而是创建并返回新的
 		List 或 Dictionary。{expr1} 保持不变。项仍可能被 {expr2}
 		改变，若不希望如此请先用 |deepcopy()|。
@@ -5725,14 +6203,14 @@ match({expr}, {pat} [, {start} [, {count}]])                           *match()*
                 返回值: ~
                   (`integer`)
 
-                                                *matchadd()* *E798* *E799* *E801* *E957*
-matchadd({group}, {pattern} [, {priority} [, {id} [, {dict}]]])
-		定义一个在当前 window 中要高亮的模式（一个 "match"）。它会
-		用 {group} 高亮。返回一个标识编号（ID），可用 |matchdelete()|
-		删除该 match。该 ID 与 window 绑定。
-		匹配区分大小写并使用 magic，除非在 {pattern} 中显式覆盖了
-		大小写敏感性或 magic 性。不使用 'magic'、'smartcase' 与
-		'ignorecase' 选项。"Conceal" 值特殊，它会让该 match 被隐藏。
+matchadd({group}, {pattern} [, {priority} [, {id} [, {dict}]]])  *matchadd()* *E798* *E799* *E801* *E957*
+在当前窗口中定义一个高亮显示的图案（一个
+		“匹配项”）。该图案将使用 {group} 高亮显示。此函数会返回一个
+		标识号（ID），可用于通过 |matchdelete()| 删除该
+		匹配项。此 ID 与窗口绑定。
+		除非在 {pattern} 中显式覆盖，否则匹配区分大小写且为“魔法”模式。
+		'magic'、'smartcase' 和 'ignorecase' 选项均未被使用。
+		“隐藏”值具有特殊含义，它会使匹配项被隐藏。
 
 		可选的 {priority} 参数给该 match 指定优先级。优先级高的 match
 		的高亮会压过优先级低的 match。优先级以整数指定（负数也不是
@@ -5886,7 +6364,7 @@ matchbufline({buf}, {pat}, {lnum}, {end}, [, {dict}])           *matchbufline()*
                   • {dict} (`table?`)
 
                 返回值: ~
-                  (`string[]`)
+                  (`table`)
 
 matchdelete({id} [, {win}])                            *matchdelete()* *E802* *E803*
 		删除先前由 |matchadd()| 或某个 |:match| 命令定义的、ID 为
@@ -5934,26 +6412,34 @@ matchfuzzy({list}, {str} [, {dict}])                              *matchfuzzy()*
 		匹配的字符串组成的 |List|。返回列表中的字符串按匹配得分
 		排序。
 
-		可选的 {dict} 参数始终支持以下条目：
-		    matchseq	存在此条目时，只返回按给定顺序含有 {str}
-				中各字符的 match。
-		    limit	{list} 中要返回的 match 数量上限。零表示不限。
+		可选的 {dict} 参数始终支持以下项目：
 
-		若 {list} 是字典列表，则可选的 {dict} 参数还支持以下条目：
-		    key		用于与 {str} 做模糊匹配的条目键。该条目的值
-				应当是字符串。
-		    text_cb	|Funcref|，会为 {list} 中的每个条目调用以取得
-				用于模糊匹配的文本。它应接受一个字典条目作为
-				参数，并返回该条目用于模糊匹配的文本。
+键		描述 ~
+		    matchseq	当此项目存在时，仅返回包含 {str} 中字符且顺序
+				正确的匹配项。
+		    limit	要返回的 {list} 中的最大匹配项数量。
+				零表示无限制。
 
-		{str} 被当作字面字符串处理，不支持正则表达式匹配。支持的
-		{str} 最大长度为 256。
+如果 {list} 是一个字典列表，那么可选的 {dict}
+		参数支持以下附加项：
+
+键		描述 ~
+		    键		用于与 {str} 进行模糊匹配的条目标记。
+				该条目的值应为一个字符串。
+		    text_cb	将在 {list} 中的每个条目上调用
+				的 |Funcref|，用于获取模糊匹配所需的文本。
+				它应接受一个字典条目作为参数，并返回用于
+				模糊匹配的文本。
+
+		{str} 会被当作字面字符串处理，且不支持正则表达式
+		匹配。用于匹配的仅包括 {str} 以及 {list} 中
+		每个项目的前 1024 个字符；超出部分将被忽略。
 
 		当 {str} 含多个以空白分隔的单词时，返回含有全部这些单词的
 		字符串列表。
 
-		若没有匹配的字符串或出错，则返回空列表。若 {str} 长度大于
-		256，则返回空列表。
+		如果没有匹配的字符串或发生错误，则返回一个
+		空列表。
 
 		若给出 {limit}，matchfuzzy() 最多在 {list} 中找出这么多个
 		match，并按排序后的顺序返回。
@@ -6066,11 +6552,13 @@ matchstrlist({list}, {pat} [, {dict}])                          *matchstrlist()*
 		    submatches	包含子匹配信息（|/\(|）
 
 		对每个 match，返回含以下条目的 |Dict|：
-		    byteidx	match 的起始字节索引。
-		    idx		match 在 {list} 中的索引。
+
+键		描述 ~
+		    byteidx	匹配的起始字节索引。
+		    idx		匹配项在 {list} 中的索引。
 		    text	匹配到的字符串
-		    submatches	子匹配的 List。仅当 {dict} 中把 "submatches"
-				设为 v:true 时存在。
+		    submatches	子匹配项的列表。仅当在 {dict} 中将
+				“submatches”设置为 v:true 时存在。
 
 		某些选项设置对 pattern 的影响见 |match-pattern|。
 
@@ -6123,7 +6611,10 @@ matchstrpos({expr}, {pat} [, {start} [, {count}]])               *matchstrpos()*
                   (`table`)
 
 max({expr})                                                              *max()*
-		返回 {expr} 中所有条目的最大值。示例： >vim
+		Lua：对于列表，请优先使用 |math.max()| 配合 `unpack(expr)`；字典
+		值与空输入需要自定义处理。
+
+		返回 {expr} 中所有项的最大值。示例： >vim
 			echo max([apples, pears, oranges])
 
 <		{expr} 可以是 |List| 或 |Dictionary|。对于 Dictionary，返回
@@ -6264,7 +6755,10 @@ menu_info({name} [, {mode}])                                       *menu_info()*
                   (`any`)
 
 min({expr})                                                              *min()*
-		返回 {expr} 中所有条目的最小值。示例： >vim
+		Lua：对于列表，请优先使用 |math.min()| 配合 `unpack(expr)`；字典
+		值与空输入需要自定义处理。
+
+		返回 {expr} 中所有项目的最小值。示例： >vim
 			echo min([apples, pears, oranges])
 
 <		{expr} 可以是 |List| 或 |Dictionary|。对于 Dictionary，返回
@@ -6280,18 +6774,22 @@ min({expr})                                                              *min()*
                   (`number`)
 
 mkdir({name} [, {flags} [, {prot}]])                              *mkdir()* *E739*
+		Lua：优先使用 |vim.fs.mkdir()|；`"D"`、`"R"` 的返回值
+		语义不同。
+
 		创建目录 {name}。
 
 		存在 {flags} 时它必须是字符串。空字符串没有效果。
 
-		{flags} 可以含这些字符标志：
-		 "p"	必要时创建中间目录
-		 "D"	{name} 会在当前函数结束时被删除，但不递归删除
-			|:defer|
-		 "R"	{name} 会在当前函数结束时被递归删除 |:defer|
+		{flags} 可包含以下字符标志：
+
+		 标志	含义 ~
+		 "p"	必要时会创建中间目录
+		 "D"	{name} 将在当前函数结束时被删除，但不会递归删除 |:defer|
+		 "R"	{name} 将在当前函数结束时被递归删除 |:defer|
 
 		注意当 {name} 含多个部分且用了 "p" 时，有些目录可能已存在。
-		只有第一个被创建的目录及其内容会被安排删除。例如使用： >vim
+		例如，在使用以下命令时： >vim
 			call mkdir('subdir/tmp/autoload', 'pR')
 <		且 "subdir" 已存在时，"subdir/tmp" 会被安排删除，
 		如同： >vim
@@ -6320,6 +6818,9 @@ mkdir({name} [, {flags} [, {prot}]])                              *mkdir()* *E73
                   (`integer`)
 
 mode([{expr}])                                                          *mode()*
+		Lua：优先使用 |nvim_get_mode()|；请使用 `.mode` 字段。与没有非零 {expr} 的 |mode()| 不同，它
+		始终返回完整的模式字符串。
+
 		返回表示当前模式的字符串。
 		若给出 {expr} 且其求值为非零 Number 或非空 String
 		（|non-zero-arg|），则返回完整模式，否则只返回首字母。
@@ -6333,12 +6834,10 @@ mode([{expr}])                                                          *mode()*
 				CTRL-V 是一个字符
 		   niI	    Normal，在 |Insert-mode| 中使用了 |i_CTRL-O|
 		   niR	    Normal，在 |Replace-mode| 中使用了 |i_CTRL-O|
-		   niV	    Normal，在 |Virtual-Replace-mode| 中使用了
-				|i_CTRL-O|
+		   niV	    在 |Virtual-Replace-mode| 中正常使用 |i_CTRL-O|
 		   nt	    Normal，处于 |terminal-emulator| 中（插入会进入
 				Terminal 模式）
-		   ntT	    Normal，在 |Terminal-mode| 中使用了
-				|t_CTRL-\_CTRL-O|
+		   ntT	    在 |Terminal-mode| 中正常使用 |t_CTRL-\_CTRL-O|
 		   v	    按字符的 Visual
 		   vs	    按字符的 Visual，在 Select 模式中使用了 |v_CTRL-O|
 		   V	    按行的 Visual
@@ -6359,8 +6858,7 @@ mode([{expr}])                                                          *mode()*
 		   Rvx	    Virtual Replace 模式 |i_CTRL-X| 补全
 		   c	    命令行编辑
 		   cr	    命令行编辑的覆盖模式 |c_<Insert>|
-		   cv	    Vim Ex 模式 |gQ|
-		   cvr	    Vim Ex 模式，处于覆盖模式时 |c_<Insert>|
+		   cv	    非交互式 Ex 模式 |-es|
 		   r	    按下回车等待提示
 		   rm	    -- more -- 提示
 		   r?	    某种 |:confirm| 询问
@@ -6380,8 +6878,12 @@ mode([{expr}])                                                          *mode()*
                   (`any`)
 
 msgpackdump({list} [, {type}])                                   *msgpackdump()*
-		把一组 Vimscript 对象转换为 msgpack。返回值是 |readfile()|
-		风格的列表。当 {type} 含 "B" 时改为返回 |Blob|。示例： >vim
+		Lua：优先使用 |vim.mpack.encode()|；列表包装、返回形状
+		以及特殊字典语义有所不同。
+
+		将 Vimscript 对象列表转换为 msgpack。返回值是一个
+		|readfile()|-style 列表。当 {type} 包含 "B" 时，一个 |Blob| 是
+		则返回该值。示例： >vim
 			call writefile(msgpackdump([{}]), 'fname.mpack', 'b')
 <		或者，使用 |Blob|： >vim
 			call writefile(msgpackdump([{}], 'B'), 'fname.mpack')
@@ -6404,8 +6906,11 @@ msgpackdump({list} [, {type}])                                   *msgpackdump()*
                   (`any`)
 
 msgpackparse({data})                                            *msgpackparse()*
+		Lua：建议使用 |vim.mpack.decode()|；输入和特殊词典的
+		语义有所不同。
+
 		把 |readfile()| 风格的列表或 |Blob| 转换为 Vimscript
-		对象列表。示例： >vim
+		示例： >vim
 			let fname = expand('~/.config/nvim/shada/main.shada')
 			let mpack = readfile(fname, 'b')
 			let shada_objects = msgpackparse(mpack)
@@ -6482,10 +6987,12 @@ nextnonblank({lnum})                                            *nextnonblank()*
                   (`integer`)
 
 nr2char({expr} [, {utf8}])                                           *nr2char()*
-		返回含单个字符的字符串，该字符的数值为 {expr}。示例： >vim
+		Lua：建议使用 |string.char()|：仅适用于 ASCII 字符。
+
+		获取单个码点的 UTF-8 字符串 {expr}。
+		示例： >vim
 			echo nr2char(64)		" returns '@'
 			echo nr2char(32)		" returns ' '
-<		"utf-8" 的示例： >vim
 			echo nr2char(300)		" returns I with bow character
 <
 		始终使用 UTF-8 编码，{utf8} 选项不起作用，仅为向后兼容而
@@ -6493,6 +7000,9 @@ nr2char({expr} [, {utf8}])                                           *nr2char()*
 		注意：文件中的 NUL 字符用 nr2char(10) 表示，因为 NUL 由换行
 		字符表示。nr2char(0) 是真正的 NUL，它会终止字符串，因此
 		结果为空字符串。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`integer`)
@@ -6502,6 +7012,8 @@ nr2char({expr} [, {utf8}])                                           *nr2char()*
                   (`string`)
 
 nvim_...({...})                                      *nvim_...()* *E5555* *eval-api*
+		Lua：优先使用 |vim.api|。
+
 		调用 nvim 的 |api| 函数。参数的类型检查比大多数其它内建函数
 		更严格。例如，若期望 Integer，就必须传入 |Number|，|String|
 		不会被自动转换。
@@ -6516,6 +7028,8 @@ nvim_...({...})                                      *nvim_...()* *E5555* *eval-
                   (`any`)
 
 or({expr}, {expr})                                                        *or()*
+		Lua：优先使用 |bit.bor()|。
+
 		对两个参数做按位或。参数会被转换为数字。List、Dict 或 Float
 		参数会导致错误。
 		另见 `and()` 与 `xor()`。
@@ -6539,12 +7053,12 @@ pathshorten({path} [, {len}])                                    *pathshorten()*
 		若省略 {len} 或其小于 1，则使用 1（单个字母）。开头的 '~'
 		与 '.' 字符会保留。示例： >vim
 			echo pathshorten('~/.config/nvim/autoload/file1.vim')
-<			~/.c/n/a/file1.vim ~
+			~/.c/n/a/file1.vim
 >vim
 			echo pathshorten('~/.config/nvim/autoload/file2.vim', 2)
-<			~/.co/nv/au/file2.vim ~
-		路径是否存在无关紧要。
-		出错时返回空字符串。
+			~/.co/nv/au/file2.vim
+<		路径是否存在无关紧要。
+		发生错误时返回空字符串。
 
                 参数: ~
                   • {path} (`string`)
@@ -6572,6 +7086,8 @@ perleval({expr})                                                    *perleval()*
                   (`any`)
 
 pow({x}, {y})                                                            *pow()*
+		Lua：优先使用 |math.pow()|。
+
 		返回 {x} 的 {y} 次幂，类型为 |Float|。
 		{x} 与 {y} 必须求值为 |Float| 或 |Number|。
 		若 {x} 或 {y} 不是 |Float| 或 |Number| 则返回 0.0。
@@ -6612,18 +7128,23 @@ prevnonblank({lnum})                                            *prevnonblank()*
                   (`integer`)
 
 printf({fmt}, {expr1} ...)                                            *printf()*
-		返回以 {fmt} 格式化的 String，其中 "%" 项被替换为其对应参数的
-		格式化形式。示例： >vim
-			echo printf("%4d: E%d %.30s", lnum, errno, msg)
-<		可能得到：
-			"  99: E42 asdfasdfasdfasdfasdfasdfasdfas" ~
+		Lua：优先使用 |string.format()|。
 
-		作为 |method| 使用时，基对象被作为第二个参数传入： >vim
+		返回以 {fmt} 格式化的 String，其中 "%" 项被替换为其对应参数的
+		其各自参数的格式化形式。示例： >vim
+			echo printf("%4d: E%d %.30s", lnum, errno, msg)
+<		可能得到： >
+			"  99: E42 asdfasdfasdfasdfasdfasdfasdfas"
+<
+		当用作 |method| 时，基数将作为第二个参数传入
+		参数： >vim
 			Compute()->printf("result: %d")
 <
 		可以用 `call()` 把各个项作为列表传入。
 
 		常用项：
+
+		  项目	含义 ~
 		  %s	字符串
 		  %6S	在 6 个显示单元内右对齐的字符串
 		  %6s	在 6 个字节内右对齐的字符串
@@ -6671,9 +7192,11 @@ printf({fmt}, {expr1} ...)                                            *printf()*
 			      不是空格填充。若对数值转换（d、o、x 和 X）
 			      指定了精度，则忽略 0 标志。
 
-		    -	      负字段宽度标志；被转换的值应在字段边界上左对齐。
-			      被转换的值在右侧用空格填充，而不是在左侧用
-			      空格或零填充。若同时给出 - 与 0，则 - 覆盖 0。
+		    `-`	      负字段宽度标志；转换后的值
+			      应在字段边界处左对齐。
+			      转换后的值在右侧以
+			      空格填充，而不是在左侧以空格或
+			      零填充。如果同时指定了 - 和 0，则 - 会覆盖 0。
 
 		    ' '（空格）  对带符号转换（d）产生的正数，应在其前留一个
 			      空格。
@@ -6700,7 +7223,7 @@ printf({fmt}, {expr1} ...)                                            *printf()*
 		字段宽度和／或精度可以用星号 "*" 代替数字串来指示。此时
 		由一个 Number 参数提供字段宽度或精度。负的字段宽度被当作
 		左对齐标志后跟正的字段宽度；负的精度被当作没有给出精度。
-		示例： >vim
+			视为该标志缺失。示例： >vim
 			echo printf("%d: %.*s", nr, width, line)
 <		这把取自 "line" 的文本长度限制为 "width" 个字节。
 
@@ -6727,6 +7250,7 @@ printf({fmt}, {expr1} ...)                                            *printf()*
 			一般来说这些修饰符没什么用。当类型可从参数得知时，
 			它们会被忽略。
 
+		类型	含义 ~
 		i	d 的别名
 		D	ld 的别名
 		U	lu 的别名
@@ -6823,8 +7347,9 @@ printf({fmt}, {expr1} ...)                                            *printf()*
 		    echo printf("%1$*2$.*3$f", 1.4142135, 6, 2)
 <		      1.41
 
-		当字段宽度或精度会导致字符串长于 1 MB（1024*1024 =
-		1048576）个字符时，会得到溢出错误 |E1510|。
+		当字段宽度或精度生成的字符串长度超过 1 MiB
+		(1024*1024 = 1048576) 个字符时，您将收到溢出错误 |E1510|。
+		
 
 							*E1500*
 		不能混用位序参数与非位序参数： >vim
@@ -7062,6 +7587,8 @@ pyxeval({expr})                                                      *pyxeval()*
                   (`any`)
 
 rand([{expr}])                                                          *rand()*
+		Lua：建议使用 |math.random()|。
+
 		返回用 xoshiro128** 算法、以 {expr} 为种子生成的伪随机
 		数字。返回值为 32 位，在 64 位系统上也是如此，以保证一致。
 		{expr} 可以用 |srand()| 初始化，并会被 rand() 更新。
@@ -7085,11 +7612,14 @@ range({expr} [, {max} [, {stride}]])                         *range()* *E726* *E
 		返回一个包含 Number 的 |List|：
 		- 若只指定 {expr}：[0, 1, ..., {expr} - 1]
 		- 若指定 {max}：[{expr}, {expr} + 1, ..., {max}]
-		- 若指定 {stride}：[{expr}, {expr} + {stride}, ...,
-		  {max}]（每次以 {stride} 递增 {expr}，不会产生超过
-		  {max} 的值）。
-		当最大值比起始值小 1 时结果为空列表。当最大值比起始值
-		小超过 1 时这是错误。
+- 如果指定了 {stride}：[{expr}, {expr} + {stride}, ...,
+		  {max}]（每次用 {stride} 增加 {expr}，但
+		  不会生成超过 {max} 的值）。
+		当开始前的最大值为 1 时，结果为
+		空列表。当开始前的最大值大于 1 时，
+		则视为错误。
+		该列表最多可包含 2147483647 个项目，且 {stride} 必须
+		能装入 32 位整数，否则会给出 |E1510|。
 		示例： >vim
 			echo range(4)		" [0, 1, 2, 3]
 			echo range(2, 4)	" [2, 3, 4]
@@ -7108,9 +7638,11 @@ range({expr} [, {max} [, {stride}]])                         *range()* *E726* *E
                   (`any`)
 
 readblob({fname} [, {offset} [, {size}]])                           *readblob()*
+		Lua：在二进制模式下，对于整个文件的读取，请优先使用 |io.open()| 配合 `:read("*a")`；偏移量、大小和 Blob 的返回值会有所不同。
+
 		以二进制模式读取文件 {fname} 并返回 |Blob|。
 		若指定 {offset}，从该偏移处开始读取文件。若为负值，则
-		以文件末尾为基准计算偏移。例如，读取最后 12 个字节： >vim
+		从文件末尾开始。例如，要读取最后 12 个字节： >vim
 			echo readblob('file.bin', -12)
 <		若指定 {size}，则只读取指定大小。例如读取文件前 100
 		个字节： >vim
@@ -7135,6 +7667,8 @@ readblob({fname} [, {offset} [, {size}]])                           *readblob()*
                   (`any`)
 
 readdir({directory} [, {expr}])                                      *readdir()*
+		Lua：请优先使用 |vim.fs.dir()| 作为迭代器，然后根据需要收集并过滤结果。
+
 		返回一个包含 {directory} 中文件与目录名称的列表。
 		若不需要做复杂的事（例如限制匹配数量），也可以用
 		|glob()|。
@@ -7147,8 +7681,8 @@ readdir({directory} [, {expr}])                                      *readdir()*
 		每次对 {expr} 求值时 |v:val| 会被设为该条目名。
 		当 {expr} 是函数时，名称作为参数传入。
 		例如，获取以 ".txt" 结尾的文件列表： >vim
-		  echo readdir(dirname, {n -> n =~ '.txt$'})
-<		跳过隐藏文件与备份文件： >vim
+		  echo readdir(dirname, {n -> n =~ '\.txt$'})
+<		要跳过隐藏文件和备份文件： >vim
 		  echo readdir(dirname, {n -> n !~ '^\.\|\~$'})
 
 <		若想获得目录树： >vim
@@ -7169,6 +7703,8 @@ readdir({directory} [, {expr}])                                      *readdir()*
                   (`any`)
 
 readfile({fname} [, {type} [, {max}]])                              *readfile()*
+		Lua：优先使用 |io.open()| 和 `:read("*a")`，然后按需拆分行；`{type}`、`{max}` 和 Blob 的返回值有所不同。
+
 		读取文件 {fname} 并返回 |List|，文件每一行为一个条目。
 		行以 NL 字符分隔。以 CR 分隔的 Macintosh 文件会产生一个
 		很长的行（除非某处出现 NL）。
@@ -7181,7 +7717,11 @@ readfile({fname} [, {type} [, {max}]])                              *readfile()*
 		- 最后一行是否以 NL 结尾无关紧要。
 		- 文本中任何 UTF-8 字节序标记都会被移除。
 		给出 {max} 时，它指定最多读取的行数。若只想检查文件的
-		前十行则很有用： >vim
+		- 文本中的任何 UTF-8 字节顺序标记都将被移除。
+
+		当提供 {max} 时，它指定要读取的最大行数。
+		如果您只想检查文件的前十行，这会很有用：
+文件的行： >vim
 			for line in readfile(fname, '', 10)
 			  if line =~ 'Date' | echo line | endif
 			endfor
@@ -7204,6 +7744,8 @@ readfile({fname} [, {type} [, {max}]])                              *readfile()*
                   (`string[]`)
 
 reduce({object}, {func} [, {initial}])                           *reduce()* *E998*
+		Lua：优先使用 |Iter:fold()|。
+
 		对 {object} 中的每个条目调用 {func}，{object} 可以是
 		|String|、|List| 或 |Blob|。{func} 以两个参数被调用：
 		迄今的结果与当前条目。处理完所有条目后返回结果。 *E1132*
@@ -7253,10 +7795,12 @@ reg_recording()                                                *reg_recording()*
 reltime()                                                            *reltime()*
 reltime({start})
 reltime({start}, {end})
-		返回一个表示时间值的条目。该条目是一个列表，其条目取决
-		于系统。
-		该条目可传给 |reltimestr()| 转换为字符串，或传给
-		|reltimefloat()| 转换为 Float。
+		Lua：优先使用 |uv.hrtime()|。
+
+		返回一个表示时间值的项。该项是一个
+		列表，其内容取决于系统。
+		可将该项传递给 |reltimestr()| 以将其转换为
+		字符串，或传递给 |reltimefloat()| 以将其转换为浮点数。
 
 		不带参数时返回当前的 "相对时间"，这是一个实现定义的值，
 		只有在作为 |reltime()|、|reltimestr()| 与 |reltimefloat()|
@@ -7270,6 +7814,9 @@ reltime({start}, {end})
 
 		注意：|localtime()| 返回当前（非相对）时间。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {start} (`any?`)
                   • {end} (`any?`)
@@ -7278,6 +7825,9 @@ reltime({start}, {end})
                   (`any`)
 
 reltimefloat({time})                                            *reltimefloat()*
+		Lua：对于
+		已过去秒数，请优先使用 |uv.hrtime()| 和 `(finish - start) / 1e9`。
+
 		返回表示 {time} 时间值的 Float。
 		时间单位为秒。
 		示例：
@@ -7287,6 +7837,9 @@ reltimefloat({time})                                            *reltimefloat()*
 		关于额外开销见 |reltimestr()| 的说明。
 		另见 |profiling|。
 		若有错误则返回空字符串
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {time} (`any`)
@@ -7307,6 +7860,9 @@ reltimestr({time})                                                *reltimestr()*
 <		另见 |profiling|。
 		若有错误则返回空字符串
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {time} (`any`)
 
@@ -7314,6 +7870,8 @@ reltimestr({time})                                                *reltimestr()*
                   (`any`)
 
 remove({list}, {idx})                                                 *remove()*
+		Lua：请优先使用 |table.remove()|。
+
 remove({list}, {idx}, {end})
 		无 {end}：从 |List| {list} 中移除 {idx} 处的条目并返回该
 		条目。
@@ -7359,6 +7917,9 @@ remove({blob}, {idx}, {end})
                   (`any`)
 
 remove({dict}, {key})
+		Lua：对于
+		dict，请优先使用 `local value = dict[key]; dict[key] = nil`；缺少键时的行为有所不同。
+
 		从 {dict} 中移除键为 {key} 的条目并返回它。
 		示例： >vim
 			echo "removed " .. remove(dict, "one")
@@ -7373,6 +7934,8 @@ remove({dict}, {key})
                   (`any`)
 
 rename({from}, {to})                                                  *rename()*
+		Lua：优先使用 |uv.fs_rename()| 或 |os.rename()|。
+
 		把名为 {from} 的文件重命名为 {to}。这也应当能跨文件系统
 		移动文件。结果是一个 Number，成功重命名时为 0，失败时为
 		非零。
@@ -7387,13 +7950,20 @@ rename({from}, {to})                                                  *rename()*
                   (`integer`)
 
 repeat({expr}, {count})                                               *repeat()*
-		重复 {expr} {count} 次并返回拼接后的结果。示例： >vim
+		Lua：字符串优先使用 |string.rep()|；列表需要手动
+		重复。
+
+		重复 {expr} {count} 次，并返回拼接后的结果
+		结果。 示例： >vim
 			let separator = repeat('-', 80)
 <		当 {count} 为零或负数时结果为空。
 		当 {expr} 是 |List| 或 |Blob| 时结果为 {expr} 拼接 {count}
 		次。示例： >vim
 			let longlist = repeat(['a', 'b'], 3)
 <		结果为 ['a', 'b', 'a', 'b', 'a', 'b']。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`any`)
@@ -7413,6 +7983,9 @@ resolve({filename})                                             *resolve()* *E65
 		resolve() 会保留指定当前目录的前导路径组件（前提是结果仍
 		为相对路径名），也会保留末尾的路径分隔符。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {filename} (`string`)
 
@@ -7420,6 +7993,9 @@ resolve({filename})                                             *resolve()* *E65
                   (`string`)
 
 reverse({object})                                                    *reverse()*
+		Lua：对于列表，请优先使用 `vim.iter(list):rev():totable()`；
+		字符串、二进制大对象以及原地行为的处理方式有所不同。
+
 		反转 {object} 中条目的顺序。{object} 可以是 |List|、
 		|Blob| 或 |String|。对于 List 与 Blob，条目被就地反转并
 		返回 {object}。对于 String，返回一个新的 String。
@@ -7435,6 +8011,10 @@ reverse({object})                                                    *reverse()*
                   (`T[]`)
 
 round({expr})                                                          *round()*
+		Lua：对于半远离零的舍入，请优先使用
+		`expr >= 0 and math.floor(expr + 0.5) or math.ceil(expr - 0.5)`
+		。
+
 		把 {expr} 四舍五入到最接近的整数值，并以 |Float| 返回。
 		若 {expr} 恰在两个整数值中间，则使用较大的那个（远离
 		零的方向）。
@@ -7453,36 +8033,6 @@ round({expr})                                                          *round()*
 
                 返回值: ~
                   (`number`)
-
-rpcnotify({channel}, {event} [, {args}...])                        *rpcnotify()*
-		通过 |RPC| 向 {channel} 发送 {event} 并立即返回。
-		若 {channel} 为 0，则该事件广播到所有 channel。
-		示例： >vim
-			au VimLeave call rpcnotify(0, "leaving")
-<
-
-                参数: ~
-                  • {channel} (`integer`)
-                  • {event} (`string`)
-                  • {...} (`any`)
-
-                返回值: ~
-                  (`integer`)
-
-rpcrequest({channel}, {method} [, {args}...])                     *rpcrequest()*
-		通过 |RPC| 向 {channel} 发送一个请求以调用 {method}，
-		并阻塞直到收到响应。
-		示例： >vim
-			let result = rpcrequest(rpc_chan, "func", 1, 2, 3)
-<
-
-                参数: ~
-                  • {channel} (`integer`)
-                  • {method} (`string`)
-                  • {...} (`any`)
-
-                返回值: ~
-                  (`any`)
 
 rubyeval({expr})                                                    *rubyeval()*
 		求值 Ruby 表达式 {expr} 并返回转换为 Vim 数据结构的结果。
@@ -7606,7 +8156,7 @@ screenstring({row}, {col})                                      *screenstring()*
                 返回值: ~
                   (`string`)
 
-search({pattern} [, {flags} [, {stopline} [, {timeout} [, {skip}]]]]) *search()*
+search({pattern} [, {flags} [, {stopline} [, {timeout} [, {skip}]]]])  *search()*
 		搜索正则表达式 {pattern}。搜索从 cursor 位置开始（你可以
 		用 |cursor()| 设置它）。
 
@@ -7641,7 +8191,7 @@ search({pattern} [, {flags} [, {stopline} [, {timeout} [, {skip}]]]]) *search()*
 		不会找到匹配（除非绕回文件末尾）。
 
 		给出 {stopline} 参数时，搜索在搜索完该行后停止。这可用于
-		把搜索限制在若干行范围内。示例： >vim
+		搜索指定行范围。 示例： >vim
 			let match = search('(', 'b', line("w0"))
 			let end = search('END', '', line("w$"))
 <		使用 {stopline} 且它非零时，还意味着搜索不会绕回文件末尾。
@@ -7684,13 +8234,16 @@ search({pattern} [, {flags} [, {stopline} [, {timeout} [, {skip}]]]]) *search()*
 		    endwhile
 <		使用某些标志的示例： >vim
 		    echo search('\<if\|\(else\)\|\(endif\)', 'ncpe')
-<		这会在 cursor 之下或之后搜索关键字 "if"、"else" 与 "endif"。
-		由于 'p' 标志，它返回 1、2 或 3，取决于找到哪个关键字；
-		搜索失败时返回 0。当 cursor 位于该行第一个词时：
-		    if (foo == 0) | let foo = foo + 1 | endif ~
-		该函数返回 1。没有 'c' 标志时，函数会找到 "endif" 并返回
-		3。若 cursor 位于 "if" 的 "f" 上，没有 'e' 标志时也会发生
-		同样的事。'n' 标志告诉函数不要移动 cursor。
+<		这将在光标下方或之后搜索关键词 "if"、"else" 和 "endif"。
+		由于 'p' 标志，该函数
+		根据找到的关键词返回 1、2 或 3；如果搜索失败，
+		则返回 0。当光标位于第一行的第一个单词上时
+		行： >
+		    if (foo == 0) | let foo = foo + 1 | endif
+<		该函数返回 1。若没有 'c' 标志，该函数
+		会找到 "endif" 并返回 3。如果光标位于 "if" 的 "f" 上，在没有
+		'e' 标志时也会发生同样的情况。
+		'n' 标志会指示该函数不要移动光标。
 
                 参数: ~
                   • {pattern} (`string`)
@@ -7785,20 +8338,21 @@ searchcount([{options}])                                         *searchcount()*
 			" To restore old search count by old pattern,
 			" search again
 			call searchcount()
-<		{options} 必须是 |Dictionary|。它可以包含：
-		  key		type		meaning ~
-		  recompute	|Boolean|	若为 |TRUE|，像执行了 |n| 或
-						|N| 那样重新计算计数。
-						否则返回上一次计算的
-						结果（当 "S" 不在
-						'shortmess' 中时使用过
-						|n| 或 |N|，或调用过
-						该函数）。
+<
+{options} 必须是一个 |Dictionary|。它可以包含：
+
+key		type		meaning ~
+		  recompute	|Boolean|	if |TRUE|，则重新计算计数，
+						如同执行了 |n| 或 |N|。
+						否则返回上次计算的结果（当使用 |n| 或
+						|N| 时，若 "S" 不在 'shortmess' 中，
+						或本函数被调用时）。
 						（默认：|TRUE|）
-		  pattern	|String|	若给出此项且与 |@/| 不同
-						则重新计算。其效果等同于
-						在调用该函数之前执行
-						下面的命令 >vim
+		  pattern	|String|	如果已提供此参数
+						且与 |@/| 不同，则重新计算。
+						其效果等同于
+						执行以下命令
+						在调用此函数之前 >vim
 						  let @/ = pattern
 <						（默认：|@/|）
 		  timeout	|Number|	0 或负数表示无超时。
@@ -7848,19 +8402,17 @@ searchdecl({name} [, {global} [, {thisblock}]])                   *searchdecl()*
                 返回值: ~
                   (`any`)
 
-                                                                  *searchpair()*
-searchpair({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {timeout}]]]])
-		搜索嵌套 start-end 对的匹配。这可用于找到与 "if" 匹配
-		的 "endif"，同时忽略中间其他 if/endif 对。
-		搜索从 cursor 开始。默认向前搜索，在 {flags} 中包含 'b'
-		则向后搜索。
-		若找到匹配，cursor 被定位到它并返回行号。若未找到匹配则
-		返回 0 或 -1 且 cursor 不移动。不给出错误消息。
+searchpair({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {timeout}]]]])  *searchpair()*
+搜索嵌套的起始-结束对中的匹配项。这可用于找到与“if”相匹配的“endif”，同时忽略其间的其他 if/endif 对。
+		搜索从光标处开始。默认向前搜索，在 {flags} 中包含 'b' 可向后搜索。
+		如果找到匹配项，光标将定位到该匹配项处，并返回行号。如果未找到匹配项，则返回 0 或 -1。
+		返回，且光标不会移动。不会
+		显示错误消息。
 
 		{start}、{middle} 与 {end} 是模式，见 |pattern|。它们不得
 		包含 \( \) 对。允许使用 \%( \)。当 {middle} 非空时，从任一
 		方向搜索都会找到它，但仅限于不在嵌套 start-end 对中时。
-		典型用法是： >vim
+		典型用法如下： >vim
 			echo searchpair('\<if\>', '\<else\>', '\<endif\>')
 <		把 {middle} 留空则跳过 "else"。
 
@@ -7931,11 +8483,11 @@ searchpair({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {timeo
                 返回值: ~
                   (`integer`)
 
-                                                               *searchpairpos()*
-searchpairpos({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {timeout}]]]])
-		与 |searchpair()| 相同，但返回含匹配行列位置的 |List|。
-		|List| 的第一个元素是行号，第二个元素是匹配列位置的字节
-		索引。若未找到匹配，则返回 [0, 0]。 >vim
+searchpairpos({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {timeout}]]]])  *searchpairpos()*
+		与 |searchpair()| 相同，但返回一个包含匹配项所在行和
+		列位置的 |List|。|List| 的第一个元素
+		是行号，第二个元素是匹配项列位置的字节索引。如果未找到匹配项，
+		则返回 [0, 0]。 >vim
 
 			let [lnum,col] = searchpairpos('{', '', '}', 'n')
 <		更大也更有用的示例见 |match-parens|。
@@ -7952,11 +8504,8 @@ searchpairpos({start}, {middle}, {end} [, {flags} [, {skip} [, {stopline} [, {ti
                 返回值: ~
                   (`[integer, integer]`)
 
-                                                                   *searchpos()*
-searchpos({pattern} [, {flags} [, {stopline} [, {timeout} [, {skip}]]]])
-		与 |search()| 相同，但返回含匹配行列位置的 |List|。
-		|List| 的第一个元素是行号，第二个元素是匹配列位置的字节
-		索引。若未找到匹配，则返回 [0, 0]。
+searchpos({pattern} [, {flags} [, {stopline} [, {timeout} [, {skip}]]]])  *searchpos()*
+与 |search()| 相同，但返回一个包含匹配项行号和列位置的 |List|。|List| 的第一个元素是行号，第二个元素是匹配项列位置的字节索引。如果未找到匹配项，则返回 [0, 0]。
 		示例： >vim
 			let [lnum, col] = searchpos('mypattern', 'n')
 
@@ -7986,15 +8535,23 @@ serverlist([{opts}])                                              *serverlist()*
 		          也会被返回。（默认：|FALSE|）
 		          在 Windows 上尚不支持。
 
+信息：如果为 |TRUE|，则返回一个包含详细信息的字典列表，而非地址。此选项隐含 `peer=true`。每个字典均包含以下项目：
+	addr          (字符串)  服务器地址。
+	pid           (数字)    Nvim 进程的 PID。
+	own           (布尔值)  该服务器是否属于当前 Nvim 实例。
+		            active        (number)  服务器的 |v:useractive|。
+		          (默认值: |FALSE|)
+
 		示例： >vim
 			echo serverlist()
+			echo serverlist(#{info: v:true})
 <
 
                 参数: ~
                   • {opts} (`table?`)
 
-                返回值: ~
-                  (`string[]`)
+                返回: ~
+                  (`string[]|vim.ServerInfo[]`)
 
 serverstart([{address}])                                         *serverstart()*
 		在 {address} 处打开 socket 或命名管道，并监听 |RPC| 消息。
@@ -8014,12 +8571,13 @@ serverstart([{address}])                                         *serverstart()*
 <		 >
 			=> /tmp/nvim.bram/oknANW/nvim.15430.5
 <
+
 		列出所有 Nvim 服务器的 bash 命令示例： >bash
 			ls ${XDG_RUNTIME_DIR:-${TMPDIR}nvim.${USER}}/*/nvim.*.0
 
 <		命名管道示例： >vim
 			if has('win32')
-			  echo serverstart('\\.\pipe\nvim-pipe-1234')
+			  echo serverstart('//./pipe/nvim-pipe-1234')
 			else
 			  echo serverstart('nvim.sock')
 			endif
@@ -8047,10 +8605,12 @@ serverstop({address})                                             *serverstop()*
                   (`integer`)
 
 setbufline({buf}, {lnum}, {text})                                 *setbufline()*
+		Lua：优先使用 |nvim_buf_set_lines()|。
+
 		将 buffer {buf} 中的第 {lnum} 行设为 {text}。作用与针对指定
 		buffer 的 |setline()| 相同。
 
-		本函数只对已加载的 buffer 有效。需要时先调用 |bufload()|。
+		本函数只对已加载的 buffer 有效。必要时先调用 |bufload()|。
 
 		要插入行请使用 |appendbufline()|。
 
@@ -8058,7 +8618,7 @@ setbufline({buf}, {lnum}, {text})                                 *setbufline()*
 		用于设置多行。若 List 超出最后一行，则那些行会被添加。
 		若 List 为空，则不做任何更改并返回零。
 
-		{buf} 的用法见上文的 |bufname()|。
+		{buf} 的用法见上面的 |bufname()|。
 
 		{lnum} 的用法与 |setline()| 相同。
 		使用 "$" 引用 buffer {buf} 中的最后一行。
@@ -8077,13 +8637,16 @@ setbufline({buf}, {lnum}, {text})                                 *setbufline()*
                   (`integer`)
 
 setbufvar({buf}, {varname}, {val})                                 *setbufvar()*
-		将 buffer {buf} 中的选项或局部变量 {varname} 设为 {val}。
-		这也适用于全局或局部 window 选项，但不适用于全局或局部
-		window 变量。
-		对于局部 window 选项，全局值保持不变。
-		{buf} 的用法见上文的 |bufname()|。
-		{varname} 参数是一个字符串。
-		注意必须使用不带 "b:" 的变量名。
+		Lua: 在将 {buf} 解析为 bufnr 后，请优先使用 |nvim_buf_set_var()| 或 |vim.b|；选项名使用 |nvim_set_option_value()|。
+
+将选项或局部变量 {varname}（字符串，不含 "b:"）
+		设置为缓冲区 {buf} 中的 {val}。此命令也适用于全局或
+		窗口级选项（非变量）。窗口级选项是在当前标签页中显示 {buf} 的窗口内
+		设置的，而全局值保持不变。如果当前标签页中没有任何窗口显示 {buf}，
+		则该选项不会被设置，且不会报错；此时可使用 |setwinvar()| 或 |win_execute()|。
+
+		{buf} 的用法见上面的 |bufname()|。
+
 		示例： >vim
 			call setbufvar(1, "&mod", 1)
 			call setbufvar("todo", "myvar", "foobar")
@@ -8128,6 +8691,8 @@ setcellwidths({list})                                          *setcellwidths()*
 		是否与 Vim 对各 emoji 的了解一致。若看起来不对，就需要调整
 		{list} 参数。
 
+		|getcellwidths()| 可用于稍后获取覆盖项。
+
                 参数: ~
                   • {list} (`any[]`)
 
@@ -8135,11 +8700,15 @@ setcellwidths({list})                                          *setcellwidths()*
                   (`any`)
 
 setcharpos({expr}, {list})                                        *setcharpos()*
+		Lua：优先使用 |nvim_win_set_cursor()| 或 |nvim_buf_set_mark()|
+		搭配 |vim.str_byteindex()|；特殊位置、`off` 和
+		`curswant` 有所不同。
+
 		与 |setpos()| 相同，但使用指定的列号作为行中的字符索引，
 		而非字节索引。
 
 		示例：
-		第 8 行文本为 "여보세요" 时： >vim
+		第 8 行包含文本 "여보세요" 时： >vim
 			call setcharpos('.', [0, 8, 4, 0])
 <		将光标定位到第 4 个字符 '요'。 >vim
 			call setpos('.', [0, 8, 4, 0])
@@ -8155,13 +8724,13 @@ setcharpos({expr}, {list})                                        *setcharpos()*
 setcharsearch({dict})                                          *setcharsearch()*
 		将当前字符搜索信息设为 {dict}，它包含以下一项或多项：
 
-		    char	后续 |,| 或 |;| 命令要使用的字符；空字符串会清除
-				字符搜索
-		    forward	字符搜索的方向；1 表示向前，0 表示向后
-		    until	字符搜索的类型；1 表示 |t| 或 |T| 字符搜索，
-				0 表示 |f| 或 |F| 字符搜索
+键		描述 ~
+		    字符	将用于后续 |,| 或 |;| 命令的字符；空字符串会清除字符搜索
+		    向前	字符搜索的方向；1 表示向前，0 表示向后
+		    直到	字符搜索的类型；1 表示 |t| 或 |T| 字符搜索，0 表示 |f| 或 |F| 字符搜索
 
-		这可用于在脚本中保存/恢复用户的字符搜索： >vim
+		这可用于保存/恢复用户的字符搜索
+		从脚本中恢复： >vim
 			let prevsearch = getcharsearch()
 			" Perform a command which clobbers user's search
 			call setcharsearch(prevsearch)
@@ -8203,12 +8772,20 @@ setcmdpos({pos})                                                   *setcmdpos()*
                   (`any`)
 
 setcursorcharpos({lnum}, {col} [, {off}])                   *setcursorcharpos()*
+		Lua：建议使用 |nvim_win_set_cursor()| 配合
+		|vim.str_byteindex()|；`off`、返回值以及特殊行
+		格式有所不同。
+
 setcursorcharpos({list})
-		与 |cursor()| 相同，但使用指定的列号作为行中的字符索引，
-		而非字节索引。
+		Lua：建议优先使用 |nvim_win_set_cursor()|，但
+		|vim.str_byteindex()| 的列表形状、`off` 和返回值
+		有所不同。
+
+		与 |cursor()| 相同，但使用指定的列号作为
+		字符索引，而非行中的字节索引。
 
 		示例：
-		第 4 行文本为 "여보세요" 时： >vim
+		第 4 行包含文本 "여보세요" 时： >vim
 			call setcursorcharpos(4, 3)
 <		将光标定位到第 3 个字符 '세'。 >vim
 			call cursor(4, 3)
@@ -8223,7 +8800,9 @@ setcursorcharpos({list})
                   (`any`)
 
 setenv({name}, {val})                                                 *setenv()*
-		将环境变量 {name} 设为 {val}。示例： >vim
+		Lua：优先使用 |vim.env|。
+
+		将环境变量 {name} 设置为 {val}。 示例： >vim
 			call setenv('HOME', '/home/myhome')
 
 <		当 {val} 为 |v:null| 时，该环境变量被删除。
@@ -8237,6 +8816,8 @@ setenv({name}, {val})                                                 *setenv()*
                   (`any`)
 
 setfperm({fname}, {mode})                                     *setfperm()* *chmod*
+		Lua：优先使用 |uv.fs_chmod()|。
+
 		将 {fname} 的文件权限设为 {mode}。
 		{mode} 必须是包含 9 个字符的字符串。其形式为 "rwxrwxrwx"，
 		其中每组 "rwx" 标志依次代表文件属主、文件所属组以及其他
@@ -8258,6 +8839,9 @@ setfperm({fname}, {mode})                                     *setfperm()* *chmo
                   (`any`)
 
 setline({lnum}, {text})                                              *setline()*
+		Lua：优先使用 |nvim_set_current_line()| 或
+		|nvim_buf_set_lines()|。
+
 		将当前 buffer 的第 {lnum} 行设为 {text}。要插入行请使用
 		|append()|。要设置另一个 buffer 中的行请使用 |setbufline()|。
 
@@ -8328,7 +8912,13 @@ setmatches({list} [, {win}])                                      *setmatches()*
                   (`any`)
 
 setpos({expr}, {list})                                                *setpos()*
+		Lua：对于 "." 请优先使用 |nvim_win_set_cursor()|，对于
+		标记请优先使用 |nvim_buf_set_mark()|；特殊位置、`off` 和
+		`curswant` 则有所不同。
+
 		设置 String {expr} 的位置。可能的值：
+
+			值	位置 ~
 			.	光标
 			'x	标记 x
 
@@ -8424,9 +9014,13 @@ setqflist({list} [, {action} [, {what}]])                          *setqflist()*
 			这也可用于清空列表： >vim
 				call setqflist([], 'r')
 <
-		'u'	与 'r' 类似，但会尽量保留 quickfix 列表中的当前
-			选择。
-		'f'	释放 quickfix 栈中的所有 quickfix 列表。
+
+操作	含义 ~
+		'u'	与 'r' 类似，但会尽量保留快速修复列表中的当前选区。
+			与先前所选条目最接近的条目将成为当前条目。
+			接近度通过比较文件，然后
+			行号，再然后列号来确定。
+		'f'	快速修复栈中的所有快速修复列表都将被释放。
 
 		若 {action} 不存在或被设为 ' '，则创建一个新列表。新
 		quickfix 列表被添加到栈中当前 quickfix 列表之后，其后所有
@@ -8460,7 +9054,7 @@ setqflist({list} [, {action} [, {what}]])                          *setqflist()*
 		的值。修改 quickfix 列表时，为保证修改的是正确的列表，应
 		使用 "id" 而非 "nr" 来指定该列表。
 
-		示例（另见 |setqflist-examples|）： >vim
+		示例（另请参见 |setqflist-examples|）： >vim
 		   call setqflist([], 'r', {'title': 'My search'})
 		   call setqflist([], 'r', {'nr': 2, 'title': 'Errors'})
 		   call setqflist([], 'a', {'id':qfid, 'lines':["F1:10:L10"]})
@@ -8539,6 +9133,8 @@ setreg({regname}, {value} [, {options}])                              *setreg()*
                   (`any`)
 
 settabvar({tabnr}, {varname}, {val})                               *settabvar()*
+		Lua：优先使用 |nvim_tabpage_set_var()| 或 |vim.t|。
+
 		将 tabpage {tabnr} 的 tab 局部变量 {varname} 设为 {val}。
 		|t:var|
 		{varname} 参数是一个字符串。
@@ -8555,6 +9151,10 @@ settabvar({tabnr}, {varname}, {val})                               *settabvar()*
                   (`any`)
 
 settabwinvar({tabnr}, {winnr}, {varname}, {val})                *settabwinvar()*
+		Lua：在将 {tabnr} 和 {winnr} 解析为 winid 后，
+		优先使用 |nvim_win_set_var()| 或 |vim.w|；选项名使用
+		|nvim_set_option_value()|。
+
 		将 window {winnr} 中的选项或局部变量 {varname} 设为
 		{val}。
 		tabpage 编号从 1 开始。对于当前 tabpage
@@ -8622,6 +9222,8 @@ settagstack({nr}, {dict} [, {action}])                           *settagstack()*
                   (`any`)
 
 setwinvar({nr}, {varname}, {val})                                  *setwinvar()*
+Lua：在将 {nr} 解析为窗口 ID 后，请优先使用 |nvim_win_set_var()| 或 |vim.w|；选项名称请使用 |nvim_set_option_value()|。
+
 		对当前 tabpage 而言，相当于 |settabwinvar()|。
 		示例： >vim
 			call setwinvar(1, "&list", 0)
@@ -8648,6 +9250,8 @@ sha256({expr})                                                        *sha256()*
                   (`string`)
 
 shellescape({string} [, {special}])                              *shellescape()*
+		Lua：为避免外壳转义，请优先使用带列表参数的 |vim.system()|；`:!` 和 {special} 的语义不同。
+
 		转义 {string}，以便用作 shell 命令参数。
 
 		在 Windows 上，当未设置 'shellslash' 时，用双引号包裹
@@ -8672,7 +9276,7 @@ shellescape({string} [, {special}])                              *shellescape()*
 		转义，因为在 fish 中它在单引号内被用作转义
 		字符。
 
-		配合 |:!| 命令使用的示例： >vim
+		与 |:!| 命令配合使用的示例： >vim
 		    exe '!dir ' .. shellescape(expand('<cfile>'), 1)
 <		这会列出光标下文件所在目录的内容。
 		配合 |system()| 使用的示例： >vim
@@ -8687,10 +9291,14 @@ shellescape({string} [, {special}])                              *shellescape()*
                   (`string`)
 
 shiftwidth([{col}])                                               *shiftwidth()*
+		Lua：简单情况请优先使用 |vim.bo|：
+		`vim.bo.shiftwidth > 0 and vim.bo.shiftwidth or vim.bo.tabstop`；
+		`{col}` 和 'vartabstop' 的语义不同。
+
 		返回 'shiftwidth' 的有效值。如果该值非零，
 		它就是 'shiftwidth' 的值；否则它就是
 		'tabstop' 的值。为了在 indent 插件中保持向后
-		兼容，请这样写： >vim
+		插件，请使用此方法： >vim
 			if exists('*shiftwidth')
 			  func s:sw()
 			    return shiftwidth()
@@ -8721,9 +9329,10 @@ sign_define({list})
 		请给 {name} 加上唯一的前缀文本，以避免名称冲突。
 		与放置 sign 不同，这里没有 {group}。
 
-		{name} 可以是字符串或数值。可选的 {dict}
-		参数指定 sign 属性。支持以下
-		值：
+		{name} 可以是字符串或数字。可选的 {dict}
+		参数用于指定符号属性。支持以下值：
+
+		   键		描述 ~
 		   icon		sign 位图文件的完整路径。
 		   linehl	放置该 sign 的整行所用的
 				highlight group。
@@ -8775,23 +9384,25 @@ sign_getdefined([{name}])                                    *sign_getdefined()*
 		列表。否则返回指定 sign 的
 		属性。
 
-		返回值的每个列表项是一个字典，包含以下
-		条目：
+		返回值中的每个列表项都是一个字典，包含
+		以下条目：
+
+		   键		描述 ~
 		   icon		sign 位图文件的完整路径
-		   linehl	该 sign 所在整行所用的
+		   linehl	放置该 sign 的整行所用的
 				highlight group；未设置时不存在。
 		   name		sign 的名称
 		   priority	sign 的默认优先级值
-		   numhl	该 sign 所在行号的
+		   numhl	sign 所在行的行号所用的
 				highlight group；未设置时不存在。
 		   text		未使用 icon 或未使用 GUI 时
 				显示的文本。
 		   texthl	文本项所用的 highlight group；
 				未设置时不存在。
-		   culhl	当光标与 sign 位于同一行且
-				'cursorline' 已启用时，文本项所用的
+		   culhl	当光标与 sign 位于同一行且启用
+				'cursorline' 时，文本项所用的
 				highlight group；未设置
-				时不存在。
+				set。
 
 		如果没有 sign，或者当 {name} 找不到时，返回空
 		List。
@@ -8829,12 +9440,13 @@ sign_getplaced([{buf} [, {dict}]])                            *sign_getplaced()*
 		buffer 中的全局 group 的 sign。
 		另见 |sign-group|。
 
-		返回值的每个列表项是一个字典，包含以下
-		条目：
-			bufnr	含该 sign 的 buffer 编号
-			signs	放置在 {bufnr} 中的 sign 列表。每个列表
-				项都是一个字典，含下列
-				条目
+		返回值中的每个列表项都是一个字典，包含
+		以下条目：
+
+键	描述 ~
+			bufnr	带有该标记的缓冲区的编号
+			signs	放置在 {bufnr} 中的标记列表。每个列表
+				项都是一个字典，包含下列条目
 
 		每个 sign 的字典包含以下条目：
 			group	 sign group。全局 group 设为 ''。
@@ -8919,11 +9531,13 @@ sign_place({id}, {group}, {name}, {buf} [, {dict}])               *sign_place()*
 		值，请参阅 |bufname()|。
 
 		可选的 {dict} 参数支持以下条目：
-			lnum		文件或 buffer
-					中放置 sign 的行号。
-					关于可接受的值，请参阅 |line()|。
-			priority	sign 的优先级。参见
-					|sign-priority| 了解更多信息。
+
+键		描述 ~
+			lnum		文件或缓冲区中的行号
+					{buf} 用于指定要放置标记的位置。
+					有关可接受的值，请参阅 |line()|。
+			priority	标记的优先级。有关更多信息，请参阅
+					|sign-priority|。
 
 		如果未指定可选的 {dict}，则它会把 group {group} 中已放置的
 		sign {id} 修改为使用已定义的 sign
@@ -9111,8 +9725,10 @@ sign_unplacelist({list})                                    *sign_unplacelist()*
 		移除一个或多个 buffer 中先前放置的 sign。这
 		类似于 |sign_unplace()| 函数。
 
-		{list} 参数指定要移除的 sign 的 List。
-		每个列表项都是一个 dict，包含以下 sign 属性：
+		{list} 参数指定要移除的符号列表。
+		列表中的每个项目都是一个字典，包含以下符号属性：
+
+		    键		描述 ~
 		    buffer	buffer 名称或编号。关于可接受的
 				值，请参阅 |bufname()|。如果未指定，
 				则会把指定的 sign 从所有
@@ -9143,6 +9759,9 @@ sign_unplacelist({list})                                    *sign_unplacelist()*
                   (`(0|-1)[]`)
 
 simplify({filename})                                                *simplify()*
+		Lua：建议使用 |vim.fs.normalize()|；`~`/$VAR 展开，以及
+		前导 `./` 或尾随 `/` 的处理方式有所不同。
+
 		尽可能简化文件名，同时不改变其含义。不解析快捷方式
 		（在 MS-Windows 上）或符号链接（在 Unix 上）。若 {filename} 的
 		第一个路径组件表示当前目录，则结果中它也同样有效。末尾的
@@ -9162,6 +9781,8 @@ simplify({filename})                                                *simplify()*
                   (`string`)
 
 sin({expr})                                                              *sin()*
+		Lua：优先使用 |math.sin()|。
+
 		返回 {expr} 的正弦值（以弧度计），类型为 |Float|。
 		{expr} 必须求值为 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number| 则返回 0.0。
@@ -9178,6 +9799,8 @@ sin({expr})                                                              *sin()*
                   (`number`)
 
 sinh({expr})                                                            *sinh()*
+		Lua：优先使用 |math.sinh()|。
+
 		返回 {expr} 的双曲正弦值，类型为 |Float|，范围为
 		[-inf, inf]。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -9219,14 +9842,19 @@ sockconnect({mode}, {address} [, {opts}])                        *sockconnect()*
 		"pipe" 模式见 |luv-pipe-handle|。"tcp" 模式见
 		|luv-tcp-handle|。
 
-		返回一个 |channel| ID。用 |chanclose()| 关闭该 socket。
-		用 |chansend()| 通过字节 socket 发送数据，用 |rpcrequest()|
-		和 |rpcnotify()| 与 RPC socket 通信。
+		返回一个 |channel| ID。使用 |chanclose()| 关闭套接字。
+		当对端关闭连接（EOF）时，通道即被关闭。
+		使用 |chansend()| 通过字节套接字发送数据，并使用
+		|vim.rpcrequest()| 和 |vim.rpcnotify()| 与 RPC
+		套接字通信。
 
-		{opts} 是可选的字典，包含以下键：
-		  |on_data| : 从 socket 读到数据时调用的回调
-		  data_buffered : 以 |channel-buffered| 模式读取 socket 数据。
-		  rpc     : 若设置，将用 |msgpack-rpc| 通过该 socket 通信。
+		{opts} 是一个可选字典，包含以下键：
+		  - |on_data|: 从套接字读取数据时调用的回调。
+		  - data_buffered: 以 |channel-buffered| 模式读取套接字数据。
+		  - rpc: 使用 |msgpack-rpc| 通过套接字进行通信。
+		  - trust: 信任对端：允许其传入的 |RPC| |API|
+		    调用。|nvim_chan_set()|
+
 		返回：
 		  - 成功时为 channel ID（大于零）
 		  - 参数无效或连接失败时为 0。
@@ -9240,9 +9868,12 @@ sockconnect({mode}, {address} [, {opts}])                        *sockconnect()*
                   (`any`)
 
 sort({list} [, {how} [, {dict}]])                                  *sort()* *E702*
+		Lua：优先使用带自定义比较器的 |table.sort()|；它并不
+		稳定，并且 Vim 的 `i`/`l`/`n`/`N`/`f` 模式各不相同。
+
 		就地排序 {list} 中的项。返回 {list}。
 
-		若想让列表保持不变，请先做一份拷贝： >vim
+		如果你想让列表保持未修改状态，请先创建副本： >vim
 			let sortedlist = sort(copy(mylist))
 
 <		省略 {how} 或 {how} 为字符串时，sort() 使用每一项的字符串
@@ -9259,13 +9890,13 @@ sort({list} [, {how} [, {dict}]])                                  *sort()* *E70
 			" ö is sorted similarly to o with English locale.
 			language collate en_US.UTF8
 			echo sort(['n', 'o', 'O', 'ö', 'p', 'z'], 'l')
-<			['n', 'o', 'O', 'ö', 'p', 'z'] ~
+			['n', 'o', 'O', 'ö', 'p', 'z']
 >vim
 			" ö is sorted after z with Swedish locale.
 			language collate sv_SE.UTF8
 			echo sort(['n', 'o', 'O', 'ö', 'p', 'z'], 'l')
-<			['n', 'o', 'O', 'p', 'z', 'ö'] ~
-		这在 Mac 上不能正常工作。
+			['n', 'o', 'O', 'p', 'z', 'ö']
+<		此方法在 Mac 上无法正常工作。
 
 		给出 {how} 且其为 'n' 时，所有项都按数值排序（实现细节：
 		使用 strtod() 函数来解析数字，String、List、Dict 和 Funcref
@@ -9324,6 +9955,10 @@ soundfold({word})                                                  *soundfold()*
                   (`string`)
 
 spellbadword([{sentence}])                                      *spellbadword()*
+		Lua：对于字符串输入，请优先使用 |vim.spell.check()|；它会返回
+		所有带位置的匹配项，而不仅仅是第一个匹配项，
+		也不会导致光标移动。
+
 		不带参数：结果是 cursor 之下或之后拼写错误的词。cursor 会被
 		移动到该错误词的起点。当 cursor 所在行中未找到错误词时，
 		结果为空字符串且 cursor 不移动。
@@ -9340,7 +9975,8 @@ spellbadword([{sentence}])                                      *spellbadword()*
 			"caps"		词应以大写字母开头
 		示例： >vim
 			echo spellbadword("the quik brown fox")
-<			['quik', 'bad'] ~
+			" ['quik', 'bad']
+<
 
 		使用当前 window 的拼写信息以及 'spelllang' 的值。
 
@@ -9376,6 +10012,8 @@ spellsuggest({word} [, {max} [, {capital}]])                    *spellsuggest()*
                   (`string[]`)
 
 split({string} [, {pattern} [, {keepempty}]])                          *split()*
+		Lua：优先使用 |vim.split()|。
+
 		把 {string} 变成一个 |List|。省略 {pattern} 或其为空时，
 		每一段由空白分隔的字符序列成为一个项。
 		否则在 {pattern} 匹配处分割字符串，并移除匹配到的字符。
@@ -9406,6 +10044,8 @@ split({string} [, {pattern} [, {keepempty}]])                          *split()*
                   (`string[]`)
 
 sqrt({expr})                                                            *sqrt()*
+		Lua：优先使用 |math.sqrt()|。
+
 		返回 Float {expr} 的非负平方根，类型为 |Float|。
 		{expr} 必须求值为 |Float| 或 |Number|。若 {expr} 为负数，
 		结果是 NaN（Not a Number）。若 {expr} 不是 |Float| 或
@@ -9424,6 +10064,8 @@ sqrt({expr})                                                            *sqrt()*
                   (`any`)
 
 srand([{expr}])                                                        *srand()*
+		Lua：优先使用 |math.randomseed()|。
+
 		初始化 |rand()| 使用的种子：
 		- 若未给出 {expr}，则尽可能从 /dev/urandom 读取来初始化种子
 		  值，否则使用 time(NULL)，也就是 epoch 时间；后者只有秒级
@@ -9460,14 +10102,21 @@ state([{what}])                                                        *state()*
 			if state('s') == ''
 			   " screen has not scrolled
 <
-		这些字符指示状态，通常表示有事情正忙：
-		    m	处于映射中途、:normal 命令、|feedkeys()| 或塞入的命令
-		    o	operator 待定，例如在 |d| 之后
-		    a	Insert 模式自动补全激活
-		    x	正在执行 autocommand
-		    S	不触发 SafeState，例如在 |f| 或计数之后
-		    c	调用了回调，包括 timer（随递归重复，最多到 "ccc"）
-		    s	屏幕为显示消息而滚动了
+这些字符表示状态，通常表示某些内容正在处理中：
+
+字符	含义 ~
+		    m	映射、:normal 命令、|feedkeys()| 或
+			填充命令的中间状态
+		    o	操作待定，例如在 |d| 之后
+		    a	插入模式自动完成处于活动状态
+		    x	正在执行自动命令
+		    S	不会触发 SafeState，例如在 |f| 或计数之后
+		    c	回调已调用，包括定时器（对于递归情况会重复出现，
+			最多显示为 "ccc"）
+		    s	屏幕已为消息滚动
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {what} (`string?`)
@@ -9480,8 +10129,9 @@ stdioopen({opts})                                                  *stdioopen()*
 		打开。只能调用一次。见 |channel-stdio|。stderr 不由该函数
 		处理，见 |v:stderr|。
 
-		用 |chanclose()| 关闭 stdio 句柄。用 |chansend()| 向 stdout
-		发送数据，用 |rpcrequest()| 和 |rpcnotify()| 通过 RPC 通信。
+		使用 |chanclose()| 关闭 stdio 句柄。使用 |chansend()|
+		向 stdout 发送数据，并使用 |vim.rpcrequest()| 和 |vim.rpcnotify()|
+		通过 RPC 进行通信。
 
 		{opts} 是包含以下键的字典：
 		  |on_stdin| : 向 stdin 写入时调用的回调。
@@ -9519,6 +10169,9 @@ stdpath({what})                                                *stdpath()* *E610
 			echo stdpath("config")
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {what}
                     (`'cache'|'config'|'config_dirs'|'data'|'data_dirs'|'log'|'run'|'state'`)
@@ -9527,16 +10180,14 @@ stdpath({what})                                                *stdpath()* *E610
                   (`string|string[]`)
 
 str2float({string} [, {quoted}])                                   *str2float()*
-		把 String {string} 转换为 Float。其行为大多与在表达式中使用
-		浮点数时相同，见 |floating-point-format|。但它更宽松一些。
-		例如接受 "1e40"，而在表达式中需要写成 "1.0e40"。十六进制
-		形式 "0x123" 也被接受，但其它形式如二进制或八进制不被接受。
-		给出 {quoted} 且它非零时，点号之前的嵌入单引号会被忽略，
-		因此 "1'000.0" 是一千。
+		Lua：对于简单的数字，优先使用 |tonumber()|；带引号的数字、
+		十六进制形式以及后续文本则有所不同。
+
+将字符串 {string} 转换为浮点数。其工作方式与在表达式中使用浮点数基本相同，请参阅 |floating-point-format|。但它的容许度稍高一些。例如，“1e40”会被接受，而在表达式中则需要写成“1.0e40”。十六进制形式“0x123”也会被接受，但二进制或八进制等其他形式则不被接受。当 {quoted} 存在且非零时，嵌入的单引号
+点号前的引号会被忽略，因此 "1'000.0" 表示一千。
 		数字之后的文本会被静默忽略。
-		小数点总是 '.'，无论 locale 被设为什么。逗号会结束数字：
-		"12,345.67" 被转换为 12.0。你可以用 |substitute()| 去掉
-		千位分隔符： >vim
+		无论区域设置为何，小数点始终为 '.'。逗号会结束数字：“12,345.67”会被转换为 12.0。您可以使用以下方法去除千位分隔符：
+		|substitute()|: >vim
 			let f = str2float(substitute(text, ',', '', 'g'))
 <
 		转换失败时返回 0.0。
@@ -9561,6 +10212,9 @@ str2list({string} [, {utf8}])                                       *str2list()*
 			echo str2list("á")		" returns [97, 769]
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
                   • {utf8} (`boolean?`)
@@ -9569,6 +10223,9 @@ str2list({string} [, {utf8}])                                       *str2list()*
                   (`any`)
 
 str2nr({string} [, {base}])                                           *str2nr()*
+		Lua：对于简单的数字，请优先使用 |tonumber()|；带引号的数字、
+		基数前缀以及后续文本的处理方式有所不同。
+
 		把字符串 {string} 转换为数字。
 		{base} 是转换进制，可以是 2、8、10 或 16。
 		给出 {quoted} 且它非零时，嵌入的单引号会被忽略，因此
@@ -9600,6 +10257,9 @@ strcharlen({string})                                              *strcharlen()*
 
 		另见 |strlen()|、|strdisplaywidth()| 和 |strwidth()|。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
 
@@ -9618,6 +10278,9 @@ strcharpart({src}, {start} [, {len} [, {skipcc}]])               *strcharpart()*
 
 		出错时返回空字符串。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {src} (`string`)
                   • {start} (`integer`)
@@ -9628,6 +10291,9 @@ strcharpart({src}, {start} [, {len} [, {skipcc}]])               *strcharpart()*
                   (`string`)
 
 strchars({string} [, {skipcc}])                                     *strchars()*
+		Lua：对于码点数量，请优先使用 |vim.str_utfindex()|；
+		`skipcc` 的处理方式有所不同。
+
 		返回 String {string} 中的字符数。
 		省略 {skipcc} 或它为零时，组合字符会被单独计数。
 		{skipcc} 设为 1 时，组合字符会被忽略。
@@ -9638,7 +10304,7 @@ strchars({string} [, {skipcc}])                                     *strchars()*
 		另见 |strlen()|、|strdisplaywidth()| 和 |strwidth()|。
 
 		{skipcc} 仅在 7.4.755 之后可用。为了向后兼容，你可以定义
-		一个包装函数： >vim
+		为了兼容，您可以定义一个包装函数： >vim
 		    if has("patch-7.4.755")
 		      function s:strchars(str, skipcc)
 			return strchars(a:str, a:skipcc)
@@ -9654,6 +10320,9 @@ strchars({string} [, {skipcc}])                                     *strchars()*
 		    endif
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
                   • {skipcc} (`0|1|boolean?`)
@@ -9662,6 +10331,9 @@ strchars({string} [, {skipcc}])                                     *strchars()*
                   (`integer`)
 
 strdisplaywidth({string} [, {col}])                          *strdisplaywidth()*
+		Lua：当 `{col}` 为 0 时，优先使用 |nvim_strwidth()|；选项标签页展开
+		和窗口选项的语义有所不同。
+
 		返回 String {string} 从 {col} 列开始时（第一列为零）在屏幕上
 		占用的显示单元数。
 		出错时返回零。
@@ -9675,6 +10347,9 @@ strdisplaywidth({string} [, {col}])                          *strdisplaywidth()*
 
 		另见 |strlen()|、|strwidth()| 和 |strchars()|。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
                   • {col} (`integer?`)
@@ -9683,6 +10358,8 @@ strdisplaywidth({string} [, {col}])                          *strdisplaywidth()*
                   (`integer`)
 
 strftime({format} [, {time}])                                       *strftime()*
+		Lua：优先使用 |os.date()|。
+
 		格式化由 {format} 指定的日期和时间 String。使用给定的 {time}，
 		若未给出时间则使用当前时间。
 		{format} 取决于你的系统，不可移植！
@@ -9712,6 +10389,9 @@ strgetchar({str}, {index})                                        *strgetchar()*
 		若 {index} 无效则返回 -1。
 		另见 |strcharpart()| 和 |strchars()|。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {str} (`string`)
                   • {index} (`integer`)
@@ -9720,9 +10400,13 @@ strgetchar({str}, {index})                                        *strgetchar()*
                   (`integer`)
 
 stridx({haystack}, {needle} [, {start}])                              *stridx()*
+		Lua：优先将 |string.find()| 与 `plain = true` 和
+		`start + 1` 一起使用，然后减去 1；若无匹配项，返回 nil
+		而非 -1。
+
 		返回 {needle} 在 {haystack} 中首次出现的字节索引。
 		若指定了 {start}，则从索引 {start} 开始搜索。
-		这可用于查找第二个匹配： >vim
+		这可用于查找第二个匹配项： >vim
 			let colon1 = stridx(line, ":")
 			let colon2 = stridx(line, ":", colon1 + 1)
 <		搜索区分大小写。
@@ -9737,6 +10421,9 @@ stridx({haystack}, {needle} [, {start}])                              *stridx()*
 		stridx() 与 C 函数 strstr() 类似。与单个字符一起使用时，它与
 		strchr() 类似。
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {haystack} (`string`)
                   • {needle} (`string`)
@@ -9746,6 +10433,9 @@ stridx({haystack}, {needle} [, {start}])                              *stridx()*
                   (`integer`)
 
 string({expr})                                                        *string()*
+		Lua：对于表，优先使用 |vim.inspect()|；对于
+		标量，则优先使用 |tostring()|。
+
 		把 {expr} 转换为 String。若 {expr} 是 Number、Float、String、
 		Blob 或它们的组合，则结果可以用 |eval()| 解析回来。
 
@@ -9775,11 +10465,16 @@ string({expr})                                                        *string()*
                   (`string`)
 
 strlen({string})                                                      *strlen()*
+		Lua：优先使用 |string.len()|。
+
 		返回 String {string} 的字节长度。
 		若参数是 Number，则先将其转换为 String。
 		对其他类型会给出错误并返回零。
 		若要统计多字节字符的数量，请使用 |strchars()|。
 		另见 |len()|、|strdisplaywidth()| 和 |strwidth()|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {string} (`string`)
@@ -9788,6 +10483,9 @@ strlen({string})                                                      *strlen()*
                   (`integer`)
 
 strpart({src}, {start} [, {len} [, {chars}]])                        *strpart()*
+		Lua：对于字节切片，请优先使用 |string.sub()|；负值的 `start`
+		与 `chars` 标志的含义不同。
+
 		从 {src} 中获取子字符串，从字节 {start} 开始，字节长度为
 		{len}。出错时返回空字符串。
 
@@ -9797,7 +10495,7 @@ strpart({src}, {start} [, {len} [, {chars}]])                        *strpart()*
 		若要把 {start} 按字符而不是字节计数，请使用 |strcharpart()|。
 
 		当选取的字节不存在时，这不会导致错误，那些字节会被直接省略。
-		若省略 {len}，则复制从 {start} 持续到 {src} 的末尾。 >vim
+		{src} 的末尾。 >vim
 			echo strpart("abcdefg", 3, 2)    " returns 'de'
 			echo strpart("abcdefg", -2, 4)   " returns 'ab'
 			echo strpart("abcdefg", 5, 4)    " returns 'fg'
@@ -9807,6 +10505,9 @@ strpart({src}, {start} [, {len} [, {chars}]])                        *strpart()*
 		的字符： >vim
 			strpart(getline("."), col(".") - 1, 1, v:true)
 <
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {src} (`string`)
@@ -9845,6 +10546,10 @@ strptime({format}, {timestring})                                    *strptime()*
                   (`integer`)
 
 strridx({haystack}, {needle} [, {start}])                            *strridx()*
+		Lua：在包含 `plain = true` 的循环中，请优先使用 |string.find()|，
+		然后减去 1；空针语义与未匹配语义
+		不同。
+
 		返回 {needle} 在 {haystack} 中最后一次出现的字节索引。
 		若指定了 {start}，则忽略超出此索引的匹配。这可用于查找更早的
 		匹配： >vim
@@ -9868,12 +10573,16 @@ strridx({haystack}, {needle} [, {start}])                            *strridx()*
                   (`integer`)
 
 strtrans({string})                                                  *strtrans()*
-		把 {string} 中所有不可打印字符转换为可打印字符 'isprint'，
+		将 {string} 中的所有不可打印字符转换为
+		可打印字符，其显示方式与在
 		就像它们在 window 中显示的那样。示例： >vim
 			echo strtrans(@a)
 <		这会把 register a 中的换行显示为 "^@"，而不是开始新的一行。
 
 		出错时返回空字符串。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {string} (`string`)
@@ -9882,6 +10591,9 @@ strtrans({string})                                                  *strtrans()*
                   (`string`)
 
 strutf16len({string} [, {countcc}])                              *strutf16len()*
+		Lua 中：优先使用带有 `"utf-16"` 的 |vim.str_utfindex()|；
+		`countcc = false` 的语义不同。
+
 		返回 String {string} 中 UTF-16 代码单元的个数（在将其转换为
 		UTF-16 之后）。
 
@@ -9907,12 +10619,17 @@ strutf16len({string} [, {countcc}])                              *strutf16len()*
                   (`integer`)
 
 strwidth({string})                                                  *strwidth()*
+		Lua：优先使用 |nvim_strwidth()|。
+
 		返回 String {string} 占用的显示单元数。Tab 字符计为一个单元，
 		也可以使用 |strdisplaywidth()|。
 		当 {string} 包含东亚宽度类别为 Ambiguous 的字符时，本函数的
 		返回值取决于 'ambiwidth'。
 		出错时返回零。
 		另见 |strlen()|、|strdisplaywidth()| 和 |strchars()|。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {string} (`string`)
@@ -9952,6 +10669,9 @@ submatch({nr} [, {list}])                                      *submatch()* *E93
                   (`string`)
 
 substitute({string}, {pat}, {sub}, {flags})                       *substitute()*
+		Lua：对于常见的替换操作，优先使用 |string.gsub()|；Vim
+		的模式、标志和替换语义有所不同。
+
 		执行字符串替换。返回 {string} 的一个副本，其中 {pat} 的第一个
 		匹配被替换为 {sub}。
 		当 {flags} 为 "g" 时，{string} 中 {pat} 的所有匹配都被替换。
@@ -10195,13 +10915,15 @@ synstack({lnum}, {col})                                             *synstack()*
                   (`integer[]`)
 
 system({cmd} [, {input}])                                        *system()* *E677*
-		Lua：优先使用 |vim.system()|。
+		Lua：对于字符串输出，优先使用 `vim.system(...):wait().stdout`；
+		Vimscript 中的字符串命令会调用 shell，而 Lua
+		默认不会。
 
 		获取 {cmd} 的输出作为 |string|（|systemlist()| 返回一个
 		|List|），并将 |v:shell_error| 设为错误码。
 		{cmd} 的处理方式与 |jobstart()| 中相同：
 		若 {cmd} 是 List，则直接运行（不使用 'shell'）。
-		若 {cmd} 是 String，则在 'shell' 中运行，如下所示： >vim
+		若 {cmd} 是 String，它在 'shell' 中运行，像这样： >vim
 		  call jobstart(split(&shell) + split(&shellcmdflag) + ['{cmd}'])
 
 <		不用于交互式命令。
@@ -10246,6 +10968,9 @@ system({cmd} [, {input}])                                        *system()* *E67
                   (`string`)
 
 systemlist({cmd} [, {input} [, {keepempty}]])                     *systemlist()*
+		Lua：建议将 `vim.system(...):wait().stdout` 拆分为多行；
+		Vimscript 中的字符串命令会使用 shell，而 Lua 中默认不会。
+
 		与 |system()| 相同，但返回一个 |List|，其中是按行（以 NL 分隔
 		的输出片段）排列的内容，其中的 NUL 会转换为 NL。
 		输出与 |readfile()| 在 {binary} 参数设为 "b" 时的输出相同，区
@@ -10253,7 +10978,7 @@ systemlist({cmd} [, {input} [, {keepempty}]])                     *systemlist()*
 		注意在 MS-Windows 上你可能会得到结尾的 CR 字符。
 
 		要查看 "echo hello" 与 "echo -n hello" 的区别，请使用
-		|system()| 与 |split()|： >vim
+		使用 |system()| 和 |split()|： >vim
 			echo split(system('echo hello'), '\n', 1)
 <
 
@@ -10267,6 +10992,10 @@ systemlist({cmd} [, {input} [, {keepempty}]])                     *systemlist()*
                 返回值: ~
                   (`string[]`)
 tabpagebuflist([{arg}])                                       *tabpagebuflist()*
+		Lua：建议将 |nvim_tabpage_list_wins()| 与
+		|nvim_win_get_buf()| 配合使用；若标签页无效，则报错，
+		而非返回 0。
+
 		返回指定 tabpage 中每个 window 对应的 buffer 编号组成的 |List|。
 		{arg} 指定要使用的 tabpage 编号。省略时使用当前 tabpage。
 		当 {arg} 无效时返回数字零。
@@ -10284,6 +11013,9 @@ tabpagebuflist([{arg}])                                       *tabpagebuflist()*
                   (`any`)
 
 tabpagenr([{arg}])                                                 *tabpagenr()*
+		Lua：对于当前标签页，优先使用 |nvim_tabpage_get_number()| 配合
+		|nvim_get_current_tabpage()|；对于 "$"，则使用 `#vim.api.nvim_list_tabpages()`；"#" 的行为不同。
+
 		返回当前的 |tabpage-number|。
 
 		可选参数 {arg} 支持以下取值：
@@ -10301,6 +11033,10 @@ tabpagenr([{arg}])                                                 *tabpagenr()*
                   (`integer`)
 
 tabpagewinnr({tabarg} [, {arg}])                                *tabpagewinnr()*
+		Lua：对于当前窗口，优先使用 |nvim_win_get_number()| 配合
+		|nvim_tabpage_get_win()|；对于 "$"，则使用 |nvim_tabpage_list_wins()| 的长度；"#" 和无效标签页
+		的行为不同。
+
 		与 |winnr()| 类似，但针对 tabpage {tabarg}。
 		{tabarg} 指定要使用的 |tabpage-number|。
 		{arg} 的用法与 |winnr()| 相同：
@@ -10308,14 +11044,15 @@ tabpagewinnr({tabarg} [, {arg}])                                *tabpagewinnr()*
 		的那个 window。
 		- 为 "$" 时返回 window 的数量。
 		- 为 "#" 时返回上一个 window 编号。
-		有用的示例： >vim
+
+		实用示例： >vim
 		    tabpagewinnr(1)	    " current window of tabpage 1
 		    tabpagewinnr(4, '$')    " number of windows in tabpage 4
 <		当 {tabarg} 无效时返回零。
 
                 参数: ~
                   • {tabarg} (`integer`)
-                  • {arg} (`'$'|'#'?`)
+                  • {arg} (`string?`)
 
                 返回值: ~
                   (`integer`)
@@ -10368,6 +11105,8 @@ taglist({expr} [, {filename}])                                       *taglist()*
                   (`any`)
 
 tan({expr})                                                              *tan()*
+		Lua：优先使用 |math.tan()|。
+
 		返回 {expr} 的正切值，以弧度为单位，类型为 |Float|，取值范围为
 		[-inf, inf]。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -10385,6 +11124,8 @@ tan({expr})                                                              *tan()*
                   (`number`)
 
 tanh({expr})                                                            *tanh()*
+		Lua：优先使用 |math.tanh()|。
+
 		返回 {expr} 的双曲正切值，类型为 |Float|，取值范围为 [-1, 1]。
 		{expr} 必须求值为 |Float| 或 |Number|。
 		若 {expr} 不是 |Float| 或 |Number|，则返回 0.0。
@@ -10401,6 +11142,9 @@ tanh({expr})                                                            *tanh()*
                   (`number`)
 
 tempname()                                                          *tempname()*
+		Lua：对于临时名称，优先使用 |os.tmpname()|；Nvim 的
+		|tempdir| 及其不存在性均无法保证。
+
 		生成一个（不存在的）文件名，位于 Nvim 的根 |tempdir| 中。脚本可以
 		把该文件名用作临时文件。
 		示例： >vim
@@ -10456,6 +11200,10 @@ timer_pause({timer}, {paused})                                   *timer_pause()*
                   (`any`)
 
 timer_start({time}, {callback} [, {options}])              *timer_start()* *timer*
+		Lua：一次性计时器建议使用 |vim.defer_fn()|，
+		重复计时器建议使用 |uv.new_timer()|；两者的回调
+		和句法含义不同。
+
 		创建一个 timer 并返回其 ID。
 
 		{time} 是等待时间，以毫秒为单位。这是调用回调之前的最短时间。
@@ -10488,6 +11236,9 @@ timer_start({time}, {callback} [, {options}])              *timer_start()* *time
                   (`any`)
 
 timer_stop({timer})                                               *timer_stop()*
+		Lua：对于已存储的 |uv.new_timer()| 句柄，
+		建议使用 |uv.timer_stop()| 和 |uv.close()|；计时器 ID 不同。
+
 		停止一个 timer。该 timer 的回调将不再被调用。{timer} 是
 		|timer_start()| 返回的 ID，因此它必须是 Number。若 {timer} 不
 		存在，也不会报错。
@@ -10506,7 +11257,12 @@ timer_stopall()                                                *timer_stopall()*
                   (`any`)
 
 tolower({expr})                                                      *tolower()*
+		Lua：建议使用 |string.lower()|。
+
 		把 String 转换为小写（类似应用 |gu|）。出错时返回空字符串。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`string`)
@@ -10515,7 +11271,12 @@ tolower({expr})                                                      *tolower()*
                   (`string`)
 
 toupper({expr})                                                      *toupper()*
+		Lua：优先使用 |string.upper()|。
+
 		把 String 转换为大写（类似应用 |gU|）。出错时返回空字符串。
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`string`)
@@ -10536,6 +11297,9 @@ tr({src}, {fromstr}, {tostr})                                             *tr()*
 			echo tr("<blob>", "<>", "{}")
 <		返回 "{blob}"
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {src} (`string`)
                   • {fromstr} (`string`)
@@ -10545,6 +11309,8 @@ tr({src}, {fromstr}, {tostr})                                             *tr()*
                   (`string`)
 
 trim({text} [, {mask} [, {dir}]])                                       *trim()*
+		Lua：优先使用 |vim.trim()|。
+
 		返回 String 类型的 {text}，其中 {mask} 中的任何字符都会从
 		{text} 的开头和/或结尾移除。
 
@@ -10570,6 +11336,9 @@ trim({text} [, {mask} [, {dir}]])                                       *trim()*
 			echo trim("  vim  ", " ", 2)
 <		返回 "  vim"
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {text} (`string`)
                   • {mask} (`string?`)
@@ -10579,6 +11348,8 @@ trim({text} [, {mask} [, {dir}]])                                       *trim()*
                   (`string`)
 
 trunc({expr})                                                          *trunc()*
+		Lua：请优先使用 |math.modf()|（第一个返回值）。
+
 		返回绝对值小于或等于 {expr} 的最大整数值，类型为 |Float|（向零
 		截断）。
 		{expr} 必须求值为 |Float| 或 |Number|。
@@ -10598,6 +11369,9 @@ trunc({expr})                                                          *trunc()*
                   (`integer`)
 
 type({expr})                                                            *type()*
+		Lua：对于大多数 Lua 类型检查，优先使用 |lua-type()|；Vim 类型
+		ID 有所不同。
+
 		以 Number 返回 {expr} 的类型。
 		与其直接使用数字，不如使用 v:t_ 变量，它的取值是：
 			Number:	    0  |v:t_number|
@@ -10609,7 +11383,7 @@ type({expr})                                                            *type()*
 			Boolean:    6  |v:t_bool| (|v:false| 和 |v:true|)
 			Null:	    7  (|v:null|)
 			Blob:	   10  |v:t_blob|
-		为向后兼容，可以使用这种方法： >vim
+		为兼容旧版本，可使用此方法： >vim
 			if type(myvar) == type(0) | endif
 			if type(myvar) == type("") | endif
 			if type(myvar) == type(function("tr")) | endif
@@ -10623,6 +11397,9 @@ type({expr})                                                            *type()*
 <		要检查 v:t_ 变量是否存在，可以使用： >vim
 			if exists('v:t_number') | endif
 <
+
+                属性：~
+                  |api-fast|
 
                 参数: ~
                   • {expr} (`any`)
@@ -10658,9 +11435,13 @@ undotree([{buf}])                                                   *undotree()*
 				等待用户输入时。参见 |undo-blocks|。
 		  "entries"	包含 undo block 相关信息的 dictionary 列表。
 
-		"entries" 列表中的第一项是最早的 undo 项。每个 List 项都是一个
-		|Dictionary|，包含这些项：
-		  "seq"		undo 序号。与 |:undolist| 中出现的一致。
+		“entries”列表中的第一项是最旧的撤销项。
+		每个列表项都是一个 |Dictionary|，包含以下项目：
+
+		  键		描述 ~
+		  "seq"		撤销序列号。与以下位置显示的内容相同：
+				|:undolist|.
+		  "time"	更改发生的时间戳。使用
 		  "time"	更改发生的时间戳。可用 |strftime()| 转换为可读
 				形式。
 		  "newhead"	只出现在最后添加的那一项中。它标记最后一次
@@ -10673,6 +11454,11 @@ undotree([{buf}])                                                   *undotree()*
 				是写入计数。第一次写入编号为 1，最后一次即上文
 				提到的 "save_last"。
 		  "alt"		备用条目。它又是一个 undo block 的 List。每一项还可能再次带有 "alt" 项。
+				首次写入的编号为 1，最后一次为
+				上文提到的 "save_last"。
+		  "alt"		备用条目。这同样是一个由撤销
+				块组成的列表。每个项目又可以包含一个 "alt"
+				项目。
 
                 参数: ~
                   • {buf} (`integer|string?`)
@@ -10700,6 +11486,10 @@ uniq({list} [, {func} [, {dict}]])                                 *uniq()* *E88
                   (`any[]|0`)
 
 utf16idx({string}, {idx} [, {countcc} [, {charidx}]])               *utf16idx()*
+		Lua：优先使用 |vim.str_utfindex()| 搭配 `"utf-16"` 和
+		`strict_indexing = false`；`countcc` 和 `charidx` 的语义
+		有所不同。
+
 		与 |charidx()| 相同，但返回 {string} 中位于 {idx} 处的字节的
 		UTF-16 代码单元索引（先把它转换为 UTF-16）。
 
@@ -10723,6 +11513,9 @@ utf16idx({string}, {idx} [, {countcc} [, {charidx}]])               *utf16idx()*
 			echo utf16idx('a😊😊', 9)	" returns -1
 <
 
+                属性：~
+                  |api-fast|
+
                 参数: ~
                   • {string} (`string`)
                   • {idx} (`integer`)
@@ -10733,6 +11526,8 @@ utf16idx({string}, {idx} [, {countcc} [, {charidx}]])               *utf16idx()*
                   (`integer`)
 
 values({dict})                                                        *values()*
+		Lua：优先使用 |vim.tbl_values()|。
+
 		返回一个 |List|，其中包含 {dict} 的所有值。该 |List| 的顺序是
 		任意的。另见 |items()| 与 |keys()|。
 		若 {dict} 不是 |Dict|，则返回零。
@@ -10841,6 +11636,8 @@ visualmode([{expr}])                                              *visualmode()*
                   (`string`)
 
 wait({timeout}, {condition} [, {interval}])                             *wait()*
+		Lua：优先使用 |vim.wait()|。
+
 		等待直到 {condition} 求值为 |TRUE|，其中 {condition} 是
 		一个 |Funcref| 或包含表达式的 |string|。
 
@@ -10899,6 +11696,8 @@ wildtrigger()                                                    *wildtrigger()*
                   (`number`)
 
 win_execute({id}, {command} [, {silent}])                        *win_execute()*
+		Lua：优先使用 |nvim_win_call()|。
+
 		类似 `execute()`，但在 window {id} 的上下文中执行。
 		该 window 会被临时设为当前 window，且不会触发 autocommand
 		或改变目录。执行 {command} 时会触发 autocommand，这可能
@@ -10919,6 +11718,8 @@ win_execute({id}, {command} [, {silent}])                        *win_execute()*
                   (`any`)
 
 win_findbuf({bufnr})                                             *win_findbuf()*
+		Lua：优先使用 |nvim_list_wins()| 和 |nvim_win_get_buf()|。
+
 		返回一个 |List|，其中包含含有 buffer {bufnr} 的各个
 		window 的 |window-ID|。如果没有，则该 List 为空。
 
@@ -10929,6 +11730,8 @@ win_findbuf({bufnr})                                             *win_findbuf()*
                   (`integer[]`)
 
 win_getid([{win} [, {tab}]])                                       *win_getid()*
+		Lua：若省略，则优先使用 |nvim_get_current_win()|；或在解析 {tab} 后，使用 |nvim_tabpage_list_wins()| 和 |nvim_win_get_number()|；无效的窗口在 Vimscript 中返回 0。
+
 		获取指定 window 的 |window-ID|。
 		省略 {win} 时使用当前 window。
 		给出 {win} 时，它是 |window-number|。
@@ -10944,20 +11747,15 @@ win_getid([{win} [, {tab}]])                                       *win_getid()*
                   (`integer`)
 
 win_gettype([{nr}])                                              *win_gettype()*
-		返回该 window 的类型：
-			"autocmd"	autocommand window。用于执行
-					autocommand 的临时 window。
-			"command"	命令行 window |cmdwin|
-			(empty)		普通 window
+		获取指定窗口的类型，如果省略 {nr}，则获取当前窗口的类型：
+		- (空)     普通窗口
+		- "autocmd"   内部的 "context-switch" 窗口。
+		- "command"   命令行窗口 |cmdwin|
 			"loclist"	|location-list-window|
-			"popup"		浮动 window |api-floatwin|
-			"preview"	预览 window |preview-window|
+		- "popup"     浮动窗口 |api-floatwin|
+		- "preview"   预览窗口 |preview-window|
 			"quickfix"	|quickfix-window|
-			"unknown"	找不到 window {nr}
-
-		省略 {nr} 时返回当前 window 的类型。
-		给出 {nr} 时（|window-number| 或 |window-ID|），返回
-		该 window 的类型。
+		- "unknown"   未找到窗口 {nr}
 
 		另请参阅 'buftype' 选项。
 
@@ -10968,6 +11766,9 @@ win_gettype([{nr}])                                              *win_gettype()*
                   (`'autocmd'|'command'|''|'loclist'|'popup'|'preview'|'quickfix'|'unknown'`)
 
 win_gotoid({expr})                                                *win_gotoid()*
+		Lua：优先使用 |nvim_set_current_win()|；返回错误
+		“无效 ID”，而非返回 FALSE。
+
 		转到 |window-ID| {expr}。可能会改变当前 tabpage。
 		如果成功则返回 TRUE，如果找不到该 window 则返回 FALSE。
 
@@ -10978,6 +11779,10 @@ win_gotoid({expr})                                                *win_gotoid()*
                   (`0|1`)
 
 win_id2tabwin({expr})                                          *win_id2tabwin()*
+		Lua：对于有效窗口，请优先使用 |nvim_win_get_tabpage()| 和
+		|nvim_win_get_number()|；无效 ID 会报错，
+		而非返回 `[0, 0]`。
+
 		返回具有 |window-ID| {expr} 的 window 的 [tabnr, winnr]，
 		其中 tabnr 是 |tabpage-number|，winnr 是 |window-number|。
 		如果找不到该 window，则返回 [0, 0]。
@@ -10989,6 +11794,9 @@ win_id2tabwin({expr})                                          *win_id2tabwin()*
                   (`any`)
 
 win_id2win({expr})                                                *win_id2win()*
+		Lua：对于有效窗口，请优先使用 |nvim_win_get_number()|；当前
+		标签页之外的窗口与无效 ID 的处理方式不同。
+
 		返回给定 |window-ID| {expr} 的 |window-number|。
 		如果在当前 tabpage 中找不到该 window，则返回 0。
 
@@ -11035,6 +11843,8 @@ win_move_statusline({nr}, {offset})                      *win_move_statusline()*
                   (`any`)
 
 win_screenpos({nr})                                            *win_screenpos()*
+		Lua：优先使用 |nvim_win_get_position()|，并将行号和列号加 1；无效窗口的语义有所不同。
+
 		返回 window {nr} 的屏幕位置，为一个含两个数字的 List：
 		[row, col]。第一个 window 的位置总是 [1, 1]，除非有
 		tabline，此时为 [2, 1]。
@@ -11060,12 +11870,12 @@ win_splitmove({nr}, {target} [, {options}])                    *win_splitmove()*
 		成功返回零，失败返回非零。
 
 		{options} 是一个 |Dictionary|，包含以下可选条目：
-		  "vertical"	为 TRUE 时，分割垂直创建，
-				就像 |:vsplit| 一样。
-		  "rightbelow"	为 TRUE 时，分割创建在下方或右侧
-				（若为垂直分割）。为 FALSE 时，创建在
-				上方或左侧（若为垂直分割）。未提供时，
-				使用 'splitbelow' 和 'splitright' 的值。
+
+按键	描述 ~
+		  "vertical"	当为 TRUE 时，拆分将以垂直方式创建，
+				与 |:vsplit| 的效果类似。
+		  "rightbelow"	当为 TRUE 时，拆分将在下方或右侧（若为垂直拆分）创建。当为 FALSE 时，拆分将在上方或左侧（若为垂直拆分）创建。若未设置，则使用 'splitbelow' 和
+				'splitright' 的值。
 
                 参数: ~
                   • {nr} (`integer`)
@@ -11076,6 +11886,8 @@ win_splitmove({nr}, {target} [, {options}])                    *win_splitmove()*
                   (`any`)
 
 winbufnr({nr})                                                      *winbufnr()*
+		Lua：优先使用 |nvim_win_get_buf()|。
+
 		返回与 window {nr} 相关联的 buffer 编号
 		（|window-number| 或 |window-ID|）。
 		当 {nr} 为零时，返回当前 window 中 buffer 的编号。
@@ -11103,6 +11915,9 @@ windowsversion()                                              *windowsversion()*
 		非 MS-Windows 系统，结果为空字符串。
 
 		Lua：请参阅 |uv.os_uname()|。
+
+                属性：~
+                  |api-fast|
 
                 返回值: ~
                   (`string`)
@@ -11172,6 +11987,10 @@ winline()                                                            *winline()*
                   (`integer`)
 
 winnr([{arg}])                                                         *winnr()*
+		Lua：对于当前窗口，优先使用 |nvim_win_get_number()| 配合
+		|nvim_get_current_win()|；对于 "$"、"#"、运动参数和隐藏窗口，则使用
+		|nvim_tabpage_list_wins()| 配合 |nvim_get_current_tabpage()|，因为它们的行为有所不同。
+
 		返回当前 window 的编号。最顶部的 window 编号为 1。
 		对于隐藏的或非 |focusable| 的 window 返回零，除非它是
 		当前 window。
@@ -11224,9 +12043,9 @@ winrestview({dict})                                              *winrestview()*
 		注意：{dict} 不必包含 |winsaveview()| 返回的所有值。
 		如果缺少某些值，那些设置不会被恢复。因此你可以使用： >vim
 		    call winrestview({'curswant': 4})
-<		这只会把光标的 curswant 值（光标在垂直移动时想要移到的
-		列）设为第 5 列（是的，是 5），而所有其它设置保持不变。
-		如果你手动设置光标位置，这很有用。
+<
+这将仅把光标希望（在垂直移动时）移动的列（即光标的 `curswant` 值）设置为第 5 列（没错，就是 5），而其他所有设置都将保持不变。如果你手动设置光标位置，这会很有用。
+		如果“topline”不同，则会重置“skipcol”和“topfill”，除非 {dict} 包含它们。
 
 		如果你改动了这些值，结果不可预测。
 		如果 window 大小改变了，结果也不会相同。
@@ -11363,6 +12182,8 @@ writefile({data}, {fname} [, {flags}])                             *writefile()*
                   (`any`)
 
 xor({expr}, {expr})                                                      *xor()*
+Lua：优先使用 |bit.bxor()|。
+
 		对两个参数做按位 XOR。参数会被转换为
 		数字。List、Dict 或 Float 参数会导致错误。
 		另见 `and()` 和 `or()`。

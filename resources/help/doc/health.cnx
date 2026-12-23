@@ -19,7 +19,6 @@ vim.health 是一个极简框架，用来帮助用户排查配置问题，以及
 
 鼓励插件作者编写新的健康检查。|health-dev|
 
-
 命令                                                         *health-commands*
 
                                                            *:che* *:checkhealth*
@@ -71,6 +70,10 @@ emoji： >vim
     autocmd FileType checkhealth :set modifiable | silent! %s/\v( ?[^\x00-\x7F])//g
 <
 
+有时您可能需要抑制文件类型警告，如果您已动态指定了
+这些文件类型。例如，对于 yaml.ansible 文件类型： >vim
+    autocmd FileType checkhealth :set modifiable | silent! g/Unknown filetype 'yaml\.ansible'/d
+<
 
 --------------------------------------------------------------------------------
 创建健康检查                                                      *health-dev*

@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 Treesitter 集成                                        *treesitter*
 
 Nvim 集成了 `tree-sitter` 库，用于对 buffer 进行增量解析：
@@ -22,6 +23,7 @@ https://tree-sitter.github.io/tree-sitter/
 Nvim 内置了以下解析器：
 
 - C
+- 差异
 - Lua
 - Markdown
 - Vimscript
@@ -34,7 +36,7 @@ https://github.com/nvim-treesitter/nvim-treesitter 的插件。
 解析器会在任意 'runtimepath' 目录中按 `parser/{lang}.*` 查找。如果找到同一语言的多个
 解析器，则使用第一个。（注意：这通常意味着优先级为「用户配置 > 插件 > 内置」。）
 
-要从文件路径加载解析器： >lua
+要从其文件路径加载解析器： >lua
 
     vim.treesitter.language.add('python', { path = "/path/to/python.so" })
 <
@@ -329,20 +331,21 @@ Nvim 标准的 |highlight-groups|（例如 `@comment` 链接到 `Comment`），�
 以下是 Nvim 查询中使用的标准捕获列表，它们按当前配色方案高亮（对其中一个使用
 |:Inspect| 可查看确切定义）：
 
-@variable                       各种变量名
-@variable.builtin               内置变量名（例如 `this`、`self`）
-@variable.parameter             函数的参数
-@variable.parameter.builtin     特殊参数（例如 `_`、`it`）
-@variable.member                对象和结构体字段
-
+捕获			含义 ~
+@variable			各种变量名
+@variable.builtin	内置变量名（例如 `this`、`self`）
+@variable.parameter	函数的参数
+@variable.parameter.builtin	特殊参数（例如 `_`、`it`）
+@variable.member	对象和结构体字段
+------------------------------------------------------------------------------
 @constant               常量标识符
 @constant.builtin       内置常量值
 @constant.macro         由预处理器定义的常量
-
+------------------------------------------------------------------------------
 @module                 模块或命名空间
 @module.builtin         内置模块或命名空间
 @label                  `GOTO` 及其他标签（例如 C 中的 `label:`），包括 heredoc 标签
-
+------------------------------------------------------------------------------
 @string                 字符串字面量
 @string.documentation   为代码编写文档的字符串（例如 Python docstring）
 @string.regexp          正则表达式
@@ -351,33 +354,33 @@ Nvim 标准的 |highlight-groups|（例如 `@comment` 链接到 `Comment`），�
 @string.special.symbol  符号或原子
 @string.special.path    文件名
 @string.special.url     URI（例如超链接）
-
+------------------------------------------------------------------------------
 @character              字符字面量
 @character.special      特殊字符（例如通配符）
-
+------------------------------------------------------------------------------
 @boolean                布尔字面量
 @number                 数字字面量
 @number.float           浮点数字面量
-
+------------------------------------------------------------------------------
 @type                   类型或类的定义与注解
 @type.builtin           内置类型
 @type.definition        type 定义中的标识符（例如 C 中的 `typedef <type> <identifier>`）
-
+------------------------------------------------------------------------------
 @attribute              属性注解（例如 Python 装饰器、Rust 生命周期）
 @attribute.builtin      内置注解（例如 Python 中的 `@property`）
 @property               键/值对中的键
-
+------------------------------------------------------------------------------
 @function               函数定义
 @function.builtin       内置函数
 @function.call          函数调用
 @function.macro         预处理器宏
-
+------------------------------------------------------------------------------
 @function.method        方法定义
 @function.method.call   方法调用
-
+------------------------------------------------------------------------------
 @constructor            构造函数调用与定义
 @operator               符号运算符（例如 `+`、`*`）
-
+------------------------------------------------------------------------------
 @keyword                不属于特定类别的关键字
 @keyword.coroutine      与协程相关的关键字（例如 Go 中的 `go`、Python 中的 `async/await`）
 @keyword.function       定义函数的关键字（例如 Go 中的 `func`、Python 中的 `def`）
@@ -389,30 +392,30 @@ Nvim 标准的 |highlight-groups|（例如 `@comment` 链接到 `Comment`），�
 @keyword.return         类似 `return` 和 `yield` 的关键字
 @keyword.debug          与调试相关的关键字
 @keyword.exception      与异常相关的关键字（例如 `throw`、`catch`）
-
+------------------------------------------------------------------------------
 @keyword.conditional         与条件相关的关键字（例如 `if`、`else`）
 @keyword.conditional.ternary 三元运算符（例如 `?`、`:`）
-
+------------------------------------------------------------------------------
 @keyword.directive           各种预处理器指令和 shebang
 @keyword.directive.define    预处理器定义指令
-
+------------------------------------------------------------------------------
 @punctuation.delimiter  分隔符（例如 `;`、`.`、`,`）
 @punctuation.bracket    括号（例如 `()`、`{}`、`[]`）
 @punctuation.special    特殊符号（例如字符串插值中的 `{}`）
-
+------------------------------------------------------------------------------
 @comment                行注释和块注释
 @comment.documentation  为代码编写文档的注释
-
+------------------------------------------------------------------------------
 @comment.error          错误类注释（例如 `ERROR`、`FIXME`、`DEPRECATED`）
 @comment.warning        警告类注释（例如 `WARNING`、`FIX`、`HACK`）
 @comment.todo           待办类注释（例如 `TODO`、`WIP`）
 @comment.note           备注类注释（例如 `NOTE`、`INFO`、`XXX`）
-
+------------------------------------------------------------------------------
 @markup.strong          粗体文本
 @markup.italic          斜体文本
 @markup.strikethrough   删除线文本
 @markup.underline       下划线文本（仅用于字面下划线标记！）
-
+------------------------------------------------------------------------------
 @markup.heading         标题、题名（包括标记符号）
 @markup.heading.1       顶级标题
 @markup.heading.2       章节标题
@@ -420,25 +423,25 @@ Nvim 标准的 |highlight-groups|（例如 `@comment` 链接到 `Comment`），�
 @markup.heading.4       依此类推
 @markup.heading.5       诸如此类
 @markup.heading.6       六级标题对任何人来说都应该够了
-
+------------------------------------------------------------------------------
 @markup.quote           块引用
 @markup.math            数学环境（例如 LaTeX 中的 `$ ... $`）
-
+------------------------------------------------------------------------------
 @markup.link            文本引用、脚注、引文等
 @markup.link.label      链接、引用的描述
 @markup.link.url        URL 风格的链接
-
+------------------------------------------------------------------------------
 @markup.raw             字面或逐字文本（例如行内代码）
 @markup.raw.block       作为独立块的字面或逐字文本
-
+------------------------------------------------------------------------------
 @markup.list            列表标记
 @markup.list.checked    已勾选的待办风格列表标记
 @markup.list.unchecked  未勾选的待办风格列表标记
-
+------------------------------------------------------------------------------
 @diff.plus              （diff 文件中）新增的文本
 @diff.minus             （diff 文件中）删除的文本
 @diff.delta             （diff 文件中）改动的文本
-
+------------------------------------------------------------------------------
 @tag                    XML 风格的标签名（例如 XML、HTML 等中的标签）
 @tag.builtin            内置标签名（例如 HTML5 标签）
 @tag.attribute          XML 风格的标签属性
@@ -477,6 +480,11 @@ Markdown 中的代码块分隔符： >query
 
     ; identifiers will be concealed with 'f'.
     ((identifier) @conceal (#set! conceal "foo"))
+<
+要移除隐藏高亮，可使用 `@noconceal` 捕获来
+覆盖该范围内已设置的任何隐藏高亮。 >query
+
+    ((identifier) @noconceal)
 <
 
                                                *treesitter-highlight-priority*
@@ -569,7 +577,7 @@ in                      选择第 [count] 个前一个（或第一个）子节�
 [N                      把选择范围扩展到第 [count] 个前一个节点。
 
 ==============================================================================
-VIM.TREESITTER                                                *lua-treesitter*
+VIM.TREESITTER                              *lua-treesitter* *vim.treesitter*
 
 本文档的其余部分是 `vim.treesitter` Lua 模块的参考手册，该模块是 Nvim treesitter
 集成的主要接口。以下内容大多由函数文档自动生成。
@@ -634,11 +642,10 @@ TSNode:child_count()                                    *TSNode:child_count()*
     返回值：~
         (`integer`)
 
-                                              *TSNode:child_with_descendant()*
-TSNode:child_with_descendant({descendant})
+TSNode:child_with_descendant({descendant})    *TSNode:child_with_descendant()*
     获取包含 {descendant} 的子节点（包含 {descendant} 本身）。
 
-    例如，对于如下节点层级： >
+    例如，使用以下节点层次结构： >
         a -> b -> c
 
         a:child_with_descendant(c) == b
@@ -652,9 +659,8 @@ TSNode:child_with_descendant({descendant})
     返回值：~
         (`TSNode?`)
 
-                                               *TSNode:descendant_for_range()*
-TSNode:descendant_for_range({start_row}, {start_col}, {end_row}, {end_col})
-    获取该节点内跨越给定 (row, column) 位置范围的最小节点
+TSNode:descendant_for_range({start_row}, {start_col}, {end_row}, {end_col})  *TSNode:descendant_for_range()*
+    获取此节点内覆盖给定（行、列）位置范围的最小节点
 
     参数：~
       • {start_row}  (`integer`)
@@ -762,10 +768,8 @@ TSNode:named_children()                              *TSNode:named_children()*
     返回值：~
         (`TSNode[]`)
 
-                                         *TSNode:named_descendant_for_range()*
-TSNode:named_descendant_for_range({start_row}, {start_col}, {end_row},
-                                  {end_col})
-    获取该节点内跨越给定 (row, column) 位置范围的最小具名节点
+TSNode:named_descendant_for_range({start_row}, {start_col}, {end_row}, {end_col})  *TSNode:named_descendant_for_range()*
+    获取此节点内覆盖给定（行、列）位置范围的最小命名节点
 
     参数：~
       • {start_row}  (`integer`)
@@ -866,9 +870,24 @@ TSNode:type()                                                  *TSNode:type()*
 ==============================================================================
 Lua 模块：vim.treesitter                                 *lua-treesitter-core*
 
+vim.treesitter.CaptureInfo                        *vim.treesitter.CaptureInfo*
+
+    字段：~
+      • {capture}     (`string`) 捕获名称
+      • {col}         (`integer`) 起始列
+      • {end_col}     (`integer`) 结束列（不包含）
+      • {end_row}     (`integer`) 结束行
+      • {id}          (`integer`) 查询中从 1 开始计数的捕获 ID
+      • {lang}        (`string`) 语言名称
+      • {metadata}    (`vim.treesitter.query.TSMetadata`) 查询元数据，例如
+                      `priority` 或 `conceal`
+      • {pattern_id}  (`integer`) 查询中匹配模式的 1 起始编号
+      • {row}         (`integer`) 起始行
+
+
 foldexpr({lnum})                                   *vim.treesitter.foldexpr()*
     返回当前 buffer 中 {lnum} 的折叠层级。可以直接设置为 'foldexpr'： >lua
-        vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+        vim.wo.foldexpr = vim.treesitter.foldexpr
 <
 
     属性：~
@@ -880,6 +899,33 @@ foldexpr({lnum})                                   *vim.treesitter.foldexpr()*
     返回值：~
         (`string`)
 
+get_captures({buf}, {start}, {stop})           *vim.treesitter.get_captures()*
+    返回指定位置、某行上或重叠某个范围的突出显示捕获结果。
+
+    {start} 和 {stop} 可以是行号或 `{row, col}` 对。所有行和列均从 0 开始计数；列是字节偏移量。
+
+    若没有 {stop}，行号会查询整行，而 `{row, col}`
+    配对则会查询一个位置。
+
+    若使用 {stop}，则返回与范围重叠的捕获项。结束位置
+    不包含在内；行号不包含该行。空范围不会返回任何捕获项。
+
+    每个结果都包含完整的捕获节点范围，该范围可能会超出
+    请求的范围。如果 {buf} 中的 Treesitter
+    高亮未激活，则返回空列表。
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {buf}  (`integer`) Buffer 编号（0 表示当前 buffer）
+      • {start}  (`integer|[integer,integer]`) 起始行或 `{row, col}`
+      • {stop}   (`integer|[integer,integer]?`) 停止行或 `{row, col}`
+                 （已排除）
+
+    返回：~
+        (`vim.treesitter.CaptureInfo[]`)
+
 get_captures_at_cursor({win})        *vim.treesitter.get_captures_at_cursor()*
     返回光标处的高亮捕获名列表
 
@@ -888,22 +934,6 @@ get_captures_at_cursor({win})        *vim.treesitter.get_captures_at_cursor()*
 
     返回值：~
         (`string[]`) 捕获名列表
-
-                                        *vim.treesitter.get_captures_at_pos()*
-get_captures_at_pos({buf}, {row}, {col})
-    返回给定位置处的高亮捕获列表
-
-    每个捕获由一个 table 表示，其中包含捕获名（字符串）、该捕获的语言、一个元数据
-    table（`priority`、`conceal` 等；若未定义任何元数据则为空）、该捕获的 id，以及
-    查询中匹配到的模式的（从 0 开始的）id。
-
-    参数：~
-      • {buf}  (`integer`) Buffer 编号（0 表示当前 buffer）
-      • {row}  (`integer`) 位置行
-      • {col}  (`integer`) 位置列
-
-    返回值：~
-        (`{capture: string, lang: string, metadata: vim.treesitter.query.TSMetadata, id: integer, pattern_id: integer}[]`)
 
 get_node({opts})                                   *vim.treesitter.get_node()*
     返回给定位置处最小的具名节点
@@ -938,8 +968,7 @@ get_node_range({node_or_range})              *vim.treesitter.get_node_range()*
         (`integer`) end_row
         (`integer`) end_col（字节偏移）
 
-                                              *vim.treesitter.get_node_text()*
-get_node_text({node}, {source}, {opts})
+get_node_text({node}, {source}, {opts})       *vim.treesitter.get_node_text()*
     获取给定节点对应的文本
 
     参数：~
@@ -987,8 +1016,7 @@ get_range({node}, {source}, {metadata})           *vim.treesitter.get_range()*
         • {[5]} (`integer`) 结束列
         • {[6]} (`integer`) 结束字节
 
-                                          *vim.treesitter.get_string_parser()*
-get_string_parser({str}, {lang}, {opts})
+get_string_parser({str}, {lang}, {opts})  *vim.treesitter.get_string_parser()*
     返回一个字符串解析器
 
     参数：~
@@ -1035,8 +1063,7 @@ is_ancestor({dest}, {source})                   *vim.treesitter.is_ancestor()*
     返回值：~
         (`boolean`) 若 {dest} 是 {source} 的祖先则为 true
 
-                                           *vim.treesitter.is_in_node_range()*
-is_in_node_range({node}, {line}, {col})
+is_in_node_range({node}, {line}, {col})    *vim.treesitter.is_in_node_range()*
     判断 (line, col) 位置是否在节点范围内
 
     参数：~
@@ -1253,10 +1280,10 @@ LanguageTree:invalidate({reload})                  *LanguageTree:invalidate()*
     参数：~
       • {reload}  (`boolean?`)
 
-                                                     *LanguageTree:is_valid()*
-LanguageTree:is_valid({exclude_children}, {range})
-    返回该 LanguageTree 是否有效，即 |LanguageTree:trees()| 是否反映了源的最新状态。
-    如果无效，用户应调用 |LanguageTree:parse()|。
+LanguageTree:is_valid({exclude_children}, {range})   *LanguageTree:is_valid()*
+    返回此 LanguageTree 是否有效，即 |LanguageTree:trees()|
+    是否反映源文件的最新状态。如果无效，用户应调用
+    |LanguageTree:parse()|。
 
     参数：~
       • {exclude_children}  (`boolean?`) 是否忽略子节点的有效性（默认 `false`）
@@ -1272,8 +1299,7 @@ LanguageTree:lang()                                      *LanguageTree:lang()*
     返回值：~
         (`string`)
 
-                                           *LanguageTree:language_for_range()*
-LanguageTree:language_for_range({range})
+LanguageTree:language_for_range({range})   *LanguageTree:language_for_range()*
     获取包含 {range} 的合适语言。
 
     参数：~
@@ -1286,8 +1312,7 @@ LanguageTree:language_for_range({range})
     返回值：~
         (`vim.treesitter.LanguageTree`) 管理 {range} 的 tree
 
-                                         *LanguageTree:named_node_for_range()*
-LanguageTree:named_node_for_range({range}, {opts})
+LanguageTree:named_node_for_range({range}, {opts})  *LanguageTree:named_node_for_range()*
     获取包含 {range} 的最小具名节点。
 
     参数：~
@@ -1303,8 +1328,7 @@ LanguageTree:named_node_for_range({range}, {opts})
     返回值：~
         (`TSNode?`)
 
-                                               *LanguageTree:node_for_range()*
-LanguageTree:node_for_range({range}, {opts})
+LanguageTree:node_for_range({range}, {opts})   *LanguageTree:node_for_range()*
     获取包含 {range} 的最小节点。
 
     参数：~
@@ -1340,19 +1364,20 @@ LanguageTree:parse({range}, {on_parse})                 *LanguageTree:parse()*
                     不带注入的根树）。
       • {on_parse}  (`fun(err?: string, trees?: table<integer, TSTree>)?`)
                     解析完成时调用的函数。当提供该函数且未设置
-                    `vim.g._ts_force_sync_parsing` 时，解析会异步进行。如果失败，
-                    该函数的第一个参数是表示错误类型的字符串（目前只可能是超时）。
-                    第二个参数是解析返回的树列表（成功时），如果解析超时（由
-                    'redrawtime' 决定）则为 `nil`。
+      • {on_parse}  (`fun(err?: string, trees?: table<integer, TSTree>)?`)
+解析完成时调用的函数。如果省略，则解析是同步的，并且始终返回语法树。如果提供了该函数且未设置 `vim.g._ts_force_sync_parsing`，则解析将以异步方式运行。该函数的第一个参数是一个表示错误类型的字符串，以防
+                    失败的情况（目前仅适用于超时）。第二个参数是解析返回的树列表（解析成功时），或在解析超时时为 `nil`（由 'redrawtime' 决定）。
 
                     如果解析仍然能够同步完成（在 3ms 内），`parse()` 会返回树列表。
                     否则返回 `nil`。
 
+    重载：~
+      • `fun(self: vim.treesitter.LanguageTree, range?: boolean|Range|Range[]): table<integer, TSTree>`
+
     返回值：~
         (`table<integer, TSTree>?`)
 
-                                                 *LanguageTree:register_cbs()*
-LanguageTree:register_cbs({cbs}, {recursive})
+LanguageTree:register_cbs({cbs}, {recursive})    *LanguageTree:register_cbs()*
     为 |LanguageTree| 注册回调。
 
     参数：~
@@ -1370,14 +1395,17 @@ LanguageTree:register_cbs({cbs}, {recursive})
       • {recursive}  (`boolean?`) 对所有子节点递归应用回调。任何新的子节点也会继承
                      这些回调。
 
+    返回：~
+        (`fun()`) 取消注册回调（如果
+        `recursive`，则取消注册所有子项的回调）。
+
 LanguageTree:source()                                  *LanguageTree:source()*
     返回语言树的源内容（bufnr 或字符串）。
 
     返回值：~
         (`integer|string`)
 
-                                               *LanguageTree:tree_for_range()*
-LanguageTree:tree_for_range({range}, {opts})
+LanguageTree:tree_for_range({range}, {opts})   *LanguageTree:tree_for_range()*
     获取包含 {range} 的树。
 
     参数：~
@@ -1409,12 +1437,29 @@ Lua 模块：vim.treesitter.query                          *lua-treesitter-query
 示例见 |vim.treesitter.query.parse()|。
 
 
-*vim.treesitter.Query*
-    已解析的查询，见 |vim.treesitter.query.parse()|
+TSQuery                                                              *TSQuery*
+    扩展自：|userdata|
 
+    对 treesitter 库所持有对象的引用，它被用作 |vim.treesitter.Query| 的组成部分，
+    以支持语言特性。关于查询的更多内容见 |treesitter-query|，获取查询对象的示例见
+    |vim.treesitter.query.parse()|。
+
+    字段：~
+      • {disable_capture}  (`fun(self: TSQuery, capture_name: string)`) 见
+                           |TSQuery:disable_capture()|。
+      • {disable_pattern}  (`fun(self: TSQuery, pattern_index: integer)`) 见
+                           |TSQuery:disable_pattern()|。
+
+vim.treesitter.Query                                    *vim.treesitter.Query*
+    已解析的查询，请参阅 |vim.treesitter.query.parse()|
+
+    字段：~
+      • {captures}                 (`string[]`) （唯一）捕获名称的列表
     字段：~
       • {captures}                 (`string[]`) 查询中定义的（唯一）捕获名列表
       • {has_combined_injections}  (`boolean`) 查询是否包含组合注入
+      • {has_conceal}              (`boolean`) 查询是否可以隐藏
+                                   文本或覆盖隐藏
       • {has_conceal_line}         (`boolean`) 查询是否设置 conceal_lines
                                    元数据
       • {info}                     (`vim.treesitter.QueryInfo`) 查询上下文
@@ -1427,8 +1472,7 @@ Lua 模块：vim.treesitter.query                          *lua-treesitter-query
       • {query}                    (`TSQuery`) userdata 查询对象
 
 
-                                        *vim.treesitter.query.add_directive()*
-add_directive({name}, {handler}, {opts})
+add_directive({name}, {handler}, {opts})  *vim.treesitter.query.add_directive()*
     添加一个可在查询中使用的新指令
 
     处理函数既可以直接在元数据对象上赋值 `metadata.key = value` 来设置匹配级数据，
@@ -1446,8 +1490,7 @@ add_directive({name}, {handler}, {opts})
       • {opts}     (`table`) 一个具有以下字段的 table：
                    • {force}? (`boolean`) 覆盖同名的现有谓词
 
-                                        *vim.treesitter.query.add_predicate()*
-add_predicate({name}, {handler}, {opts})
+add_predicate({name}, {handler}, {opts})  *vim.treesitter.query.add_predicate()*
     添加一个可在查询中使用的新谓词
 
     参数：~
@@ -1477,12 +1520,11 @@ get({lang}, {query_name})                         *vim.treesitter.query.get()*
       • {lang}        (`string`) 该查询使用的语言
       • {query_name}  (`string`) 查询名（例如 "highlights"）
 
-    返回值：~
-        (`vim.treesitter.Query?`) 已解析的查询。如果没有找到查询文件则为 `nil`。
-        见 |vim.treesitter.Query|。
+    返回：~
+        (`vim.treesitter.Query?`) 已解析的查询。如果未找到
+        任何查询文件，则返回 `nil`。
 
-                                            *vim.treesitter.query.get_files()*
-get_files({lang}, {query_name}, {is_included})
+get_files({lang}, {query_name}, {is_included})  *vim.treesitter.query.get_files()*
     获取构成某个查询的文件列表
 
     参数：~
@@ -1508,7 +1550,7 @@ lint({buf}, {opts})                              *vim.treesitter.query.lint()*
     参数：~
       • {buf}   (`integer`) Buffer 句柄
       • {opts}  (`table?`) 可选的关键字参数：
-                • {clear} (`boolean`) 只清除当前的检查错误
+                • {clear}? (`boolean`) 仅清除当前的 lint 错误
                 • {langs}? (`string|string[]`) 用于检查该查询的语言。如果指定了
                   多种语言，则会为所有这些语言验证该查询
 
@@ -1528,7 +1570,7 @@ omnifunc({findstart}, {base})                *vim.treesitter.query.omnifunc()*
     用于补全 treesitter 查询中节点名和谓词的 omnifunc。
 
     用法： >lua
-        vim.bo.omnifunc = 'v:lua.vim.treesitter.query.omnifunc'
+        vim.bo.omnifunc = vim.treesitter.query.omnifunc
 <
 
     参数：~
@@ -1560,14 +1602,13 @@ parse({lang}, {query})                          *vim.treesitter.query.parse()*
       • {lang}   (`string`) 该查询使用的语言
       • {query}  (`string`) 查询文本，使用 s 表达式语法
 
-    返回值：~
-        (`vim.treesitter.Query`) 已解析的查询。见 |vim.treesitter.Query|。
+    返回：~
+        (`vim.treesitter.Query`) 已解析的查询
 
     另见：~
       • |vim.treesitter.query.get()|
 
-                                                       *Query:iter_captures()*
-Query:iter_captures({node}, {source}, {start_row}, {end_row}, {opts})
+Query:iter_captures({node}, {source}, {start_row}, {end_row}, {opts})  *Query:iter_captures()*
     遍历 {node} 中所有匹配的所有捕获。
 
     如果查询包含谓词，则必须提供 {source}；此时调用者必须确保使用与 buffer 当前
@@ -1576,15 +1617,12 @@ Query:iter_captures({node}, {source}, {start_row}, {end_row}, {opts})
     时，{start} 和 {stop} 行值取自给定的节点。
 
     迭代器返回四个值：
-    1. 标识该捕获的数字 id
-
+    1. 用于识别捕获项的数字 ID
     2. 被捕获的节点
-
-    3. 处理该匹配的任何指令所产生的元数据
-
+    3. 处理匹配的任何指令提供的元数据
     4. 匹配本身
 
-    示例：如何按名称获取捕获： >lua
+    示例：如何按名称获取捕获项： >lua
         for id, node, metadata, match in query:iter_captures(tree:root(), bufnr, first, last) do
           local name = query.captures[id] -- name of the capture in the query
           -- typically useful info about the node:
@@ -1602,21 +1640,23 @@ Query:iter_captures({node}, {source}, {start_row}, {end_row}, {opts})
       • {source}     (`integer|string`) 从中提取文本的源 buffer 或字符串
       • {start_row}  (`integer?`) 搜索的起始行。默认为 `node:start()`。
       • {end_row}    (`integer?`) 搜索的结束行（含结束行，除非提供了 `stop_col`）。
-                     默认为 `node:end_()`。
+                     `node:start()`.
       • {opts}       (`table?`) 可选的关键字参数：
                      • end_col (integer) 搜索的结束列（不含结束列）。
-                     • match_limit (integer) 设置进行中的匹配的最大数量
+                     `node:end_()`.
                        （默认：256）。
                      • max_start_depth (integer) 如果非零，设置每个匹配的最大起始
                        深度。这用于防止在树中遍历得过深。
                      • start_col (integer) 搜索的起始列。
+进行中匹配（默认：无）。
+                     • max_start_depth（整数）如果非零，则设置每个匹配的最大起始深度。此设置用于防止遍历树时过深。
+                     • start_col（整数）搜索的起始列。
 
-    返回值：~
+    返回：~
         (`fun(end_line: integer?, end_col: integer?): integer, TSNode, vim.treesitter.query.TSMetadata, TSQueryMatch, TSTree`)
-        捕获 id、捕获节点、元数据、匹配、树
+        capture-id, capture-node, metadata, match, tree
 
-                                                        *Query:iter_matches()*
-Query:iter_matches({node}, {source}, {start}, {stop}, {opts})
+Query:iter_matches({node}, {source}, {start}, {stop}, {opts})  *Query:iter_matches()*
     遍历 self 在给定范围上的匹配。
 
     遍历 {node} 内的所有匹配。参数与 |Query:iter_captures()| 相同，但迭代出的值
@@ -1641,16 +1681,19 @@ Query:iter_matches({node}, {source}, {start}, {stop}, {opts})
       • {node}    (`TSNode`) 搜索将在其下进行
       • {source}  (`integer|string`) 要搜索的源 buffer 或字符串
       • {start}   (`integer?`) 搜索的起始行。默认为 `node:start()`。
-      • {stop}    (`integer?`) 搜索的结束行（不含结束行）。默认为 `node:end_()`。
+                  `node:start()`.
       • {opts}    (`table?`) 可选的关键字参数：
                   • match_limit (integer) 设置进行中的匹配的最大数量
                     （默认：256）。
                   • max_start_depth (integer) 如果非零，设置每个匹配的最大起始
-                    深度。这用于防止在树中遍历得过深。
+                    进行中的匹配（默认：无）。
+                  • max_start_depth（整数）如果非零，则设置每个匹配的最大
+                    起始深度。这用于防止
+                    遍历树时过深。
 
-    返回值：~
+    返回：~
         (`fun(): integer, table<integer, TSNode[]>, vim.treesitter.query.TSMetadata, TSTree`)
-        模式 id、匹配、元数据、树
+        pattern-id、match、metadata、tree
 
 set({lang}, {query_name}, {text})                 *vim.treesitter.query.set()*
     设置 {lang} 的名为 {query_name} 的运行时查询
@@ -1670,23 +1713,6 @@ set({lang}, {query_name}, {text})                 *vim.treesitter.query.set()*
       • {lang}        (`string`) 该查询使用的语言
       • {query_name}  (`string`) 查询名（例如 "highlights"）
       • {text}        (`string`) 查询文本（未解析）。
-
-
-
-
-*TSQuery*
-    继承自：|userdata|
-
-    对 treesitter 库所持有对象的引用，它被用作 |vim.treesitter.Query| 的组成部分，
-    以支持语言特性。关于查询的更多内容见 |treesitter-query|，获取查询对象的示例见
-    |vim.treesitter.query.parse()|。
-
-    字段：~
-      • {disable_capture}  (`fun(self: TSQuery, capture_name: string)`) 见
-                           |TSQuery:disable_capture()|。
-      • {disable_pattern}  (`fun(self: TSQuery, pattern_index: integer)`) 见
-                           |TSQuery:disable_pattern()|。
-
 
 TSQuery:disable_capture({capture_name})            *TSQuery:disable_capture()*
     禁用该查询中的某个特定捕获；一旦禁用，该捕获就无法重新启用。

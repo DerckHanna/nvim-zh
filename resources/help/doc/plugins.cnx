@@ -16,33 +16,182 @@ Nvim 收录了多种 Lua 与 Vim 插件或模块，它们可能提供命令（�
 ==============================================================================
 标准插件                                                *standard-plugin-list*
 
-帮助链接		已加载	简短说明 ~
-|difftool|		否	并排比较两个目录或文件
+帮助链接		已加载	简要说明 ~
+|dir|			是	|:edit| 的目录列表
+|difftool|		否	并排比较目录（及文件）
 |editorconfig|		是	检测并解释 editorconfig
 |ft-shada|		是	允许编辑二进制 |shada| 文件
 |man.lua|		是	在 Nvim 中查看 man 手册页
-|matchit|		是	扩展的 |%| 匹配
-|matchparen|		是	高亮匹配的成对字符
-|netrw|			是	通过网络读写文件
-|package-cfilter|	否	过滤 quickfix/location 列表
-|package-justify|	否	文本两端对齐
-|package-nohlsearch|	否	自动执行 :nohlsearch
-|package-spellfile|	是	缺失时安装拼写文件
-|package-termdebug|	否	在 Nvim 内部用 gdb 调试
-|package-tohtml|	否	把 buffer 转换为 html，含语法高亮
-|package-undotree|	否	交互式文本撤销树
-|pi_gzip.txt|		是	读写压缩文件
-|pi_msgpack.txt|	否	msgpack 实用工具
+|matchit|		是	扩展的 |%| 匹配功能
+|matchparen|		是	高亮显示匹配的对子
+|netrw|			否	通过网络读取和写入文件
+|zip|			是	只读 zip 存档浏览器
+|package-cfilter|	否	筛选快速修复列表/位置列表
+|package-justify|	否	对齐文本
+|package-nohlsearch|	否	自动运行 :nohlsearch
+|package-spellfile|	是	如果缺少拼写文件则安装
+|package-termdebug|	否	在 Nvim 中使用 gdb 进行调试
+|package-tohtml|	否	将缓冲区转换为 HTML，包含语法高亮
+|package-undotree|	否	交互式文本 undo 树
+|pi_gzip.txt|		是	读取和写入压缩文件
+|pi_msgpack.txt|	否	msgpack 实用程序
 |pi_paren.txt|		是	高亮匹配的括号
-|pi_spec.txt|		是	处理 rpm spec 文件的 filetype 插件
-|pi_swapmouse|		否	交换鼠标左右键的含义
-|pi_tar.txt|		是	Tar 文件浏览器
+|pi_spec.txt|		是	用于处理 rpm 规范文件的文件类型插件
+|pi_swapmouse|		否	交换鼠标左键和右键的功能
+|pi_tar.txt|		是	Tar 文件资源管理器
 |pi_tutor.txt|		是	交互式教程
-|pi_zip.txt|		是	Zip 归档浏览器
+|old-zip|		否	旧版 zip 存档资源管理器
+
+==============================================================================
+内置插件：dir                                            *dir* *dir.lua*
+
+当您 |:edit| 目录路径时，Nvim 会打开一个目录列表，该操作由内置的 "dir" 插件处理。该列表为只读模式，dir.lua 未提供可修改文件系统的操作。
+
+每个 "dir" 缓冲区都按如下方式初始化：
+- 将 'filetype' 设置为 "directory"。
+- 通过 |:bcd| 设置 |current-directory|，从而使 |gf|、|:!| 及相关功能能按
+  预期工作。
+- 保留 |alternate-file|，从而使 |CTRL-^| 返回您来自的缓冲区。
+
+                                                    *g:loaded_nvim_dir_plugin*
+要禁用内置的目录浏览器，请在启动前设置此选项： >lua
+    vim.g.loaded_nvim_dir_plugin = 1
+<
+
+映射                                                        *dir-mappings*
+
+• <CR> 打开光标下的文件或目录。
+• a 在垂直分割中打开光标下的文件或目录。
+• o 在水平分割中打开光标下的文件或目录。
+• - 打开父目录。
+• {count}- 与 - 类似，但计数为 1 时打开全局工作目录，
+  更高的计数则向上进入相应层级的目录。
+• R 重新加载目录列表。
+
+a 和 o 适用于本地目录，并保持焦点在列表上。
+'splitright' 和 'splitbelow' 控制新窗口出现的位置。
+
+这些键分别映射到 <Plug>(nvim-dir-open)、<Plug>(nvim-dir-vsplit)、
+<Plug>(nvim-dir-split)、<Plug>(nvim-dir-up) 和 <Plug>(nvim-dir-reload)；可将其映射
+为其他键以使用不同的键。当目标 <Plug>
+映射已存在时，默认映射将被跳过。当默认的 "-"、"a" 和 "o" 键已存在时，
+这些默认映射也会被跳过。
+
+若要让 "-" 从任意缓冲区打开父目录： >lua
+    vim.keymap.set('n', '-', '<Plug>(nvim-dir-up)')
+<
+
+                                                                 *dir-config*
+目录缓冲区默认遵循全局 'hidden' 选项。若要删除它们
+使用后： >vim
+    autocmd FileType directory setlocal bufhidden=delete
+<
+下次访问时，已丢弃的列表会重新生成，因此光标将从
+第一条条目开始，而不是停留在上次离开的位置。"wipe" 会丢弃缓冲区
+本身，不会留下任何 |alternate-file|；请参阅 'bufhidden'。
+
+
+重新调整列表形状                                             *dir-render*
+
+                                                                 *DirReadPost*
+每次列表渲染后（包括重新加载时）都会触发一个 |User| 自动命令。
+在此期间缓冲区是可写的，因此处理程序可以使用普通命令对其进行排序或过滤，
+之后光标会被放置到相应位置。
+
+处理程序可以重新排序或删除行，但每一行剩余内容仍必须是一个
+条目名称：|dir-mappings| 会根据缓冲区名称解析光标所在行，
+因此改写行文本会导致 <CR> 打开一个不存在的路径。
+
+将目录排在最后： >vim
+    autocmd User DirReadPost silent keeppatterns sort r /\/$/
+<
+隐藏以句点开头的条目： >vim
+    autocmd User DirReadPost silent keeppatterns g/^\./d _
+<
+按修改时间排序，最新优先： >lua
+    vim.api.nvim_create_autocmd('User', {
+      pattern = 'DirReadPost',
+      callback = function(args)
+        local dir = vim.api.nvim_buf_get_name(args.buf)
+        local names = vim.api.nvim_buf_get_lines(args.buf, 0, -1, true)
+        local mtime = {} --- @type table<string, integer>
+        for _, name in ipairs(names) do
+          local stat = vim.uv.fs_stat(vim.fs.joinpath(dir, name))
+          mtime[name] = stat and stat.mtime.sec or 0
+        end
+        table.sort(names, function(a, b)
+          return mtime[a] > mtime[b]
+        end)
+        vim.api.nvim_buf_set_lines(args.buf, 0, -1, true, names)
+      end,
+    })
+<
+
+为列表项添加装饰                                          *dir-decorate*
+
+在每次重绘时，|nvim_set_decoration_provider()| 会为可见行设置 |extmarks|，
+从而使它们在由 |DirReadPost| 处理程序重新排序后仍然保留。
+
+为每个条目分类，并显示符号链接指向的位置： >lua
+    local ns = vim.api.nvim_create_namespace('my.dir.classify')
+    local glyph = {
+      fifo = '|', socket = '=', char = '%', block = '#',
+    }
+    vim.api.nvim_set_decoration_provider(ns, {
+      on_win = function(_, _, buf)
+        return vim.bo[buf].filetype == 'directory'
+      end,
+      on_range = function(_, _, buf, row)
+        local dir = vim.api.nvim_buf_get_name(buf)
+        local name = vim.api.nvim_buf_get_lines(buf, row, row + 1, true)[1]
+        local path = vim.fs.joinpath(dir, (name:gsub('/$', '')))
+        local stat = vim.uv.fs_lstat(path) or {}
+        local exe = stat.type == 'file'
+          and bit.band(stat.mode, tonumber('111', 8)) ~= 0
+        local char = glyph[stat.type] or (exe and '*')
+        if char then
+          vim.api.nvim_buf_set_extmark(buf, ns, row, #name, {
+            virt_text = { { char, 'Dimmed' } },
+            virt_text_pos = 'overlay',
+            ephemeral = true,
+          })
+        end
+        if stat.type == 'link' then
+          local target = vim.uv.fs_readlink(path) or '?'
+          vim.api.nvim_buf_set_extmark(buf, ns, row, 0, {
+            virt_text = { { '-> ' .. target, 'Dimmed' } },
+            virt_text_pos = 'eol',
+            ephemeral = true,
+          })
+        end
+        return row + 1
+      end,
+    })
+<
+
+替换目录浏览器                                  *dir-disable*
+
+若要在当前会话中使用其他目录浏览器，请在 |VimEnter| 或之后删除
+`nvim.dir` 自动命令组，并处理 |FileType| "directory"。
+这将清除内置的目录打开自动命令。 >lua
+
+    vim.api.nvim_del_augroup_by_name('nvim.dir')
+    vim.api.nvim_create_autocmd('FileType', {
+      pattern = 'directory',
+      callback = function(args)
+        require('my_browser').open(args.buf, vim.api.nvim_buf_get_name(args.buf))
+      end,
+    })
+<
+                                                                       *netrw*
+要启用旧版 "netrw" 插件： >vim
+
+    :packadd netrw
+
+该插件及其映射仍会保持加载（它是其他功能（如 |zip|）使用的核心组件）。
 
 ==============================================================================
 内置插件：difftool                                                  *difftool*
-
 
 :DiffTool {left} {right}                                           *:DiffTool*
 并排比较两个目录或文件。
@@ -159,9 +308,11 @@ insert_final_newline                       *editorconfig.insert_final_newline*
 max_line_length                                 *editorconfig.max_line_length*
     一个数字，表示单行的最大长度。设置 'textwidth' 选项。
 
-root                                                       *editorconfig.root*
-    如果为 "true"，则停止在父目录中继续查找 `.editorconfig` 文件。该属性必须
-    位于 `.editorconfig` 文件的顶层（也就是说，它不能处在某个 glob 段之内）。
+根目录                                                       *editorconfig.root*
+    如果为 "true"，则停止在父
+    目录中搜索 `.editorconfig` 文件。此属性必须位于 `.editorconfig`
+    文件的顶层（即不得包含在 glob 部分内）。它仅控制
+    搜索行为，不包括在属性回调和 |b:editorconfig| 中。
 
 spelling_language                             *editorconfig.spelling_language*
     形如 ss 或 ss-TT 的代码，其中 ss 是 ISO 639 语言代码，TT 是 ISO 3166
@@ -183,29 +334,27 @@ trim_trailing_whitespace               *editorconfig.trim_trailing_whitespace*
 可以通过设置 `g:loaded_spellfile_plugin = 1` 来禁用该插件。
 
 
-*nvim.spellfile.Opts*
+nvim.spellfile.Config                                  *nvim.spellfile.Config*
     一个包含以下字段的表：
 
-    字段：~
-      • {confirm}?     (`boolean`, 默认值：`true`) 是否要求用户确认下载。
-      • {timeout_ms}?  (`integer`, 默认值：15000) |vim.net.request()| 超时
-                       之前经过的毫秒数。
-      • {url}?         (`string`) 下载拼写文件所用的基础 URL。如果设置了
-                       `g:spellfile_URL` 就使用它，否则使用
-                       https://ftp.nluug.nl/pub/vim/runtime/spell。
+字段：~
+      • {confirm}     (`boolean`, 默认值：`true`) 是否要求用户确认下载。
+      • {timeout_ms}  (`integer`, 默认值：15000) |vim.net.request()| 超时前的毫秒数。
+      • {url}         (`string`) 用于下载拼写文件的基 URL。如果已设置 `g:spellfile_URL`，则使用该值；否则使用 https://ftp.nluug.nl/pub/vim/runtime/spell.
 
 
 config({opts})                                            *spellfile.config()*
-    配置 spellfile 的下载选项。例如： >lua
+    配置拼写文件下载选项。省略 {opts} 可获取当前配置。否则，仅更新所提供的字段。
+
+    例如： >lua
         require('nvim.spellfile').config({ url = '...' })
 <
 
     参数：~
-      • {opts}  (`nvim.spellfile.Opts?`) 省略或为 `nil` 时，返回当前配置。
-                否则应传入一个配置表。
+      • {opts}  (`Partial<nvim.spellfile.Config>?`)
 
-    返回值：~
-        (`nvim.spellfile.Opts?`) 若省略 {opts}，则为当前配置。
+    返回：~
+        (`nvim.spellfile.Config?`) 如果省略 {opts}，则返回当前配置。
 
 get({lang})                                                  *spellfile.get()*
     下载语言 {lang} 的拼写文件（如果有的话）。
@@ -224,7 +373,6 @@ get({lang})                                                  *spellfile.get()*
 
 ==============================================================================
 内置插件：tohtml                                              *package-tohtml*
-
 
 :[range]TOhtml {file}                                                *:TOhtml*
 把当前 window 中显示的 buffer 转换为 HTML，在新的分屏 window 中打开生成的 HTML，

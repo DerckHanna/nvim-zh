@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 语法高亮		*syntax* *syntax-highlighting* *coloring*
 
 语法高亮（Syntax highlighting）让 Vim 能用另一种字体或颜色显示文本的某些部分。
@@ -73,14 +74,14 @@ Vim 在所有终端上支持语法高亮。不过由于大多数普通终端的�
 	\ endif <CR>
 [使用 |<>| 记法，照字面输入]
 
-细节：
-":syntax" 命令是通过 source 一个文件实现的。想弄清楚它具体是怎么工作的，
-看这个文件：
-    command		file ~
+“:syntax” 命令是通过读取一个文件来实现的。要确切了解其工作原理，请查看该文件：
+
+    command		文件 ~
     :syntax enable	$VIMRUNTIME/syntax/syntax.vim
     :syntax on		$VIMRUNTIME/syntax/syntax.vim
     :syntax manual	$VIMRUNTIME/syntax/manual.vim
     :syntax off		$VIMRUNTIME/syntax/nosyntax.vim
+
 另见 |syntax-loading|。
 
 注意：如果显示长行很慢，而关闭语法高亮就变快，可以考虑把 'synmaxcol' 选项
@@ -176,18 +177,20 @@ highlight 组或 syntax 组的名字必须由 ASCII 字母、数字、下划线�
 推荐名称。下面是建议的组名（如果 syntax highlighting 工作正常，你能看到实际
 颜色，除了 "Ignore"）：
 
+组名	含义 ~
 Comment		任何注释
-
-Constant	任何常量
-String		字符串常量："this is a string"
-Character	字符常量：'c', '\n'
-Number		数字常量：234, 0xff
-Boolean		布尔常量：TRUE, false
-Float		浮点常量：2.3e10
-
+------------------------------------------------------------------------------
+常量	任何常量
+字符串	字符串常量：“this is a string”
+字符	字符常量：'c'、'\n'
+数字	数字常量：234、0xff
+布尔值	布尔常量：TRUE、false
+正则表达式	正则表达式常量：/ab*c/
+浮点数	浮点常量：2.3e10
+------------------------------------------------------------------------------
 Identifier	任何变量名
 Function	函数名（也用于类的方法）
-
+------------------------------------------------------------------------------
 Statement	任何语句
 Conditional	if, then, else, endif, switch 等
 Repeat		for, do, while 等
@@ -195,34 +198,38 @@ Label		case, default 等
 Operator	"sizeof", "+", "*" 等
 Keyword		任何其它关键字
 Exception	try, catch, throw
-
+------------------------------------------------------------------------------
 PreProc		通用预处理器
 Include		预处理器 #include
 Define		预处理器 #define
 Macro		与 Define 相同
 PreCondit	预处理器 #if, #else, #endif 等
-
+------------------------------------------------------------------------------
 Type		int, long, char 等
 StorageClass	static, register, volatile 等
 Structure	struct, union, enum 等
 Typedef		一个 typedef
-
+------------------------------------------------------------------------------
 Special		任何特殊符号
 SpecialChar	常量中的特殊字符
 Tag		你可以对它用 CTRL-]
 Delimiter	需要注意的字符
 SpecialComment	注释内的特殊内容
 Debug		调试语句
-
-Underlined	突出显示的文本、HTML 链接
-
+------------------------------------------------------------------------------
+下划线	突出显示的文字，HTML 链接
+粗体		粗体文字
+斜体		斜体文字
+粗体斜体	粗体和斜体文字
+弱化		被弱化的文字
+------------------------------------------------------------------------------
 Ignore		留空、隐藏 |hl-Ignore|
-
+------------------------------------------------------------------------------
 Error		任何错误构造
-
+------------------------------------------------------------------------------
 Todo		任何需要额外注意的东西；多半是
 		关键字 TODO FIXME 和 XXX
-
+------------------------------------------------------------------------------
 Added		diff 中新增的行
 Changed		diff 中改动的行
 Removed		diff 中删除的行
@@ -332,7 +339,7 @@ ABEL 高亮提供一些用户自定义选项。要启用它们，给相应的变
 	:let abel_obsolete_ok=1
 要禁用它们，用 ":unlet"。例如： >
 	:unlet abel_obsolete_ok
-
+<
 变量				高亮 ~
 abel_obsolete_ok		过时的关键字算语句，不算错误
 abel_cpp_comments_illegal	不把 '//' 解释为行内注释引导符
@@ -341,6 +348,17 @@ abel_cpp_comments_illegal	不把 '//' 解释为行内注释引导符
 ADA
 
 见 |ft-ada-syntax|
+
+
+ALGOL 68					*algol68* *ft-algol68-syntax*
+
+该语法文件当前针对 Algol 68 Genie 项目，并采用默认的 UPPER 撇号规则。它也可用于其他采用 UPPER 撇号规则的环境，尽管功能可能稍不完整。
+
+可通过以下变量进一步配置高亮显示。
+
+变量			高亮 ~
+*algol68_no_preludes*		无前缀标识符、过程或
+				运算符
 
 
 ANT							*ft-ant-syntax*
@@ -411,7 +429,7 @@ Netwide 汇编器（nasm.vim）可选高亮 ~
 	:let   {variable}=1|set syntax=nasm
 要禁用某个特性： >
 	:unlet {variable}  |set syntax=nasm
-
+<
 变量			高亮 ~
 nasm_loose_syntax	非官方 parser 允许的 syntax 不当作 Error
 			  （依赖于 parser；不推荐）
@@ -470,8 +488,8 @@ baan.vim 为 BaanC 提供 syntax 支持，从 BaanIV 版本一直到 SSA ERP LN�
 
 如果你在自己的 |init.vim| 里指定，某些违反编码规范的情况会被提示： >
 	let baan_code_stds=1
-
-*baan-folding*
+<
+							*baan-folding*
 
 可以通过下面提到的变量在各种层级启用 syntax folding（在 |init.vim| 里设置
 它们）。对源码块和 SQL 做更复杂的 folding 可能很吃 CPU。
@@ -502,6 +520,18 @@ Visual Basic 和「普通」BASIC 都用扩展名 ".bas"。为了判断该用哪
    :let filetype_bas = "freebasic"
 
 
+BATS					*ft-bats-syntax*
+
+Bats（Bash 自动化测试系统）文件会以 Bash 语法高亮显示（参见
+|ft-sh-syntax|），同时还会对 "@test" 行和测试名称、"# bats test_tags=" 和 "# bats file_tags=" 注释，以及 bats-core 提供的命令（"run"、"skip"、"load" 等）进行额外的高亮。
+
+"@test" 块的内容会被视为函数体。要启用测试块的语法
+折叠功能，请开启函数折叠： >
+	let g:sh_fold_enabled= 1
+<
+有关 g:sh_fold_enabled 提供的其他折叠级别，请参阅 |ft-sh-syntax|。
+
+
 C								*ft-c-syntax*
 
 C 高亮中有几项是可选的。要启用它们，给相应的变量赋任意值（包括零）。
@@ -514,7 +544,7 @@ C 高亮中有几项是可选的。要启用它们，给相应的变量赋任意
 
 另一种选择是切换到 C++ 的高亮： >
 	:set filetype=cpp
-
+<
 变量			高亮 ~
 *c_gnu*			GNU gcc 特有的条目
 *c_comment_strings*	注释内的字符串和数字
@@ -532,13 +562,14 @@ C 高亮中有几项是可选的。要启用它们，给相应的变量赋任意
 *c_ansi_typedefs*	 ……但做标准 ANSI 类型
 *c_ansi_constants*	 ……但做标准 ANSI 常量
 *c_no_utf*		不高亮字符串里的 \u 和 \U
-*c_syntax_for_h*	对 `*.h` 文件用 C syntax 而不是 C++，并用 objc
-			syntax 而不是 objcpp
+*c_syntax_for_h* 对 `*.h` 文件使用 C 语法而非 C++ 语法/ObjC/ObjC++
+			（注意：此变量已被弃用，不再需要，因为 `*.h` 文件现在默认使用 C 语法，除非文件包含 C++ 或 Objective-C 语法。如果自动检测失败，可以使用 `g:filetype_h` 调整默认文件类型。）
 *c_no_if0*		不把 "#if 0" 块高亮为注释
 *c_no_cformat*		不高亮字符串里的 % 格式
 *c_no_c99*		不高亮 C99 标准条目
 *c_no_c11*		不高亮 C11 标准条目
 *c_no_c23*		不高亮 C23 标准条目
+*c_no_c29*		不要高亮 C29 标准项目
 *c_no_bsd*		不高亮 BSD 特有的类型
 *c_functions*		高亮函数调用和定义
 *c_function_pointers*	高亮函数指针的定义
@@ -603,16 +634,17 @@ C/C++ 解释器。Ch 的高亮与 C 相似，并建立在 C syntax 文件之上�
 
 通过设置一个变量，你可以告诉 Vim 对 `*.h` 文件使用 Ch syntax，而不是 C 或
 C++： >
-	:let ch_syntax_for_h = 1
+	:let g:filetype_h = 'ch'
 
 
 CHILL							*ft-chill-syntax*
 
 Chill 的语法高亮与 C 相似。可用的所有设置见 |ft-c-syntax|。此外还有：
 
-chill_space_errors	像 c_space_errors
-chill_comment_string	像 c_comment_strings
-chill_minlines		像 c_minlines
+变量		含义 ~
+chill_space_errors	与 c_space_errors 类似
+chill_comment_string	与 c_comment_strings 类似
+chill_minlines		与 c_minlines 类似
 
 
 CHANGELOG					*ft-changelog-syntax*
@@ -693,10 +725,12 @@ CPP							*ft-cpp-syntax*
 大部分内容与 |ft-c-syntax| 相同。
 
 变量		高亮 ~
-cpp_no_cpp11		不高亮 C++11 标准条目
-cpp_no_cpp14		不高亮 C++14 标准条目
-cpp_no_cpp17		不高亮 C++17 标准条目
-cpp_no_cpp20		不高亮 C++20 标准条目
+cpp_no_cpp11		不高亮 C++11 标准项
+cpp_no_cpp14		不高亮 C++14 标准项
+cpp_no_cpp17		不高亮 C++17 标准项
+cpp_no_cpp20		不高亮 C++20 标准项
+cpp_no_cpp23		不高亮 C++23 标准项
+cpp_no_cpp26		不高亮 C++26 标准项
 
 
 CSH							*ft-csh-syntax*
@@ -826,18 +860,20 @@ DocBook 文件有两种类型：SGML 和 XML。要指明你在用哪一种，应
 "b:docbk_type" 变量。如果 Vim 能识别出类型，它会自动帮你设置。当 Vim 猜不
 出来时，类型默认为 XML。
 你可以手动设置类型： >
-	:let docbk_type = "sgml"
-或者： >
-	:let docbk_type = "xml"
+	:let b:docbk_type = "sgml"
+或： >
+	:let b:docbk_type = "xml"
 你需要在加载 syntax 文件之前做这件事，而这比较麻烦。更简单的做法是把
 filetype 设为 "docbkxml" 或 "docbksgml"： >
 	:set filetype=docbksgml
 或者： >
 	:set filetype=docbkxml
 
-你可以指定 DocBook 版本： >
-	:let docbk_ver = 3
-未设置时使用 4。
+您可以为当前缓冲区指定 DocBook 版本： >
+	:let b:docbk_ver = 3
+当未设置 "b:docbk_ver" 时，将使用 "g:docbk_ver" 作为全局回退值： >
+	:let g:docbk_ver = 3
+当两个变量均未设置时，将使用版本 4。
 
 
 DOSBATCH					*ft-dosbatch-syntax*
@@ -893,13 +929,13 @@ load_doxygen_syntax 来自动打开。把下面这段加进你的 vimrc 即可�
 变量			默认值	作用 ~
 g:doxygen_enhanced_color
 g:doxygen_enhanced_colour	0	对 doxygen 注释使用非标准高亮。
-
+------------------------------------------------------------------------------
 doxygen_my_rendering		0	禁用 HTML 粗体、斜体和
 					html_my_rendering 下划线的渲染。
-
+------------------------------------------------------------------------------
 doxygen_javadoc_autobrief	1	设为 0 可禁用 javadoc autobrief
 					的彩色高亮。
-
+------------------------------------------------------------------------------
 doxygen_end_punctuation		'[.]'	设为用于匹配 brief 结尾
 					标点的 regexp
 
@@ -1344,12 +1380,14 @@ https://web.archive.org/web/20241129015117/https://www.fleiner.com/vim/download.
 你也可以把下面这行加到 vimrc 文件里，从而禁用这种呈现： >
 	:let html_no_rendering=1
 
-默认情况下，Vim 会把语法同步到第一个显示行之前的 250 行。这可以这样配置： >
+默认情况下，Vim 在显示第一行前会先解析 "html_minlines" 行乘以 1.5 的行数，并再往前搜索 "html_maxlines" 行以查找
+同步点。这些值可通过以下方式配置： >
 	:let html_minlines = 500
+	:let html_maxlines = 750
 <
 HTML 注释相当特殊（细节请参考 HTML 的参考文档），语法配色方案会把所有
 错误都高亮出来。不过，如果你更喜欢用那种错误的写法（以 <!-- 开始、以
---> 结束），可以这样定义 >
+以 --> 结尾）即可定义 >
 	:let html_wrong_comments=1
 
 嵌在 HTML 文档里的 JavaScript 和 Visual Basic 会按 'Special' 高亮，其中的
@@ -1406,6 +1444,15 @@ filetype，见 |ft-asm-syntax|。
 	:let g:filetype_inc = "ia64"
 
 
+
+ICALENDAR						*ft-icalendar-syntax*
+
+iCalendar 文件（RFC 5545）的高亮显示，此类文件由使用 ".ics" 扩展名的日历应用程序使用。
+
+组件边界（BEGIN: 和 END:）、属性名称、属性参数和重复规则部分会单独高亮显示。内容行可通过插入换行符后接空格或制表符的方式拆分成多行；此类折行会作为一个逻辑行进行高亮显示。
+
+组件的折叠功能由文件类型插件提供，默认处于关闭状态；请参阅 |ft-icalendar-plugin|。
+
 INFORM							*ft-inform-syntax*
 
 Inform 的 highlighting 包含 Inform Library 提供的符号，因为大多数程序都
@@ -1440,14 +1487,12 @@ idl_no_ms_extensions 来禁用。
 
 较复杂的那部分扩展则通过定义 idl_no_extensions 来禁用。
 
-变量			作用 ~
-
-idl_no_ms_extensions		禁用一部分 Microsoft 特有的
-				扩展
-idl_no_extensions		禁用复杂的扩展
-idlsyntax_showerror		显示 IDL 错误（可能相当扰人，但
-				很有帮助）
-idlsyntax_showerror_soft	默认对错误使用更柔和的颜色
+变量			效果 ~
+idl_no_ms_extensions		禁用部分 Microsoft 特定扩展
+idl_no_extensions		禁用复杂扩展
+idlsyntax_showerror		显示 IDL 错误（可能会比较干扰视线，但
+				相当有用）
+idlsyntax_showerror_soft		默认对错误使用更柔和的颜色
 
 
 JAVA							*ft-java-syntax*
@@ -1595,11 +1640,11 @@ Java 平台的重大变更会以 JDK Enhancement Proposal（JEP）的形式逐�
 要经过好几个 JEP 和几个发行周期，才会最终整合进平台，或者从这项工作中撤出。
 为了照顾早期采用者，Vim 对已经实现的、与语法相关的预览特性提供了可选支持。
 你可以像下面这样指定一串预览特性编号来请求它： >
-	:let g:java_syntax_previews = [530]
+	:let g:java_syntax_previews = [532]
 
-所支持的 JEP 编号要从这张表里取：
-	`430`：String Templates [JDK 21]
-	`530`：Primitive types in Patterns, instanceof, and switch
+受支持的 JEP 编号须从此表中选取：
+	`430`: 字符串模板 [JDK 21]
+	`532`: 模式、instanceof 和 switch 中的基本类型
 
 注意一旦某个预览特性被整合进 Java 平台，它的条目就会从表里删掉，相关的
 可选支持也会停止。
@@ -1904,11 +1949,11 @@ Vim 只在源文件前 200 行之内识别方言标记注释。只有第一个�
 *modula2_iso_allow_lowline*	允许标识符中包含下划线
 *modula2_iso_disallow_octals*	禁止八进制整数字面量
 *modula2_iso_disallow_synonyms*	禁止 "@"、"&" 和 "~" 同义词
-
+------------------------------------------------------------------------------
 *modula2_pim_allow_lowline*	允许标识符中包含下划线
 *modula2_pim_disallow_octals*	禁止八进制整数字面量
 *modula2_pim_disallow_synonyms*	禁止 "&" 和 "~" 同义词
-
+------------------------------------------------------------------------------
 *modula2_r10_allow_lowline*	允许标识符中包含下划线
 
 MOO							*ft-moo-syntax*
@@ -2670,30 +2715,29 @@ Ruby filetype 时启用基于语法的折叠。
 
 	:let ruby_foldable_groups = 'if case %'
 <
-其值是以空格分隔的关键字列表：
-
-    关键字        含义 ~
-    --------  ------------------------------------- ~
-    ALL        大多数块语法（默认）
-    NONE       什么都不算
-    if	       "if" 或 "unless" 块
-    def        "def" 块
-    class      "class" 块
-    module     "module" 块
-    do	       "do" 块
-    begin      "begin" 块
-    case       "case" 块
-    for        "for"、"while"、"until" 循环
-    {	       花括号块或哈希字面量
-    [	       数组字面量
-    %	       用 "%" 记法的字面量，例如 %w(STRING)、%!STRING!
-    /	       正则表达式
-    string     字符串与 shell 命令输出（由 '、"、` 包围）
-    :	       符号
-    #	       多行注释
-    <<	       此处文档（here document）
-    __END__    "__END__" 指令之后的源代码
-
+其值是以空格分隔的关键字列表： >
+    keyword       meaning
+    --------  -------------------------------------
+    ALL        Most block syntax (default)
+    NONE       Nothing
+    if	       "if" or "unless" block
+    def        "def" block
+    class      "class" block
+    module     "module" block
+    do	       "do" block
+    begin      "begin" block
+    case       "case" block
+    for        "for", "while", "until" loops
+    {	       Curly bracket block or hash literal
+    [	       Array literal
+    %	       Literal with "%" notation, e.g.: %w(STRING), %!STRING!
+    /	       Regexp
+    string     String and shell command output (surrounded by ', ", "`")
+    :	       Symbol
+    #	       Multiline comment
+    <<	       Here documents
+    __END__    Source code after "__END__" directive
+<
 						*ruby_no_expensive*
  Ruby: 减少开销大的操作 ~
 
@@ -2809,7 +2853,7 @@ SGML 文件里 tag 的着色方案如下。
 （改编自 Claudio Fleiner <claudio@fleiner.com> 编写的 html.vim 帮助文本）
 
 
-		*ft-posix-syntax* *ft-dash-syntax*
+*ft-posix-syntax* *ft-dash-syntax*
 SH		*ft-sh-syntax*  *ft-bash-syntax*  *ft-ksh-syntax*
 
 这里涵盖较老的 Unix（Bourne）sh，以及 bash、dash、posix 和 Korn shell 等
@@ -2877,11 +2921,15 @@ syntax/sh.vim 文件提供几档基于语法的折叠： >
 默认取 sh_minlines 的两倍。把它设成更小的数可以加快显示。缺点是可能出现
 高亮错误。
 
-syntax/sh.vim 会试着把某些问题标记为错误；通常是"["、"done"、"fi" 之类
-没有配对的情形。如果你觉得这种错误处理对自己的用途有妨碍，可以通过在
-.vimrc 里加入下面这行来抑制这类错误高亮： >
+未匹配的 "]"、"done"、"fi" 等默认会高亮显示为错误。如果
+如果您认为此错误处理方式存在问题，可以使用以下命令将其抑制： >
 
-	let g:sh_no_error= 1
+	let g:sh_no_error = 1
+<
+作为进一步的处理，您可以通过查找
+这些错误的语法规则名称，并用以下命令将其列出，从而抑制特定类别的错误： >
+
+	let g:sh_no_error_rules = ["shCurlyError", "shParenError"]
 <
 
 						*sh-embed*  *sh-awk*
@@ -3436,8 +3484,9 @@ Vim 理解三种类型的 syntax 项：
 	这定义了在使用 foldmethod=syntax（见 |fold-syntax| 和 |:syn-fold|）时，
 	如何计算一行的 foldlevel：
 
-	start:		使用包含行首的那个 item 的级别。
-	minimum:	使用行上各 item 的最低局部最小级别。
+	值		含义 ~
+	start:		使用包含行首的项目层级。
+	minimum:	使用该行中项目的全局最小层级。
 
 	默认是 "start"。用 "minimum" 可以在一行里水平地查找该行上包含的、
 	后面跟着更高级别的那个最低级别。当 syntax item 可能在一行内水平地
@@ -3454,9 +3503,10 @@ Vim 理解三种类型的 syntax 项：
 :sy[ntax] spell default
 	这定义了不在 syntax item 里的文本在何处做拼写检查：
 
-	toplevel:	文本做拼写检查。
-	notoplevel:	文本不做拼写检查。
-	default:	当存在 @Spell cluster 时不作拼写检查。
+	值		含义 ~
+	toplevel:	文本会进行拼写检查。
+	notoplevel:	文本不会进行拼写检查。
+	default:	当存在 @Spell 簇时，不进行拼写检查。
 
 	对 syntax item 里的文本，使用 @Spell 和 @NoSpell cluster
 	|spell-syntax|。当既没有 @Spell 也没有 @NoSpell cluster 时，
@@ -3475,11 +3525,12 @@ syntax iskeyword 设置					*:syn-iskeyword*
 	这定义了关键字字符。它类似 'iskeyword' 选项，但只对 syntax 高亮
 	生效。
 
-	clear:		syntax 专用的 iskeyword 设置被禁用，改用 buffer 局部的
-			'iskeyword' 设置。
-	{option}	把 syntax 的 'iskeyword' 选项设成新值。
+参数	含义 ~
+clear:		禁用特定于语法的 iskeyword 设置，并
+			使用缓冲区本地的 'iskeyword' 设置。
+{option}	将语法 'iskeyword' 选项设置为新值。
 
-	示例： >
+的 syntax 追加 '.doxygen'。例如： >
   :syntax iskeyword @,48-57,192-255,$,_
 <
 	这会把 syntax 专用的 iskeyword 选项设成包含所有字母字符，加上数字
@@ -3499,11 +3550,12 @@ syntax iskeyword 设置					*:syn-iskeyword*
 
 	这定义若干关键字。
 
-	{group-name}	是一个 syntax group 名，例如 "Comment"。
-	[{options}]	见下面的 |:syn-arguments|。
-	{keyword} ...	是属于这个 group 的关键字列表。
+	参数	含义 ~
+	{group-name}	是语法组名称，例如 "Comment"。
+	[{options}]	请参阅下方的 |:syn-arguments|。
+	{keyword} ...	是作为该组一部分的关键字列表。
 
-	示例： >
+的 syntax 追加 '.doxygen'。例如： >
   :syntax keyword   Type   int long char
 <
 	{options} 可以给在行里任何位置。它们会作用于给出的所有关键字，包括
@@ -3550,20 +3602,23 @@ syntax iskeyword 设置					*:syn-iskeyword*
 
 	这定义一个 match。
 
+	参数		含义 ~
 	{group-name}		syntax group 名，例如 "Comment"。
 	[{options}]		见下面的 |:syn-arguments|。
 	[excludenl]		不要让带行尾 "$" 的模式延伸一个包含它的
 				match 或 region。必须给在模式之前。
 				|:syn-excludenl|
+	keepend			不允许包含的匹配超出
 	keepend			不让被包含的 match 越过带 end 模式的
-				匹配处。见 |:syn-keepend|。
+				|:syn-keepend|.
 	{pattern}		定义该 match 的搜索模式。
 				见下面的 |:syn-pattern|。
 				注意该模式可能匹配不止一行，这会使该
 				match 取决于 Vim 从何处开始搜索该模式。
 				你需要确保同步机制处理了这一点。
+				需要确保同步能处理此问题。
 
-	示例（匹配一个字符常量）： >
+	示例（匹配字符常量）： >
   :syntax match Character /'.'/hs=s+1,he=e-1
 <
 
@@ -3957,11 +4012,13 @@ skipwhite						*:syn-skipwhite*
 skipnl							*:syn-skipnl*
 skipempty						*:syn-skipempty*
 
-这些参数只与 "nextgroup" 搭配使用。它们可用来让下一个 group 在跳过一些文本
-之后匹配：
-	skipwhite	跳过空格与 Tab 字符
+这些参数仅在与 "nextgroup" 组合时使用。	它们可以
+用于在跳过部分文本后允许下一组进行匹配：
+
+	参数	含义 ~
+	skipwhite	跳过空格和 Tab 字符
 	skipnl		跳过行尾
-	skipempty	跳过空行（隐含一个 "skipnl"）
+	skipempty	跳过空行（隐含 "skipnl"）
 
 当存在 "skipwhite" 时，只有当没有下一个 group 匹配该空白时，才会跳过空白。
 
@@ -3973,7 +4030,7 @@ item 之后、同一行里找到。
 下一个 group 匹配时，才会再次尝试其他 item 匹配。这意味着匹配 nextgroup
 并跳过空白与 <EOL> 比其他 item 具有更高的优先级。
 
-示例： >
+的 syntax 追加 '.doxygen'。例如： >
   :syn match ifstart "\<if.*"	  nextgroup=ifline skipwhite skipempty
   :syn match ifline  "[^ \t].*" nextgroup=ifline skipwhite skipempty contained
   :syn match ifline  "endif"	contained
@@ -4018,6 +4075,7 @@ IMPLICIT CONCEAL					*:syn-conceal-implicit*
 偏移的形式是 "{what}={offset}"
 {what} 可以是七种字符串之一：
 
+名称	名称		~ 的偏移量
 ms	Match Start	匹配文本开头的偏移
 me	Match End	匹配文本末尾的偏移
 hs	Highlight Start	高亮起始处的偏移
@@ -4028,6 +4086,7 @@ lc	Leading Context	越过模式的 "leading context" 的偏移
 
 {offset} 可以是：
 
+偏移量	含义 ~
 s	所匹配模式的开头
 s+{nr}	所匹配模式的开头往右 {nr} 个字符
 s-{nr}	所匹配模式的开头往左 {nr} 个字符
@@ -4047,7 +4106,7 @@ region item start   yes  -    yes  -	yes  -	  yes
 region item skip    -	 yes  -    -	-    -	  yes
 region item end     -	 yes  -    yes	-    yes  yes
 
-偏移可以用 ',' 串接起来。示例： >
+偏移量可以拼接，中间使用 ',' 分隔。示例： >
   :syn match String  /"[^"]*"/hs=s+1,he=e-1
 <
     some "string" text
@@ -4423,7 +4482,7 @@ Nvim 使用一系列 highlight group，它们分为两类：编辑器界面与�
 应当覆盖它们全部。在每个 tag 之下，相应的 highlight group 都使用当前
 colorscheme 高亮显示。
 
-						*:colo* *:colorscheme* *E185*
+*:colo* *:colorscheme* *E185*
 :colo[rscheme]		输出当前生效的颜色方案名。这基本上等同于 >
 				:echo g:colors_name
 <			如果 g:colors_name 尚未定义，:colo 将输出 "default"。
@@ -4454,7 +4513,7 @@ colorscheme 高亮显示。
 :hi[ghlight] {group-name}
 			列出一个 highlight group。
 
-						*highlight-clear* *:hi-clear*
+*highlight-clear* *:hi-clear*
 :hi[ghlight] clear	把所有高亮重置为默认值。移除用户添加的组的全部高亮。
 			使用 'background' 的当前值来决定使用哪些默认颜色。
 			如果原来有默认链接，则恢复它。|:hi-link|
@@ -4486,16 +4545,18 @@ colorscheme 高亮显示。
 列出某个 highlight group 且 'verbose' 非零时，列表还会说明它最后是在哪里
 设置的。示例： >
 	:verbose hi Comment
-<	Comment        xxx ctermfg=4 guifg=Blue ~
-	   Last set from /home/mool/vim/vim7/runtime/syntax/syncolor.vim ~
-
+	Comment        xxx ctermfg=4 guifg=Blue
+	   Last set from /home/mool/vim/vim7/runtime/syntax/syncolor.vim
+<
 使用 ":hi clear" 时，默认值会标注为使用该命令的脚本。更多信息见
 |:verbose-cmd|。
 
 					*highlight-args* *E416* *E417* *E423*
-高亮有两类 UI：
-cterm	终端 UI（|TUI|）
-gui	GUI 或支持 RGB 的 TUI（'termguicolors'）
+高亮显示有两种 UI 类型：
+
+UI	描述 ~
+cterm	终端 UI (|TUI|)
+gui	GUI 或支持 RGB 的 TUI ('termguicolors')
 
 每种类型都可以给出高亮设置。这使得同一个语法文件可用于所有 UI。
 
@@ -4690,11 +4751,13 @@ blend={integer}					*highlight-blend* *opacity*
 	另见 |nvim_buf_set_extmark()| 的 "blend" 标志。
 
 					*highlight-groups* *highlight-default*
+这些是内置的高亮组。请注意，高亮效果取决于
 这些是内置的 highlight 组。注意 highlight 效果取决于 'background' 的值。
 用 ":highlight" 命令可以查看当前的设置。
 							*hl-ColorColumn*
 ColorColumn	用于 'colorcolumn' 所设置的列。
 							*hl-Conceal*
+Conceal		用于替换被隐藏字符的占位符字符
 Conceal		替换被隐藏文本的占位字符（见 'conceallevel'）。
 							*hl-CurSearch*
 CurSearch	最近一次搜索模式的当前匹配（见 'hlsearch'）。
@@ -4703,6 +4766,7 @@ CurSearch	最近一次搜索模式的当前匹配（见 'hlsearch'）。
 						*hl-Cursor* *hl-lCursor*
 Cursor		光标之下的字符。
 lCursor		使用 |language-mapping| 时光标之下的字符（见 'guicursor'）。
+		（见 'guicursor'）。
 							*hl-CursorIM*
 CursorIM	类似 Cursor，但用于 IME 模式。 *CursorIM*
 							*hl-CursorColumn*
@@ -4748,6 +4812,7 @@ FoldColumn	'foldcolumn'
 SignColumn	显示 |signs| 的列。
 							*hl-IncSearch*
 IncSearch	'incsearch' 的高亮；也用于被 ":s///c" 替换的文本。
+		":s///c".
 							*hl-Substitute*
 Substitute	|:substitute| 替换文本的高亮。
 							*hl-LineNr*
@@ -4755,7 +4820,9 @@ LineNr		用于 ":number" 和 ":#" 命令，以及设置了 'number' 或
 		'relativenumber' 选项时的行号。
 							*hl-LineNrAbove*
 LineNrAbove	设置了 'relativenumber' 选项时，光标行上方的行号。
+	选项已设置，位于光标行上方。
 							*hl-LineNrBelow*
+LineNrBelow	当 'relativenumber' 时的行号
 LineNrBelow	设置了 'relativenumber' 选项时，光标行下方的行号。
 							*hl-CursorLineNr*
 CursorLineNr	设置了 'cursorline' 且 'cursorlineopt' 包含 "number" 或是
@@ -4767,6 +4834,10 @@ CursorLineSign	为光标行设置了 'cursorline' 时，类似 SignColumn。
 							*hl-MatchParen*
 MatchParen	光标之下的字符，或者紧挨在光标之前且成对的括号字符及其
 		匹配项。 |pi_paren.txt|
+							*hl-MCursor*
+MCursor		|multicursor| 光标。
+							*hl-MCursorVisual*
+MCursorVisual	|multicursor| 视觉选择。
 							*hl-ModeMsg*
 ModeMsg		'showmode' 消息（例如 "-- INSERT --"）。
 							*hl-MsgArea*
@@ -4776,6 +4847,7 @@ MsgSeparator	滚动消息的分隔符 |msgsep|。
 							*hl-MoreMsg*
 MoreMsg		|more-prompt|
 							*hl-NonText*
+NonText		窗口末尾的'@'，来自'showbreak'的字符
 NonText		window 末尾的 '@'、来自 'showbreak' 的字符，以及其它其实
 		并不存在于文本中的字符（例如当双宽字符放不下行尾时显示的
 		">"）。另见 |hl-EndOfBuffer|。
@@ -4787,7 +4859,7 @@ NormalFloat	浮动 window 中的普通文本。
 FloatBorder	浮动 window 的边框。
 							*hl-FloatShadow*
 FloatShadow	边框为 "shadow" 时的混合区域。
-							*hl-FLoatShadowThrough*
+							*hl-FloatShadowThrough*
 FloatShadowThrough
 		边框为 "shadow" 时的阴影角。
 							*hl-FloatTitle*
@@ -4814,7 +4886,7 @@ PmenuSbar	弹出菜单：滚动条。
 PmenuThumb	弹出菜单：滚动条的滑块。
 							*hl-PmenuMatch*
 PmenuMatch	弹出菜单：普通项中匹配的文本。与
-		|hl-Pmenu| 合并。
+		|hl-Pmenu|.
 							*hl-PmenuMatchSel*
 PmenuMatchSel	弹出菜单：选中项中匹配的文本。与
 		|hl-PmenuMatch| 和 |hl-PmenuSel| 合并。
@@ -4856,9 +4928,11 @@ SpellBad	拼写检查器不认识的单词。 |spell|
 SpellCap	应当以大写字母开头的单词。 |spell|
 		与其它情况下使用的高亮合并。
 							*hl-SpellLocal*
+SpellLocal	被拼写检查器识别为以下内容的单词
 SpellLocal	拼写检查器认为是在另一地区使用的单词。 |spell|
 		与其它情况下使用的高亮合并。
 							*hl-SpellRare*
+拼写罕见词	被拼写检查器识别为罕见词的单词
 SpellRare	拼写检查器认为是几乎不用的单词。 |spell|
 		与其它情况下使用的高亮合并。
 							*hl-StatusLine*
@@ -4870,12 +4944,18 @@ StatusLineTerm	|terminal| window 的状态行。
 							*hl-StatusLineTermNC*
 StatusLineTermNC
 		非当前 |terminal| window 的状态行。
+							*hl-StatusLineRemote*
+远程状态行
+		在左下方窗口的默认 'statusline' 中显示的 hostname
+		（例如在 SSH 会话中显示为 |remote-ssh|）。
 							*hl-TabLine*
 TabLine		标签页行，非活动标签页的标签。
+		与 |hl-TabLineFill| 结合使用。
 							*hl-TabLineFill*
 TabLineFill	标签页行，没有标签的地方。
 							*hl-TabLineSel*
 TabLineSel	标签页行，活动标签页的标签。
+		与 |hl-TabLineFill| 结合使用。
 							*hl-Title*
 Title		用于 ":set all"、":autocmd" 等输出的标题。
 							*hl-Visual*
@@ -4900,16 +4980,16 @@ highlight。名称是 User1 到 User9。
 默认值。这在 Win32 GUI 上不起作用。这里只有三个 highlight 参数有效：font、
 guibg 和 guifg。
 
-							*hl-Menu*
+*hl-Menu*
 Menu		菜单当前的字体、背景色和前景色。
 		也用于工具栏。
 		适用的 highlight 参数：font、guibg、guifg。
 
-							*hl-Scrollbar*
+*hl-Scrollbar*
 Scrollbar	主 window 滚动条当前的背景色和前景色。
 		适用的 highlight 参数：guibg、guifg。
 
-							*hl-Tooltip*
+*hl-Tooltip*
 Tooltip		工具提示当前的字体、背景色和前景色。
 		适用的 highlight 参数：font、guibg、guifg。
 
@@ -5064,23 +5144,29 @@ Nvim 尽可能使用 256 色和 |true-color| 终端能力。
 :synti[me] report	显示自 ":syntime on" 以来在当前 window 中使用过的
 			syntax item。使用更宽的显示可以看到更多输出。
 
-			列表按总时间排序。各列分别是：
-			TOTAL		匹配该模式所花的总时间（秒）。
-			COUNT		该模式被使用的次数。
-			MATCH		该模式实际匹配的次数
-			SLOWEST		一次尝试的最长时间。
-			AVERAGE		一次尝试的平均时间。
-			NAME		syntax item 的名称。注意它并不唯一。
-			PATTERN		使用的模式。
+该列表按总时间排序。各列如下：
 
-当模式需要尝试许多备选时，匹配会变慢。尽量包含尽可能多的字面文本，以减少
-模式“不匹配”的方式的数量。
+列		含义 ~
+			TOTAL		用于匹配此模式的总耗时（单位：秒）。
+			COUNT		该模式被使用的次数。
+			MATCH		该模式实际匹配成功的次数。
+			SLOWEST		单次尝试的最长耗时。
+			AVERAGE		单次尝试的平均耗时。
+			NAME		语法项目的名称。请注意
+此内容不唯一。
+模式	正在使用的模式。
+
+*:syn-performance*
+当模式匹配需要尝试多种备选方案时，速度会变慢。请尽量包含尽可能多的纯文本内容，以减少模式无法匹配的方式数量。例如，使用 "ABC" 和 "ADC" 比使用 "A[BD]C" 正则表达式更快。如果无法使用纯文本，也可以通过在合理处合并正则表达式来减少其规模，例如将常见的模式分组，这同样会有所帮助。
+
+处理大量回溯时，可以使用 "\%#=1" 强制启用旧版回溯正则表达式引擎，在这种情况下通常速度更快。
 
 使用 "\@<=" 和 "\@<!" 项时，加上最大长度，以避免在当前行和上一行的所有位置
 都进行尝试。例如，如果该项是字面文本，就指定该文本的长度（以字节计）：
 
-"<\@<=span"	匹配 "<span" 中的 "span"。它会在很多位置尝试用 "<" 匹配。
-"<\@1<=span"	匹配结果相同，但只在 "span" 之前的一个字节处尝试。
+模式		含义 ~
+"<\@<=span"	匹配 "<span" 中的 "span"。此模式会在多个位置尝试匹配 "<"。
+"<\@1<=span"	匹配相同内容，但仅在 "span" 前尝试一个字节。
 
 
  vim:tw=78:sw=4:ts=8:noet:ft=help:norl:

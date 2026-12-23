@@ -4,7 +4,8 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
-用多个 window 和 buffer 进行编辑。			*windows* *buffers*
+==============================================================================
+使用多个窗口和缓冲区进行编辑		*windows* *buffers*
 
 这里解释为了使用多个 window 和 buffer 而新增的命令。此外，也解释了那些在与多于一个
 window 配合使用时行为不同的命令。
@@ -41,11 +42,10 @@ buffer 可以处于三种状态之一：
 
 用表格表示：
 
-状态		显示在		已加载		":buffers"  ~
-		window 中			显示的标记    ~
-活动		  是		  是		  'a'
-隐藏		  否		  是		  'h'
-非活动		  否		  否		  ' '
+状态		在窗口中显示	已加载	":buffers" 显示 ~
+活动		是			是	'a'
+隐藏		否			是	'h'
+非活动	否			否	' '
 
 							*buffer-reuse*
 每个 buffer 都有一个唯一编号，该编号在同一个 Vim 会话内不会改变。可以用 |bufnr()|
@@ -64,8 +64,13 @@ Vim 的主 window 可以容纳若干个 split window。此外还有 |tabpage|（
 不可聚焦的 window 不会被 |:tabs| 列出，也不被默认的 'tabline' 计入。它们的 buffer
 内容不会被包含进 'complete' 的 "w" 补全中。
 
-windows（尤其是 floating windows）可以有许多其他 |api-win_config| 属性，例如 "hide" 和
-"fixed"，它们也会影响行为。
+窗口（尤其是浮动窗口）可能还有许多其他 |api-win_config|
+属性，例如 "hide" 和 "fixed"，这些属性也会影响其行为。
+							*window-hidden*
+如果设置了 |api-win_config| `hide` 标志，则该窗口是“隐藏的”：它
+存在但未在任何位置显示。隐藏窗口可以被聚焦（光标
+可以进入其中），因此光标可以在其中执行操作，但光标将
+不可见。隐藏窗口及其状态行不会被重新绘制。
 
 					*window-ID* *winid* *windowid*
 每个 window 都有一个唯一标识符，称为 window ID，它在 Nvim 会话期间是永久的。|win_getid()|
@@ -97,12 +102,15 @@ buffer。类似地，"-ON" 会打开 N 个垂直分割的 window，限制相同�
 打开新 window 并读取文件时不会执行 Buf/Win Enter/Leave |autocommand|，只有在真正进入
 它们时才会执行。
 
-							*status-line*
-windows 之间会用状态行分隔。'laststatus' 选项决定最后一个 window 何时也有状态行：
+*status-line*
+状态行将用于分隔窗口。'laststatus' 选项用于指定在何种情况下最后一个窗口也应显示状态行：
+
+设置值			含义 ~
 	'laststatus' = 0	从不显示状态行
-	'laststatus' = 1	如果有多于一个 window 则显示状态行
-	'laststatus' = 2	总是显示状态行
-	'laststatus' = 3	改为在底部使用一个全局状态行，而不是每个 window 一个
+	'laststatus' = 1	当窗口数量多于一个时显示状态行
+	'laststatus' = 2	始终显示状态行
+	'laststatus' = 3	在底部显示一个全局状态行，
+				而非为每个窗口都显示一个
 
 你可以用 'statusline' 选项更改状态行的内容。该选项可以是 window 局部的，因此你可以让每个
 window 都有不同的状态行。
@@ -209,13 +217,13 @@ CTRL-W ge						*CTRL-W_ge*
 如果空间不足，创建 window 会失败。每个 window 至少需要一屏幕行和一屏幕列，有时需要更多。
 选项 'winminheight' 和 'winminwidth' 与此相关。
 
-						*:vert* *:vertical*
+*:vert* *:vertical*
 :vert[ical] {cmd}
 		执行 {cmd}。如果其中含有分割 window 的命令，则会垂直分割。
 		对于 `vertical wincmd =`，windows 只会按垂直方向调整为等大。
 		对 |:execute| 和 |:normal| 无效。
 
-						*:hor* *:horizontal*
+*:hor* *:horizontal*
 :hor[izontal] {cmd}
 		在水平分割的 window 中执行 {cmd}。支持下列命令：
 		- `:wincmd =`：只在水平方向上将 windows 调整为等大。
@@ -236,21 +244,22 @@ CTRL-W ge						*CTRL-W_ge*
 		'splitbelow' 和 'splitright'。
 		对 |:execute| 和 |:normal| 无效。
 
-						*:topleft* *E442*
+*:topleft* *E442*
 :to[pleft] {cmd}
 		执行 {cmd}。如果其中含有分割 window 的命令，window 会出现在
 		顶部并占据 Vim window 的整个宽度。当分割是垂直的时，window
 		出现在最左侧并占据 Vim window 的整个高度。
 		对 |:execute| 和 |:normal| 无效。
 
-						*:bo* *:botright*
+*:bo* *:botright*
 :bo[tright] {cmd}
 		执行 {cmd}。如果其中含有分割 window 的命令，window 会出现在
 		底部并占据 Vim window 的整个宽度。当分割是垂直的时，window
 		出现在最右侧并占据 Vim window 的整个高度。
 		对 |:execute| 和 |:normal| 无效。
 
-这些命令修饰符可以组合使用，使一个垂直分割的 window 占据整个高度。示例： >
+这些命令修饰符可以组合使用，使一个垂直分割的 window 占据整个高度。示例：
+占据完整高度。示例： >
 	:vertical topleft split tags
 在 Vim window 的最左侧打开 "tags" 文件的一个垂直分割、全高 window。
 
@@ -315,7 +324,7 @@ CTRL-W CTRL-C						*CTRL-W_CTRL-C*
 		你可能以为 CTRL-W CTRL-C 会关闭当前 window，但那不管用，
 		因为 CTRL-C 会取消该命令。
 
-							*:hide*
+*:hide*
 :hid[e]
 :{count}hid[e]
 		不带 {count} 时：退出当前 window，除非它是屏幕上的最后
@@ -352,7 +361,7 @@ CTRL-W CTRL-O					*CTRL-W_CTRL-O* *:on* *:only*
 		除非给出了 [!]，此时它们变为隐藏。但已改动的 buffer 从不
 		会被放弃，因此改动不会丢失。
 
-							*:fc* *:fclose*
+*:fc* *:fclose*
 :[count]fc[lose][!]
 		关闭 zindex 值最高的 [count] 个 floating window。
 		用 '!' 关闭所有 floating window。
@@ -388,7 +397,7 @@ CTRL-W CTRL-W	不带计数时：把光标移到当前 window 下方/右侧的 |f
 		编号见 |bufwinnr()| 和 |winnr()|。当 N 大于 window 数量时，
 		转到最后一个可聚焦 window。
 
-						*CTRL-W_W*
+*CTRL-W_W*
 CTRL-W W	不带计数时：把光标移到当前 window 上方/左侧的 |focusable|
 		window。如果没有，则转到右下角的 window。带计数时：转到第 N 个
 		window，与 CTRL-W w 相同。
@@ -402,7 +411,7 @@ CTRL-W CTRL-B	把光标移到右下角的 window。
 CTRL-W p					*CTRL-W_p* *CTRL-W_CTRL-P*
 CTRL-W CTRL-P	转到上一个（上次访问的）window。
 
-						*CTRL-W_P* *E441*
+*CTRL-W_P* *E441*
 CTRL-W P	转到预览 window。没有预览 window 时这是一个错误。
 
 如果可视模式处于活动状态，而新 window 不是同一个 buffer，则可视模式结束。如果该 window 在
@@ -433,7 +442,7 @@ CTRL-W CTRL-R	向下/向右轮换 window。第一个 window 变成第二个，�
 		依此类推。最后一个 window 变成第一个 window。光标留在同一个 window 中。
 		这仅在当前 window 所在的那一行或那一列 window 内有效。
 
-						*CTRL-W_R*
+*CTRL-W_R*
 CTRL-W R	向上/向左轮换 window。第二个 window 变成第一个，第三个变成第二个，
 		依此类推。第一个 window 变成最后一个 window。光标留在同一个 window 中。
 		这仅在当前 window 所在的那一行或那一列 window 内有效。
@@ -449,27 +458,27 @@ CTRL-W CTRL-X	不带计数时：与下一个 window 交换。如果没有下一�
 下列命令可用于改变 window 布局。例如，有两个垂直分割的 window 时，CTRL-W K 会把它们改为水平
 分割；CTRL-W H 则反过来。
 
-						*CTRL-W_K*
+*CTRL-W_K*
 CTRL-W K	把当前 window 移到最顶部，并使用整个屏幕宽度。这与
 		`:topleft split` 类似，区别在于它作用于当前 window，且不创建
 		新 window。
 
-						*CTRL-W_J*
+*CTRL-W_J*
 CTRL-W J	把当前 window 移到最底部，并使用整个屏幕宽度。这与
 		`:botright split` 类似，区别在于它作用于当前 window，且不
 		创建新 window。
 
-						*CTRL-W_H*
+*CTRL-W_H*
 CTRL-W H	把当前 window 移到最左侧，并使用整个屏幕高度。这与
 		`:vert topleft split` 类似，区别在于它作用于当前 window，
 		且不创建新 window。
 
-						*CTRL-W_L*
+*CTRL-W_L*
 CTRL-W L	把当前 window 移到最右侧，并使用整个屏幕高度。这与
 		`:vert botright split` 类似，区别在于它作用于当前 window，
 		且不创建新 window。
 
-						*CTRL-W_T*
+*CTRL-W_T*
 CTRL-W T	把当前 window 移到一个新的标签页。如果当前标签页只有一个 window，
 		这会失败。
 		这与 `:tab split` 类似，区别在于前一个 window 会被关闭。
@@ -479,14 +488,20 @@ CTRL-W T	把当前 window 移到一个新的标签页。如果当前标签页只
 ==============================================================================
 6. 调整 window 大小					*window-resize*
 
-						*CTRL-W_=*
-CTRL-W =	使所有 window（几乎）等高、等宽，但对当前 window 使用 'winheight'
-		和 'winwidth'。
-		设置了 'winfixheight' 的 window 保持其高度，设置了 'winfixwidth'
-		的 window 保持其宽度。
-		要只按垂直方向等大（使 window 等高），请使用 `vertical wincmd =` 。
-		要只按水平方向等大（使 window 等宽），请使用
-		`horizontal wincmd =` 。
+CTRL-W =						*CTRL-W_=*
+		使所有窗口（几乎）具有相同的高度和宽度，但为当前窗口保留
+		'winheight' 和 'winwidth'。设置了 'winfixheight' 的窗口
+		会保持其高度，而设置了 'winfixwidth' 的窗口
+		会保持其宽度。
+
+		要仅垂直方向上使窗口大小一致（每个窗口高度相同），请使用： >
+		    :vertical wincmd =
+<
+		要仅水平方向上使窗口大小一致（每个窗口宽度相同），请使用： >
+		    :horizontal wincmd =
+<
+		要在 Nvim 自身调整大小时使窗口大小一致，请参阅
+		|VimResized|。
 
 :res[ize] -N					*:res* *:resize* *CTRL-W_-*
 CTRL-W -	把当前 window 高度减少 N（默认 1）。
@@ -501,15 +516,15 @@ CTRL-W CTRL-_					*CTRL-W_CTRL-_* *CTRL-W__*
 CTRL-W _	把当前 window 高度设为 N（默认：最大可能值）。
 
 :{winnr}res[ize] [+-]N
-		与上面的 `:resize` 类似，但把尺寸应用于 window {winnr}，而不是
-		当前 window。
+		与上面的 `:resize` 类似，但将大小应用于窗口 {winnr}
+		而非当前窗口。另请参阅 |nvim_win_resize()|。
 
 z{nr}<CR>	把当前 window 高度设为 {nr}。
 
-						*CTRL-W_<*
+*CTRL-W_<*
 CTRL-W <	把当前 window 宽度减少 N（默认 1）。
 
-						*CTRL-W_>*
+*CTRL-W_>*
 CTRL-W >	把当前 window 宽度增加 N（默认 1）。
 
 :vert[ical] res[ize] [N]			*:vertical-resize* *CTRL-W_bar*
@@ -580,30 +595,29 @@ window 尺寸变化时它也会被触发。
 ==============================================================================
 7. 参数列表和 buffer 列表命令				*buffer-list*
 
-      args list		       buffer list	   meaning ~
->
- 1. :[N]argument [N]	11. :[N]buffer [N]	to arg/buf N
- 2. :[N]next [file ..]	12. :[N]bnext [N]	to Nth next arg/buf
- 3. :[N]Next [N]	13. :[N]bNext [N]	to Nth previous arg/buf
- 4. :[N]previous [N]	14. :[N]bprevious [N]	to Nth previous arg/buf
- 5. :rewind / :first	15. :brewind / :bfirst	to first arg/buf
- 6. :last		16. :blast		to last arg/buf
- 7. :all		17. :ball		edit all args/buffers
- 			18. :unhide		edit all loaded buffers
- 			19. :[N]bmod [N]	to Nth modified buf
-<
-  split & args list	  split & buffer list	   meaning ~
->
- 21. :[N]sargument [N]   31. :[N]sbuffer [N]	split + to arg/buf N
- 22. :[N]snext [file ..] 32. :[N]sbnext [N]      split + to Nth next arg/buf
- 23. :[N]sNext [N]       33. :[N]sbNext [N]      split + to Nth previous arg/buf
- 24. :[N]sprevious [N]   34. :[N]sbprevious [N]  split + to Nth previous arg/buf
- 25. :srewind / :sfirst	 35. :sbrewind / :sbfirst split + to first arg/buf
- 26. :slast		 36. :sblast		split + to last arg/buf
- 27. :sall		 37. :sball		edit all args/buffers
- 			 38. :sunhide		edit all loaded buffers
- 			 39. :[N]sbmod [N]	split + to Nth modified buf
+ 	参数列表		 	缓冲区列表		含义 ~
+1.	:[N]参数 [N]	11.	:[N]缓冲区 [N]		到第 N 个参数/缓冲区
+2.	:[N]下一个 [文件 ..]	12.	:[N]bnext [N]		到第 N 个下一参数/缓冲区
+3.	:[N]Next [N]		13.	:[N]bNext [N]		到第 N 个上一参数/缓冲区
+4.	:[N]previous [N]	14.	:[N]bprevious [N]	到第 N 个上一参数/缓冲区
+5.	:rewind / :first	15.	:brewind / :bfirst	到第一个参数/缓冲区
+6.	:last			16.	:blast			到最后一个参数/缓冲区
+7.	:all			17.	:ball			编辑所有参数/缓冲区
+ 	 			18.	:unhide			编辑所有已加载的缓冲区
+ 	 			19.	:[N]bmod [N]		切换到第 N 个已修改的缓冲区
 
+ 	split & 参数列表	 	split & 缓冲区列表	含义 ~
+21.	:[N]sargument [N]	31.	:[N]sbuffer [N]		拆分并切换到第 N 个参数/缓冲区
+22.	:[N]snext [file ..]	32.	:[N]sbnext [N]		拆分并切换到下一个第 N 个参数/缓冲区
+23.	:[N]sNext [N]		33.	:[N]sbNext [N]		拆分并切换到前一个第 N 个参数/缓冲区
+24.	:[N]sprevious [N]	34.	:[N]sbprevious [N]	拆分并切换到前一个第 N 个参数/缓冲区
+25.	:srewind / :sfirst	35.	:sbrewind / :sbfirst	拆分并切换到第一个参数/缓冲区
+26.	:slast			36.	:sblast			split + 到最后一个参数/缓冲区
+27.	:sall			37.	:sball			编辑所有参数/缓冲区
+ 	 			38.	:sunhide		编辑所有已加载的缓冲区
+ 	 			39.	:[N]sbmod [N]		split + 到第 N 个已修改的缓冲区
+
+>
  40. :args		list of arguments
  41. :buffers		list of buffers
 <
@@ -664,21 +678,21 @@ window 尺寸变化时它也会被触发。
 		但没有上一个文件时，window 不会被分割。另见 |++opt| 和
 		|+cmd|。
 
-						*:sre* *:srewind*
+*:sre* *:srewind*
 :sre[wind][!] [++opt] [+cmd]
 		":split | rewind" 的简写：分割 window 并转到第一个参数。但
 		没有参数列表时，window 不会被分割。另见 |++opt| 和 |+cmd|。
 
-						*:sfir* *:sfirst*
+*:sfir* *:sfirst*
 :sfir[st] [++opt] [+cmd]
 		与 ":srewind" 相同。
 
-						*:sla* *:slast*
+*:sla* *:slast*
 :sla[st][!] [++opt] [+cmd]
 		":split | last" 的简写：分割 window 并转到最后一个参数。但
 		没有参数列表时，window 不会被分割。另见 |++opt| 和 |+cmd|。
 
-						*:dr* *:drop*
+*:dr* *:drop*
 :dr[op] [++opt] [+cmd] {file} ..
 		在某个 window 中编辑第一个 {file}。
 		- 如果该文件已在某个 window 中打开，则切换到那个 window。
@@ -695,10 +709,10 @@ window 尺寸变化时它也会被触发。
 ==============================================================================
 8. 在所有 buffer 或 window 中执行命令				*list-repeat*
 
-							*:windo*
+*:windo*
 :[range]windo {cmd}	在每个 |focusable| window 中执行 {cmd}，或只对 window 编号
 			处于给定 [range] 范围内的 window 执行。它的效果相当于
-			依次执行： >
+			效果如下： >
 				CTRL-W t
 				:{cmd}
 				CTRL-W w
@@ -713,7 +727,7 @@ window 尺寸变化时它也会被触发。
 			另见 |:tabdo|、|:argdo|、|:bufdo|、|:cdo|、|:ldo|、
 			|:cfdo| 和 |:lfdo|。
 
-							*:bufdo*
+*:bufdo*
 :[range]bufdo[!] {cmd}	在 buffer 列表中的每个 buffer 中执行 {cmd}；如果给出了
 			[range]，则只对 buffer 编号处于 [range] 范围内的
 			buffer 执行。它的效果相当于依次执行： >
@@ -751,7 +765,7 @@ window 尺寸变化时它也会被触发。
 ==============================================================================
 9. 光标下的标签或文件名					*window-tag*
 
-							*:sta* *:stag*
+*:sta* *:stag*
 :sta[g][!] [tagname]
 		执行 ":tag[!] [tagname]" 并为找到的标签分割 window。关于在
 		垂直分割 window 或新标签页中跳转到标签，参见 'switchbuf'。
@@ -764,13 +778,13 @@ CTRL-W CTRL-]	把当前 window 一分为二。把光标下的标识符当作标�
 		使新 window 高度为 N。关于在垂直分割 window 或新标签页中跳转到
 		标签，参见 'switchbuf'。
 
-							*CTRL-W_g]*
+*CTRL-W_g]*
 CTRL-W g ]	把当前 window 一分为二。把光标下的标识符当作标签，并在新的上方
 		window 中对它执行 ":tselect"。
 		在可视模式下，使用可视选中的文本作为标签。
 		使新 window 高度为 N。
 
-							*CTRL-W_g_CTRL-]*
+*CTRL-W_g_CTRL-]*
 CTRL-W g CTRL-]	把当前 window 一分为二。把光标下的标识符当作标签，并在新的上方
 		window 中对它执行 ":tjump"。
 		在可视模式下，使用可视选中的文本作为标签。
@@ -816,7 +830,12 @@ CTRL-W gT						*CTRL-W_gT*
 选项来指定预览 window 打开时的高度。预览 window 中会设置 'previewwindow' 选项，以便能识别
 它。还会设置 'winfixheight' 选项，使其在打开/关闭其他 window 时保持相同高度。
 
-						*:pt* *:ptag*
+						*preview-popup*
+或者，可以通过设置 'previewpopup'
+选项来使用浮动窗口。启用后，该选项会覆盖 'previewwindow' 和 'previewheight'
+设置。
+
+*:pt* *:ptag*
 :pt[ag][!] [tagname]
 		执行 ":tag[!] [tagname]"，并在一个"预览"window 中显示找到的
 		标签，而不改变当前 buffer 或光标位置。如果"预览"window 已
@@ -834,7 +853,7 @@ CTRL-W CTRL-Z					*CTRL-W_CTRL-Z* *:pc* *:pclose*
 		（除非还有别的 window 在编辑它）。如果任何"预览"buffer 无法关闭，
 		该命令失败。另见 |:close|。
 
-							*:pp* *:ppop*
+*:pp* *:ppop*
 :[count]pp[op][!]
 		在预览 window 中执行 ":[count]pop[!]"。见 |:pop| 和 |:ptag|。
 
@@ -848,14 +867,14 @@ CTRL-W g }						*CTRL-W_g}*
 		（如果需要）高度为 N。如果没有给出 N，则使用
 		'previewheight'。
 
-							*:pb* *:pbuffer*
+*:pb* *:pbuffer*
 :[N]pb[uffer][!] [+cmd] [N]
 		在预览 window 中编辑 buffer 列表中的第 [N] 个 buffer。如果没有
 		给出 [N]，则继续编辑当前 buffer。关于 [!] 见 |:buffer-!|。
 		这也会编辑不在 buffer 列表中的 buffer，且不设置 'buflisted'
 		标志。另见 |+cmd|。
 
-							*:ped* *:pedit*
+*:ped* *:pedit*
 :ped[it][!] [++opt] [+cmd] {file}
 		在预览 window 中编辑 {file}。预览 window 像 |:ptag| 那样打开。
 		当前 window 和光标位置不变。有用的示例： >
@@ -863,7 +882,7 @@ CTRL-W g }						*CTRL-W_g}*
 <
 		另见 |++opt| 和 |+cmd|。
 
-							*:ps* *:psearch*
+*:ps* *:psearch*
 :[range]ps[earch][!] [count] [/]pattern[/]
 		行为类似 |:ijump|，但在预览 window 中显示找到的匹配项。预览 window
 		像 |:ptag| 那样打开。
@@ -875,7 +894,7 @@ CTRL-W g }						*CTRL-W_g}*
   :au! CursorHold *.[ch] ++nested exe "silent! psearch " .. expand("<cword>")
 <		警告：这可能很慢。
 
-示例						*CursorHold-example*  >
+示例						*CursorHold-example* >
 
   :au! CursorHold *.[ch] ++nested exe "silent! ptag " .. expand("<cword>")
 
@@ -941,13 +960,13 @@ CTRL-W g }						*CTRL-W_g}*
 你可以用任意命令开始编辑某个隐藏 buffer，或用 ":bdelete" 命令删除它，从而使它不再
 隐藏。
 
-'hidden' 是全局的，对所有 buffer 都生效。'bufhidden' 选项可用于为特定 buffer 做
-例外处理。它可以取这些值：
-	<empty>		使用 'hidden' 的值。
-	hide		隐藏该 buffer，即使未设置 'hidden' 也隐藏。
-	unload		不隐藏而是卸载该 buffer，即使设置了 'hidden'
-			也卸载。
-	delete		删除该 buffer。
+'hidden' 是全局的，它用于所有缓冲区。可以使用 'bufhidden' 选项为特定缓冲区设置例外。该选项可取以下值：
+
+	值		含义 ~
+	<空>		使用 'hidden' 的值。
+	hide		隐藏此缓冲区，即使未设置 'hidden' 也是如此。
+	unload		不隐藏但卸载此缓冲区，即使设置了 'hidden' 也是如此。
+	delete		删除此缓冲区。
 
 							*hidden-quit*
 当存在隐藏且已改动的 buffer 时尝试退出 Vim，你会得到一条错误消息，Vim 会把该 buffer
@@ -957,15 +976,14 @@ CTRL-W g }						*CTRL-W_g}*
 buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表中。|unlisted-buffer|
 
 
-:files[!] [flags]				*:files*
-:buffers[!] [flags]				*:buffers* *:ls*
-:ls[!] [flags]
-		显示所有 buffer。示例：
-
-			1 #h   "/test/text"		line 1 ~
-			2u     "asdf"			line 0 ~
-			3 %a + "version.c"		line 1 ~
-
+:files[!] [标志]					*:files*
+:buffers[!] [标志]					*:buffers*
+:ls[!] [标志]						*:ls*
+		显示所有 buffer。示例： >
+			1 #h   "/test/text"		line 1
+			2u     "asdf"			line 0
+			3 %a + "version.c"		line 1
+<
 		包含 [!] 时该列表会显示未被列出的 buffer（此时
 		"unlisted" 这个词有点令人困惑……）。
 
@@ -974,30 +992,30 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 		其中 N 是 buffer 编号。
 
 		对于文件名，使用这些特殊值：
+
+			名称		含义 ~
 			"[Prompt]"	|prompt-buffer|
 			"[Scratch]"	'buftype' 为 "nofile"
 			"[No Name]"	未指定文件名
 
 		指示符（同一列中的字符互斥）：
-		u	未列出的 buffer（仅在使用 [!] 时显示）
-			   |unlisted-buffer|
-		 %	当前 window 中的 buffer
-		 #	":e #" 和 CTRL-^ 的替换 buffer
-		  a	活动 buffer：已加载且可见
-		  h	隐藏 buffer：已加载，但当前未显示在 window 中
-			   |hidden-buffer|
-		   `-`	'modifiable' 关闭的 buffer
-		   =	只读 buffer
-		   R	有作业正在运行的终端 buffer
-		   F	作业已结束的终端 buffer
-		   ?    没有作业的终端 buffer：`:terminal NONE`
-		    +	已改动的 buffer
-		    x   有读取错误的 buffer
+		u	|unlisted-buffer|（仅在使用 [!] 时显示）
+		 %	当前窗口中的缓冲区
+		 #	用于 |:e#| 和 |CTRL-^| 的 |alternate-file| 缓冲区
+		  a	活动缓冲区：已加载且可见
+		  h	|hidden-buffer|：已加载，但未在窗口中显示
+		   `-`	'nomodifiable' 缓冲区
+		   =	只读缓冲区
+		   R	带有运行中作业（打开的通道）的终端缓冲区
+		   F	包含已完成作业（已关闭通道）的终端缓冲区
+		   ?    不含作业的终端缓冲区：`:terminal NONE`
+		    +	'modified' 缓冲区
+		    x   存在读取错误的缓冲区
 
 		[flags] 可以是下列字符的组合，用于限定要列出的 buffer：
 			+	已改动的 buffer
 			`-`	'modifiable' 关闭的 buffer
-			=	只读 buffer
+			`-`	'nomodifiable' 缓冲区
 			a	活动 buffer
 			u	未列出的 buffer（覆盖 "!"）
 			h	隐藏 buffer
@@ -1005,16 +1023,18 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 			%	当前 buffer
 			#	替换 buffer
 			R	有作业正在运行的终端 buffer
-			F	作业已结束的终端 buffer
-			t	显示上次使用时间并对 buffer 排序
+			R	包含正在运行作业的终端缓冲区
+			F	包含已完成作业的终端缓冲区
 		组合标志表示它们之间是"与"的关系，例如：
 			h+	已改动的隐藏 buffer
 			a+	已改动的活动 buffer
+			a+	已修改的活动缓冲区
 
-		使用 |:filter| 时，模式与所显示的 buffer 名匹配，例如： >
+		使用 |:filter| 时，模式与所显示的 buffer 名匹配，例如：
+		显示的缓冲区名称，例如： >
 			filter /\.vim/ ls
 <
-						*:bad* *:badd*
+*:bad* *:badd*
 :bad[d]	[+lnum] {fname}
 		把文件名 {fname} 加入 buffer 列表而不加载它，前提是它
 		尚未被列出。如果该 buffer 之前被删除（而非彻底删除），
@@ -1022,7 +1042,7 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 		如果指定了 "lnum"，则首次进入该 buffer 时光标会定位到
 		那一行。注意 + 之后的命令会被忽略。
 
-						 *:balt*
+*:balt*
 :balt [+lnum] {fname}
 		与 `:badd` 类似，并同时把当前 window 的替换文件设为
 		{fname}。
@@ -1142,10 +1162,10 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 		这样做是为了：如果你调用过帮助，它在浏览代码/文本 buffer
 		时不会碍事。接下来三条命令的行为也是如此。
 
-								*]b*
+*]b*
 ]b		映射到 |:bnext|。|default-mappings|
 
-							*:sbn* *:sbnext*
+*:sbn* *:sbnext*
 :[N]sbn[ext] [+cmd] [N]
 		分割 window 并转到 buffer 列表中后第 [N] 个 buffer。
 		到达 buffer 列表末尾后会绕回开头。使用 'switchbuf'。
@@ -1153,7 +1173,7 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 
 :[N]bN[ext][!] [+cmd] [N]		*:bN* *:bNext* *:bp* *:bprevious* *E88*
 
-								*[b*
+*[b*
 [b		映射到 |:bprevious|。|default-mappings|
 
 :[N]bp[revious][!] [+cmd] [N]
@@ -1174,7 +1194,7 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 		则转到第一个未列出的 buffer。
 		关于 [!] 见 |:buffer-!|。
 
-								*[B*
+*[B*
 [B		映射到 |:brewind|。|default-mappings|
 
 :bf[irst] [+cmd]					*:bf* *:bfirst*
@@ -1195,7 +1215,7 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 		则转到最后一个未列出的 buffer。
 		关于 [!] 见 |:buffer-!|。
 
-								*]B*
+*]B*
 ]B		映射到 |:blast|。|default-mappings|
 
 :sbl[ast] [+cmd]					*:sbl* *:sblast*
@@ -1233,11 +1253,14 @@ buffer 也可以不被列出。这意味着它存在，但不在 buffer 列表�
 ==============================================================================
 12. 特殊种类的 buffer				*special-buffers*
 
-buffer 除了包含文件文本，还可以用于其他用途。可以设置几个选项来改变 buffer 的行为：
-	'bufhidden'	当 buffer 不再显示在 window 中时会发生什么。
-	'buftype'	这是哪种 buffer
-	'swapfile'	buffer 是否会有交换文件
-	'buflisted'	buffer 是否出现在 buffer 列表中
+缓冲区除了可以包含文件文本外，还可用于其他
+目的。可通过设置若干选项来更改缓冲区的行为：
+
+	选项		描述 ~
+	'bufhidden'	当缓冲区不再于窗口中显示时会发生什么。
+	'buftype'	此缓冲区的类型
+	'swapfile'	缓冲区是否将拥有交换文件
+	'buflisted'	缓冲区是否显示在缓冲区列表中
 
 几种有用的 buffer 类型：
 
@@ -1253,13 +1276,13 @@ terminal	一个终端 window buffer，见 |terminal|。在作业结束前，其
 		内容不能被读取或更改。
 
 directory	显示目录内容。可由文件浏览器插件使用。该 buffer 按这些
-		设置创建： >
+		插件。缓冲区将使用以下设置创建： >
 			:setlocal buftype=nowrite
-			:setlocal bufhidden=delete
+			:setlocal bufhidden=
 			:setlocal noswapfile
 <		buffer 名就是该目录的名称，在使用 |:cd| 命令时会被调整。
 
-						*scratch-buffer*
+*scratch-buffer*
 scratch		包含可随时丢弃的文本。关闭 window 时它会保留，必须显式
 		删除它。
 		设置： >
@@ -1269,11 +1292,11 @@ scratch		包含可随时丢弃的文本。关闭 window 时它会保留，必须
 <		如果你给它一个有意义的名字，可以用 buffer 名来标识该
 		buffer。
 
-						*unlisted-buffer*
+*unlisted-buffer*
 unlisted	该 buffer 不在 buffer 列表中。它不用于普通编辑，而是用来
 		显示帮助文件、记住文件名或标记。":bdelete" 命令也会设置
 		该选项，因此它并不会完全删除该 buffer。
-		设置： >
+		因此不会完全删除缓冲区。 设置： >
 			:setlocal nobuflisted
 <
 

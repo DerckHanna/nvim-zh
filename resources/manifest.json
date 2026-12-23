@@ -1,98 +1,98 @@
 {
-  "adapter_contract": "f3579363b904c77cb4100ab402d074963c2dfef26ff57c8f70a34b434cbbd726",
+  "adapter_contract": "89f0352c4919bf27b7789fac613297754d7deb3ce09cb937f364e8d175d7c9f7",
   "bundle": {
     "files": {
       "adapter-contract.json": {
-        "sha256": "41bd975fe497ded4341fe189c1a27f26e5840561d080f05b8398cfa4158f36a2",
+        "sha256": "b17719f1735216a3f908dd0918c1da07f805935efb649c2b2c1b3a3979ce8527",
         "size": 79
       },
       "catalogs/nvim-ui.json": {
-        "sha256": "ab2c408a3eefc570407c3ebc32ee0c338729e22b4eef49ff58e4d3cdc22cf96c",
-        "size": 2965
+        "sha256": "2f894df7fca811c7c91919ebc946fe5ebc0b8c53d60c2d2f0bd6c1543225a8a4",
+        "size": 10698
       },
       "help/doc/api-ui-events.cnx": {
-        "sha256": "05274fc6480f2865cf68e7295716b1f5e89c61af6462629226431472b711d09b",
-        "size": 37253
+        "sha256": "ebc2d90162a43ad5ee2df75c747f8a3ee818265059f5673c386b8c574c08d9c6",
+        "size": 38328
       },
       "help/doc/api.cnx": {
-        "sha256": "bbc766f4ed105cd888c7a4f6ac97397b508812515ed6a80316458b88967f4e2a",
-        "size": 168742
+        "sha256": "cd1707a7e1cdc0ffcb3e45c7bfae63dec374e003143c4b29dd2505909b400833",
+        "size": 176081
       },
       "help/doc/autocmd.cnx": {
-        "sha256": "702519a2cb4001bab04fa247f224ffa8bcc5392bfd55ae0113b83ac7c566ab61",
-        "size": 70661
+        "sha256": "52c39eb9c945da523cbdcc6546906e1bf707f4e1f183fbbebb3b6486ea5f1b82",
+        "size": 75908
       },
       "help/doc/change.cnx": {
-        "sha256": "c21b76a253c6ddfb591186ce77da4d5c9cd77ba72ae88403f87f6965aba09f55",
-        "size": 74642
+        "sha256": "54658e0aa00c4ef5126a09e034bf8586392473d03558981e515308479ea566b3",
+        "size": 75069
       },
       "help/doc/channel.cnx": {
-        "sha256": "6929e3d2006e98b69f5e33c00a7021465abbc76eda559f476ad8ca00fd699668",
-        "size": 10579
+        "sha256": "e4ac87d4297503bcf1bb0e4bc2b85330a8a3f50f9d0bd02834108315f95dff43",
+        "size": 11036
       },
       "help/doc/cmdline.cnx": {
-        "sha256": "24e747755f7557b402eea2f5c1eabe879791951181d8edb92e47d85326427e78",
-        "size": 52249
+        "sha256": "cea58e5498d7fa9f447bf8c34bf7fa5e9400cf9fa5f2fbda82c6d6de9d80ff92",
+        "size": 52484
       },
       "help/doc/deprecated.cnx": {
-        "sha256": "67b7c37af015f821de6441a271e1dd7e5b7082766b4fad614760832310a7d614",
-        "size": 17534
+        "sha256": "c645a5bb670a6a39b2005b1e1953bfe2ad51f35d29476946b29774c6d9eae922",
+        "size": 19164
       },
       "help/doc/dev.cnx": {
-        "sha256": "2eb95e836a2df3872d86f72ab1fbe5f5a73ab4334222444820b7e72c003dcbf2",
-        "size": 31506
+        "sha256": "82e3ef82b26ce6827bacaec15251b2bf458740b07da9c99a1caac6a3f0902f88",
+        "size": 34658
       },
       "help/doc/dev_arch.cnx": {
-        "sha256": "4725c07550840bf1b6796e24a29642740299d2dd9ad01e049b328014ba2764cb",
-        "size": 18857
+        "sha256": "5ac39a35845477c012920b02529cc8ac90ba203da9050885716d43bea72bf55b",
+        "size": 32426
       },
       "help/doc/dev_style.cnx": {
         "sha256": "98e2c146c4166f37cd0115844a044613c83aefce211f3c569a269e8f50eb6e85",
         "size": 28964
       },
       "help/doc/dev_test.cnx": {
-        "sha256": "1371b96f9cd58b435afa9a69ceb4165f6c7de1f310fde27ce17c63e678b1cde0",
-        "size": 22186
+        "sha256": "1b4308bd6a8d6d654069e81e07b98ab59a887330d2e9df538cf36c5baa4c86df",
+        "size": 23905
       },
       "help/doc/dev_theme.cnx": {
         "sha256": "f3da9f163fabaf269d5549034a0cfe32384e554772262b44e0d7872ab641adf1",
         "size": 4774
       },
       "help/doc/dev_tools.cnx": {
-        "sha256": "7dafbd5e4edb21d12890c94c639729c03d8ba749e0972ea8213f9c8814c0c56a",
-        "size": 18786
+        "sha256": "069f2214da583183fc13bb6aca4c35638e30c12a5999354a5932bdea7126253c",
+        "size": 19443
       },
       "help/doc/dev_vimpatch.cnx": {
-        "sha256": "433fef8093a8f4996a7c9d42e1b917743aa35d1ae72cea70367b7a34245d2d63",
-        "size": 18117
+        "sha256": "4ce8fb44eb5e3e6b7d83a37e948b282b9e1cf930788e83bd456b75ec42e726cc",
+        "size": 16412
       },
       "help/doc/diagnostic.cnx": {
-        "sha256": "b9ca93ce1b0bfc0a0070aa05b2501dcf2f9a6180afb3973057c42ff192d14299",
-        "size": 46631
+        "sha256": "dab8ed59b92fbfe3d51a07562ef58b5080d8422a31eda2c79da42ce5ea80a799",
+        "size": 48866
       },
       "help/doc/diff.cnx": {
-        "sha256": "35aa27dd0a3c0a9a35273b9b22ee7071ceedeb33db2b65d93d011b8cda11e57a",
-        "size": 21698
+        "sha256": "2a29f5edb296f566b5a0362ebd4c3bf8384b8fb1375238bd0ae33f2bce028aa2",
+        "size": 21683
       },
       "help/doc/digraph.cnx": {
         "sha256": "45d3ea81563be019ab2d047562c8f241798859c5934dcf7a950a0f3357821bca",
         "size": 64370
       },
       "help/doc/editing.cnx": {
-        "sha256": "8088252e16ccb79931ea98777e26b197fe77efd550cd9a760c38590b765e3099",
-        "size": 67685
+        "sha256": "fa3acebb3936a6ef05b61c5fb613642eae7b9abdd9b5ec22742ad9676793e789",
+        "size": 69100
       },
       "help/doc/faq.cnx": {
         "sha256": "16cd95924d75aa041a7a0da4800c59da3897566dc1a3ebadc806a9599a93e495",
         "size": 19231
       },
       "help/doc/filetype.cnx": {
-        "sha256": "0f76eec72f44827a865b9ba8cd9d9628c74922b853bb4318b60ee5c1c0d46d49",
-        "size": 43090
+        "sha256": "9c35eb344a988ed4e97981d5c4d2449e662b59ac94beeef6acda758413de237e",
+        "size": 46719
       },
       "help/doc/fold.cnx": {
-        "sha256": "6ce87a1f9aa20ec244f8e2fcf9d303f9fc7c5e74511152e46acfb17904b3e14d",
-        "size": 24465
+        "sha256": "700605570dd06c99eafa10824d864c229cb81a01979068d2c6cc0ae40faae26e",
+        "size": 25077
       },
       "help/doc/ft_ada.cnx": {
         "sha256": "d7f6a3ae2aa362f0fccf2ae816c65e1a29adf377e97d80da7f962508dff699c7",
@@ -107,32 +107,32 @@
         "size": 2119
       },
       "help/doc/ft_raku.cnx": {
-        "sha256": "9fa7d216e07f8e88066484a12e0dc9902f16e593a97d18eeb88bb2d853e28285",
-        "size": 4318
+        "sha256": "0b2fe0149bb17c420cd86dd5cb5bbf685e2042a5513bdfaf8413e72e55ab914a",
+        "size": 4311
       },
       "help/doc/ft_rust.cnx": {
-        "sha256": "7917871ca75dfc72cda623c7fb117bb71a7758a3dee8d01e3862caf2f740e4a3",
-        "size": 19194
+        "sha256": "d2bd50e0a4b2fe0016c3951e2b6cf36618b9fc9b3748e72a7a2bc95d23aefa7a",
+        "size": 17849
       },
       "help/doc/ft_sql.cnx": {
-        "sha256": "cf8aa0890f673de823a8905d90826b4bce422f55b9bb1718540459ad9b95f293",
-        "size": 27466
+        "sha256": "1d1745ce4a924e429c71a7a6140940725fe6970bcdd134a5093f97451486d2b7",
+        "size": 27609
       },
       "help/doc/gui.cnx": {
-        "sha256": "4d3763fad62de0431150aa2eebdd9fa5b5410854a9d11b33516498e3b7fe751e",
-        "size": 43660
+        "sha256": "0e57a36c8078c7085b4296b201f028a6c5024406587252c847acac6782cf1f0f",
+        "size": 45990
       },
       "help/doc/health.cnx": {
-        "sha256": "682de0588ac956ec3491e7698f8af8c9ca98ec1346dee50c05e922b9d1fca623",
-        "size": 5524
+        "sha256": "5247ee7e3ffd80d3be584c6aa32923a70b1821b009f70d2f155c69b1685e2687",
+        "size": 5768
       },
       "help/doc/help.cnx": {
         "sha256": "d59af9ec0e28b43f81603164530e1600d4d4adff60c8b4987c929ac0e99970be",
         "size": 5262
       },
       "help/doc/helphelp.cnx": {
-        "sha256": "5923480887e97786444cd511f645ef0cf804e0e6f34a0a4e039d9393f281705c",
-        "size": 20833
+        "sha256": "e5884a6b7a6bc137bd2effab5e3a1a2841222d63abcd4f52da957ba0d9ce0ab5",
+        "size": 26671
       },
       "help/doc/if_perl.cnx": {
         "sha256": "ca4f4b10ff36769a5f75ad4007b83cde51ad1f2564f3b2ef90d348dd9df9caff",
@@ -147,28 +147,28 @@
         "size": 5929
       },
       "help/doc/indent.cnx": {
-        "sha256": "921105841e6a4baa004f857ae097ff5cbe7d013df136284e939728d9b7ca26c0",
-        "size": 40973
+        "sha256": "e49dcbf4df52ad2d5ce0ba5dd3894394cc7302aa4e793aa13471a0e26a644c6d",
+        "size": 41582
       },
       "help/doc/index.cnx": {
-        "sha256": "1a2f8ba04614a02476dd64d91f6699c3d1f08b9786e6d37fa8b03ff4e6238bb1",
-        "size": 76425
+        "sha256": "6b6e755d41712087172a0e4916c2d317d3322bc37e8aa9c16aedcf8de737ef9d",
+        "size": 78432
       },
       "help/doc/insert.cnx": {
-        "sha256": "32178565e5f680c280a11d0947ac0f5e3a97a91dac0a0e9b52ab4137f9b32f90",
-        "size": 84252
+        "sha256": "8b0943b74d2a77959950fe8336129991c46dd29b5da2d0e31cbe0a809e0d7324",
+        "size": 86093
       },
       "help/doc/intro.cnx": {
-        "sha256": "9975b7dba8fb7a6b240efcdbc9be946687d01cebc984f466d833303dd205ebc2",
-        "size": 28848
+        "sha256": "e619da1b280aaba0554fbbebecb3466ad04a6f6c8b70031a48a2749e0d0a0757",
+        "size": 29900
       },
       "help/doc/job_control.cnx": {
-        "sha256": "cbfdf459867f4ede6b84e25c53829c831a1b94a1b085f53bd1ab9a63c6a0c4cc",
-        "size": 5348
+        "sha256": "1371c2961499c866678b28a535fb428f3f4c6d56059d3337fbfb5de417f8aa24",
+        "size": 5448
       },
       "help/doc/l10n-arabic.cnx": {
-        "sha256": "01820c33f9f215900633f5d407f8f5f20d0e1415e14873cc74124815dfa3d17e",
-        "size": 12012
+        "sha256": "9739bf4e28a3911790ec8257a3908a0a4a0fc422f3c1e48217e4fb6715e27cb9",
+        "size": 12092
       },
       "help/doc/l10n-hebrew.cnx": {
         "sha256": "2109a38d455c4e621fb4fdc3e7934a40f3fb08d2b81845c1e6f09cdf43fa9f69",
@@ -183,68 +183,76 @@
         "size": 2902
       },
       "help/doc/lsp.cnx": {
-        "sha256": "fba6d24b344b75af599df9b5148d5c8b16844cd819940f0a4109bcccb816799d",
-        "size": 137464
+        "sha256": "6ca85867752e4db0b25b50379cd382565f8954bf0e3c84514e56c6181c752169",
+        "size": 143034
+      },
+      "help/doc/lua-async.cnx": {
+        "sha256": "350124e87ee9329305a2baa5a52b13ca88177cba50342ea22d14611be726e8e8",
+        "size": 24307
       },
       "help/doc/lua-bit.cnx": {
         "sha256": "38f93e4b07a0c0cbdb618ca9707286698a3df27e21d8e40637f2246e3e1c5005",
         "size": 15794
       },
       "help/doc/lua-guide.cnx": {
-        "sha256": "ee6162fe7c526d681bd92dc6c4f113b2d4a12c5228164dbb5445bbf9a05725c4",
-        "size": 28168
+        "sha256": "348831007b9e36c706b7336af61a27dab53c6ac1e628683dbec363bb4199cde6",
+        "size": 28762
       },
       "help/doc/lua-plugin.cnx": {
-        "sha256": "4e3dfd6082614b85fa1d176ad7c3e6613de06ea6da4d9664669ae1131694f7e1",
-        "size": 13839
+        "sha256": "ec87f3edff5296c2f142260de26ece2c6f4f22926e80695856f729a3db21391f",
+        "size": 14043
       },
       "help/doc/lua.cnx": {
-        "sha256": "75abac5d992961d302d28c6b574d17a8a9723e603fbcac1990833a35f9367789",
-        "size": 202122
+        "sha256": "1a167c7993a7cb266c4deb055ea7472849c95f3f760aec42a8cbf7372427212a",
+        "size": 238975
       },
       "help/doc/luaref.cnx": {
         "sha256": "d324347abf4e55ced90a8686952bf64162bbbb954fee353cc564e2033e40164e",
         "size": 210118
       },
       "help/doc/luvref.cnx": {
-        "sha256": "3a1dd73a58ff0ceecf6c295b34fab11e777a66f6f6aa11330b9ce76bd7f44b58",
-        "size": 170667
+        "sha256": "58bed6d842cb1794174ce9b42a59d36df68d29cc360d932b7c20ce7d51980423",
+        "size": 239457
       },
       "help/doc/map.cnx": {
-        "sha256": "917cc0f18c45fe9973f0677c3f6e7cbfbaddbbd8b282856f07a8831fb22c28cc",
-        "size": 68856
+        "sha256": "f137844b1ae09427409c62685c09249dd5bcb8970e306aafbd2f6fae210488cb",
+        "size": 70609
       },
       "help/doc/mbyte.cnx": {
         "sha256": "cdabac8329c88aedcd03f3c47d85477a29c0360a05876e69b2a9bc830ee96bbd",
         "size": 27908
       },
       "help/doc/message.cnx": {
-        "sha256": "05a2d2fd45d5f593a8d2a3809b598d0d0fce7457aca8a837e281c3fd56943be2",
-        "size": 29879
+        "sha256": "626f41f973efc5f4794486aeb99ce2e4d3dc7918835a269f94a0fba696f67fda",
+        "size": 30998
       },
       "help/doc/mlang.cnx": {
-        "sha256": "818289e7545dd952f0a557a52ffce2dc068e8fc9362a5627d3f7c7612195b549",
-        "size": 6782
+        "sha256": "e75f39c049eb4f11ccc63a8c60aa0bfbfce0e83bb8eaa8656f6f6ed1a81391b0",
+        "size": 6928
       },
       "help/doc/motion.cnx": {
-        "sha256": "17de4de8d5487da768cee822b8804844c5d54a7501ec1666f7b4bfa8e33ea312",
-        "size": 50992
+        "sha256": "6febe2aad7c6ad0621658c526a80fe93d6e5de5c52650b07638676a45822edbf",
+        "size": 53359
       },
       "help/doc/news-0.10.cnx": {
-        "sha256": "e351c500ed2089426617425b38fb46bc7841ebc6328e63c1b13a428b3d8d7214",
-        "size": 23302
+        "sha256": "64f209b9b71bfd104d6324a212a02d81fd68e8284bc18ff245eb145b883568c6",
+        "size": 23373
       },
       "help/doc/news-0.11.cnx": {
         "sha256": "e33d0a9c6c3906088f245d124ce773349310804a8747a2ecdbf508a52ee364d9",
         "size": 23369
+      },
+      "help/doc/news-0.12.cnx": {
+        "sha256": "086eda09d07bf961c71db16893f2b5d3f29a27842223a946a11a849183e55ae2",
+        "size": 23783
       },
       "help/doc/news-0.9.cnx": {
         "sha256": "b37c4c1c9803ab60b635fb85656dab3398d64943e35cc710b9e281988c4119e9",
         "size": 11428
       },
       "help/doc/news.cnx": {
-        "sha256": "f1365bafefcb9d9ff3ff0f46a500717e42c127b29338bbcd1581d8a3344ac539",
-        "size": 25427
+        "sha256": "16319a9780cde6fc5975eaf5950e271afceef0041c105891cd13ad36ac700549",
+        "size": 33287
       },
       "help/doc/nvim-zh.cnx": {
         "sha256": "51dc9d0d3c1b1bdbbcc209617a52f0f6932243147a744eb07af3066d01544e48",
@@ -255,20 +263,20 @@
         "size": 14635
       },
       "help/doc/nvim.cnx": {
-        "sha256": "0c2832c7f7592a7d8f25aef17287c1ec042a0a66b41e2c470848b2376119efe5",
-        "size": 3581
+        "sha256": "9b45bafadcd9873a453d35c173f104eba5b3f8416243c56ecd3139c3a1a19104",
+        "size": 5129
       },
       "help/doc/options.cnx": {
-        "sha256": "d11a90f74cfe6897dee2e241c535155949d90461e9b1fdaa788e3a6742190b19",
-        "size": 316309
+        "sha256": "c53d49dcebaf574724fbc88ade0a8eaea2eca68a8f8200af9f007347bc626f53",
+        "size": 331015
       },
       "help/doc/pack.cnx": {
-        "sha256": "0d8c36f02611bfaa2516ee44fb487ae6e86898be57bb4f7e705dbd8c244bdf3d",
-        "size": 23500
+        "sha256": "dd1ecd18ad5ff0111fa315aef0a04b261a194aa3ee7448576d31cf2a669d969e",
+        "size": 29829
       },
       "help/doc/pattern.cnx": {
-        "sha256": "8d5cf206ad8eff88abb86bc5537a63edd6b792102a4a7b088ff8af152cd0ce83",
-        "size": 59783
+        "sha256": "6e8a46647d0878c34e5094f7078960792f7a2758e87335e03aa9a1fa680d6e9c",
+        "size": 60406
       },
       "help/doc/pi_gzip.cnx": {
         "sha256": "1b677166546917247a0b24dc26ad8cc041554e03000b3019763193c2a109204e",
@@ -283,8 +291,8 @@
         "size": 2456
       },
       "help/doc/pi_spec.cnx": {
-        "sha256": "b23b8a2727d25cdafdcf605bbd915b0d26ad751c4de75290f986ae026b4ab364",
-        "size": 4251
+        "sha256": "1ed81865853f55b773d1edf7114103931f930dbfd909cd52b1f4c816d8f73e2c",
+        "size": 4364
       },
       "help/doc/pi_tar.cnx": {
         "sha256": "7548ba66a4b3846aef39b7508c575360a7466315b2bdb9956e9745193f8b8bad",
@@ -294,41 +302,37 @@
         "sha256": "f512f218b9c1409addb06ee0999315fe2c49ad3072c6ad72dc3d7a9482a750d6",
         "size": 1678
       },
-      "help/doc/pi_zip.cnx": {
-        "sha256": "f831ec9fd19deaa3637c1717380490740f0a93b8305ae1ca4398631666e2d51b",
-        "size": 9315
-      },
       "help/doc/plugins.cnx": {
-        "sha256": "617c08d9f3411ee159877a7fe469f7fa384cd9abd4474990c7769301efad4d5c",
-        "size": 12590
+        "sha256": "09797453e4c10dfb832ddc7f3119c0ed3b534944d56113d6003f70b4aa4242f3",
+        "size": 19011
       },
       "help/doc/provider.cnx": {
         "sha256": "d434980ee9b64a2939bee0345013b983c12ca0fd953a561bf04a49fadbe42da8",
         "size": 13829
       },
       "help/doc/quickfix.cnx": {
-        "sha256": "13067263307fe4825db2c7c61a2f10bfb7fcd9a34b3e9f09fbc973e14b35682d",
-        "size": 93976
+        "sha256": "9924488fd5612343f07ef474bc6224342932d5f1e02f798009cd61d98404a9b3",
+        "size": 98342
       },
       "help/doc/quickref.cnx": {
-        "sha256": "40c1feb9a3a6f3bccba1fcc57beb70cdb2e4025d79d72c76a521cd0baa807999",
-        "size": 65926
+        "sha256": "5fe79d9d5eba883ccba354466d5e15a814d18d450a89ff7c6853c635c6498beb",
+        "size": 66189
       },
       "help/doc/recover.cnx": {
-        "sha256": "321c157532cd83b241081b82844b15e4cdff50a236ef226a6c9cc542e45ae430",
-        "size": 7784
+        "sha256": "a68677cc0a63a726d6123e3546ce770b3671f4107746d92ec082156033f3947b",
+        "size": 8222
       },
       "help/doc/remote.cnx": {
-        "sha256": "5f00e3221df5f9760ae92df64bb027f698bd0182993ed3295f01fddd92cc6a45",
-        "size": 4813
+        "sha256": "1fad755ce495d5474fbe408391be36546585788aaa0cb7c0c9eccdb0d5a60bd0",
+        "size": 4134
       },
       "help/doc/remote_plugin.cnx": {
-        "sha256": "97d69804c9d7c6d4ff31fe0b8aa949ffb5cf66caa07d4f1cc092a4cc807d81f5",
-        "size": 5778
+        "sha256": "056c940088225feef68deaa5d12f8f217e9bf48cdfd0ddc83e5565bf467d591e",
+        "size": 5913
       },
       "help/doc/repeat.cnx": {
-        "sha256": "c5316128cd863afd25e677f6e9142661a1b3559c5bcb38706fd95d6e3ae701c2",
-        "size": 33815
+        "sha256": "b75ed394b16e079298a7db08c270871206459a7d14382e717ec6a0c536aec0b6",
+        "size": 21252
       },
       "help/doc/rileft.cnx": {
         "sha256": "5b608a20e7d71e33806f8a7fba58c83c78379f8e504671494b0fe6afb54a813c",
@@ -343,56 +347,56 @@
         "size": 12509
       },
       "help/doc/spell.cnx": {
-        "sha256": "265208abfd50a0770278723c89c8dfa2c34fc7dc381bcdf4c92f7207992be21b",
-        "size": 62980
+        "sha256": "039e8c2ebc74135455f98c2361c0b8a3667014ec218215161bdcb0de6715a322",
+        "size": 63765
       },
       "help/doc/starting.cnx": {
-        "sha256": "4990485112aba7de4795360bcd5461f94e972724804e694bf49089f1fe0ec828",
-        "size": 73103
+        "sha256": "2312231dc80c138529a570790934500014062890767af89238ad832937c051cc",
+        "size": 75600
       },
       "help/doc/support.cnx": {
         "sha256": "d330e0e954f384d5764091194c407801c661c9e8893627acc38c2a5ce1a21dc6",
         "size": 2205
       },
       "help/doc/syntax.cnx": {
-        "sha256": "6ae3e3b2a01eaf09a84dfacd03d2c29c0a174b54645f7a482d7f328a1e54f7e5",
-        "size": 206152
+        "sha256": "be406517121ced00fa2b79830fd5c97e766e0aee44697bc593ed50b78e98a775",
+        "size": 211354
       },
       "help/doc/tabpage.cnx": {
-        "sha256": "a76745cef3ec3fd5738769918ef8f27e635f95af2bb83c7c240c1775f65afe9d",
-        "size": 17234
+        "sha256": "5f214d92a5e0c60f7e370e873119fcc27221eefa3a9188aaea9da8e5709db50e",
+        "size": 17342
       },
       "help/doc/tags": {
         "sha256": "82f6aaf0290320b3cedb33010c015373d1a0644327c7add49b9d8a44ce87f0fb",
         "size": 874
       },
       "help/doc/tags-cn": {
-        "sha256": "39cbcc954ac5d9a30646898c303b98ce3b683119cd07c9724ecfd90008dc8dc5",
-        "size": 400708
+        "sha256": "ad053a0c0cb2f24eccc3c0f4eebdafe8be37968b455032b9688d7dc51fbc0482",
+        "size": 420694
       },
       "help/doc/tagsrch.cnx": {
-        "sha256": "8a7ff1209ffc537dc0f292579ce54a12cc3d47205e1e322d4ca15ff6f3b7f4a8",
-        "size": 38439
+        "sha256": "4bf4d4032be91a675f175c33348bf81f2932dd5bf886fa083c6164653da6e89f",
+        "size": 38322
       },
       "help/doc/terminal.cnx": {
-        "sha256": "2d9f9ef74ec2d6e5e2051372a22c7e2d76d628ec239a2e88bcf2d2b53d581156",
-        "size": 28869
+        "sha256": "e40a06061ae18a9cd6a9a0c65d3b8694a7deafb68a2d983d59d1e35ac56213f1",
+        "size": 30555
       },
       "help/doc/tips.cnx": {
         "sha256": "2afb42bbd58a4122bc6688664968300ade8886583a1456e340b8b6e216aecc5c",
         "size": 16864
       },
       "help/doc/treesitter.cnx": {
-        "sha256": "180fc020b4f1f1fe06e330ca3589babf0338f3dc243aa67bc1285fe2c3912dc6",
-        "size": 74129
+        "sha256": "2f6ba75ac2ade135511e0de470f81f2c90125b8e8762cbcaa29fbe7457710eb7",
+        "size": 77457
       },
       "help/doc/tui.cnx": {
-        "sha256": "260782c8b01aee34a0c4c59c2a71c5b8719adfccf6975fad01403c02c079bfd1",
-        "size": 13645
+        "sha256": "4aa80f4c68a8208d306556aabeaf9c0d8199acb6886080228c94ad303380b4a4",
+        "size": 17040
       },
       "help/doc/undo.cnx": {
-        "sha256": "699095ad75ed6924a1a323531b1ace4ee6704dd3745b219653b40945ea493e95",
-        "size": 16336
+        "sha256": "1be3901931e7d6b0fac4dc4fceade35c9afd6388a263f7d2d6cd7719ffa2ed8a",
+        "size": 16306
       },
       "help/doc/userfunc.cnx": {
         "sha256": "0de44ee0b4d1db54c9afea428ef81ae3a1d83065dcc521b2bd76d529a9bb341b",
@@ -403,8 +407,8 @@
         "size": 3667
       },
       "help/doc/usr_02.cnx": {
-        "sha256": "ff27cbfc1b8f7fd7f4b605d4bd0e4c41f4ee3bbf19f1ebaf6ee61fbb7aac8838",
-        "size": 22275
+        "sha256": "6aaf4ced22c6f96ca41daf2cfa07cf7ab000dfb336572157d9acc204a44c9cf0",
+        "size": 22345
       },
       "help/doc/usr_03.cnx": {
         "sha256": "5fc9f51a7cf948b1bd8ad1dd3e9d30b32c4e5f03bed066895bcda20e63c3124d",
@@ -415,8 +419,8 @@
         "size": 17852
       },
       "help/doc/usr_05.cnx": {
-        "sha256": "608cb391d2be1aca7c735a8848780d88c5240fdd7e37a80fd052dcc2db62597e",
-        "size": 20261
+        "sha256": "11212b9f7a722e9644f7b2c3e7e184fa185ab3acd16d66b96f99b689b9944246",
+        "size": 20282
       },
       "help/doc/usr_06.cnx": {
         "sha256": "2e19185e29d31be597128f592087b9558f6ce72566bc3d425beab560e940030f",
@@ -435,8 +439,8 @@
         "size": 9904
       },
       "help/doc/usr_10.cnx": {
-        "sha256": "12e28ae80ced25b143a266e76edf3d0eef574d2ab32b2c92b8d9368a34d23c98",
-        "size": 26945
+        "sha256": "229e7a01198dfd8c5b4421d05100d6d419eef33c5f5382ea5ac874e3a9d94d4d",
+        "size": 27032
       },
       "help/doc/usr_11.cnx": {
         "sha256": "1891b9804ea23ec4aae38302e1b5ffc48ccb8a81ad3b67eb6e1e541bfd0b5137",
@@ -447,20 +451,20 @@
         "size": 12276
       },
       "help/doc/usr_20.cnx": {
-        "sha256": "4ce872ab9f93ad3266ffdd49830ffba478204f58fbe427a9d6dd1a74cd88f88d",
-        "size": 12192
+        "sha256": "76408f083f14af2ea6cb89232ba89f186991e67770cca198fdc6dada50af8e41",
+        "size": 12390
       },
       "help/doc/usr_21.cnx": {
         "sha256": "a78df70dd0a5168c6abc22fc34ef0378b319c3c52368083d8683e388d29d5520",
         "size": 16729
       },
       "help/doc/usr_22.cnx": {
-        "sha256": "5547a830b85fc903ebf704f1447d39837038db44e8bf44fa8141843cb9338f5f",
-        "size": 13935
+        "sha256": "79333f030b90ef9503535d0950311b4898d0fa8453fd9a637d9cd48a4459d664",
+        "size": 10567
       },
       "help/doc/usr_23.cnx": {
-        "sha256": "670ee89e0dd107bc07538516f709136f27dec561b9c2610305e9f9958895724b",
-        "size": 8263
+        "sha256": "9f4f8a54714e0fe5a0c4ad3efea1815e963a2e7ad3cc1ab04155cc5a12835c76",
+        "size": 8330
       },
       "help/doc/usr_24.cnx": {
         "sha256": "722cb7f1cb2480ec7189086576b513e9f77e4e315fc7b77d1b4613205ae077cb",
@@ -479,32 +483,32 @@
         "size": 16448
       },
       "help/doc/usr_28.cnx": {
-        "sha256": "d802e788ceb8c8cf741cd32c115b6bf705a82d98fc58ccfe7546c26b88cc526d",
-        "size": 15275
+        "sha256": "45dc71e13e14c5731e22c598ea50aff04416de80cbd0f59a6730605778070527",
+        "size": 15346
       },
       "help/doc/usr_29.cnx": {
-        "sha256": "ef3b001806d14047f8bc562cb6b5bd1a5996d5093a56492e748e4f876d48460e",
-        "size": 18870
+        "sha256": "818a274aaf9e4eb47f422b39f1b9e495fae49ad198092f4d38977cb5dd47f2bb",
+        "size": 19025
       },
       "help/doc/usr_30.cnx": {
-        "sha256": "096629d3a3e45477e96a123c6e5dccefe84a6e6491135c671c52b6377a86616d",
-        "size": 24113
+        "sha256": "e1308d78de08f99bbf74643218743bbc34ad1aaab6ef3dcec76a14243ae0309a",
+        "size": 24224
       },
       "help/doc/usr_31.cnx": {
-        "sha256": "f276a17f9e06a8c5fa5b5ec5c7be07a59ac27d7d00771f5f7290b1335000972b",
-        "size": 8658
+        "sha256": "5cf76a894632afff5eb8c08d7fee09b173195045b621d721f144bc7b3394a2ac",
+        "size": 7112
       },
       "help/doc/usr_32.cnx": {
         "sha256": "c5c7a92d14e5acb795d377c83f0e64bcdea288d74cf5d78f76f459940f3c3dd3",
         "size": 5369
       },
       "help/doc/usr_40.cnx": {
-        "sha256": "7ad363c3df3366f5664a4baa1922924cd35b65bc117163035a20896085ffc687",
-        "size": 21763
+        "sha256": "9cb3c33dba4824687d12b15ca59488bc16def4bd160269757e4eed6500895166",
+        "size": 21878
       },
       "help/doc/usr_41.cnx": {
-        "sha256": "a2894896091abe3305fc7cc6e174f050bbead36bab34c4f4053945bf78cf459e",
-        "size": 87056
+        "sha256": "9f143e9aab35b2321cc9ce8bd5186f6dbb296dffc189e07402cb669414be7869",
+        "size": 88898
       },
       "help/doc/usr_42.cnx": {
         "sha256": "910b9a493bc3b82398d11e567e6e1d67bdef8fbf5c75b13728052cc3e83eeea3",
@@ -527,47 +531,55 @@
         "size": 8039
       },
       "help/doc/various.cnx": {
-        "sha256": "e926b85d39571010a43ed4fca87caaef5ceb53cfd101a30f033e838c7f83cca3",
-        "size": 22344
+        "sha256": "f2994c488864cedc786257a2ca5b8804a8364a7a64b3f109b1a8bdf335900261",
+        "size": 22459
       },
       "help/doc/vi_diff.cnx": {
-        "sha256": "d99edc99d40b5d08d53b4c7ff124ccadb13c708f8cde7237c4a236b6d0350a58",
-        "size": 15303
+        "sha256": "4f5e50a1beb7d52d3b6eeea014eac59fe5172885bc8c5f5d04bbc4fabc00f7c5",
+        "size": 15376
       },
       "help/doc/vim_diff.cnx": {
-        "sha256": "43a92c4f6e5b2c4d58fb69b00d959b1f8ecd51dbffaaa6b245d7e5902b7c2318",
-        "size": 36658
+        "sha256": "f42b8c4150762c8666d32786dce1a0005dfe8b964a9e002ac36e5f748b467573",
+        "size": 39436
       },
       "help/doc/vimeval.cnx": {
-        "sha256": "c4a184d21711c22f3635a28d2b64ed0fe2f1c944dbaed40891bfec11ac54fdaa",
-        "size": 130064
+        "sha256": "461519ede74fea7e1999b9aa886abe47d95efcbfb7c10456fd280ba4b9985bcb",
+        "size": 131231
       },
       "help/doc/vimfn.cnx": {
-        "sha256": "5b63da250144245132c291aad9e575f509d663122e3053ec77ab4e1634da502a",
-        "size": 432232
+        "sha256": "838bd61da151923bf3a7c08ad076211136ab96a4bae6929fd2aaabb97f77d9ad",
+        "size": 460443
+      },
+      "help/doc/vimscript.cnx": {
+        "sha256": "cf62a81df1cd8ec36fe44e1444cdbf313319a3e790a45d7133f4afd88e75f754",
+        "size": 27082
       },
       "help/doc/visual.cnx": {
-        "sha256": "ec31f8a2266d638ffa4886a07e23cf330d529aa558afe79228fd8ea74f95c069",
-        "size": 20552
+        "sha256": "d8a1f8ce7dde406a2e1958eab3eb775306752b14bb158805dc977fb5dfefdbd6",
+        "size": 22125
       },
       "help/doc/vvars.cnx": {
-        "sha256": "d4d9d1d8856bd035e15a17e0cc294595d4143e9364537535ba30294aef1aa872",
-        "size": 27877
+        "sha256": "dff818bccdd5fd5fe04fb9d5ba819d204ddc8847c1a944e0d8fc05c025ebe163",
+        "size": 28263
       },
       "help/doc/windows.cnx": {
-        "sha256": "dd62f6bb4ac4581b37ddff11245c2792f0bf35fa4d61894597962f67a562ed0c",
-        "size": 57186
+        "sha256": "83cc891045567ec1842425c9bbd77731874faecb58240a2e864f642608e2e11d",
+        "size": 58277
+      },
+      "help/doc/zip.cnx": {
+        "sha256": "3add2bb01175a4a9e9e250cce4848ef52489ad1da7b7a6f789a1c1c90cfcc4c7",
+        "size": 1989
       },
       "native/zh_CN.UTF-8/LC_MESSAGES/nvim.mo": {
-        "sha256": "58a030c76e33b44975aa073c8a484ecaeea9a34ac3bb4c45a0d1fc08b699575e",
-        "size": 215598
+        "sha256": "ae6c083ee7edf081bc74c5657ca2130bb63a1869a4f42c99e361fb5849c7acb3",
+        "size": 237708
       },
       "summary.json": {
-        "sha256": "415b9d6d7fee2c26cc51b8dca45d4a8cdf0c63779005b88ecf03e2cdf35ab244",
+        "sha256": "ec082f689ff2d1696af8ffc272a394c8b7d021d633afaeb15854cdf7a056cb32",
         "size": 597
       }
     },
-    "id": "0a284e3a70ca9a80220942f86f8b2a2cbf8441a4ac4e28a8b3bdf697f559379e"
+    "id": "4c6e8f152ef3bfdcab797cba578607b4722a1b56550c679a1d112453e8aa6ea4"
   },
   "implementation": {
     "files": {
@@ -579,13 +591,21 @@
         "sha256": "32b9388aabadeab837d33fc052a41ea9139742f934faa81ee54f51a9a1875261",
         "size": 695
       },
+      "compiler/nvim-zh-ctest.vim": {
+        "sha256": "a9fd9b2cba3beaec6fec2a649618803297d5e93ecccfffbd3b201100e3734ee6",
+        "size": 379
+      },
+      "compiler/nvim-zh-sanitizer.vim": {
+        "sha256": "fa182c9779a31813480c3dfb6c5948baa6cdd35953a64b4125dbba2e27f181b5",
+        "size": 647
+      },
       "lua/nvim-zh/adapters/common.lua": {
         "sha256": "7eedfa5ab743500e6e6e72b95a27318724ddb299002699289b12c74c1039a832",
         "size": 2260
       },
       "lua/nvim-zh/adapters/evidence.lua": {
-        "sha256": "0dec8d5ca3529f385d6d66714a6465f7ea21c0ed9f7d90c278020462b29b665d",
-        "size": 10861
+        "sha256": "4f5a27488945015831893d82443eea54b40e998a7d0b4877aeb1a2a7c60a5723",
+        "size": 11773
       },
       "lua/nvim-zh/adapters/scope.lua": {
         "sha256": "5aaa93194354bfdfc60053176605b379efc50914d07efb93597f6727a05fdb38",
@@ -596,8 +616,8 @@
         "size": 16624
       },
       "lua/nvim-zh/compiler.lua": {
-        "sha256": "64d21fb6a16826d19e42e17c7588e88719bdea5d73300fbde4efa59c1599e974",
-        "size": 18709
+        "sha256": "c46832944b81bf588dac3532ed812a5873f721806143f9763dc212219955fce5",
+        "size": 27774
       },
       "lua/nvim-zh/config.lua": {
         "sha256": "d61ec1612d211ed944c2c575f50de142f0eef7f163c812e4ed28543c39c78a61",
@@ -608,8 +628,8 @@
         "size": 2401
       },
       "lua/nvim-zh/diagnostics.lua": {
-        "sha256": "91e0f6ad09e445756fa3a127635b93783fff2816c2f065615a20a00ecce1398d",
-        "size": 25465
+        "sha256": "b7dc7f1058e30ac775c9acb3e552f561746d02d2bb68dc79c698e6ae84251b84",
+        "size": 27733
       },
       "lua/nvim-zh/engine.lua": {
         "sha256": "39c739a0b777c3f00e981f1c3d6157a32a7f9e40accb6b89be361100babaf0ad",
@@ -620,24 +640,24 @@
         "size": 4837
       },
       "lua/nvim-zh/health.lua": {
-        "sha256": "a3afd77b6cd7f9ba75a7f9569fee7b867bdc2bb15c69ba70ec72e17dce1f02c5",
-        "size": 7344
+        "sha256": "7bc2d56d1a4b21b20200bcb444a70a4d36f134681d790c162e24dd87b4e37810",
+        "size": 9594
       },
       "lua/nvim-zh/help.lua": {
         "sha256": "34830b9f4b9030c3e12ebea854dc69d91d28767f8112de321376ec28b3b8312f",
         "size": 4197
       },
       "lua/nvim-zh/init.lua": {
-        "sha256": "b9066da4dd9b77a57ec328762a01bc3e80e11695a285d21bc2200ebcf3b0c7e5",
-        "size": 1556
+        "sha256": "bf132c10092b141c00ea0e9951eefeaa6161f28f0fddf4a48ef99e79df601ad7",
+        "size": 1775
       },
       "lua/nvim-zh/list_display.lua": {
         "sha256": "b3d2e8e93917a33ae942bd5b2a18490928901b42ed830ea1edbe810e31045493",
         "size": 6929
       },
       "lua/nvim-zh/lsp.lua": {
-        "sha256": "e02372700995f72ccd87a76eb93c637849f31c584c344a1ae1b7652f7c80ba5b",
-        "size": 19984
+        "sha256": "50a675f255755893272e978d57c8dc837e8f57d067dc3612f100fefdc4413491",
+        "size": 23948
       },
       "lua/nvim-zh/missing.lua": {
         "sha256": "430ac05a44f844148fcf79c2b84a4ea1d7e0f9071182236ac7e011c3395d9d88",
@@ -668,16 +688,16 @@
         "size": 32055
       },
       "lua/nvim-zh/packs_ui.lua": {
-        "sha256": "d53b5c7b40c7b46b5cdcea7e093ca402895042ff46a0f21ddddc9715610bd4b9",
-        "size": 11684
+        "sha256": "293a5ece6f8ad92d4e00951a22e2edf3cafe745d7eec16c8d6522c2fb2b61839",
+        "size": 11686
       },
       "lua/nvim-zh/paths.lua": {
         "sha256": "6a8d71b271ebf72ae64962c6c3dbbe5d2b5e42880d5d352f45442782295c4886",
         "size": 814
       },
       "lua/nvim-zh/plugins.lua": {
-        "sha256": "5a291e402d273b6a243e54271062f02c01b7cfd9c7773ed41914123d374c5c4f",
-        "size": 14963
+        "sha256": "7d1b1191768f0a17f0177d042ca5f688393c0e1b91a25c32dde29917f5a1adc3",
+        "size": 16069
       },
       "lua/nvim-zh/resources.lua": {
         "sha256": "1bf27c607f528330cb417c296db25ed25f40f0d2d75d5fe17ca3f3fac96246b5",
@@ -700,21 +720,21 @@
         "size": 2472
       },
       "lua/nvim-zh/tui.lua": {
-        "sha256": "f8f29f56ba3efbae3eefc3a98b65c66f929293221b314e3745ea438afc48f85e",
-        "size": 14708
+        "sha256": "3c052c943cbc8f177bf450dc6e56f434c9ae37492a6b304abfdd8d1ee2dd4eaf",
+        "size": 14827
       },
       "lua/nvim-zh/ui.lua": {
-        "sha256": "155531f51f1b4a6783ad7f4474a2d3c81bc27c1955e891befac28dc0f598f011",
-        "size": 9704
+        "sha256": "03095263a15f3d0875d46e37a951e4b8c5b6749c597574b0f58a40d3787ddac0",
+        "size": 14294
       },
       "plugin/nvim-zh.lua": {
         "sha256": "f3c79afcb9be8600c0b6adfc413452b0f7b05255720118477f029e7867d410d0",
         "size": 1601
       }
     },
-    "id": "d0b46933e8c644f9f454319c61f88da0e3b3f321f1e31dc8ca3221a3c01d5369"
+    "id": "ae19e705856b900e951488425feadcba6e18f5dd407e50edf9d88da7322e805e"
   },
   "runtime_api": 1,
   "schema": 1,
-  "version": "0.4.1"
+  "version": "0.5.0"
 }

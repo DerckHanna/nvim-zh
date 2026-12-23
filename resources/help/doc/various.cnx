@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 各种命令						*various*
 
                                       输入 |gO| 查看目录。
@@ -11,27 +12,38 @@
 ==============================================================================
 1. 各种命令						*various-cmds*
 
-							*CTRL-L*
-CTRL-L			清除并重绘屏幕。重绘可能会延后发生，即在处理
+CTRL-C							*CTRL-C*
+			中断当前命令、脚本、映射、
+			提示或搜索，并丢弃预输入内容。
+
+			当 Nvim 等待输入时，CTRL-C 的行为
+			取决于当前模式：在普通模式下，它会中断
+			一个待执行的命令。|i_CTRL-C| |c_CTRL-C| |v_CTRL-C| |map-CTRL-C|
+
+			Lua 代码无法被中断，除非它通过
+			|vim.wait()|“yield”。
+
+CTRL-L							*CTRL-L*
+			清除并重绘屏幕。重绘可能会发生
 			预先键入的输入之后。
 			另见 |nvim__redraw()|。
 							*CTRL-L-default*
 			默认情况下，还会清除搜索高亮
-			|:nohlsearch| 并更新 diff |:diffupdate|。
-			|default-mappings|
+			|:nohlsearch|，移除 |multicursor|，并更新
+			diffs |:diffupdate|。|default-mappings|
 
-							*:mod* *:mode* *E359*
+*:mod* *:mode* *E359*
 :mod[e]			清除并重绘屏幕。
 			另见 |nvim__redraw()|。
 
-							*:redr* *:redraw*
+*:redr* *:redraw*
 :redr[aw][!]		立即重绘待处理的屏幕更新；若带 "!" 则重绘整个
 			屏幕。要清除屏幕，请使用 |:mode| 或 |CTRL-L|。
 			它可用于在脚本或函数中重绘屏幕
 			（若设置了 'lazyredraw'，也可用于映射）。
 			另见 |nvim__redraw()|。
 
-						*:redraws* *:redrawstatus*
+*:redraws* *:redrawstatus*
 :redraws[tatus][!]	重绘当前 window 的 status line 与 window bar；
 			若带 "!" 则重绘所有 status line 与 window bar。
 			若命令行中含有 'ruler'，则改为重绘命令行。
@@ -39,52 +51,56 @@ CTRL-L			清除并重绘屏幕。重绘可能会延后发生，即在处理
 			更新的项时很有用。
 			另见 |nvim__redraw()|。
 
-						*:redrawt* *:redrawtabline*
+*:redrawt* *:redrawtabline*
 :redrawt[abline]	重绘 tabline。当 'tabline' 含有不会触发自动更新
 			的项时，用它来更新 tabline 很有用。
 			另见 |nvim__redraw()|。
 
-							*N<Del>*
+<							*N<Del>*
 <Del>			在输入计数时：删掉最后一位数字。
 			注意：如果你想用 <BS> 来做这件事，请在 vimrc
-			里加上这个映射： >
+			映射到您的 vimrc： >
 				:map CTRL-V <BS>   CTRL-V <Del>
 <
-:as[cii]	or					*ga* *:as* *:ascii*
-ga			打印光标处字符的 ascii 值，以十进制、十六进制
-			和八进制显示。
-			助记：Get Ascii value。
+:as[cii]						*:as* *:ascii*
+ga							*ga*
+			以十进制、十六进制和八进制打印光标下方字符的 ASCII 值。
+			助记符：获取 ASCII 值。
 
-			例如，当光标在一个 'R' 上时：
-				<R>  82,  Hex 52,  Octal 122 ~
-			当该字符不是标准 ASCII 字符，但按 'isprint'
-			选项可以打印时，也会给出其不可打印的形式。
+			例如，当光标位于一个 'R' 上时： >
+				<R>  82,  Hex 52,  Octal 122
+<
+			当字符为非标准 ASCII 字符时，
+			也会给出其不可打印版本。
 
-			当字符大于 127 时，还会打印 <M-x> 形式。
-			例如：
-				<~A>  <M-^A>  129,  Hex 81,  Octal 201 ~
-				<p>  <|~>  <M-~>  254,  Hex fe,  Octal 376 ~
+			当字符大于 127 时： >
+				<<81>>  129,  Hex 0081,  Octal 201
+				 <p>    254,  Hex 00fe,  Octal 376
+<
 			（其中 <p> 是一个特殊字符）
 
-			文件中的 <Nul> 字符内部以 <NL> 存储，但会显示为：
-				<^@>  0,  Hex 00,  Octal 000 ~
-
+			文件中的 <Nul> 字符在内部存储为
+			<NL>，但将显示为： >
+				<^@>  0,  Hex 00,  Octal 000
+<
 			若该字符带有组合字符，它们也会被显示出来。
 			'maxcombine' 的值不影响显示。
 
-			若该字符可以用 digraph 插入，还会输出可用于
-			构造该字符的两个字符：
-				<ö> 246, Hex 00f6, Oct 366, Digr o: ~
-			这说明你可以键入 CTRL-K o : 来插入 ö。
+			如果该字符可以作为双字符组合插入，则同时
+			输出可用于创建该字符的两个字符
+			： >
+				<ö> 246, Hex 00f6, Oct 366, Digr o:
+<此示例表明，您可以输入 CTRL-K o : 来插入 ö。
 
-							*g8*
-g8			打印光标处字符所用各字节的十六进制值，假定它是
-			|UTF-8| 编码。组合字符也会被显示。'maxcombine'
-			的值不影响显示。
-			带两个组合字符的字符示例：
-				e0 b8 81 + e0 b8 b9 + e0 b9 89 ~
-
-							*8g8*
+g8							*g8*
+			打印光标下字符所用字节的十六进制值，
+			前提是该字符为 |UTF-8|
+			编码。此命令还会显示组合字符。
+			'maxcombine' 的值无关紧要。
+			包含两个组合字符的字符示例： >
+				e0 b8 81 + e0 b8 b9 + e0 b9 89
+<
+*8g8*
 8g8			在光标处或其之后查找非法的 UTF-8 字节序列。
 			当编辑一个本应是 UTF-8 的文件，但因含有非法字节
 			而被当作 8 位编码读入时，可以用它。
@@ -92,7 +108,7 @@ g8			打印光标处字符所用各字节的十六进制值，假定它是
 			注意：当光标位于非法字节上，或位于某个多字节
 			字符的中间时，该命令不会移动光标。
 
-							*gx*
+*gx*
 gx			用系统默认处理程序打开光标处的文件路径、URL
 			（由 |<cfile>|、'isfname' 决定）或 |LSP|
 			"documentLink"。
@@ -102,43 +118,41 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 
 			映射到 |vim.ui.open()|。
 
-							*v_gx*
+*v_gx*
 {Visual}gx		用系统默认处理程序打开选中的文本。
 			映射到 |vim.ui.open()|。
 
-						*:p* *:pr* *:print* *E749*
-:[range]p[rint] [flags]
-			打印 [range] 指定的行（默认当前行）。由于 Vi
-			兼容性，也可以写作 `:[range]|`（见 |:bar|）。
-			在空 buffer 中会报错。
-			在 GUI 中可以使用 File.Print 菜单项。
-			[flags] 见 |ex-flags|。
-			可以用 |:filter| 命令只显示匹配模式的行。
+:[range]p[rint] [flags]				*:p* *:pr* *:print* *E749*
+			打印 [range] 行（默认为当前行）。为兼容 Vi，也可拼写为 `:[range]|`（参见
+			|:bar|）。在空缓冲区中会报错。[flags] 的用法请参见 |ex-flags|。
+
+			可使用 |:filter| 命令仅显示匹配特定模式的行。
+			
 
 :[range]p[rint] {count} [flags]
 			从 [range] 开始打印 {count} 行（默认当前行
 			|cmdline-ranges|）。
 			[flags] 见 |ex-flags|。
 
-							*:l* *:list*
+*:l* *:list*
 :[range]l[ist] [count] [flags]
 			与 :print 相同，但默认把制表符显示为 ">"，行尾
 			空格显示为 "-"，不换行空格字符显示为 "+"。
 			还会被 'listchars' 选项进一步改变。
 			[flags] 见 |ex-flags|。
 
-							*:nu* *:number*
+*:nu* *:number*
 :[range]nu[mber] [count] [flags]
 			与 :print 相同，但每行前面加上行号。
 			（另见 |hl-LineNr| 和 'numberwidth'）。
 			[flags] 见 |ex-flags|。
 
-							*:#*
+*:#*
 :[range]# [count] [flags]
 			:number 的同义词。
 
-							*:#!* *vim-shebang*
-:#!{anything}		被忽略，这样你可以在 Vim 脚本开头写： >
+:#!{anything}						*:#!* *vim-shebang*
+			此内容将被忽略，以便您可以用以下方式启动 Vim 脚本： >
 				#!vim -S
 				let mylogbook='$HOME/logbook.md'
 				exe $':e {mylogbook}'
@@ -149,7 +163,7 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			把该脚本设为可执行并运行它，即可新建一条
 			日记条目。
 
-							*:z* *E144*
+*:z* *E144*
 :[range]z[+-^.=][count]	显示 [range] 指定那一行的前后若干行文本；若没有
 			[range]，则以当前行为中心。
 
@@ -163,18 +177,20 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			:z 可以单独使用，也可以跟在若干标记之后。
 			这些标记的效果如下：
 
-			mark  首行        末行        新光标行 ~
-			----  ----------  ----------  ----------
-			+     当前行      后移 1 scr  后移 1 scr
-			-     前移 1 scr  当前行      当前行
-			^     前移 2 scr  前移 1 scr  前移 1 scr
-			.     前移半 scr  后移半 scr  后移半 scr
-			=     前移半 scr  后移半 scr  当前行
+标记	首行	末行	新光标行 ~
+`+`	当前行	1 scr forward	1 scr forward
+`-`	1 scr back	当前行	当前行
+`^`	2 scr back	1 scr back	1 scr back
+`.`	1/2 scr back	1/2 scr fwd	1/2 scr fwd
+`=`	1/2 scr back	1/2 scr fwd	当前行
 
 			完全不带 mark 与 "+" 相同。
 			若 mark 是 "="，会在当前行的上下各打印一行短横线。
 
-							*:z!*
+			如果设置了 'number' 选项，输出中将包含绝对行号。
+			
+
+*:z!*
 :[range]z![+-^.=][count]
 			与 ":z" 类似，但当没有指定 [count] 时，默认值为
 			Vim window 高度减一。
@@ -182,12 +198,12 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 :[range]z[!]#[+-^.=][count]				*:z#*
 			与 ":z" 或 ":z!" 类似，但会给行编号。
 
-							*:=*
+*:=*
 := [args]		不带 [args]：打印最后一行的行号。
 			带 [args]：等价于 `:lua ={expr}`，见 |:lua|
 
 :{range}=		打印 {range} 中最后一行的行号。例如，下面这行
-			打印当前行的行号： >
+			这会打印当前行号： >
 				:.=
 
 :norm[al][!] {commands}					*:norm* *:normal*
@@ -200,11 +216,13 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			若没有 [!]，当本命令由不可重映射的映射
 			（|:noremap|）调用时，参数仍然可以被映射。
 
-			{commands} 应当是一条完整的命令。若 {commands}
-			没有完成一条命令，最后一条会像键入了 <Esc> 或
-			<C-C> 一样被中止。这意味着插入命令必须完成
-			（要进入插入模式，见 |:startinsert|）。":" 命令
-			也必须完成。而且不能用 "gQ" 进入 Ex 模式。
+{commands} 应是一个完整的命令。如果
+{commands} 没有完成一个命令，则上一个命令
+将被中止，就好像输入了 <Esc> 或 <C-C> 一样。
+这意味着插入命令必须完成
+（以进入插入模式，请参阅 |:startinsert|）。以 “:”
+开头的命令也必须完成。而且你不能
+开始 |Ex-mode|。
 
 			":normal" 忙的时候不会更新显示。
 
@@ -220,7 +238,7 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			一个替代方法是使用 |:execute|，它以表达式作为
 			参数。这让你可以用可打印字符来表示特殊字符。
 
-			例如： >
+			示例： >
 				:exe "normal \<c-w>\<c-w>"
 <
 
@@ -230,16 +248,16 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			定位到范围内该行的第一列。除此之外，它与不带
 			range 的 ":normal" 命令相同。
 
-						  *:sh* *:shell* *E371* *E360*
+*:sh* *:shell* *E371* *E360*
 :sh[ell]		已移除。|vim-differences|
 
-						  *:terminal* *:te*
+*:terminal* *:te*
 :te[rminal][!] [cmd]	在新的 |terminal-emulator| buffer 中，用非交互的
 			'shell' 运行 [cmd]。不带 [cmd] 时，启动一个
 			交互式 'shell'。
 
 			默认使用当前 window。要在拆分 window 中打开，
-			使用 |:horizontal| 或 |:vertical|： >
+			拆分窗口，请使用 |:horizontal| 或 |:vertical|： >
 				:hor te
 				:vert te
 <
@@ -257,7 +275,7 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			要自动进入 |Terminal-mode|： >
 			      autocmd TermOpen * startinsert
 <
-							*:!cmd* *:!*
+*:!cmd* *:!*
 :!{cmd}			用 'shell' 执行 {cmd}。另见 |:terminal|。
 			过滤命令见 |:range!|。
 
@@ -298,7 +316,7 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			特殊字符不会被转义，请使用引号或
 			|shellescape()|： >
 				:!ls "%"
-				:exe "!ls " .. shellescape(expand("%"))
+				:exe "!ls " .. shellescape(expand("%"),1)
 <
 			换行符会结束 {cmd}，除非换行前有反斜杠。
 			其后的内容按另一条 |:| 命令解释。
@@ -313,14 +331,14 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			要避免 hit-enter 提问，请使用： >
 				:silent !{cmd}
 <
-							*:!!*
+*:!!*
 :!!			重复最后一条 ":!{cmd}"。
 
-							*:ve* *:ver* *:version*
+*:ve* *:ver* *:version*
 :ve[rsion]		打印编辑器版本与构建信息。
 			另见 |feature-compile|。
 
-							*:redi* *:redir*
+*:redi* *:redir*
 :redi[r][!] > {file}	把消息重定向到文件 {file}。作为命令输出的消息会
 			被写入该文件，直到重定向结束。消息同时仍会显示在
 			屏幕上。若带 [!]，已有文件会被覆盖。若省略 [!]
@@ -338,21 +356,25 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 :redi[r] >> {file}	把消息重定向到文件 {file}。若 {file} 已存在则追加。
 
 :redi[r] @{a-zA-Z}
-:redi[r] @{a-zA-Z}>	把消息重定向到 register {a-z}。若 register 名用
-			大写 {A-Z} 给出，则追加到该 register 的内容。
-			register 名之后的 ">" 可以省略。
-:redi[r] @{a-z}>>	把消息追加到 register {a-z}。
+:redi[r] @{a-zA-Z}>	将消息重定向到寄存器 {a-z}。如果寄存器名称以大写字母 {A-Z} 给出，则将其内容追加到
+			该寄存器的内容中。寄存器名称后的 ">" 是
+			可选的。
+
+:redi[r] @{a-z}>>	将消息追加到寄存器 {a-z} 中。
 
 :redi[r] @*>
-:redi[r] @+>		把消息重定向到选择区或剪贴板。为了向后兼容，
-			register 名之后的 ">" 可以省略。
-			见 |quotestar| 和 |quoteplus|。
-:redi[r] @*>>
-:redi[r] @+>>		把消息追加到选择区或剪贴板。
+:redi[r] @+>		将消息重定向到选区或剪贴板。为
+			保持向后兼容，可省略寄存器
+			名称后的 ">"。请参阅 |quotestar| 和 |quoteplus|。
 
-:redi[r] @">		把消息重定向到未命名 register。为了向后兼容，
-			register 名之后的 ">" 可以省略。
-:redi[r] @">>		把消息追加到未命名 register。
+:redi[r] @*>>
+:redi[r] @+>>		将消息追加到选区或剪贴板。
+
+:redi[r] @">		将消息重定向到未命名寄存器。为
+			保持向后兼容，可省略寄存器
+			名称后的 ">"。
+
+:redi[r] @">>		将消息追加到未命名寄存器。
 
 :redi[r] => {var}	把消息重定向到变量。若变量不存在则创建它。
 			若变量已存在，则把它初始化为空字符串。
@@ -369,9 +391,9 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 
 :redi[r] END		结束消息重定向。
 
-							*:filt* *:filter*
-:filt[er][!] {pattern} {command}
+:filt[er][!] {pattern} {command}			*:filt* *:filter*
 :filt[er][!] /{pattern}/ {command}
+
 			把 {command} 的输出限制为匹配 {pattern} 的行。
 			例如，只列出 xml 文件： >
 				:filter /\.xml$/ oldfiles
@@ -384,29 +406,29 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			不用包围字符时，模式里就不能包含竖线字符。
 			不使用 'ignorecase'。
 
-			模式匹配的是输出中相关的部分，不一定是整行。
-			只有一些命令支持过滤，请试用以确认是否有效。
-			部分支持过滤的命令：
-			   |:#|          - 按整行过滤
-			   |:clist|      - 按文件名或模块名过滤
-			   |:command|    - 按命令名过滤
-			   |:files|      - 按文件名过滤
-			   |:highlight|  - 按高亮组过滤
-			   |:history|    - 按历史命令过滤
-			   |:jumps|      - 按文件名过滤
-			   |:let|        - 按变量名过滤
-			   |:list|       - 按整行过滤
-			   |:llist|      - 按文件名或模块名过滤
-			   |:marks|      - 按当前文件内的文本过滤，
-					   其他文件则按文件名过滤
-			   |:oldfiles|   - 按文件名过滤
-			   |:registers|  - 按 register 内容过滤
-					   （多行时不起作用）
-			   |:set|        - 按选项名过滤
+			该模式会与输出的相关部分进行匹配，而不一定与整行匹配。只有部分命令支持过滤，请尝试以确认其是否有效。部分支持过滤的命令如下：
+
+命令		按 ~ 筛选
+			|:#|		整行
+			|:clist|	文件名或模块名
+			|:command|	命令名
+			|:files|	文件名
+			|:highlight|	高亮组
+			|:history|	历史命令
+			|:jumps|	文件名
+			|:let|	变量名
+			|:list|		整行
+			|:llist|	文件名或模块名
+			|:marks|	当前文件中的文本，
+					或用于其他文件的文件名
+			|:oldfiles|	文件名
+			|:registers|	寄存器内容
+					（不支持多行）
+			|:set|		选项名
 
 			只过滤普通消息，不过滤错误消息。
 
-						*:sil* *:silent* *:silent!*
+*:sil* *:silent* *:silent!*
 :sil[ent][!] {command}	静默执行 {command}。普通消息不会给出，也不会加入
 			消息历史。
 			若加上 [!]，错误消息也会被跳过，检测到错误时
@@ -415,7 +437,7 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			以 |:redir| 开始的重定向会照常继续，尽管可能有
 			细微差别。
 			这让你可以重定向命令的输出而不在屏幕上看到它。
-			例如： >
+			而无需在屏幕上查看。例如： >
 			    :redir >/tmp/foobar
 			    :silent g/Aap/p
 			    :redir END
@@ -432,23 +454,21 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			需要用户输入的对话框（|confirm()|、'swapfile'
 			……）永远不会静默。
 
-						*:uns* *:unsilent*
-:uns[ilent] {command}	非静默地执行 {command}。只有当本命令是在
-			|:silent| 之下到达时才有区别。
-			即使用过 |:silent|，也要给出消息时用本命令。
-			下例中用 |:silent| 避免读取文件的消息，并用
-			|:unsilent| 列出每个文件的第一行： >
+:uns[ilent] {command}					*:uns* *:unsilent*
+			非静默地执行 {command}。仅当使用 |:silent| 到达此命令时才有效。
+			当使用 |:silent| 时，也可通过此选项显示消息。在本例中，|:silent| 用于避免显示读取文件的消息，而 |:unsilent| 则用于
+			able 列出每个文件的第一行。 >
 		:silent argdo unsilent echo expand('%') .. ": " .. getline(1)
 <
 
-						*:verb* *:verbose*
+*:verb* *:verbose*
 :[count]verb[ose] {command}
 			以 'verbose' 设为 [count] 的方式执行 {command}。
 			若省略 [count] 则用 1。":0verbose" 可用来把
 			'verbose' 设为零。
 			额外加上 ":silent" 会使消息被生成但不显示。
 			":silent" 与 ":verbose" 的组合可用来生成消息，
-			并用 |v:statusmsg| 等变量检查它们。例如： >
+			|v:statusmsg| 及相关命令。例如： >
 				:let v:statusmsg = ""
 				:silent verbose runtime foobar.vim
 				:if v:statusmsg != ""
@@ -457,11 +477,11 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 <			当用竖线串联另一条命令时，":verbose" 只作用于
 			第一条： >
 				:4verbose set verbose | set verbose
-<				  verbose=4 ~
-				  verbose=0 ~
-			要把 verbose 消息记录到文件，请使用
-			'verbosefile' 选项。
-
+				  verbose=4
+				  verbose=0
+			For logging verbose messages in a file use the
+			'verbosefile' option.
+<
 							*:verbose-cmd*
 当 'verbose' 非零时，列出 Vim 选项、键映射、缩写、用户定义的函数、命令、
 高亮组或自动命令的值，也会显示它最后是在哪里定义的。若它们是在 Lua 中定义
@@ -469,7 +489,7 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 它们。若是手工定义的，就不会有 "Last set" 消息。若它是在执行函数、用户
 命令或自动命令期间定义的，就会报告定义它所在的脚本。
 
-							*K*
+*K*
 [count]K		运行 'keywordprg' 给出的程序，用来查找光标处或其
 			右侧的 |word|（由 'iskeyword' 定义）。默认是
 			"man"。工作方式如下： >
@@ -489,11 +509,11 @@ gx			用系统默认处理程序打开光标处的文件路径、URL
 			- Nvim 的 |LSP| 客户端把 K 设为显示 LSP "hover"
 			  功能。|lsp-defaults|
 
-							*v_K*
+*v_K*
 {Visual}K		与 "K" 类似，但用可视高亮的文本作为关键字。
 			仅当高亮文本不超过一行时才有效。
 
-							*gO*
+*gO*
 gO			显示当前 buffer 的、特定于文件类型的可导航
 			"outline"。例如在 |help| buffer 中，它显示目录。
 
@@ -503,23 +523,27 @@ gO			显示当前 buffer 的、特定于文件类型的可导航
 [N]gs							*gs* *:sl* *:sleep*
 :[N]sl[eep] [N][m]	什么都不做，持续 [N] 秒；若给出 [m] 则为 [N] 毫秒。
 			"gs" 始终使用秒。
-			默认是一秒。 >
-			     :sleep	     "sleep for one second
-			     :5sleep	     "sleep for five seconds
+			默认为一秒。 >
+			     :sleep          "sleep for one second
+			     :5sleep         "sleep for five seconds
 			     :sleep 100m     "sleep for 100 milliseconds
-			     10gs	     "sleep for ten seconds
+			     10gs            "sleep for ten seconds
 <			可以用 CTRL-C 中断。
 			"gs" 表示 "goto sleep"。
 			睡眠期间，若光标在可见位置，它会停在文本中。
 			排队的消息会在睡眠期间被处理。
 
-							*:sl!* *:sleep!*
+*:sl!* *:sleep!*
 :[N]sl[eep]! [N][m]	与上面相同，但会隐藏光标。
 
-							*g==*
+*g==*
 g==			执行当前的代码块。
 
 			适用于 |help| buffer。
+
+:upt[ime]						*:upt* *:uptime*
+			显示 Nvim 的运行时长。
+			另请参阅 |v:starttime|。
 
 ==============================================================================
 2. 把 Vim 当作 less 或 more 使用				*less*
@@ -566,16 +590,16 @@ Nvim 支持基于 'commentstring' 对行进行注释和取消注释。
 
 定义了以下 |default-mappings|：
 
-							*gc* *gc-default*
+*gc* *gc-default*
 gc{motion}		注释或取消注释 {motion} 覆盖的行。
 
-							*gcc* *gcc-default*
+*gcc* *gcc-default*
 gcc			注释或取消注释从光标开始的 [count] 行。
 
-							*v_gc* *v_gc-default*
+*v_gc* *v_gc-default*
 {Visual}gc		注释或取消注释选中的行。
 
-							*o_gc* *o_gc-default*
+*o_gc* *o_gc-default*
 gc			文本对象，表示光标周围最大的连续非空注释行块
 			（例如 `gcgc` 取消注释一个注释块；`dgc` 删除它）。
 			只在 Operator-pending 模式下有效。

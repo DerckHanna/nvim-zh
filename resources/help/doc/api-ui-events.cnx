@@ -4,6 +4,7 @@
 			    NVIM REFERENCE MANUAL
 
 
+==============================================================================
 Nvim UI 协议						*UI* *ui* *api-ui-events*
 
 本文介绍 UI 协议。面向用户的 UI 组件与功能见 |gui| 与 |tui|。
@@ -118,13 +119,15 @@ UI 嵌入程序（以 |--embed| 启动 Nvim、随后调用 |nvim_ui_attach()| �
 Nvim 会在加载启动文件与读取 buffer 之前暂停，以便 UI 有机会调用请求并做
 早期初始化。当 UI 调用 |nvim_ui_attach()| 后，启动过程会继续。
 
-简单的 UI 只需发起一次 |nvim_ui_attach()| 请求，然后准备好处理任意 UI 事件。
-功能更丰富的 UI 可能需要对 Nvim 进程做额外配置，应使用如下启动流程：
+基础 UI 只需调用 |nvim_ui_attach()|，然后准备处理
+UI 事件。功能更丰富的 UI 应采用以下启动流程：
 
-1. 调用 |nvim_get_api_info()|（如果需要用它初始化客户端库，或获取受支持的
-   UI 扩展列表）。
-2. 做任何应当在用户配置加载之前完成的配置。此时 Buffer 与 window 尚不可用，
-   但可以用它设置对 init.vim 可见的 |g:| 变量。
+1. 如有必要，调用 |nvim_get_api_info()| 以设置客户端库和/或
+   获取受支持的 UI 扩展列表。
+2. 在执行用户配置前完成所有必要的配置。
+   此时缓冲区与窗口尚不可用，但可在此阶段设置
+   对 init.vim 可见的 |g:| 变量
+3. 如果 UI 希望在用户配置加载后进行额外设置，
 3. 如果 UI 想在用户配置加载后做额外设置，注册一个 VimEnter autocmd： >lua
       nvim_command("autocmd VimEnter * call rpcrequest(1, 'vimenter')")
 4. 现在调用 |nvim_ui_attach()|。此时 UI 必须能处理用户输入：source init.vim
@@ -132,6 +135,8 @@ Nvim 会在加载启动文件与读取 buffer 之前暂停，以便 UI 有机会
 5. 如果使用了第 3 步，Nvim 会向 UI 发送一个阻塞式 "vimenter" 请求。在该请求
    的处理函数内部，UI 可以安全地做进入普通模式之前的任何初始化，例如读取
    init.vim 设置的变量。
+
+UI 还应处理 |ui-event-restart|。
 
 							   *ui-startup-stdin*
 UI 可以通过如下方式支持从 stdin 读取（类似 `command | nvim -`，见 |--|）：
@@ -175,6 +180,7 @@ Global 事件							*ui-global*
 
 	下列键已废弃：
 
+	键		说明 ~
 	`hl_id`:	请改用 `attr_id`。
 	`id_lm`:	请改用 `attr_id_lm`。
 
@@ -221,19 +227,28 @@ Global 事件							*ui-global*
 ["busy_stop"] ~
 	告知 UI 它必须停止渲染光标。此事件名不副实，实际上与忙碌毫无关系。
 
+							*ui-event-connect*
 ["connect", server_addr] ~
-	用户调用了 |:connect| 命令。Nvim 已分离当前 UI。
+	用户调用了 |:connect| 命令。Nvim 已断开当前 UI 的连接。
 
-	UI 应执行：
-	1. 附加到 `server_addr` 处的服务器。
+	UI 应执行以下操作：
+	1. 在 `server_addr` 处连接到服务器。
+	2. 通过 |nvim_chan_set()| 将信道的 `addr` 设置为 `server_addr`。
+	3. 附加到服务器。
 
-["restart", listen_addr] ~
-	用户调用了 |:restart| 命令。Nvim 启动了新的服务器。旧服务器即将退出
-	并关闭其 channel。
+*ui-event-restart*
+["restart", listen_addr, chan_config] ~
+	用户执行了 |:restart| 命令。Nvim 启动了一个新的服务器。旧服务器即将退出并关闭其通道。
 
-	UI 应执行：
-	1. 等待 channel 被关闭，以确认旧服务器确实已退出。
-	2. 附加到 `listen_addr` 处的新服务器。
+- `listen_addr`: 新服务器的地址，或通道中存储的
+	  `addr` (|nvim_chan_set()|)。
+	- `chan_config`: 来自旧服务器的通道属性，用户界面
+	  应通过 |nvim_chan_set()| 将其完整恢复。
+
+预期 UI 应执行以下操作：
+	1. 等待通道关闭，以确认旧服务器确实已退出。
+	2. 在新服务器的 `listen_addr` 处调用 `nvim_chan_set(0, chan_config)`，以恢复通道属性（例如 |:detach!|）。
+	3. 连接到新服务器的 `listen_addr` 处。
 
 ["suspend"] ~
 	使用了 |:suspend| 命令或 |CTRL-Z| 映射。终端客户端（或其它适合这样做的
@@ -290,27 +305,26 @@ Grid 事件（基于行）						*ui-linegrid*
 	向高亮表添加一个高亮，其 `id` 为给定值，属性由 `rgb_attr` 与
 	`cterm_attr` 字典指定，可含下列键（全部可选）。
 
+键			描述 ~
 	`foreground`:		前景色。
 	`background`:		背景色。
-	`special`:		存在时，用于各种下划线的颜色。
-	`reverse`:		反显。前景色与背景色互换。
+	`special`:		当存在时，用于各种下划线的颜色。
+	`reverse`:		反转视频。前景色和背景色会互换。
 	`italic`:		斜体文本。
 	`bold`:			粗体文本。
-	`strikethrough`:	带删除线文本。
-	`underline`:		带下划线文本。该线使用 `special` 颜色。
-	`undercurl`:		带波浪下划线文本。波浪线使用 `special` 颜色。
-	`underdouble`:		带双下划线文本。各线使用 `special` 颜色。
-	`underdotted`:		带点状下划线文本。各点使用 `special` 颜色。
-	`underdashed`:		带虚线下划线文本。各虚线段使用 `special` 颜色。
-	`altfont`:		替代字体。
-	`dim`:			半亮/暗淡文本。
+	`strikethrough`:		删除线文本。
+	`underline`:		带下划线的文本。下划线使用 `special` 颜色。
+	`undercurl`:		带波浪下划线的文本。波浪线使用 `special` 颜色。
+	`underdouble`:		带双下划线的文本。下划线使用 `special` 颜色。
+	`underdotted`:		带点状下划线的文本。点状下划线使用 `special` 颜色。
+	`underdashed`:		带虚线下划线的文本。虚线下划线使用 `special` 颜色。
+	`altfont`:		备用字体。
+	`dim`:			半亮/淡色文本。
 	`blink`:		闪烁文本。
-	`conceal`:		被遮盖/隐藏的文本。
-	`overline`:		带上划线文本。
-	`blend`:		混合级别（0-100）。UI 可用于支持把浮动 window
-				混入背景，或用于表示透明光标。
-	`url`:			与此高亮关联的 URL。UI 应把该区域呈现为可点击的
-				超链接。
+	`conceal`:		隐藏文本。
+	`overline`:		带上划线的文本。
+	`blend`:		混合度（0-100）。用户界面可借此将浮动窗口与背景进行混合，或表示光标为透明状态。
+	`url`:			与此高亮关联的 URL。用户界面应将相应区域显示为可点击的超链接。
 
 	对于缺省的颜色键，应使用默认颜色。不要把默认值存入表中，而应存入一个
 	哨兵值，这样默认颜色改变时才能生效。
@@ -434,22 +448,23 @@ Grid 事件（基于单元）					   *ui-grid-old*
 	任何缺省的键都会重置为其默认值。颜色默认值由 `update_fg` 等更新设置。
 	所有布尔键默认为 false。
 
+键		描述 ~
 	`foreground`:	前景色。
 	`background`:	背景色。
-	`special`:	存在时，用于各种下划线的颜色。
-	`reverse`:	反显。前景色与背景色互换。
+	`special`:	当存在下划线时，用于各种下划线的颜色。
+	`reverse`:	反转视频。前景色和背景色会互换。
 	`italic`:	斜体文本。
 	`bold`:		粗体文本。
-	`strikethrough`:  带删除线文本。
-	`underline`:	带下划线文本。该线使用 `special` 颜色。
-	`undercurl`:	带波浪下划线文本。波浪线使用 `special` 颜色。
-	`underdouble`:	带双下划线文本。各线使用 `special` 颜色。
-	`underdotted`:	带点状下划线文本。各点使用 `special` 颜色。
-	`underdashed`:	带虚线下划线文本。各虚线段使用 `special` 颜色。
-	`dim`:		半亮/暗淡文本。
+	`strikethrough`:	删除线文本。
+	`underline`:	下划线文本。下划线为 `special` 颜色。
+	`undercurl`:	波浪下划线文本。波浪线为 `special` 颜色。
+	`underdouble`:	双下划线文本。下划线为 `special` 颜色。
+	`underdotted`:	点状下划线文本。点为 `special` 颜色。
+	`underdashed`:	虚线下划线文本。虚线为 `special` 颜色。
+	`dim`:		半亮/淡色文本。
 	`blink`:	闪烁文本。
-	`conceal`:	被遮盖/隐藏的文本。
-	`overline`:	带上划线文本。
+	`conceal`:	隐藏文本。
+	`overline`:	上划线文本。
 
 ["put", text] ~
 	把（UTF-8 编码的）字符串 `text` 放在光标位置（并推进光标），高亮由最后
@@ -506,7 +521,7 @@ Highlight 事件						  *ui-hlstate*
 可以合并，它是一个数组，其中优先级最高的项排在最后。每项是一个字典，含下列
 键：
 
-    `kind`:	总会存在。取下列值之一：
+`kind`:	总会存在。取下列值之一：
 	"ui":       内置 UI highlight。|highlight-groups|
 	"syntax":   由语法声明或其它 runtime/插件功能（例如
 		    |nvim_buf_set_extmark()|）施加到 buffer 上的 highlight。
@@ -661,21 +676,30 @@ Cmdline 事件							   *ui-cmdline*
 事件请激活 |ui-popupmenu|。
 
 ["cmdline_show", content, pos, firstc, prompt, indent, level, hl_id] ~
-        content: [attrs, string, hl_id] 的列表
-	         [[{}, "t", hl_id], [attrs, "est", hl_id], ...]
+	当命令行显示或更改时触发。
 
-	在 cmdline 被显示或改变时触发。`content` 是应显示在 cmdline 中的完整
-	内容，`pos` 是光标在 cmdline 中的位置。内容被划分为若干块，各块具有
-	不同高亮属性，以字典表示（见 |ui-event-highlight_set|）。
+	content
+	    由 `[attr_id, text_chunk, hl_id]` 元组组成的数组，用于构建
+	    由具有不同高亮的文本块组成的命令行文本。
 
-	`firstc` 与 `prompt` 是文本，若非空则应显示在命令行之前。`firstc` 总是
-	表示内置命令行，例如 `:`（Ex 命令）与 `/` `?`（搜索），而 `prompt` 是
-	|input()| 提示，以 `hl_id` 高亮。`indent` 指出内容应缩进多少个空格。
+	pos
+	    光标在命令行中的位置（字节偏移量）。
 
-	Nvim 命令行可以被递归调用，例如在命令行提示符处键入 `<c-r>=`。`level`
-	字段用于区分同时生效的不同命令行。首次调用的命令行 level 为 1，接下来
-	递归调用的提示 level 为 2。从 |cmdline-window| 调用的命令行比起正在被
-	编辑的命令行具有更高的 level。
+	firstc
+	    命令行内容前的字符 (|getcmdtype()|)。
+
+	prompt
+	    当 |input()| 提示处于活动状态时，命令行内容前的字符串；
+	    否则为 false。使用 `hl_id` 高亮显示。
+
+	indent
+	    内容应缩进的空格数。
+
+	level
+	    表示命令行递归层级的数字。例如，在 |c_CTRL-R_=|、提示符或从 |cmdline-window| 调用的命令行中执行操作时，该值会递增。
+
+	hl_id
+	    提示符的高亮组 ID；若无活动提示符，则为 -1。
 
 ["cmdline_pos", pos, level] ~
 	改变 cmdline 中的光标位置。
@@ -692,7 +716,7 @@ Cmdline 事件							   *ui-cmdline*
 	中止条件（|c_Esc| 或 |c_CTRL-C|）之后被隐藏的，`abort` 为 true。
 
 ["cmdline_block_show", lines] ~
-	向当前命令行显示一块上下文。例如用户交互式地定义 |:function|： >vim
+	用户交互式地定义一个 |:function|： >vim
 	    :function Foo()
 	    :  echo "foo"
 	    :
@@ -722,41 +746,42 @@ UI 必须处理它们。
 ["msg_show", kind, content, replace_last, history, append, id, trigger] ~
 	向用户显示一条消息。更新（替换）任何与 `id` 匹配的现存消息。
 
-	kind
-	    表示消息种类的名称：
-		""（空）	未知（可以考虑提 |feature-request|）
-		"empty"		空消息（`:echo ""`），`content` 为空。
-				如果它是批次中唯一的消息，应清空共享
-				'cmdheight' 区域的消息。
-		"confirm"	提示之前的消息（|:confirm|、
-				|confirm()|、|inputlist()|、|z=|、……）
-		"emsg"		错误（|errors|、内部错误、|:throw|、……）
-		"echo"		|:echo| 消息
-		"echomsg"	|:echomsg| 消息
-		"echoerr"	|:echoerr| 消息
-		"completion"	|ins-completion-menu| 消息
-		"list_cmd"	各种命令的输出列表（|:ls|、|:set|、……）
-		"lua_error"	|:lua| 代码中的错误
-		"lua_print"	|:lua| 代码中的 |print()|
-		"progress"	|nvim_echo()| 发出的进度消息
-		"quickfix"	Quickfix 导航消息
-		"rpc_error"	来自 |rpcrequest()| 的错误响应
-		"search_cmd"	输入搜索命令
-		"search_count"	搜索计数消息（'shortmess' 的 "S" 标志）
-		"shell_cmd"	|:!cmd| 执行的命令
-		"shell_err"	|:!cmd| shell 的 stderr 输出
-		"shell_out"	|:!cmd| shell 的 stdout 输出
-		"shell_ret"	|:!cmd| shell 返回码
-		"undo"		|:undo| 与 |:redo| 消息
-		"verbose"	'verbose' 消息
-		"wildlist"	'wildmode' 的 "list" 消息
-		"wmsg"		警告（"search hit BOTTOM"、|W10|、……）
-	    将来可能新增种类；客户端应把未知种类当作空种类处理。
+	• kind
+	    表示消息类型的名称。未来可能会添加新的类型；客户端应将未知类型视为空类型。
+	      • ""（空）：未知（视为 |feature-request|）
+	      • "bufwrite"：|:write| 消息。如果 :write 很慢，则会发出 "progress"。
+	      • "empty"：空消息（`:echo ""`），且 `content` 为空。如果它是批次中的唯一消息，则应清除共享 'cmdheight' 区域的消息。
+	      • "confirm"：在弹出提示前显示的消息（|:confirm|、|confirm()|、
+	        |inputlist()|、|z=|……）
+	      • "emsg"：错误（|errors|、内部错误、|:throw|……）
+	      • "echo"：|:echo| 消息
+	      • "echomsg"：|:echomsg| 消息
+	      • "echoerr"：|:echoerr| 消息
+	      • "completion"：|ins-completion-menu| 消息
+	      • "list_cmd": 各类命令的输出列表 (|:ls|, |:set|, …)
+	      • "lua_error": |:lua| 代码中的错误
+	      • "lua_print": 来自 |:lua| 代码的 |print()|
+	      • "progress": 由 |nvim_echo()| 发出的进度消息。内部
+	        进度消息使用以下 ID：
+		• `nvim.bufread "<filename>"`（文件读取缓慢，例如 |:edit|）
+		• `nvim.bufwrite "<filename>"`（|:write| 缓慢）
+		• `nvim.completion`
+		• `nvim.indent`
+	      • "quickfix"：快速修复列表导航消息
+	      • "rpc_error"：来自 |rpcrequest()| 的错误响应
+	      • "search_cmd"：已输入搜索命令
+	      • "search_count"：搜索次数消息（"S" 标志，来自 'shortmess'）
+	      • "shell_cmd"：|:!cmd| 已执行命令
+	      • "shell_err"：|:!cmd| shell 的 stderr 输出
+	      • "shell_out": |:!cmd| shell 标准输出
+	      • "shell_ret": |:!cmd| shell 返回码
+	      • "undo": |:undo| 和 |:redo| 消息
+	      • "verbose": 'verbose' 消息
+	      • "wildlist": 'wildmode' "list" 消息
+	      • "wmsg": 警告（"search hit BOTTOM"、|W10|、…）
 
-	content
-	    `[attr_id, text_chunk, hl_id]` 元组的数组，用不同高亮的块拼出消息
-	    文本。块与块之间不应添加额外空白，`text_chunk` 自身已包含必要的
-	    空白。消息中可以含换行符 "\n"。
+	• content
+	    一个由 `[attr_id, text_chunk, hl_id]` 元组组成的数组，用于构建具有不同高亮效果的各块消息文本。各块之间不应添加额外空格，`text_chunk` 本身已包含所有必要的空白字符。消息中可以包含换行符 "\n"。
 
 	replace_last
 	    决定多条消息应如何显示：
@@ -775,10 +800,10 @@ UI 必须处理它们。
 	    该消息的唯一标识符。可以是整数或字符串。具有相同 id 的（可见）
 	    消息应被替换。
 
-	trigger
-	    触发该消息的动作类型：
-		""（空）	未知（可以考虑提 |feature-request|）
-		"typed_cmd"	在 |cmdline| 上交互式键入的命令
+	• trigger
+	    触发该消息的操作类型：
+	      • ""（空）：未知（请考虑使用 |feature-request|）
+	      • "typed_cmd"：在 |cmdline| 上交互式输入的命令
 
 ["msg_clear"] ~
 	清空当前由 "msg_show" 显示的所有消息，在清屏之后发出（下面其它 "msg_"

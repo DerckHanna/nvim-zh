@@ -4,6 +4,9 @@
 		  VIM 参考手册	  作者：Bram Moolenaar
 
 
+==============================================================================
+快速修复列表
+
 本主题在用户手册的 |30.1| 节中有介绍。
 
                                     输入 |gO| 查看目录。
@@ -25,23 +28,17 @@ Manx 的 Aztec C 编译器 quickfix 选项的启发。其思路是把编译器�
 
 在 Vim 内部，运行命令并处理其输出的简便方法是使用 |:make| 命令（见下文）。
 
-应当设置 'errorformat' 选项，使其匹配你的编译器输出的错误消息（见下文的
-|errorformat|）。
+'errorformat' 选项应设置为与您的编译器所输出的错误消息相匹配（请参见下文的 |errorformat|）。Vim 使用该选项从编译器的每一行输出中提取文件名、行号和消息等信息。不匹配的行将作为无效条目保留，并被 |:cnext| 等命令跳过。使用 |:clist|! 也可将其显示出来。
 
-					*quickfix-stack* *quickfix-ID*
-每个 quickfix 列表都有一个唯一标识符，称为 quickfix ID，该编号在同一个 Vim
-会话内不会改变。可以用 |getqflist()| 函数取得分配给某个列表的标识符。此外还有
-quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个，该编号就可能
-变化。
+*quickfix-stack* *quickfix-ID*
+每个快速修复列表都有一个称为快速修复 ID 的唯一标识符，该编号在 Vim 会话期间不会更改。可以使用 |getqflist()| 函数获取分配给某个列表的标识符。此外，快速修复列表还有一个列表编号，表示其在快速修复栈中的位置。当列表被添加或移除，或保留的列表超过 'chistory' 个时，此编号可能会发生变化。
+当脚本需要可靠地引用同一个列表时，请使用该 ID；当引用其在栈中的当前位置时，请使用列表编号。
 
-						*location-list* *E776*
-位置列表（location list）是局部于 window 的 quickfix 列表。在 `:lvimgrep`、`:lgrep`、
-`:lhelpgrep`、`:lmake` 等命令之后你会得到一个位置列表，这些命令创建的是位置
-列表，而对应的 `:vimgrep`、`:grep`、`:helpgrep`、`:make` 创建的是 quickfix
-列表。
-						*location-list-file-window*
-位置列表与某个 window 关联，每个 window 可以有各自独立的位置列表。一个位置列表只能与
-一个 window 关联。位置列表与 quickfix 列表彼此独立。
+*location-list* *E776*
+位置列表是一个与单个窗口关联的快速修复列表。每个窗口都可以拥有独立的位置列表，而诸如 `:lvimgrep`、`:lgrep`、`:lhelpgrep` 和 `:lmake` 等命令会使用它，而不是全局快速修复列表。没有“l”前缀的相应命令则使用快速修复列表。
+*location-list-file-window*
+位置列表独立于快速修复列表。一个位置列表可以
+只能与一个窗口关联。
 
 当一个带有位置列表的 window 被分割时，新 window 会得到该位置列表的一份副本。当某个位置
 列表不再有任何引用时，该位置列表即被销毁。
@@ -62,9 +59,11 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 如果在处理 quickfix 或位置列表命令的过程中，当前 quickfix 或位置列表被
 |autocommand| 改动，该命令将被中止。
 
-							*:cc*
-:cc[!] [nr]		显示第 [nr] 个错误。如果省略 [nr]，则再次显示
-:[nr]cc[!]		同一个错误。没有 [!] 时，若跳转到另一个 buffer，
+:cc[!] [nr]						*:cc*
+:[nr]cc[!]
+
+			显示错误 [nr]。如果省略 [nr]，则会再次显示相同的
+			错误。如果没有 [!]，则不会
 			且当前 buffer 已被改动、该 buffer 只有这一个 window、
 			'hidden' 与 'autowrite' 又都关闭，则该命令无法工作。
 			带 [!] 跳转到另一个 buffer 时，对当前 buffer
@@ -73,43 +72,46 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			跳转到 buffer 时会遵循 'switchbuf' 的设置。
 			在 quickfix window 中使用时，行号也可以使用，包括
 			用 "." 表示当前行、用 "$" 表示最后一行。
+			在快速修复列表窗口中使用时，可以使用行号，
+			包括 "." 表示当前行和 "$"
+			表示最后一行。
 
-							*:ll*
-:ll[!] [nr]		与 ":cc" 相同，只不过使用的是当前 window 的位置
-:[nr]ll[!]		列表，而不是 quickfix 列表。
+:ll[!] [nr]						*:ll*
+:[nr]ll[!]
 
-						*:cn* *:cne* *:cnext* *E553*
-:[count]cn[ext][!]	显示列表中（带有文件名的条目里）向后第 [count] 个错误。如果列表中
-			完全没有文件名，则跳到向后第 [count] 个错误。关于
-			[!] 和 'switchbuf' 见 |:cc|。
+			与 ":cc" 相同，但使用的是当前窗口的
+			位置列表，而非快速修复列表。
 
-								*]q*
+:[count]cn[ext][!]				*:cn* *:cne* *:cnext* *E553*
+			显示列表中第 [count] 个包含文件名的后续错误。没有文件名的条目会被跳过，因为 Vim 无法利用它们跳转到文件。如果完全没有文件名，则跳转到第 [count] 个后续错误。有关 [!] 和 'switchbuf' 的说明，请参阅 |:cc|。
+
+*]q*
 ]q			映射到 |:cnext|。|default-mappings|
 
-							*:lne* *:lnext*
+:[count]cN[ext][!]					*:cN* *:cNext*
+:[count]cp[revious][!]					*:cp* *:cprevious* *:cprev*
+
+显示列表中第 [count] 个包含文件名的先前错误。不含文件名的条目会被跳过，因为 Vim 无法利用它们跳转到文件。如果完全没有文件名，则转到第 [count] 个先前错误。有关 [!] 和 'switchbuf' 的信息，请参阅 |:cc|。
+
+*[q*
+[q			映射到 |:cprevious|。|default-mappings|
+
+*:lne* *:lnext*
 :[count]lne[xt][!]	与 ":cnext" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-								*]l*
+*]l*
 ]l			映射到 |:lnext|。|default-mappings|
-
-:[count]cN[ext][!]		*:cp* *:cprevious*  *:cprev* *:cN* *:cNext*
-:[count]cp[revious][!]	显示列表中（带有文件名的条目里）向前第 [count] 个错误。如果列表中
-			完全没有文件名，则跳到向前第 [count] 个错误。关于
-			[!] 和 'switchbuf' 见 |:cc|。
-
-								*[q*
-[q			映射到 |:cprevious|。|default-mappings|
 
 
 :[count]lN[ext][!]		*:lp* *:lprevious* *:lprev* *:lN* *:lNext*
 :[count]lp[revious][!]	与 ":cNext" 和 ":cprevious" 相同，只不过使用的是
 			当前 window 的位置列表，而不是 quickfix 列表。
 
-								*[l*
+*[l*
 [l			映射到 |:lprevious|。|default-mappings|
 
-							*:cabo* *:cabove*
+*:cabo* *:cabove*
 :[count]cabo[ve]	转到当前 buffer 中当前行之上的第 [count] 个错误。
 			如果省略 [count]，则使用 1。如果没有错误，则
 			显示一条错误消息。此命令假定 quickfix 列表中的
@@ -117,11 +119,11 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			多个错误，则只使用第一个条目。如果 [count] 超过
 			当前行之上的条目数，则选中文件中的第一个错误。
 
-							*:lab* *:labove*
+*:lab* *:labove*
 :[count]lab[ove]	与 ":cabove" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:cbel* *:cbelow*
+*:cbel* *:cbelow*
 :[count]cbel[ow]	转到当前 buffer 中当前行之下的第 [count] 个错误。
 			如果省略 [count]，则使用 1。如果没有错误，则
 			显示一条错误消息。此命令假定 quickfix 列表中的
@@ -129,46 +131,46 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			多个错误，则只使用第一个条目。如果 [count] 超过
 			当前行之下的条目数，则选中文件中的最后一个错误。
 
-							*:lbel* *:lbelow*
+*:lbel* *:lbelow*
 :[count]lbel[ow]	与 ":cbelow" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:cbe* *:cbefore*
+*:cbe* *:cbefore*
 :[count]cbe[fore]	转到当前 buffer 中光标当前位置之前的第 [count] 个
 			错误。如果省略 [count]，则使用 1。如果没有错误，
 			则显示一条错误消息。此命令假定 quickfix 列表中的
 			条目已按 buffer、行号和列号排序。如果 [count] 超过
 			当前位置之前的条目数，则选中文件中的第一个错误。
 
-							*:lbe* *:lbefore*
+*:lbe* *:lbefore*
 :[count]lbe[fore]	与 ":cbefore" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:caf* *:cafter*
+*:caf* *:cafter*
 :[count]caf[ter]	转到当前 buffer 中光标当前位置之后的第 [count] 个
 			错误。如果省略 [count]，则使用 1。如果没有错误，
 			则显示一条错误消息。此命令假定 quickfix 列表中的
 			条目已按 buffer、行号和列号排序。如果 [count] 超过
 			当前位置之后的条目数，则选中文件中的最后一个错误。
 
-							*:laf* *:lafter*
+*:laf* *:lafter*
 :[count]laf[ter]	与 ":cafter" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:cnf* *:cnfile*
+*:cnf* *:cnfile*
 :[count]cnf[ile][!]	显示列表中带有文件名的后 [count] 个文件中的第一个
 			错误。如果完全没有文件名，或者没有下一个文件，则
 			跳到向后第 [count] 个错误。关于 [!] 和 'switchbuf' 见
 			|:cc|。
 
-							*]_CTRL-Q*
+*]_CTRL-Q*
 ]_CTRL-Q		映射到 |:cnfile|。|default-mappings|
 
-							*:lnf* *:lnfile*
+*:lnf* *:lnfile*
 :[count]lnf[ile][!]	与 ":cnfile" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*]_CTRL-L*
+*]_CTRL-L*
 ]_CTRL-L		映射到 |:lnfile|。|default-mappings|
 
 :[count]cNf[ile][!]			*:cpf* *:cpfile* *:cNf* *:cNfile*
@@ -177,7 +179,7 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			跳到向前第 [count] 个错误。关于 [!] 和 'switchbuf' 见
 			|:cc|。
 
-								*[_CTRL-Q*
+*[_CTRL-Q*
 [_CTRL-Q		映射到 |:cpfile|。|default-mappings|
 
 
@@ -185,45 +187,46 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 :[count]lpf[ile][!]	与 ":cNfile" 和 ":cpfile" 相同，只不过使用的是
 			当前 window 的位置列表，而不是 quickfix 列表。
 
-							*[_CTRL-L*
+*[_CTRL-L*
 [_CTRL-L		映射到 |:lpfile|。|default-mappings|
 
-							*:crewind* *:cr*
+*:crewind* *:cr*
 :cr[ewind][!] [nr]	显示第 [nr] 个错误。如果省略 [nr]，则显示第一个
 			错误。见 |:cc|。
 
-							*[Q*
+*[Q*
 [Q			映射到 |:crewind|。|default-mappings|
 
-							*:lrewind* *:lr*
+*:lrewind* *:lr*
 :lr[ewind][!] [nr]	与 ":crewind" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*[L*
+*[L*
 [L			映射到 |:lrewind|。|default-mappings|
 
-							*:cfirst* *:cfir*
+*:cfirst* *:cfir*
 :cfir[st][!] [nr]	与 ":crewind" 相同。
 
-							*:lfirst* *:lfir*
+*:lfirst* *:lfir*
 :lfir[st][!] [nr]	与 ":lrewind" 相同。
 
-							*:clast* *:cla*
+*:clast* *:cla*
 :cla[st][!] [nr]	显示第 [nr] 个错误。如果省略 [nr]，则显示最后一个
 			错误。见 |:cc|。
 
-							*]Q*
+*]Q*
 ]Q			映射到 |:clast|。
 
-							*:llast* *:lla*
+*:llast* *:lla*
 :lla[st][!] [nr]	与 ":clast" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*]L*
+*]L*
 ]L			映射到 |:llast|。
 
-							*:cq* *:cquit*
-:cq[uit][!]
+:cq[uit][!]						*:cq* *:cquit*
+:{N}cq[uit][!]
+:cq[uit][!] {N}			退出 Vim 并返回错误代码 {N}。{N} 的默认值为 1。
 :{N}cq[uit][!]
 :cq[uit][!] {N}		以错误码 {N} 退出 Vim。{N} 的默认值为一。
 			当 Vim 被另一个程序调用时很有用：例如，编译器
@@ -231,11 +234,11 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			过程，`fc`（bash 和 zsh 等 shell 的内置命令）
 			不会执行该命令，等等。
 			{N} 也可以为零，此时 Vim 正常退出。
-			警告：对文件的所有改动都会丢失。它的行为与
-			":qall!" |:qall| 类似，区别在于 Nvim 以非零
-			状态或以 [count] 退出。
+			警告：这将放弃所有文件中的更改，例如
+			|:qall|!.
+[!] 不会改变此行为。除非 {N} 为零，否则 Vim 会返回非零退出代码。
 
-							*:cf* *:cfi* *:cfile*
+*:cf* *:cfi* *:cfile*
 :cf[ile][!] [errorfile]	读取错误文件并跳到第一个错误。
 			以 -q 选项启动 Vim 时会自动执行此操作。如果你
 			在编译时让 Vim 保持运行，就可以使用此命令。如果
@@ -244,7 +247,7 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			如果错误文件的编码与 'encoding' 选项不同，可以
 			使用 'makeencoding' 选项指定编码。
 
-							*:lf* *:lfi* *:lfile*
+*:lf* *:lfi* *:lfile*
 :lf[ile][!] [errorfile]	与 ":cfile" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 			你不能用 -q 命令行选项来设置位置列表。
@@ -261,53 +264,58 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			与 ":cgetfile" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:caddf* *:caddfile*
+*:caddf* *:caddfile*
 :caddf[ile] [errorfile]	读取错误文件，并把来自该错误文件的错误添加到当前
 			quickfix 列表。如果当前没有 quickfix 列表，则创建
 			一个新列表。
 			如果错误文件的编码与 'encoding' 选项不同，可以
 			使用 'makeencoding' 选项指定编码。
 
-							*:laddf* *:laddfile*
+*:laddf* *:laddfile*
 :laddf[ile] [errorfile]	与 ":caddfile" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-						*:cb* *:cbuffer* *E681*
-:[range]cb[uffer][!] [bufnr]
-			从当前 buffer 读取错误列表。
-			给出 [bufnr] 时，它必须是一个已加载 buffer 的
-			编号。此时将使用该 buffer，而不是当前 buffer。
-			可以为要使用的行指定范围。否则使用 buffer 中的
-			所有行。
-			关于 [!] 见 |:cc|。
+以下命令用于从缓冲区读取错误消息：
+`:cbuffer` 会创建一个列表并跳转到其中的第一个错误，`:cgetbuffer` 会创建一个列表但不会跳转，而 `:caddbuffer` 会在不改变光标位置的情况下将条目添加到当前列表中。带有“l”前缀的相应命令则使用位置列表。
 
-						*:lb* *:lbuffer*
+:[range]cb[uffer][!] [bufnr]				*:cb* *:cbuffer* *E681*
+			从当前缓冲区读取错误列表。
+			如果提供了 [bufnr]，则它必须是一个已加载缓冲区的编号。
+			此时将使用该缓冲区，而不是当前缓冲区。
+			可以为要使用的行指定一个范围，例如 `:10,20cbuffer`。
+			否则，将使用缓冲区中的所有行。
+			有关 [!] 的说明，请参阅 |:cc|。
+
+*:lb* *:lbuffer*
 :[range]lb[uffer][!] [bufnr]
 			与 ":cbuffer" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-						*:cgetb* *:cgetbuffer*
+*:cgetb* *:cgetbuffer*
 :[range]cgetb[uffer] [bufnr]
 			从当前 buffer 读取错误列表。与 ":cbuffer" 类似，
 			但不跳到第一个错误。
 
-						*:lgetb* *:lgetbuffer*
+*:lgetb* *:lgetbuffer*
 :[range]lgetb[uffer] [bufnr]
 			与 ":cgetbuffer" 相同，只不过使用的是当前 window 的
 			位置列表，而不是 quickfix 列表。
 
-						*:cad* *:cadd* *:caddbuffer*
+*:cad* *:cadd* *:caddbuffer*
 :[range]cad[dbuffer] [bufnr]
 			从当前 buffer 读取错误列表，并把其中的错误添加到
 			当前 quickfix 列表。如果当前没有 quickfix 列表，
 			则创建一个新列表。除此之外，与 ":cbuffer" 相同。
 
-							*:laddb* *:laddbuffer*
+*:laddb* *:laddbuffer*
 :[range]laddb[uffer] [bufnr]
 			与 ":caddbuffer" 相同，只不过使用的是当前 window 的
 			位置列表，而不是 quickfix 列表。
 
-							*:cex* *:cexpr* *E777*
+以下命令可根据表达式创建或更新快速修复列表：
+`:cexpr` 会创建一个列表并跳转到其中的第一个错误，`:cgetexpr` 会创建一个列表但不会跳转，而 `:caddexpr` 会在不改变光标位置的情况下将条目添加到当前列表中。带有“l”前缀的相应命令则使用位置列表。
+
+*:cex* *:cexpr* *E777*
 :cex[pr][!] {expr}	用 {expr} 的结果创建一个 quickfix 列表，并跳到
 			第一个错误。
 			如果 {expr} 是字符串，则其中每个以换行符结尾的行
@@ -317,42 +325,40 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			处理并添加到 quickfix 列表。列表中的非字符串项
 			会被忽略。
 			关于 [!] 见 |:cc|。
-			示例： >
+示例： >
 				:cexpr system('grep -n xyz *')
 				:cexpr getline(1, '$')
 <
-							*:lex* *:lexpr*
+*:lex* *:lexpr*
 :lex[pr][!] {expr}	与 |:cexpr| 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:cgete* *:cgetexpr*
+*:cgete* *:cgetexpr*
 :cgete[xpr] {expr}	用 {expr} 的结果创建一个 quickfix 列表。
 			与 |:cexpr| 类似，但不跳到第一个错误。
 
-							*:lgete* *:lgetexpr*
+*:lgete* *:lgetexpr*
 :lgete[xpr] {expr}	与 |:cgetexpr| 相同，只不过使用的是当前 window 的
 			位置列表，而不是 quickfix 列表。
 
-							*:cadde* *:caddexpr*
+*:cadde* *:caddexpr*
 :cadde[xpr] {expr}	求值 {expr}，并把结果中的行添加到当前 quickfix
 			列表。如果当前没有 quickfix 列表，则创建一个新列表。
 			光标位置不会改变。更多信息见 |:cexpr|。
 			示例： >
     :g/mypattern/caddexpr expand("%") .. ":" .. line(".") ..  ":" .. getline(".")
 <
-						*:lad* *:ladd* *:laddexpr*
+*:lad* *:ladd* *:laddexpr*
 :lad[dexpr] {expr}	与 ":caddexpr" 相同，只不过使用的是当前 window 的
 			位置列表，而不是 quickfix 列表。
 
-							*:cl* *:clist*
-:cl[ist] [from] [, [to]]
-			列出所有有效的错误 |quickfix-valid|。
-			如果给出了编号 [from] 和/或 [to]，则列出相应范围
-			的错误。负数从最后一个错误向前计数，-1 表示最后
-			一个错误。
-			|:filter| 命令可用于只显示与给定模式匹配的
-			quickfix 条目。该模式与条目的文件名、模块名、
-			模式和文本进行匹配。
+:cl[ist] [from] [, [to]]				*:cl* *:clist*
+			列出所有有效的 |quickfix-valid| 错误。
+			如果提供了数字 [from] 和/或 [to]，则会列出相应的错误范围。负数表示从最后一个错误开始往前计数，-1 表示最后一个错误。
+			可以使用 |:filter| 命令仅显示匹配指定模式的快速修复列表条目。该模式会与文件名、模块名进行匹配，
+			条目的模式和文本。
+			例如，`:filter /\.c:/clist` 仅列出
+			其显示文本包含 `.c:` 的条目。请参阅 |:filter|。
 
 :cl[ist] +{count}	列出当前错误及其后 {count} 个有效错误。这类似于
 			":clist from from+count"，其中 "from" 是当前错误
@@ -362,15 +368,16 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 			列出所有错误。
 
 :cl[ist]! +{count}	列出当前错误行及其后 {count} 个错误行。要查看当前
-			行之后未被识别的行时，这很有用。例如，如果
-			":clist" 显示：
-	8384 testje.java:252: error: cannot find symbol ~
-			那么使用 ":cl! +3" 会显示其原因：
-	8384 testje.java:252: error: cannot find symbol ~
-	8385:   ZexitCode = Fmainx(); ~
-	8386:               ^ ~
-	8387:   symbol:   method Fmainx() ~
-
+>
+			is useful to see unrecognized lines after the current
+			one.  For example, if ":clist" shows:
+	8384 testje.java:252: error: cannot find symbol
+			Then using ":cl! +3" shows the reason:
+	8384 testje.java:252: error: cannot find symbol
+	8385:   ZexitCode = Fmainx();
+	8386:               ^
+	8387:   symbol:   method Fmainx()
+<
 :lli[st] [from] [, [to]]				*:lli* *:llist*
 			与 ":clist" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
@@ -396,7 +403,7 @@ quickfix 列表编号，只要加入 quickfix 栈的列表超过 'chistory' 个�
 	   call setqflist(qflist)
 	endfunction
 
-	au QuickfixCmdPost make call QfMakeConv()
+	au QuickFixCmdPost make call QfMakeConv()
 另一种办法是使用 'makeencoding'。
 
 							*quickfix-title*
@@ -456,6 +463,18 @@ quickfix 列表。示例： >
 	echo getqflist({'efm' : '%f#%l#%m', 'lines' : ['F1#10#Line']})
 <
 
+要对列表中的条目或文件执行命令，请使用：
+
+快速修复列表 位置列表
+每个条目		 :cdo		 :ldo
+每个文件		 :cfdo		 :lfdo
+
+当命令应对每个有效条目执行时，请使用 `:cdo`，例如
+`:cdo s/old/new/g` 可更改每一行匹配内容。当命令应对每个文件执行一次时，请使用 `:cfdo`，例如 `:cfdo update` 可仅对每个受影响的文件执行一次写入操作。
+添加 "l" 前缀可使用位置列表。
+
+以下命令将更详细地说明这些差异。
+
 在 QUICKFIX 或位置列表中的所有 BUFFER 里执行命令：
 							*:cdo*
 :cdo[!] {cmd}		在 quickfix 列表的每个有效条目中执行 {cmd}。
@@ -483,9 +502,9 @@ quickfix 列表。示例： >
 			另见 |:bufdo|、|:tabdo|、|:argdo|、|:windo|、
 			|:ldo|、|:cfdo| 和 |:lfdo|。
 
-							*:cfd* *:cfdo*
+*:cfd* *:cfdo*
 :cfd[o][!] {cmd}	在 quickfix 列表的每个文件中执行 {cmd}。
-			它的效果相当于依次执行： >
+			其效果等同于执行以下操作： >
 				:cfirst
 				:{cmd}
 				:cnfile
@@ -493,9 +512,9 @@ quickfix 列表。示例： >
 				etc.
 <			除此之外，它的行为与 `:cdo` 相同。
 
-							*:ld* *:ldo*
+*:ld* *:ldo*
 :ld[o][!] {cmd}		在当前 window 的位置列表的每个有效条目中执行 {cmd}。
-			它的效果相当于依次执行： >
+			其效果等同于执行以下操作： >
 				:lfirst
 				:{cmd}
 				:lnext
@@ -504,9 +523,9 @@ quickfix 列表。示例： >
 <			只使用位置列表中的有效条目。
 			除此之外，它的行为与 `:cdo` 相同。
 
-							*:lfd* *:lfdo*
+*:lfd* *:lfdo*
 :lfd[o][!] {cmd}	在当前 window 的位置列表的每个文件中执行 {cmd}。
-			它的效果相当于依次执行： >
+			其效果等同于执行以下操作： >
 				:lfirst
 				:{cmd}
 				:lnfile
@@ -539,7 +558,7 @@ quickfix 列表。示例： >
 =============================================================================
 2. 错误 window						*quickfix-window*
 
-					    *:cope* *:copen* *w:quickfix_title*
+*:cope* *:copen* *w:quickfix_title*
 :cope[n] [height]	打开一个 window 来显示当前的错误列表。
 
 			给出 [height] 时，window 高度变为该值（如果有足够
@@ -561,18 +580,18 @@ quickfix 列表。示例： >
 			函数取得该 buffer 的编号。对于位置列表，当位置
 			列表被移除时，该 buffer 会被彻底删除。
 
-							*:lop* *:lopen*
+*:lop* *:lopen*
 :lop[en] [height]	打开一个 window 来显示当前 window 的位置列表。仅当当前
 			window 存在位置列表时才有效。你可以同时打开多个位置
 			列表 window。除此之外，它的行为与 ":copen" 相同。
 
-							*:ccl* *:cclose*
+*:ccl* *:cclose*
 :ccl[ose]		关闭 quickfix window。
 
-							*:lcl* *:lclose*
+*:lcl* *:lclose*
 :lcl[ose]		关闭显示当前 window 位置列表的那个 window。
 
-							*:cw* *:cwindow*
+*:cw* *:cwindow*
 :cw[indow] [height]	当存在可识别的错误时打开 quickfix window。如果该
 			window 已经打开且没有可识别的错误，则关闭该 window。
 
@@ -580,16 +599,16 @@ quickfix 列表。示例： >
 			（如果有足够空间）。省略 [height] 时，window 高度为
 			十行。
 
-							*:lw* *:lwindow*
+*:lw* *:lwindow*
 :lw[indow] [height]	与 ":cwindow" 相同，只不过使用显示当前 window 位置
 			列表的那个 window。
 
-							*:cbo* *:cbottom*
+*:cbo* *:cbottom*
 :cbo[ttom]		把光标放到 quickfix window 的最后一行，并滚动使其
 			可见。当错误由异步回调添加时，这很有用。如果有
 			很多更新，请只偶尔调用它，以避免大量重绘。
 
-							*:lbo* *:lbottom*
+*:lbo* *:lbottom*
 :lbo[ttom]		与 ":cbottom" 相同，只不过使用显示当前 window 位置
 			列表的那个 window。
 
@@ -609,7 +628,9 @@ quickfix window 上方的 window 中打开。如果该文件已经有 window，�
 window 中的 buffer 已被改动，而错误位于另一个文件中，跳转到该错误就会失败。你必须
 先确保该 window 包含的 buffer 可以被放弃。
 
-当你从 quickfix window 选择一个文件时，将按下列步骤查找用于编辑该文件的 window：
+当您从快速修复列表中选择一个文件时，Vim 首先会复用一个
+已显示该文件的窗口。否则，它会在当前标签页中
+使用一个合适的窗口，或打开一个新窗口。具体的选择规则如下：
 
 1. 如果当前标签页中存在显示所选文件的 window（从 quickfix window 之前的 window 开始
    查找），则使用该 window。
@@ -621,6 +642,10 @@ window 中的 buffer 已被改动，而错误位于另一个文件中，跳转�
 5. 如果上一步失败，则使用 quickfix window 之前的那个 window。如果没有前一个 window，则
    使用 quickfix window 之后的那个 window。
 6. 如果上一步失败，则在 quickfix window 上方使用一个新的水平分割 window。
+
+						*quickfix-winfixbuf*
+当用于显示错误的窗口设置了 'winfixbuf' 时，就无法在该窗口中跳转到另一个缓冲区的错误。对于快速修复列表，Vim 随后会寻找另一个合适的窗口：如果先前访问过的窗口没有设置 'winfixbuf'，则使用该窗口；否则会分割出一个新窗口。对于位置列表，当使用 |E1513| 时此操作会失败，因为一个
+位置列表与其窗口绑定，无法移动到其他窗口或从其他窗口拆分出来。使用 [!] 可跳过这些检查。
 
 					*CTRL-W_<Enter>* *CTRL-W_<CR>*
 你可以用 CTRL-W <Enter> 打开一个新 window 并在其中跳转到该错误。
@@ -648,7 +673,7 @@ BufWinEnter 事件也会被触发，buffer 名同样使用 "quickfix"。
 可以同时打开多个位置列表 window。当你在该 window 中使用位置列表命令时，使用的是所显示
 的那个位置列表。
 
-当你从位置列表 window 选择一个文件时，将按下列步骤查找用于编辑该文件的 window：
+当您从位置列表窗口中选择一个文件时，Vim 首先会尽可能使用该位置列表关联的窗口。否则，它会复用一个合适的窗口或打开一个新窗口。具体的选择规则如下：
 
 1. 如果当前标签页中存在与该位置列表关联的非 quickfix window，则使用该 window。
 2. 如果上一步失败，而该文件已在当前标签页的另一个 window 中打开，则使用该 window。
@@ -788,25 +813,25 @@ window 的 ID（如果存在）。示例： >
 开始一个新列表时，之前的列表会自动保留。可以用两条命令访问较旧的错误列表。它们
 把某个已有的错误列表设为当前列表。
 
-						*:colder* *:col* *E380*
+*:colder* *:col* *E380*
 :col[der] [count]	转到更旧的错误列表。给出 [count] 时，执行 [count]
 			次。当已经位于最旧的错误列表时，会给出错误消息。
 
-						*:lolder* *:lol*
+*:lolder* *:lol*
 :lol[der] [count]	与 `:colder` 相同，只不过使用当前 window 的位置列表，
 			而不是 quickfix 列表。
 
-						*:cnewer* *:cnew* *E381*
+*:cnewer* *:cnew* *E381*
 :cnew[er] [count]	转到更新的错误列表。给出 [count] 时，执行 [count]
 			次。当已经位于最新的错误列表时，会给出错误消息。
 
-						*:lnewer* *:lnew*
+*:lnewer* *:lnew*
 :lnew[er] [count]	与 `:cnewer` 相同，只不过使用当前 window 的位置列表，
 			而不是 quickfix 列表。
 
-						*:chistory* *:chi*
+*:chistory* *:chi*
 :[count]chi[story]	显示错误列表的列表。当前列表用 ">" 标记。输出
-			形如： >
+			以 ">" 标记。输出如下： >
 			  error list 1 of 3; 43 errors   :make
 			> error list 2 of 3; 0 errors    :helpgrep tag
 			  error list 3 of 3; 15 errors   :grep ex_help *.c
@@ -816,7 +841,7 @@ window 的 ID（如果存在）。示例： >
 				" Make the 4th quickfix list current
 				:4chistory
 <
-						*:lhistory* *:lhi*
+*:lhistory* *:lhi*
 :[count]lhi[story]	显示位置列表的列表，其余方面与 `:chistory` 相同。
 
 添加新的错误列表时，它成为当前列表。
@@ -825,8 +850,8 @@ window 的 ID（如果存在）。示例： >
 一个较新的列表。当你用 ":grep" |grep| 浏览时，这尤其有用。如果你想保留较新的
 错误列表，请先使用 ":cnewer 99"。
 
-要获取 quickfix 和位置列表栈中列表的数量，可以分别用 |getqflist()| 和
-|getloclist()| 函数，并把列表编号设为特殊值 '$'。示例： >
+要获取快速修复列表和位置列表堆栈中的列表数量，您可以分别使用 |getqflist()| 和 |getloclist()| 函数，并传入该列表。
+数值被设置为特殊值 '$'。 示例： >
 	echo getqflist({'nr' : '$'}).nr
 	echo getloclist(3, {'nr' : '$'}).nr
 要获取栈中当前列表的编号： >
@@ -835,7 +860,7 @@ window 的 ID（如果存在）。示例： >
 =============================================================================
 4. 使用 :make						*:make_makeprg*
 
-							*:mak* *:make*
+*:mak* *:make*
 :mak[e][!] [arguments]	1. 执行所有相关的 |QuickFixCmdPre| 自动命令。
 			2. 如果 'autowrite' 选项打开，写出所有已改动
 			   的 buffer
@@ -856,10 +881,12 @@ window 的 ID（如果存在）。示例： >
 			如果程序输出的编码与 'encoding' 选项不同，可以
 			使用 'makeencoding' 选项指定编码。
 
-							*:lmak* *:lmake*
+*:lmak* *:lmake*
 :lmak[e][!] [arguments]
 			与 ":make" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
+
+简而言之，`:make` 会运行 'makeprg'，使用 'errorformat' 读取其输出，可选地跳转到第一个识别出的错误，然后移除普通 `:make` 工作流程所使用的临时错误文件。如果 'shellpipe' 为空，或者程序自行管理其输出文件，则此清理操作不适用于该程序的文件。使用 |:cnext| 及相关命令在生成的列表中导航。
 
 ":make" 命令执行 'makeprg' 选项给出的命令。
 它是通过把该命令传给 'shell' 选项给出的 shell 来实现的。这几乎就像输入
@@ -868,7 +895,7 @@ window 的 ID（如果存在）。示例： >
 
 {makeprg} 是 'makeprg' 选项给出的字符串。可以使用任何命令，而不只是 "make"。
 字符 '%' 和 '#' 会像在命令行上一样被展开。你可以用 "%<" 插入不带扩展名的当前
-文件名，或用 "#<" 插入不带扩展名的替换文件名，例如： >
+示例： >
    :set makeprg=make\ #<.o
 
 [arguments] 是在 ":make" 之后输入的任何内容。
@@ -905,7 +932,7 @@ Vim 读取错误消息之后修正这一问题： >
 	   call setqflist(qflist)
 	endfunction
 
-	au QuickfixCmdPost make call QfMakeConv()
+	au QuickFixCmdPost make call QfMakeConv()
 
 （示例作者：Faque Cheng）
 另一种办法是使用 'makeencoding'。
@@ -917,7 +944,7 @@ Vim 有两种为模式查找匹配项的方式：内部方式和外部方式。�
 系统上都能工作，并且使用 Vim 强大的搜索模式。当 Vim 的 grep 不能实现你想要的
 效果时，可以使用外部的 grep 程序。
 
-内部方式会慢一些，因为文件被读入内存。它的优点是：
+内部方法会更慢，因为文件会被读取到内存中。对于大型项目，请考虑在 |:grep| 中使用外部搜索程序。内部方法的优点是：
 - 行分隔符和编码会被自动识别，就像文件正在被编辑一样。
 - 使用 Vim 搜索模式。可以使用多行模式。
 - 当插件被启用时：可以搜索压缩文件和远程文件。
@@ -931,14 +958,14 @@ buffer 会被再次彻底删除。这里会忽略 'hidden' 选项，以避免在
 注意，|:copen|（或对于 |:lgrep| 使用 |:lopen|）可用于打开一个以链接形式包含搜索
 结果的 buffer。|:silent| 命令可用于抑制默认的全屏 grep 输出。|:grep| 命令的
 ":grep!" 形式不会自动跳到第一个匹配项。这些命令可以组合起来创建一个 NewGrep
-命令： >
+可以组合这些命令来创建一个新的 NewGrep 命令： >
 
         command! -nargs=+ NewGrep execute 'silent grep! <args>' | copen 42
 
 
 5.1 使用 Vim 的内部 grep
 
-					*:vim* *:vimgrep* *E682* *E683*
+*:vim* *:vimgrep* *E682* *E683*
 :vim[grep][!] /{pattern}/[g][j][f] {file} ...
 			在文件 {file} ... 中搜索 {pattern}，并把错误列表设为
 			匹配项。匹配 'wildignore' 的文件被忽略；属于
@@ -961,10 +988,7 @@ buffer 会被再次彻底删除。这里会忽略 'hidden' 选项，以避免在
 			     时，只更新 quickfix 列表。带 [!] 时，对当前
 			     buffer 的任何改动都会被放弃。
 
-			'f'  指定 'f' 标志时，使用模糊字符串匹配来查找
-			     匹配行。此时 {pattern} 被当作字面字符串处理，
-			     而不是正则表达式。更多关于模糊字符串匹配的
-			     信息见 |fuzzy-matching|。
+'f' 当指定了 'f' 标志时，将使用模糊字符串匹配来查找匹配的行。{pattern} 中的字符必须按顺序出现，但无需彼此相邻。在这种情况下，{pattern} 会被当作一个字符串字面量，而不是正则表达式。有关模糊字符串匹配的更多信息，请参阅 |fuzzy-matching|。
 
 			会触发 |QuickFixCmdPre| 和 |QuickFixCmdPost|。
 			为匹配而打开的文件可能会占用一个 buffer 编号，
@@ -978,7 +1002,7 @@ buffer 会被再次彻底删除。这里会忽略 'hidden' 选项，以避免在
 
 			大约每隔一秒会显示正在搜索的文件名，让你大致了解
 			进度。
-			示例： >
+示例： >
 				:vimgrep /an error/ *.c
 				:vimgrep /\<FileName\>/ *.h include/*
 				:vimgrep /myfunc/ **/*.c
@@ -990,19 +1014,19 @@ buffer 会被再次彻底删除。这里会忽略 'hidden' 选项，以避免在
 			示例： >
 				:vimgrep Error *.c
 <
-							*:lv* *:lvimgrep*
+*:lv* *:lvimgrep*
 :lv[imgrep][!] /{pattern}/[g][j][f] {file} ...
 :lv[imgrep][!] {pattern} {file} ...
 			与 ":vimgrep" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-						*:vimgrepa* *:vimgrepadd*
+*:vimgrepa* *:vimgrepadd*
 :vimgrepa[dd][!] /{pattern}/[g][j][f] {file} ...
 :vimgrepa[dd][!] {pattern} {file} ...
 			与 ":vimgrep" 类似，但不是新建一个错误列表，而是
 			把匹配项追加到当前列表。
 
-						*:lvimgrepa* *:lvimgrepadd*
+*:lvimgrepa* *:lvimgrepadd*
 :lvimgrepa[dd][!] /{pattern}/[g][j][f] {file} ...
 :lvimgrepa[dd][!] {pattern} {file} ...
 			与 ":vimgrepadd" 相同，只不过使用的是当前 window 的
@@ -1015,7 +1039,7 @@ Vim 可以与其编译器集成类似的方式（见上文的 |:make|）与 "gre
 
 [Unix 小知识：Unix "grep" 命令的名称来自 ":g/re/p"，其中 "re" 代表正则表达式。]
 
-							    *:gr* *:grep*
+*:gr* *:grep*
 :gr[ep][!] [arguments]	与 ":make" 类似，但使用 'grepprg' 而不是
 			'makeprg'，使用 'grepformat' 而不是
 			'errorformat'。当 'grepprg' 为 "internal" 时，
@@ -1024,11 +1048,11 @@ Vim 可以与其编译器集成类似的方式（见上文的 |:make|）与 "gre
 			如果程序输出的编码与 'encoding' 选项不同，可以
 			使用 'makeencoding' 选项指定编码。
 
-							    *:lgr* *:lgrep*
+*:lgr* *:lgrep*
 :lgr[ep][!] [arguments]	与 ":grep" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
 
-							*:grepa* *:grepadd*
+*:grepa* *:grepadd*
 :grepa[dd][!] [arguments]
 			与 ":grep" 类似，但不是新建一个错误列表，而是把
 			匹配项追加到当前列表。
@@ -1049,7 +1073,7 @@ Vim 可以与其编译器集成类似的方式（见上文的 |:make|）与 "gre
 			如果程序输出的编码与 'encoding' 选项不同，可以
 			使用 'makeencoding' 选项指定编码。
 
-							*:lgrepa* *:lgrepadd*
+*:lgrepa* *:lgrepadd*
 :lgrepa[dd][!] [arguments]
 			与 ":grepadd" 相同，只不过使用的是当前 window 的位置
 			列表，而不是 quickfix 列表。
@@ -1057,7 +1081,7 @@ Vim 可以与其编译器集成类似的方式（见上文的 |:make|）与 "gre
 5.3 设置外部 grep
 
 如果你安装了标准的 "grep" 程序，:grep 命令用默认设置可能就能很好地工作。其语法
-与标准命令非常相似： >
+与默认值配合良好。其语法与标准命令非常相似： >
 
 	:grep foo *.c
 
@@ -1120,7 +1144,7 @@ msg() 取得新参数，因此也需要改动那里。于是你使用： >
 =============================================================================
 6. 选择编译器						*compiler-select*
 
-						*:comp* *:compiler* *E666*
+*:comp* *:compiler* *E666*
 :comp[iler][!] {name}		设置选项以配合编译器 {name} 工作。
 				没有 "!" 时，为当前 buffer 设置选项。
 				有 "!" 时，设置全局选项。
@@ -1129,11 +1153,18 @@ msg() 取得新参数，因此也需要改动那里。于是你使用： >
 				Vim 在 "file.foo" 中会继续使用 "foo"。
 
 
-"compiler" 目录中的 Vim 插件会设置选项以使用所选的编译器。对于 `:compiler` 设置
-局部选项，对于 `:compiler!` 设置全局选项。
-							*current_compiler*
-为了支持较旧的 Vim 版本，插件总是使用 "current_compiler" 而不是
-"b:current_compiler"。该命令实际做的事情如下：
+"compiler" 目录中的 Vim 插件会设置选项以使用所选编译器。对于 `:compiler` 会设置本地选项，对于 `:compiler!` 会设置全局选项。
+
+在正常使用情况下，使用 `:compiler {name}` 选择一个编译器，然后运行 |:make|。
+编译器插件通常会设置 'makeprg' 和 'errorformat'，以便 Vim 可以运行编译器并读取其消息。以下说明记录了特定编译器插件的相关选项。
+
+编译器插件设置的值之后可以通过 |:set| 或
+|:setlocal| 进行修改。`:compiler {name}` 为当前缓冲区设置选项，而
+`:compiler! {name}` 设置全局选项；缓冲区本地值会覆盖全局值。
+
+*current_compiler*
+为了兼容旧版 Vim，插件始终使用“current_compiler”，
+而非“b:current_compiler”。该命令实际执行的操作如下：
 
 - 删除 "current_compiler" 和 "b:current_compiler" 变量。
 - 定义 "CompilerSet" 用户命令。有 "!" 时执行 ":set"，没有 "!" 时执行
@@ -1581,15 +1612,15 @@ Vim 包含一个用于 Typst 文件的编译器插件。该编译器由 Typst �
 =============================================================================
 7. 错误格式						*error-file-format*
 
-					*errorformat* *E372* *E373* *E374*
+*errorformat* *E372* *E373* *E374*
 						*E375* *E376* *E377* *E378*
-'errorformat' 选项指定一组可被识别的格式。第一个与错误消息匹配的格式会被使用。
-你可以为编译器产生的不同消息添加多个格式，甚至可以为多个编译器添加条目。见
-|efm-entries|。
+'errorformat' 选项用于指定 Vim 用来读取编译器输出的模式。每个模式都可以从每一行中提取文件名、行号、列号和消息。与错误消息匹配的第一个格式将被使用。您可以为编译器生成的不同消息添加多种格式，甚至可以添加适用于多个编译器的条目。请参阅 |efm-entries|。
 
 'errorformat' 中的每个条目都是一个类似 scanf 的字符串，用于描述格式。
 首先，你需要了解 scanf 的工作方式。请查阅你的 C 编译器文档。下面列出 Vim 能理解
 的 % 项。其他项都是无效的。
+
+快速入门：Vim 已内置了多种常见编译器的格式。在编写自己的格式之前，请查看 |errorformats| 中的示例。如果没有匹配的示例，可以从以下基本项目开始，并根据需要调整其中一个示例。
 
 'errorformat' 中的特殊字符是逗号和反斜杠。关于如何处理它们见 |efm-entries|。
 注意字面字符 "%" 用 "%%" 匹配，因此它不是用反斜杠转义的。
@@ -1612,9 +1643,9 @@ Vim 会读取任意长度的行，但只使用前 4095 字节，其余部分被�
 	%c		列号（查找一个表示错误字符列的数值，以字节为
 			索引，一个 <tab> 算 1 个字符列）
 	%v		虚拟列号（查找一个表示错误屏幕列的数值
-			（1 个 <tab> == 8 个屏幕列））
-	%k		结束列号（查找一个表示错误字符列的数值，以字节
-			为索引；若与 %v 一起使用，则为表示错误屏幕结束
+	%v		虚拟列号（查找一个数字来表示
+			错误的屏幕列号，其中 <tab> 始终为 8
+			个屏幕列，无论 'tabstop' 如何）
 			列的数值）
 	%t		错误类型（查找单个字符）：
 			    e - 错误消息
@@ -1624,11 +1655,16 @@ Vim 会读取任意长度的行，但只使用前 4095 字节，其余部分被�
 	%n		错误编号（查找一个数字）
 	%m		错误消息（查找一个字符串）
 	%r		匹配单行文件消息 %O/P/Q 的"剩余部分"
+			大写字母 E、W、I 和 N 同样
+			被识别，且含义相同。
 	%p		指针行（查找由 '-'、'.'、' ' 或制表符构成的序列，
 			并用其长度作为列号）
 	%*{conv}	任意 scanf 不可赋值的转换
 	%%		单个 '%' 字符
 	%s		搜索文本（查找一个字符串）
+	%*{conv}	任何 scanf 不可赋值转换
+	%%		单个 '%' 字符
+	%s		搜索文本（可找到字符串）
 
 "%f" 转换可能取决于当前的 'isfname' 设置。"~/" 会被展开为主目录，环境变量也会被
 展开。
@@ -1643,7 +1679,8 @@ Vim 会读取任意长度的行，但只使用前 4095 字节，其余部分被�
 "%b" 转换用于解析 buffer 编号。在引用暂存 buffer 或无名称 buffer 中的行时很有用。
 如果具有匹配编号的 buffer 不存在，则该行被当作非错误行使用。
 
-"%p" 转换通常后面跟着一个 "^"。它用于那些输出如下行的编译器： >
+"%p" 转换后通常跟一个 "^"。它用于编译器
+输出类似以下内容的编译器： >
 	    ^
 或者 >
    ---------^
@@ -1690,14 +1727,14 @@ Vim 会读取任意长度的行，但只使用前 4095 字节，其余部分被�
 
 在模式中使用 "\n" 不能用于匹配多行消息。
 
-示例：你的编译器恰好以下列格式输出错误（行首的编号不属于实际输出的一部分）：
-
-     1	Error 275 ~
-     2	line 42 ~
-     3	column 3 ~
-     4	' ' expected after '--' ~
-
-相应的错误格式字符串应当写成这样： >
+示例：您的编译器恰好以以下格式输出错误
+（行号前导部分不属于实际输出）： >
+     1	Error 275
+     2	line 42
+     3	column 3
+     4	' ' expected after '--'
+<
+相应的错误格式字符串必须如下所示： >
    :set efm=%EError\ %n,%Cline\ %l,%Ccolumn\ %c,%Z%m
 
 而 |:clist| 为这个错误生成的消息是：
@@ -1726,19 +1763,17 @@ Vim 会读取任意长度的行，但只使用前 4095 字节，其余部分被�
 那么错误格式字符串可以定义如下： >
   :set efm=%C\ %.%#,%A\ \ File\ \"%f\"\\,\ line\ %l%.%#,%Z%[%^\ ]%\\@=%m
 
-注意这里 %C 字符串写在 %A 之前：因为表达式 ' %.%#'（它代表正则表达式 ' .*'）匹配
-每一行以一个空格开头、后跟任意字符直到行尾的行，所以它也会隐藏第 7 行，否则那一行
-会触发一条单独的错误消息。
-错误格式字符串总是逐模式解析，直到出现第一个匹配。
+请注意，此处 %C 字符串是在 %A 之前给出的：由于表达式
+' %.%#'（代表正则表达式 ' .*'）会匹配每一行以空格开头、后跟该行末尾之前任意字符的内容，
+因此它也会隐藏第 7 行，否则该行会触发一条独立的错误消息。
+错误格式字符串总是按模式逐个解析，直到出现第一个匹配项。
 							*efm-%>*
-可以用 %> 项避免尝试 'errorformat' 中出现得更早的模式。对于几乎能匹配任何内容的
-模式，这很有用。
-例如，如果错误看起来像这样：
-
-	Error in line 123 of foo.c: ~
-	unknown variable "i" ~
-
-那么可以用下面的写法找到它： >
+可使用 %> 项来避免尝试在 'errorformat' 中较早出现的模式。这对于几乎能匹配任何内容的模式很有用。
+例如，如果错误如下所示： >
+	Error in line 123 of foo.c:
+	unknown variable "i"
+<
+可通过以下方式找到它： >
 	:set efm=xxx,%E%>Error in line %l of %f:,%Z%m
 其中 "xxx" 的模式也会匹配第二行。
 
@@ -1794,10 +1829,11 @@ bb，再匹配 cc，依此类推。仅仅因为 cc 匹配了上一行错误，�
 
 忽略和使用整条消息					*efm-ignore*
 
-'+' 或 '-' 代码可以与上面的大写代码组合使用；此时它们必须出现在字母之前，例如
-'%+A' 或 '%-G'：
-	%-		不要把匹配到的多行内容包含进任何输出
-	%+		把匹配到的整行包含进 %m 错误字符串
+代码 '+' 或 '-' 可与上述大写代码结合使用；在这种情况下，它们必须位于字母之前，例如 '%+A' 或 '%-G'：
+
+	前缀		含义 ~
+	%-		在任何输出中均不包含匹配的多行内容
+	%+		在 %m 错误字符串中包含整个匹配行
 
 有一个前缀只在配合 '+' 或 '-' 时才有用，那就是 %G。它用于读过那些含有一般性信息的
 行，例如编译器版本字符串或其他可以跳过的头部。
@@ -1850,30 +1886,30 @@ bb，再匹配 cc，依此类推。仅仅因为 cc 匹配了上一行错误，�
 
 	filename>linenumber:columnnumber:errortype:errornumber:errormessage
 
+字段		含义 ~
 	filename	检测到错误的文件名称
 	linenumber	检测到错误的行号
 	columnnumber	检测到错误的列号
 	errortype	错误类型，通常为单个 'E' 或 'W'
-	errornumber	错误编号（供在手册中查阅）
-	errormessage	错误的描述
+	errornumber	错误编号（用于在手册中查找）
+	errormessage	错误描述
 
 这可以用下面的 'errorformat' 条目来匹配：
 	%f>%l:%c:%t:%n:%m
 
-一些产生单行错误输出的 C 编译器的示例：
-%f:%l:\ %t%*[^0123456789]%n:\ %m	用于 Manx/Aztec C 错误消息
-					（scanf() 不理解 [0-9]）
-%f\ %l\ %t%*[^0-9]%n:\ %m		用于 SAS C
-\"%f\"\\,%*[^0-9]%l:\ %m		用于通用 C 编译器
-%f:%l:\ %m				用于 GCC
-%f:%l:\ %m,%Dgmake[%*\\d]:\ Entering\ directory\ `%f',
-%Dgmake[%*\\d]:\ Leaving\ directory\ `%f'
-					用于配合 gmake 的 GCC
-					（把两行连接起来！）
-%f(%l)\ :\ %*[^:]:\ %m			旧 SCO C 编译器（OS5 之前）
-%f(%l)\ :\ %t%*[^0-9]%n:\ %m		同上，带错误类型和编号
-%f:%l:\ %m,In\ file\ included\ from\ %f:%l:,\^I\^Ifrom\ %f:%l%m
-					用于 GCC，含一些额外内容
+一些产生单行错误输出的 C 编译器的示例： >
+	%f:%l:\ %t%*[^0123456789]%n:\ %m	for Manx/Aztec C error messages
+						(scanf() doesn't understand [0-9])
+	%f\ %l\ %t%*[^0-9]%n:\ %m		for SAS C
+	\"%f\"\\,%*[^0-9]%l:\ %m		for generic C compilers
+	%f:%l:\ %m				for GCC
+	%f:%l:\ %m,%Dgmake[%*\\d]:\ Entering\ directory\ `%f',
+	%Dgmake[%*\\d]:\ Leaving\ directory\ `%f'
+						for GCC with gmake (concat the lines!)
+	%f(%l)\ :\ %*[^:]:\ %m			old SCO C compiler (pre-OS5)
+	%f(%l)\ :\ %t%*[^0-9]%n:\ %m		idem, with error type and number
+	%f:%l:\ %m,In\ file\ included\ from\ %f:%l:,\^I\^Ifrom\ %f:%l%m
+						for GCC, with some extras
 
 处理多行消息的更多示例见下文，参见 |errorformat-Jikes| 和
 |errorformat-LaTeX|。
@@ -1897,6 +1933,8 @@ Quickfix 维护一个栈，用于保存从 make 输出中解析出的所有用�
 这相当简单，因为它总是打印它进入和离开的所有目录的绝对路径。无论这是通过在
 makefile 中使用 'cd' 命令，还是通过参数 "-C dir"（在读取 makefile 之前切换目录）
 完成的，都是如此。使用开关 "-w" 强制 GNU make 在处理前后打印工作目录可能会有用。
+
+这一点仅在编译器输出包含来自多个目录的相对文件名时才重要。如果输出没有明确报告目录变化，Vim 就必须进行猜测，并可能选错文件。打印绝对目录名，以及输出进入和离开目录的消息，可以避免此问题。
 
 如果你不使用 GNU make，维护正确的目录就更复杂了。例如 AIX make 不会打印任何关于其
 工作目录的信息。这时你需要增强 makefile。在 LessTif 的 makefile 中有一条命令会回显
@@ -2046,7 +2084,10 @@ javac 输出行前面的 [javac] 前缀： >
 	\%+WLaTeX\ %.%#Warning:\ %.%#line\ %l%.%#,
 	\%+W%.%#\ at\ lines\ %l--%*\\d,
 	\%WLaTeX\ %.%#Warning:\ %m,
-<		错误/警告消息可能的继续；第一个还包含行号： >
+<
+
+		错误/警告消息可能的后续内容；第一条
+		还包含行号： >
 	\%Cl.%l\ %m,
 	\%+C\ \ %m.,
 	\%+C%.%#-%.%#,
@@ -2111,13 +2152,12 @@ quickfix window 和位置列表 window 中所显示行的默认格式是：
 以一个字典参数被调用，并且应当返回一个字符串列表，用于在 quickfix 或位置列表 window
 中显示。该字典参数含有下列字段：
 
-    quickfix	为 quickfix 列表调用时设为 1，为位置列表调用时设为 0。
-    winid	对于位置列表，设为具有该位置列表的 window 的 id。对于
-		quickfix 列表，设为 0。可以在 getloclist() 中用于获取
-		位置列表条目。
-    id		quickfix 或位置列表标识符
-    start_idx	应当返回文本的第一个条目的索引
-    end_idx	应当返回文本的最后一个条目的索引
+键		描述 ~
+    quickfix	当为快速修复列表调用时设为 1，当为位置列表调用时设为 0。
+    winid	对于位置列表，设为包含该位置列表的窗口的 ID。对于快速修复列表，设为 0。可在 getloclist() 中用于获取位置列表条目。
+    id	快速修复列表或位置列表的标识符
+    start_idx	应返回文本的第一个条目的索引
+    end_idx	应返回文本的最后一个条目的索引
 
 对于从 start_idx 到 end_idx 的每个条目，该函数应当返回一行文本，用于在 quickfix
 window 中显示。该函数可以通过 |getqflist()| 函数并指定 quickfix 列表标识符 "id" 来

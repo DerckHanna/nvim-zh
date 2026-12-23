@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 折叠						*Folding* *folding* *folds*
 
 关于折叠的入门介绍见用户手册第 28 章。
@@ -21,12 +22,14 @@
 手动修改它们。
 
 有六种选择折叠的方法：
+
+	方法		描述 ~
 	manual		手动定义折叠
 	indent		缩进越多，折叠层级越高
-	expr		指定一个表达式来定义折叠
-	syntax		由语法高亮定义折叠
-	diff		为未改动的文本创建折叠
-	marker		由文本中的标记定义折叠
+	expr		指定一个用于定义折叠的表达式
+	syntax		由语法高亮定义的折叠
+	diff		未更改文本的折叠
+	marker		由文本中的标记定义的折叠
 
 
 MANUAL（手动）					*fold-manual*
@@ -62,17 +65,34 @@ EXPR（表达式）					*fold-expr*
 折叠像 "indent" 方法那样自动由其 foldlevel 定义。'foldexpr' 选项的值会被求值，
 以得到某一行的 foldlevel。
 示例：
-以下表达式会为所有以制表符开头的连续行创建折叠： >
+这将为所有以制表符开头的连续行创建一个折叠： >lua
+	vim.wo.foldexpr = function()
+	  return vim.fn.getline(vim.v.lnum):sub(1, 1) == '\t' and 1 or 0
+	end
+这会将由空行分隔的段落合并为一个折叠： >lua
+	vim.wo.foldexpr = function()
+	  if vim.fn.getline(vim.v.lnum):match('^%s*$')
+	      and vim.fn.getline(vim.v.lnum + 1):match('%S') then
+	    return '<1'
+	  end
+	  return 1
+	end
+此方法可实现相同效果： >lua
+	vim.wo.foldexpr = function()
+	  if vim.fn.getline(vim.v.lnum - 1):match('^%s*$')
+	      and vim.fn.getline(vim.v.lnum):match('%S') then
+	    return '>1'
+	  end
+	  return 1
+	end
+
+若改用 ":set" 设置表达式字符串，则必须使用反斜杠转义 ":set" 处理方式不同的字符（空格、反斜杠、
+双引号等，请参见 |option-backslash|）： >vim
 	:set foldexpr=getline(v:lnum)[0]==\"\\t\"
-以下表达式会把由空行分隔的段落各自变成一个折叠： >
-	:set foldexpr=getline(v:lnum)=~'^\\s*$'&&getline(v:lnum+1)=~'\\S'?'<1':1
-下面这个作用相同： >
-	:set foldexpr=getline(v:lnum-1)=~'^\\s*$'&&getline(v:lnum)=~'\\S'?'>1':1
 
-注意，对于 ":set" 会作不同处理的字符（空格、反斜杠、双引号等，见
-|option-backslash|），必须用反斜杠来转义。
-
-最高效的做法是调用一个不带参数的函数： >
+最高效的方式是使用函数值（|expr-option-function|）： >lua
+	vim.wo.foldexpr = MyFoldLevel
+或调用一个不带参数的 Vimscript 函数： >vim
 	:set foldexpr=MyFoldLevel()
 该函数必须使用 v:lnum。见 |expr-option-function|。
 
@@ -82,6 +102,7 @@ EXPR（表达式）					*fold-expr*
 - 变量 "v:lnum" 被设为该行的行号。
 
 foldexpr 的结果随后按如下方式决定折叠层级：
+
   取值			含义 ~
   0			该行不在任何折叠中
   1, 2, ..		该行处在一个该层级的折叠中
@@ -94,6 +115,7 @@ foldexpr 的结果随后按如下方式决定折叠层级：
 			下一行的层级
   "<1", "<2", ..	该层级的折叠在这一行结束
   ">1", ">2", ..	该层级的折叠从这一行开始
+  ">1", ">2", ..	a 以此层级开始的折叠始于此行
 
 结果值 "="、"s" 和 "a" 的开销更大，见 |fold-expr-slow|。
 
@@ -107,7 +129,7 @@ foldexpr 的结果随后按如下方式决定折叠层级：
 要调试，可以把 'debug' 选项设为 "msg"，这样就能看到错误消息了。
 
 如果 'foldexpr' 表达式以 s: 或 |<SID>| 开头，它会被替换为脚本 ID
-(|local-function|)。示例： >
+使用脚本 ID（|local-function|）。示例： >
 		set foldexpr=s:MyFoldExpr()
 		set foldexpr=<SID>SomeFoldExpr()
 <
@@ -140,20 +162,19 @@ MINIMIZING COMPUTATIONAL COST（尽量减少计算开销）	*fold-expr-slow*
 
 如果这很难做到，次优的做法是把所有折叠层级缓存到一个 buffer 局部变量
 （b:foldlevels）中，只在 |b:changedtick| 变化时更新它：
->vim
-  func MyFoldFunc()
-    if b:lasttick == b:changedtick
-      return b:foldlevels[v:lnum - 1]
-    endif
-    let b:lasttick = b:changedtick
-    let b:foldlevels = []
-    " compute foldlevels ...
-    return b:foldlevels[v:lnum - 1]
-  enddef
-  set foldexpr=s:MyFoldFunc()
+>lua
+  vim.wo.foldexpr = function()
+    if vim.b.lasttick == vim.b.changedtick then
+      return vim.b.foldlevels[vim.v.lnum]
+    end
+    vim.b.lasttick = vim.b.changedtick
+    local levels = {}
+    -- compute foldlevels ...
+    vim.b.foldlevels = levels
+    return levels[vim.v.lnum]
+  end
 <
-在上面的例子中，改用不带参数的函数（仍然必须使用 v:lnum）获得了进一步的提速。
-见 |expr-option-function|。
+函数值还可以避免针对每一行重新解析表达式（但仍需使用 v:lnum）。请参阅 |expr-option-function|。
 
 SYNTAX（语法）					*fold-syntax*
 
@@ -266,21 +287,21 @@ MARKER（标记）					*fold-marker*
 
 
 创建与删除折叠 ~
-							*zf* *E350*
-zf{motion}  或
-{Visual}zf	创建折叠的操作符。
+zf{motion}						*zf* *E350*
+{Visual}zf
+		用于创建折叠的运算符。
 		只有当 'foldmethod' 为 "manual" 或 "marker" 时才有效。
 		对于 "manual" 方法，新建的折叠会处于关闭状态。
 		会设置 'foldenable'。
 		另见 |fold-create-marker|。
 
-							*zF*
+*zF*
 zF		为 [count] 行创建折叠。作用同 "zf"。
 
 :{range}fo[ld]						*:fold* *:fo*
 		为 {range} 中的行创建折叠。作用同 "zf"。
 
-							*zd* *E351*
+*zd* *E351*
 zd		删除光标处的一个折叠。当光标位于折叠行上时，会删除该折叠。
 		嵌套的折叠会上移一层。在可视模式下，会删除所选区域中（部分）
 		处于其中的所有折叠的一层。
@@ -288,13 +309,13 @@ zd		删除光标处的一个折叠。当光标位于折叠行上时，会删除�
 		只有当 'foldmethod' 为 "manual" 或 "marker" 时才有效。
 		另见 |fold-delete-marker|。
 
-							*zD*
+*zD*
 zD		递归删除光标处的折叠。在可视模式下，会删除所选区域中（部分）
 		处于其中的所有折叠，以及它们内部的所有嵌套折叠。
 		只有当 'foldmethod' 为 "manual" 或 "marker" 时才有效。
 		另见 |fold-delete-marker|。
 
-							*zE* *E352*
+*zE* *E352*
 zE		消除该 window 中的所有折叠。
 		只有当 'foldmethod' 为 "manual" 或 "marker" 时才有效。
 		另见 |fold-delete-marker|。
@@ -305,27 +326,27 @@ zE		消除该 window 中的所有折叠。
 小于 'foldminlines' 的折叠总是显示得像是打开的一样。因此下面这些命令作用在小折叠
 上时可能有所不同。
 
-							*zo*
+*zo*
 zo		打开光标下的一个折叠。给出计数时，会打开那么深的多层折叠。
 		在可视模式下，会为所选区域中的所有行打开一层折叠。
 
-							*zO*
+*zO*
 zO		递归打开光标下的所有折叠。不包含光标所在行的折叠保持不变。
 		在可视模式下，会打开所选区域中的所有折叠，包括只被部分选中的
 		折叠。
 
-							*zc*
+*zc*
 zc		关闭光标下的一个折叠。给出计数时，会关闭那么深的多层折叠。
 		在可视模式下，会为所选区域中的所有行关闭一层折叠。
 		会设置 'foldenable'。
 
-							*zC*
+*zC*
 zC		递归关闭光标下的所有折叠。不包含光标所在行的折叠保持不变。
 		在可视模式下，会关闭所选区域中的所有折叠，包括只被部分选中的
 		折叠。
 		会设置 'foldenable'。
 
-							*za*
+*za*
 za		概要：切换光标下的折叠。
 		位于关闭的折叠上时：打开它。当折叠嵌套时，你可能要多次使用
 		"za"。给出计数时，会打开那么多层的关闭折叠。
@@ -333,55 +354,55 @@ za		概要：切换光标下的折叠。
 		一层，因为再次使用 "za" 又会打开该折叠。给出计数时，会关闭
 		那么多层折叠（这与把 "za" 重复那么多次并不相同）。
 
-							*zA*
+*zA*
 zA		位于关闭的折叠上时：递归打开它。
 		位于打开的折叠上时：递归关闭它并设置 'foldenable'。
 
-							*zv*
+*zv*
 zv		查看光标行：只打开刚好足够的折叠，使光标所在的行不被折叠。
 
-							*zx*
+*zx*
 zx		更新折叠：撤销手动打开和关闭的折叠，重新应用 'foldlevel'，
 		然后执行 "zv"：查看光标行。
 		它还会强制重新计算折叠。当使用 'foldexpr' 而 buffer 的改动
 		导致折叠未能正确更新时，这很有用。
 
-							*zX*
+*zX*
 zX		撤销手动打开和关闭的折叠：重新应用 'foldlevel'。
 		还会像 |zx| 那样强制重新计算折叠。
 
-							*zm*
+*zm*
 zm		折叠更多：从 'foldlevel' 中减去 |v:count1|。如果 'foldlevel'
 		本来就是零，则什么也不做。
 		会设置 'foldenable'。
 
-							*zM*
+*zM*
 zM		关闭所有折叠：把 'foldlevel' 设为 0。
 		会设置 'foldenable'。
 
-							*zr*
+*zr*
 zr		减少折叠：把 |v:count1| 加到 'foldlevel' 上。
 
-							*zR*
+*zR*
 zR		打开所有折叠。这会把 'foldlevel' 设为最高的折叠层级。
 
-							*:foldo* *:foldopen*
+*:foldo* *:foldopen*
 :{range}foldo[pen][!]
 		打开 {range} 中的折叠。加上 [!] 时会打开所有折叠。这有助于
 		查看 {range} 中的全部文本。不加 [!] 时只打开一层折叠。
 
-							*:foldc* *:foldclose*
+*:foldc* *:foldclose*
 :{range}foldc[lose][!]
 		关闭 {range} 中的折叠。加上 [!] 时会关闭所有折叠。这有助于
 		隐藏 {range} 中的全部文本。不加 [!] 时只关闭一层折叠。
 
-							*zn*
+*zn*
 zn		不折叠：重置 'foldenable'。所有折叠都会打开。
 
-							*zN*
+*zN*
 zN		正常折叠：设置 'foldenable'。所有折叠都会恢复成之前的样子。
 
-							*zi*
+*zi*
 zi		反转 'foldenable'。
 
 
@@ -391,17 +412,17 @@ zi		反转 'foldenable'。
 		那个折叠的开头。如果没有包含它的折叠，该命令失败。
 		使用计数时，该命令重复执行 [count] 次。
 
-							*]z*
+*]z*
 ]z		移到当前打开的折叠的末尾。如果已经在该末尾处，则移到包含它的
 		那个折叠的末尾。如果没有包含它的折叠，该命令失败。
 		使用计数时，该命令重复执行 [count] 次。
 
-							*zj*
+*zj*
 zj		向下移到下一个折叠的开头。关闭的折叠算作一个折叠。
 		使用计数时，该命令重复执行 [count] 次。
 		该命令可以用在 |operator| 之后。
 
-							*zk*
+*zk*
 zk		向上移到上一个折叠的末尾。关闭的折叠算作一个折叠。
 		使用计数时，该命令重复执行 [count] 次。
 		该命令可以用在 |operator| 之后。
@@ -450,13 +471,16 @@ FOLDLEVEL（折叠层级）					*fold-foldlevel*
 FOLDTEXT（折叠文本）					*fold-foldtext*
 
 'foldtext' 是一个字符串选项，用于指定一个表达式。该表达式会被求值，以得到关闭的
-折叠所显示的文本。示例： >
+用于求值，以获取已折叠区域在折叠时显示的文字。示例： >lua
 
-    :set foldtext=v:folddashes.substitute(getline(v:foldstart),'/\\*\\\|\\*/\\\|{{{\\d\\=','','g')
+    vim.wo.foldtext = function()
+      local line = vim.fn.getline(vim.v.foldstart)
+      return vim.v.folddashes .. line:gsub('/%*', ''):gsub('%*/', '')
+    end
 
-这会显示折叠的第一行，并去掉其中的 "/*"、"*/" 和 "{{{"。
-注意这里使用反斜杠来避免某些字符被 ":set" 命令解释。更简单的做法是定义一个函数
-并调用它： >
+此示例显示折叠区域的第一行，并移除了 "/*" 和 "*/"。
+注意使用了反斜杠，以避免某些字符被
+":set" 命令解释。定义一个函数并调用它的做法要简单得多： >
 
     :set foldtext=MyFoldText()
     :function MyFoldText()
@@ -469,12 +493,13 @@ FOLDTEXT（折叠文本）					*fold-foldtext*
 
 错误会被忽略。要调试，请把 'debug' 选项设为 "throw"。
 
-默认值是 |foldtext()|。对大多数类型的折叠，它都会返回合理的文本。如果你不喜欢
-它，可以指定自己的 'foldtext' 表达式。它可以使用这些 Vim 特殊变量：
+默认值为 |foldtext()|。该值可为大多数折叠类型返回合适的文本。如果您不满意，可以指定自己的 'foldtext' 表达式。该表达式可使用以下特殊的 Vim 变量：
+
+	变量	含义 ~
 	v:foldstart	折叠中第一行的行号
 	v:foldend	折叠中最后一行的行号
-	v:folddashes	一个包含横线的字符串，用来表示折叠层级。
-	v:foldlevel	该折叠的折叠层级
+	v:folddashes	用于表示折叠层级的、包含连字符的字符串。
+	v:foldlevel	折叠的层级
 
 如果结果是 |List|，它会被解析并像 "overlay" 虚拟文本那样绘制（见
 |nvim_buf_set_extmark()|）；否则结果会被转换为字符串，其中 TAB 会被替换为空格，
@@ -484,7 +509,7 @@ FOLDTEXT（折叠文本）					*fold-foldtext*
 指定的字符填充。
 
 如果 'foldtext' 表达式以 s: 或 |<SID>| 开头，它会被替换为脚本 ID
-(|local-function|)。示例： >
+使用脚本 ID（|local-function|）。示例： >
 		set foldtext=s:MyFoldText()
 		set foldtext=<SID>SomeFoldText()
 <
@@ -514,15 +539,17 @@ FOLDCOLUMN（折叠列）					*fold-foldcolumn*
 
 其他选项
 
-'foldenable'  'fen':	未设置时，所有折叠都打开。
+选项			描述 ~
+'foldenable'  'fen':	在未设置时展开所有折叠。
 'foldexpr'    'fde':	用于 "expr" 折叠的表达式。
 'foldignore'  'fdi':	用于 "indent" 折叠的字符。
-'foldmarker'  'fmr':	用于 "marker" 折叠的定义标记。
+'foldmarker'  'fmr':	用于 "marker" 折叠的已定义标记。
 'foldmethod'  'fdm':	当前折叠方法的名称。
-'foldminlines' 'fml':	折叠被显示为关闭状态所需的最小屏幕行数。
+'foldminlines' 'fml':	折叠以关闭状态
+			显示所需的最小屏幕行数。
 'foldnestmax' 'fdn':	"indent" 和 "syntax" 折叠的最大嵌套层数。
-'foldopen'    'fdo':	哪些类型的命令会打开关闭的折叠。
-'foldclose'   'fcl':	光标之外的折叠何时关闭。
+'foldopen'    'fdo':	哪些类型的命令会打开已关闭的折叠。
+'foldclose'   'fcl':	光标未指向的折叠在何时关闭。
 
 ==============================================================================
 4. 折叠的行为						*fold-behavior*

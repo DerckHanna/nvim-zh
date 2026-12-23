@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 Vim 客户端-服务器通信					*client-server*
 
                                       输入 |gO| 查看目录。
@@ -16,8 +17,6 @@ Nvim 的 |RPC| 功能允许客户端以编程方式控制 Nvim。Nvim 自身也�
 的 clientserver 选项所提供的参数一致。
 
 以下命令行参数可用：
-
-    参数			含义	~
 
    --remote [+{cmd}] {file} ...					*--remote*
 				在远程 Vim 中打开文件列表。
@@ -86,8 +85,6 @@ Nvim 的 |RPC| 功能允许客户端以编程方式控制 Nvim。Nvim 自身也�
 Vim 在 clientserver 中支持一些 Nvim 尚未实现的功能。特别是，所有 "wait"
 变体目前都不受支持。以下命令行参数尚不可用：
 
-    参数			含义	~
-
    --remote-wait [+{cmd}] {file} ...				*--remote-wait*
 				Nvim 尚不支持。
 				与 --remote 相同，但会等待文件在远程 Vim 中
@@ -104,23 +101,5 @@ Vim 在 clientserver 中支持一些 Nvim 尚未实现的功能。特别是，�
    --remote-tab-wait-silent	Nvim 尚不支持。
 				类似 --remote-wait-silent，但每个文件都在新
 				标签页中打开。
-							    *--servername*
-   --servername {name}          Nvim 尚不支持。
-				成为服务器 {name}。与某个 --remote 命令
-                                一起使用时：连接到服务器 {name} 而不是默认
-                                服务器（见下文）。使用的名字会转为大写。
-
-								*--serverlist*
-   --serverlist			Nvim 尚不支持。
-				输出服务器名字的列表。
-
-
-
-
-服务器名字						*client-server-name*
-
-默认情况下，Vim 会尝试注册它被调用时使用的名字（gvim、egvim ...）。这可以
-用 --servername 参数覆盖。Nvim 要么在命名管道上监听，要么在套接字上监听，
-尚不支持这一 --servername 功能。
 
  vim:tw=78:sw=4:ts=8:noet:ft=help:norl:

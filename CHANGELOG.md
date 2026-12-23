@@ -2,6 +2,43 @@
 
 本项目遵循语义化版本。
 
+## [0.5.0] - 2026-12-23
+
+### 新增
+
+- **Neovim 0.13.0 全量支持（保留 0.12.6 双版本兼容）**：
+  - 核心原生 gettext 补齐 Neovim 0.13.0 新增的 227 条 C 源码消息（`translations/native/neovim_013.po`，合并后 2,263 条消息、2,251 条已译）。
+  - 中文帮助文档全量同步至 Neovim 0.13.0（136 篇活动文档 + 2 篇豁免原文档；新增 `zip.cnx`、`news-0.12.cnx`、`lua-async.cnx`、`vimscript.cnx`，下线已移除的 `pi_zip.cnx`，以真实 0.13.0 重建 `doc/tags-cn` 含 11,225 个标签，完整通过 tags / 示例块 / 链接 / 页脚等价校验）。
+  - 内置 `nvim-ui.po` 补充 Neovim 0.13.0 `vim.pack`、LSP 单数空位置提示与 UI 文本，以及 CTest/CMake/Sanitizer/GCC 构建工作流摘要与分类译文。
+  - 新增 `compiler/nvim-zh-ctest.vim`、`compiler/nvim-zh-sanitizer.vim` 与 `lua/nvim-zh/compiler.lua` 快速修复列表中文投影及 `quickfix_formatter` 公共入口，保留 `getqflist()` 原始数据与 `:NvimZhRaw` 原文查看。
+- **LLVM 23.1.7 工具链覆盖（保留 23.1.5 兼容）**：
+  - 在 `manifests/toolchain.json` 与 `manifests/upstreams.json` 登记固定 LLVM `23.1.7`（`clang` / `clang++` / `clangd` / `clang-tidy`）版本与 SHA-256，全量通过工具链覆盖门禁与真实 `clangd` 23.1.7 集成验证。
+- **新增 5 个第三方插件 SDK 2 中文汉化包**（含完整适配器、PO 词表、契约与固定上游 PTY 测试）：
+  - `noice.nvim`（通知桥接、`clangd` 悬浮标题与 LSP 消息显示、`:checkhealth noice`，并保持 `vim.notify` / `vim.lsp.handlers['window/showMessage']` 身份满足 Noice 健康检查）
+  - `trouble.nvim`（面板标题与模式状态中文投影，保持原始条目路径与符号文本不变）
+  - `lualine.nvim`（模式标签中文化，保留用户自定义组件与状态栏数据）
+  - `render-markdown.nvim`（`:checkhealth render-markdown` 健康报告中文化）
+  - `lazydev.nvim`（库加载状态与提示信息中文化）
+- **新增 12 个已有插件适配器的 Neovim 0.13.0 目标（`nvim_0_13`）**：
+  - 为 `aerial`、`blink-cmp`、`cmake-tools`、`conform`、`gitsigns`、`mini`、`nvim-dap`、`nvim-dap-ui`、`nvim-tree`、`nvim-treesitter`、`snacks`、`which-key` 增补 `0.13.0` 固定上游提交与源码 SHA-256 证据，同时保留 `0.12.6` `baseline`。
+  - `blink-cmp` 补充 25 个 LSP 补全类别与 5 个补全来源译文，并支持对已先调用 `blink.cmp.setup()` 深拷贝后的实时菜单组件执行安全补丁与 `detach()` 还原。
+  - `nvim-dap` 补充 `dap.progress.status` 状态中文化，完整通过真实 CodeLLDB 1.12.3 PTY 调试实测。
+- **批量翻译工具与术语规范升级**：
+  - 新增 `tools/translate_batch.py`（支持动态输出预算、原子断点、504 快速二分、受控并发与 429 退避、审计账本与离在线测试）。
+  - 细化 `translations/glossary/zh_CN.toml`、`docs/translation-style.md` 与 `tests/contract/help/test_terminology.py` 的显示语境术语规范（统一为「缓冲区 / 窗口 / 寄存器 / 标签页 / 快速修复列表 / 位置列表 / 悬浮提示 / 代码操作 / 行内提示」），并批量重译历史冲突词条。
+
+### 变更
+
+- 升级 `lua/nvim-zh/{adapters/evidence,diagnostics,lsp,ui,plugins,tui,health,init}.lua`：支持双版本运行时源码与调用点行号校验，新增实时 handler 归属与桥接注册 API（`ui.register_bridge`、`ui.register_prompt_source`、`lsp.register_hover_bridge`、`diagnostics.format_diagnostic`、`compiler.quickfix_formatter`）。
+- 升级 GitHub Actions CI 工作流（`test.yml` 与 `platform.yml`），在保留 `v0.12.6` 门禁的同时新增 `v0.13.0` 离线、固定上游矩阵与 macOS 平台探针。
+- 公开包目录新增全部 23 个 `0.5.0` SDK 2 汉化包记录（5 个新插件 + 15 个已更新插件 + 3 个 Clang 工具包），并完整保留全部历史 `0.2.0` / `0.3.0` / `0.4.0` / `0.4.1` 发行记录。
+
+### 修复
+
+- 修复 `blink.cmp` 在 `VimEnter` 前完成 `setup()` 时补全菜单 `kind` / `source_name` 仍沿用英文默认函数的问题，同时保留用户自定义覆盖。
+- 修复 `noice.nvim` 接管 `window/showMessage` 时因重绑 handler 引发的启动期健康检查红色告警。
+- 修复 CTest/CMake/UBSan/TSan 快速修复解析中 `-- ` 前缀、`runtime error:` 剥离与 TSan 栈帧跳转格式匹配问题。
+
 ## [0.4.1] - 2026-11-22
 
 ### 新增

@@ -1,22 +1,22 @@
 {
-  "baseline": "0.12.6",
+  "baseline": "0.13.0",
   "domains": {
-    "nvim-ui": 18
+    "nvim-ui": 79
   },
   "help": {
-    "complete": 133,
-    "complete_lines": 130515,
-    "documents": 135,
-    "example_blocks": 5019,
+    "complete": 136,
+    "complete_lines": 137676,
+    "documents": 138,
+    "example_blocks": 5270,
     "excluded": 2,
-    "excluded_lines": 1002,
-    "help_links": 14302,
-    "lines": 131517,
+    "excluded_lines": 1004,
+    "help_links": 15656,
+    "lines": 138680,
     "not_started": 0,
     "not_started_lines": 0,
     "partial": 0,
     "partial_lines": 0,
-    "tags": 10801
+    "tags": 11229
   },
   "native": {
     "probe": {

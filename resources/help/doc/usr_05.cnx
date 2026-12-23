@@ -4,7 +4,8 @@
 		     VIM USER MANUAL	by Bram Moolenaar
 
 
-			        设置你的选项
+==============================================================================
+设置你的选项
 
 
 Vim 可以按你的需要调整。本章讲怎样让 Vim 启动时就带上不同的选项
@@ -77,8 +78,7 @@ Vim 也能让它生效的办法。
 >
 	map Q gq
 
-这定义了一个按键映射。下一节会多讲一些。它把 "Q" 命令定义成用 "gq"
-操作符做格式化。否则 "Q" 命令会重复最后记录的那个 register。
+这会定义一个键映射。下一节将对此进行更多介绍。此命令将 "Q" 命令定义为使用 "gq" 运算符进行格式化的命令。否则，"Q" 命令会添加一个 |multicursor|。
 >
 	vnoremap _g y:exe "grep /" .. escape(@", '\\/') .. "/ *.c *.h"<CR>
 
@@ -208,14 +208,15 @@ package 是一组你可以加给 Vim 的文件。package 有两类：可选的�
 	2. 把压缩包解到那个目录里。这里假定压缩包里的顶层目录是 "start"： >
 		cd ~/.local/share/nvim/site/pack/fancy
 		unzip /tmp/fancy.zip
-<	  如果压缩包的布局不一样，要确保最后得到这样的路径：
-		~/.local/share/nvim/site/pack/fancy/start/fancytext/plugin/fancy.vim ~
-	  这里 "fancytext" 是 package 的名字，它也可以是别的任何名字。
+<	   如果存档结构不同，请确保最终得到一个
+	   类似这样的路径： >
+		~/.local/share/nvim/site/pack/fancy/start/fancytext/plugin/fancy.vim
+<	   此处 "fancytext" 是软件包名称，也可以是其他任何名称。
+	   
 
 
 ------------------------------------------------------------------------------
 添加 nohlsearch package	*nohlsearch-install* *package-nohlsearch*
-------------------------------------------------------------------------------
 
 用这条命令载入这个 plugin： >
 	packadd nohlsearch

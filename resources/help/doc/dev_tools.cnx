@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 开发 Nvim 的工具与技巧                                          *dev-tools*
 
 本篇讨论 Nvim 本身的开发与调试。
@@ -25,13 +26,14 @@ Nvim 开发快速入门                                             *dev-quickst
 3. 运行单个测试。我们先从 "example_spec.lua" 开始，这是一个真实的测试，它
    展示了测试是如何编写的： >
         make functionaltest TEST_FILE=test/functional/example_spec.lua
-4. 注意测试文件中的 `before_each` 块。因为它调用了 `clear()`，每个 `it()`
-   测试都会启动一个新的 Nvim 实例。
-5. 测试会在 Nvim 实例里做各种事情，并用 `eq()` 做断言。想检查 UI 的测试还
-   可以使用 `screen:expect()`。
-6. 现在修改 Nvim 本身的代码，就能看到效果。示例测试执行的是
-   `feed('iline1…')`，所以我们来改插入模式的代码，它位于 `src/nvim/edit.c`。
-   在 `insert_handle_key` 函数中，紧跟在 `normalchar` 标签之后，加入这段
+4. 注意测试文件中的 `before_each` 区块。由于它调用了
+   `clear()`，每个 `it()` 测试都会启动一个新的 Nvim 实例。
+5. 测试将在 Nvim 实例中执行操作，并使用 `eq()` 进行断言。
+   需要检查用户界面的测试还可以使用 `screen:expect()`。
+6. 现在对 Nvim 本身进行代码更改，然后即可查看效果。示例
+   测试执行了 `feed('iline1…')`，因此我们来对
+   插入模式代码进行更改，该代码位于 `src/nvim/insert.c` 中。在
+   `insert_handle_key` 函数中，紧接 `normalchar` 标签之后，添加以下
    代码： >
         s->c = 'x';
 7. 然后再次运行 "example_spec.lua" 测试，它应当会失败，输出大致如下： >
@@ -387,7 +389,7 @@ Gdb                                                          *dev-tools-gdb*
 用 LLDB 单步执行单元测试
 
 >
-    lldb build/bin/nvim -- -ll test/runner.lua --lpath=./build/?.lua test/unit/
+    lldb build/bin/nvim -- -l test/runner.lua --lpath=./build/?.lua test/unit/
 <
 使用 GDB
 
@@ -507,6 +509,15 @@ UBSan、Memory Sanitizer: MSan、Thread Sanitizer: TSan）构建 Nvim，是尽�
 
 更多信息：https://github.com/google/sanitizers/wiki/SanitizerCommonFlags
 
-
+如果你在内置 TUI 中运行 nvim，可以在崩溃后要求 nvim 在重启的实例中将崩溃日志
+作为快速修复列表加载。
+将此内容添加到 init.lua 中（可根据需要调整快速修复命令）：
+>lua
+    if vim.env.ASAN_OPTIONS ~= nil then
+      local log_name = vim.env.HOME.."/logs/asan."..vim.uv.getpid()
+      local args = {"--embed", "-n", "+set efm=%+A%*[^/]%f:%l:%c", "+silent cfile "..log_name, "+silent cfirst", "+silent copen"}
+      vim.api.nvim__set_restart_on_crash("nvim", args)
+    end
+<
 
  vim:tw=78:ts=8:sw=4:et:ft=help:norl:

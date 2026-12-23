@@ -4,24 +4,71 @@
                              NVIM 参考手册
 
 
-Nvim 已弃用特性                                                  *deprecated*
+==============================================================================
+已弃用的功能                                          *deprecated*
 
 下列各项均已弃用：它们将在将来被移除。新脚本不应使用它们，旧脚本应当更新。
 
-==============================================================================
-已弃用的特性
+------------------------------------------------------------------------------
+在 0.13 中已弃用					*deprecated-0.13*
+
+API
+
+• *nvim_win_set_height()*	请改用 |nvim_win_resize()|。
+• *nvim_win_set_width()*	请改用 |nvim_win_resize()|。
+• 这些函数接受和/或返回的 "buffer" 键已重命名为
+  "buf"：
+  • |nvim_create_autocmd()|
+  • |nvim_get_autocmds()|
+  • |nvim_exec_autocmds()|
+  • |nvim_clear_autocmds()|
+
+事件
+• *BufModifiedSet*	请改用 |OptionSet|，模式为 "modified"。
+
+高亮
+
+• vim.hl.on_yank()	请改用 |vim.hl.hl_op()|。
+
+Lua
+
+• vim.F.if_nil()		已重命名为 |vim.nonnil()|
+• vim.F.ok_or_nil()
+• vim.F.npcall()		已重命名为 |vim.npcall()|
+• vim.F.nil_wrap()		请改用 |vim.npcall()|
+• *vim.uri_decode()*		已重命名为 |vim.uri.decode()|
+• *vim.uri_encode()*		已重命名为 |vim.uri.encode()|
+• *vim.uri_from_bufnr()*	已重命名为 |vim.uri.from_buf()|
+• *vim.uri_from_fname()*	已重命名为 |vim.uri.from_fname()|
+• *vim.uri_to_bufnr()*		已重命名为 |vim.uri.to_buf()|
+• *vim.uri_to_fname()*		已重命名为 |vim.uri.to_fname()|
+
+TREESITTER
+
+• *vim.treesitter.get_captures_at_pos()* 请改用 |vim.treesitter.get_captures()|
+  并搭配 `(buf, { row, col })`。
+
+UI
+
+• |v:echospace|		其用于避免“按 ENTER 键”提示的
+			用途在 |ui2| 中已不再适用。
+
+LSP
+
+• vim.lsp.util.character_offset()	请改用 |vim.str_utfindex()|
+
+VIMSCRIPT
+• ctxget()、ctxpop()、ctxpush()、ctxset()、ctxsize()。请改用
+  |nvim_get_context()| 和 |nvim_load_context()|。
+• *rpcnotify()*		请改用 |vim.rpcnotify()|。
+• *rpcrequest()*	请改用 |vim.rpcrequest()|。
 
 ------------------------------------------------------------------------------
 0.12 版弃用						*deprecated-0.12*
 
 API
 
-• 下列函数接受和/或返回的 "buffer" 键已改名为 "buf"：
-  • |nvim_create_autocmd()|
-  • |nvim_get_autocmds()|
-  • |nvim_exec_autocmds()|
-  • |nvim_clear_autocmds()|
-• nvim_set_decoration_provider 的 `on_line`	请改用 `on_range`。
+• nvim_set_decoration_provider `on_line`	请改用 `on_range`。
 
 诊断
 
@@ -35,19 +82,16 @@ API
 LSP
 
 • *vim.lsp.client_is_stopped()*		请改用 |vim.lsp.get_client_by_id()|。
-• *vim.lsp.util.stylize_markdown()*	请先设置 `vim.wo.conceallevel = 2`，
-					再改用 |vim.treesitter.start()|。
+• *vim.lsp.util.stylize_markdown()*	请改用 |vim.treesitter.start()|，并搭配
+					`vim.wo.conceallevel = 2`。
 • *vim.lsp.log.should_log()*		请改用 |vim.lsp.log.set_format_func()|，
-					并返回 `nil`，以把条目从日志文件中省略。
-• *vim.lsp.semantic_tokens.start()*	请改用
-					`vim.lsp.semantic_tokens.enable(true)`
-• *vim.lsp.semantic_tokens.stop()*	请改用
-					`vim.lsp.semantic_tokens.enable(false)`
+					并返回 `nil` 以从日志文件中省略条目。
+• *vim.lsp.semantic_tokens.start()*	请改用 `vim.lsp.semantic_tokens.enable(true)`
+• *vim.lsp.semantic_tokens.stop()*	请改用 `vim.lsp.semantic_tokens.enable(false)`
 • *vim.lsp.set_log_level()*		请改用 `vim.lsp.log.set_level()`
 • *vim.lsp.get_log_path()*		请改用 `vim.lsp.log.get_filename()`
-• *vim.lsp.get_buffers_by_client_id()*	请改用
-					`vim.lsp.get_client_by_id(id).attached_buffers`
-• *vim.lsp.stop_client()*		请改用 |Client:stop()|
+• *vim.lsp.get_buffers_by_client_id()*	请改用 `vim.lsp.get_client_by_id(id).attached_buffers`
+					• *vim.lsp.stop_client()*		请改用 |Client:stop()|
 • *vim.lsp.codelens.refresh()*		请改用 `vim.lsp.codelens.enable(true)`
 • *vim.lsp.codelens.clear()*		请改用 `vim.lsp.codelens.enable(false)`
 • *vim.lsp.codelens.display()*
@@ -61,8 +105,8 @@ Lua
 
 UI
 
-• *hit-enter* *hit-enter-prompt*	在 |ui2| 下，旧式的 "Press ENTER"
-  *press-enter				提示永远不会被触发。
+• *hit-enter* *hit-enter-prompt*	在 |ui2| 中，旧版“按 ENTER 键”
+  *press-enter*				提示绝不会触发。
 
 ------------------------------------------------------------------------------
 0.11 版弃用						*deprecated-0.11*
@@ -77,17 +121,16 @@ API
 • nvim_err_writeln()	请改用带 `{err=true}` 的 |nvim_echo()|。
 • nvim_buf_add_highlight()	请改用 |vim.hl.range()| 或 |nvim_buf_set_extmark()|
 
-诊断
-• *vim.diagnostic.goto_next()*	请改用 |vim.diagnostic.jump()|，并传递
-				`{count=1, float=true}`。
-• *vim.diagnostic.goto_prev()*	请改用 |vim.diagnostic.jump()|，并传递
-				`{count=-1, float=true}`。
-• *vim.diagnostic.get_next_pos()* 请改用 |vim.diagnostic.get_next()| 返回值中
-				的 "lnum" 和 "col" 字段。
-• *vim.diagnostic.get_prev_pos()* 请改用 |vim.diagnostic.get_prev()| 返回值中
-				的 "lnum" 和 "col" 字段。
-• 多种函数所用的 "win_id" 参数已弃用，请改用 "winid" |winid|
-• |vim.diagnostic.JumpOpts| 的 "cursor_position" 字段已改名为 "pos"。
+诊断信息
+• *vim.diagnostic.goto_next()*	请改用 |vim.diagnostic.jump()| 配合 `{count=1, float=true}`。
+• *vim.diagnostic.goto_prev()*	请改用 |vim.diagnostic.jump()| 配合 `{count=-1, float=true}`。
+• *vim.diagnostic.get_next_pos()* 请改用 |vim.diagnostic.get_next()| 返回值的
+				"lnum" 和 "col" 字段。
+• *vim.diagnostic.get_prev_pos()* 请改用 |vim.diagnostic.get_prev()| 返回值的
+				"lnum" 和 "col" 字段。
+• 多个函数使用的 "win_id" 参数已被弃用，应改用
+  "winid" |winid|
+• |vim.diagnostic.JumpOpts| 已将其 "cursor_position" 字段重命名为 "pos"。
 
 高亮
 • *TermCursorNC*	未聚焦的 |terminal| window 没有光标。
@@ -102,14 +145,14 @@ LSP
 • *vim.lsp.with()*			请把配置传给 `vim.lsp.buf.*` 中
 					的等效函数。
 • |vim.lsp.handlers| 不支持 client-to-server 响应处理函数，只支持
-  server-to-client 请求/通知处理函数。
+  支持服务器到客户端的请求/通知处理程序。
 • *vim.lsp.handlers.signature_help()*	请改用 |vim.lsp.buf.signature_help()|。
 • `client.request()`			请改用 |Client:request()|。
 • `client.request_sync()`		请改用 |Client:request_sync()|。
 • `client.notify()`			请改用 |Client:notify()|。
 • `client.cancel_request()`		请改用 |Client:cancel_request()|。
 • `client.stop()`			请改用 |Client:stop()|。
-• `client.is_stopped()`		请改用 |Client:is_stopped()|。
+• `client.is_stopped()`			请改用 |Client:is_stopped()|。
 • `client.supports_method()`		请改用 |Client:supports_method()|。
 • `client.on_attach()`			请改用 |Client:on_attach()|。
 • `vim.lsp.start_client()`		请改用 |vim.lsp.start()|。
@@ -141,13 +184,12 @@ API
 • *health#report_start* *vim.health.report_start()*	请改用 |vim.health.start()|。
 • *health#report_warn* *vim.health.report_warn()*	请改用 |vim.health.warn()|。
 
-诊断
-• 用 |:sign-define| 或 |sign_define()| 来配置 |diagnostic-signs|。请改用
-  |vim.diagnostic.config()| 的 "signs" 键。
+诊断信息
+• 使用 |diagnostic-signs| 进行配置时，请使用 |:sign-define| 或 |sign_define()|。请改用 |vim.diagnostic.config()| 的 "signs" 键。
 • vim.diagnostic 函数：
-  • *vim.diagnostic.disable()*		请改用 |vim.diagnostic.enable()|
-  • *vim.diagnostic.is_disabled()*	请改用 |vim.diagnostic.is_enabled()|
-  • 旧式签名：`vim.diagnostic.enable(buf:number, namespace:number)`
+  • vim.diagnostic.disable()		请使用 |vim.diagnostic.enable()|
+  • vim.diagnostic.is_disabled()	请使用 |vim.diagnostic.is_enabled()|
+  • 旧版签名：`vim.diagnostic.enable(buf:number, namespace:number)`
 
 LSP
 • *vim.lsp.util.get_progress_messages()*	请改用 |vim.lsp.status()|。
@@ -163,10 +205,10 @@ LSP
 						local keys = vim.split(section, '.', { plain = true })
 						local  vim.tbl_get(table, unpack(keys))
 
-Lua
+LUA
 • *vim.loop*				请改用 |vim.uv|。
 • *vim.tbl_add_reverse_lookup()*
-• *vim.tbl_flatten()*			请改用 |Iter:flatten()|。
+• *vim.tbl_flatten()*			请改用 |IterArray:flatten()|。
 • *vim.tbl_islist()*			请改用 |vim.islist()|。
 
 选项
@@ -184,13 +226,12 @@ API
 • *nvim_get_hl_by_name()*	请改用 |nvim_get_hl()|。
 • *nvim_get_hl_by_id()*		请改用 |nvim_get_hl()|。
 
-Treesitter
+TREESITTER
 • *vim.treesitter.language.require_language()*	请改用 |vim.treesitter.language.add()|。
 • *vim.treesitter.get_node_at_pos()*		请改用 |vim.treesitter.get_node()|。
-• *vim.treesitter.get_node_at_cursor()*		请改用
-						|vim.treesitter.get_node()| 和
-						|TSNode:type()|。
-• 下列顶层 Treesitter 函数已被移动：
+• *vim.treesitter.get_node_at_cursor()*		请改用 |vim.treesitter.get_node()|
+						和 |TSNode:type()|。
+• 以下顶层 Treesitter 函数已移动：
   • *vim.treesitter.inspect_language()*    -> |vim.treesitter.language.inspect()|
   • *vim.treesitter.get_query_files()*     -> |vim.treesitter.query.get_files()|
   • *vim.treesitter.set_query()*           -> |vim.treesitter.query.set()|
@@ -233,7 +274,7 @@ API
     • 检测父级 Nvim（请改用 |$NVIM|）
   • 若已给出 --listen，则忽略此项。
   • 启动时会被取消设置（在 |v:servername| 初始化之后）。可通过 "env" 选项
-    显式提供给 |terminal| 和 |jobstart()|。示例： >vim
+    由 "env" 选项提供给 |terminal| 和 |jobstart()|。示例： >vim
 	call jobstart(['foo'], { 'env': { 'NVIM_LISTEN_ADDRESS': v:servername  } })
 <
 
@@ -252,56 +293,54 @@ API
 • *hl-VertSplit*	请改用 |hl-WinSeparator|。
 
 LSP 诊断
-对下列每个函数，请改用 |vim.diagnostic| 中对应的函数（除非另有说明）。例如，
-请改用 |vim.diagnostic.get()|，而不是 |vim.lsp.diagnostic.get()|。
+对于以下每个函数，请改用 |vim.diagnostic| 中的相应函数（除非另有说明）。例如，请使用 |vim.diagnostic.get()| 代替 vim.lsp.diagnostic.get()。
 
-• *vim.lsp.diagnostic.clear()*		请改用 |vim.diagnostic.hide()|。
-• *vim.lsp.diagnostic.disable()*          请改用 |vim.diagnostic.enable()|。
-• *vim.lsp.diagnostic.display()*	请改用 |vim.diagnostic.show()|。
-• *vim.lsp.diagnostic.enable()*
-• *vim.lsp.diagnostic.get()*
-• *vim.lsp.diagnostic.get_all()*	请改用 |vim.diagnostic.get()|。
-• *vim.lsp.diagnostic.get_count()*	请改用 |vim.diagnostic.count()|。
-• *vim.lsp.diagnostic.get_line_diagnostics()* 请改用 |vim.diagnostic.get()|。
-• *vim.lsp.diagnostic.get_next()*
-• *vim.lsp.diagnostic.get_next_pos()*
-• *vim.lsp.diagnostic.get_prev()*
-• *vim.lsp.diagnostic.get_prev_pos()*
-• *vim.lsp.diagnostic.get_virtual_text_chunks_for_line()* 无替代品。请用
-  |vim.diagnostic.config()| 提供的选项来定制 virtual text。
-• *vim.lsp.diagnostic.goto_next()*
-• *vim.lsp.diagnostic.goto_prev()*
-• *vim.lsp.diagnostic.redraw()*		请改用 |vim.diagnostic.show()|。
-• *vim.lsp.diagnostic.save()*		请改用 |vim.diagnostic.set()|。
-• *vim.lsp.diagnostic.set_loclist()*	请改用 |vim.diagnostic.setloclist()|。
-• *vim.lsp.diagnostic.set_qflist()*	请改用 |vim.diagnostic.setqflist()|。
-• *vim.lsp.diagnostic.show_line_diagnostics()* 请改用 |vim.diagnostic.open_float()|。
-• *vim.lsp.diagnostic.show_position_diagnostics()* 请改用 |vim.diagnostic.open_float()|。
+• vim.lsp.diagnostic.clear()		请改用 |vim.diagnostic.hide()|。
+• vim.lsp.diagnostic.disable()          请改用 |vim.diagnostic.enable()|。
+• vim.lsp.diagnostic.display()		请改用 |vim.diagnostic.show()|。
+• vim.lsp.diagnostic.enable()
+• vim.lsp.diagnostic.get()
+• vim.lsp.diagnostic.get_all()		请改用 |vim.diagnostic.get()|。
+• vim.lsp.diagnostic.get_count()	请改用 |vim.diagnostic.count()|。
+• vim.lsp.diagnostic.get_line_diagnostics() 请改用 |vim.diagnostic.get()|。
+• vim.lsp.diagnostic.get_next()
+• vim.lsp.diagnostic.get_next_pos()
+• vim.lsp.diagnostic.get_prev()
+• vim.lsp.diagnostic.get_prev_pos()
+• vim.lsp.diagnostic.get_virtual_text_chunks_for_line() 无替代方案。请使用
+  |vim.diagnostic.config()| 提供的选项来自定义虚拟文本。
+• vim.lsp.diagnostic.goto_next()
+• vim.lsp.diagnostic.goto_prev()
+• vim.lsp.diagnostic.redraw()		请改用 |vim.diagnostic.show()|。
+• vim.lsp.diagnostic.save()		请改用 |vim.diagnostic.set()|。
+• vim.lsp.diagnostic.set_loclist()	请改用 |vim.diagnostic.setloclist()|。
+• vim.lsp.diagnostic.set_qflist()	请改用 |vim.diagnostic.setqflist()|。
+• vim.lsp.diagnostic.show_line_diagnostics() 请改用 |vim.diagnostic.open_float()|。
+• vim.lsp.diagnostic.show_position_diagnostics() 请改用 |vim.diagnostic.open_float()|。
 
 下列各项已弃用且无替代品。这些函数在内部被移动，不再作为 API 的一部分对外
 暴露。请改用 |vim.diagnostic.config()| 和 |vim.diagnostic.show()|。
 
-• *vim.lsp.diagnostic.set_signs()*
-• *vim.lsp.diagnostic.set_underline()*
-• *vim.lsp.diagnostic.set_virtual_text()*
+• vim.lsp.diagnostic.set_signs()
+• vim.lsp.diagnostic.set_underline()
+• vim.lsp.diagnostic.set_virtual_text()
 
 LSP 函数
 • *vim.lsp.buf.server_ready()*
-  请视你的用例改用 |LspAttach|。"Server ready" 并非 LSP 规范的一部分，因此
-  Nvim LSP client 无法有意义地实现它。"Ready" 的含义是含混的，因为：
-  • 语言服务器可能已完成对工作区的分析，但编辑随时可能再次触发分析/构建。
-  • 语言服务器即使仍在处理变更，也可以服务部分请求。
-• *vim.lsp.buf.range_code_action()*		请改用带 `range` 参数的
-						|vim.lsp.buf.code_action()|。
+  请根据具体使用场景改用 |LspAttach|。“服务器已就绪”并非 LSP 规范的一部分，因此 Nvim LSP 客户端无法对其进行有意义的实现。“已就绪”的含义含糊不清，原因如下：
+  • 语言服务器可能已完成工作区的分析，但编辑操作随时可能重新触发分析/构建。
+  • 语言服务器在处理变更的同时，也可能响应部分请求。
+• *vim.lsp.buf.range_code_action()*		请结合 |vim.lsp.buf.code_action()| 使用
+						`range` 参数。
 • *vim.lsp.util.diagnostics_to_items()*		请改用 |vim.diagnostic.toqflist()|。
 • *vim.lsp.util.set_qflist()*			请改用 |setqflist()|。
 • *vim.lsp.util.set_loclist()*			请改用 |setloclist()|。
-• *vim.lsp.buf_get_clients()*			请改用带 {buffer=bufnr} 的
-						|vim.lsp.get_clients()|。
-• *vim.lsp.buf.formatting()*			请改用带 {async=true} 的
-						|vim.lsp.buf.format()|。
-• *vim.lsp.buf.formatting_sync()*		请改用带 {async=false} 的
-						|vim.lsp.buf.format()|。
+• *vim.lsp.buf_get_clients()*			请改用 |vim.lsp.get_clients()|，并
+						加上 {buffer=bufnr}。
+• *vim.lsp.buf.formatting()*			请改用 |vim.lsp.buf.format()|，并
+						加上 {async=true}。
+• *vim.lsp.buf.formatting_sync()*		请改用 |vim.lsp.buf.format()|，并
+						加上 {async=false}。
 • *vim.lsp.buf.range_formatting()*		请改用 |vim.lsp.formatexpr()|
 						或 |vim.lsp.buf.format()|。
 
@@ -321,32 +360,32 @@ Lua
 				:s///	  全部替换	  替换一处
 				:s///g	  替换一处	  全部替换
 				:s///gg	  全部替换	  替换一处
-			警告：设置此项会破坏插件，因为 "/g" 的效果
-			会反过来。|:s_g|
-• *'highlight'* *'hl'*	内建的 |highlight-groups| 名称不可更改。
-• *'langnoremap'*	已弃用的 'nolangremap' 别名。
-• *'magic'* *'nomagic'*	布尔型	（默认开）改变搜索 |pattern| 中的特殊字符。
-			警告：禁用它会让插件失效，因为大多数模式
-			都假定它已开启。另见 |/\M|。
-• *'paste'* *'nopaste'*	Just Paste It.™  'paste' 选项已过时：当你用终端或
-			GUI 的粘贴功能（CTRL-SHIFT-v、CMD-v（macOS）、
-			中键点击、…）粘贴文本时，|paste| 会被自动处理。
-			启用 "paste mode"：
-			  • 在 Insert、Cmdline 模式中禁用映射。
+警告：设置此项会破坏插件，因为 "/g" 将产生相反的效果。|:s_g|
+• *'highlight'* *'hl'*	内置 |highlight-groups| 的名称无法更改。
+• *'isprint* *'isp'*	ASCII 或 Unicode 字符的可打印性无法更改。
+• *'langnoremap'*	已弃用，是 'nolangremap' 的别名。
+• *'magic'* *'nomagic'*	布尔值	（默认开启）更改搜索 |pattern| 中的特殊字符。
+			警告：禁用此项会破坏插件，因为大多数模式都假设此项为开启状态。另请参阅 |/\M|。
+• *'paste'* *'nopaste'*	直接粘贴。™  'paste' 选项已过时：
+			当您使用终端或图形用户界面的粘贴功能
+			（CTRL-SHIFT-v、CMD-v（macOS）、中键单击等）粘贴文本时，
+			|paste| 会自动处理。
+			启用“粘贴模式”：
+			  • 在插入模式和命令行模式下禁用映射。
 			  • 禁用缩写。
 			  • 重置 'autoindent' 'expandtab' 'revins' 'ruler'
 			    'showmatch' 'smartindent' 'smarttab' 'softtabstop'
 			    'textwidth' 'wrapmargin'。
-			  • 把 'formatoptions' 视为空。
-			  • 禁用下列选项的效果：
+			  • 将 'formatoptions' 视为空。
+			  • 禁用以下选项的效果：
 			    • 'cindent'
 			    • 'indentexpr'
 			    • 'lisp'
-• 'sessionoptions'	"unix"、"slash" 标志被忽略，且始终启用。
+• 'sessionoptions'	“unix”和“slash”标志被忽略且始终启用。
 • *'vi'*
-• 'viewoptions'		"unix"、"slash" 标志被忽略，且始终启用。
-• *'viminfo'*		已弃用的 'shada' 选项别名。
-• *'viminfofile'*	已弃用的 'shadafile' 选项别名。
+• 'viewoptions'		“unix”和“slash”标志被忽略且始终启用。
+• *'viminfo'*		已弃用，是 'shada' 选项的别名。
+• *'viminfofile'*	已弃用，是 'shadafile' 选项的别名。
 
 UI 扩展
 • *ui-wildmenu*		请改用 |ui-cmdline| 与 |ui-popupmenu|。由

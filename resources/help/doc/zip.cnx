@@ -1,0 +1,47 @@
+*zip.txt*    Nvim
+
+
+                            NVIM 参考手册
+
+
+==============================================================================
+内置插件：zip                                                      *zip*
+
+当对 ZIP 存档使用 |:edit| 时，Nvim 会打开一个只读列表。该列表是一个 |dir| 缓冲区，其 'filetype' 被设为 "zip"；其中的条目会以只读 `zip://{archive}/{path}` 缓冲区的形式打开。需要 `unzip` 可执行文件。
+
+识别的扩展名包括 zip、jar、apk、epub、Office 和 OpenDocument 格式、whl、xpi、pkpass 以及 cbz。远程存档由 |vim.net| 获取。
+
+从加密存档中读取条目时，系统会提示输入其密码。
+
+                                                    *g:loaded_nvim_zip_plugin*
+要禁用内置的 ZIP 浏览器，请在启动前设置此选项： >lua
+
+    vim.g.loaded_nvim_zip_plugin = 1
+
+映射                                                       *zip-mappings*
+
+标准的 |dir-mappings|，以及：
+
+• x 将光标下的条目解压到当前目录，并丢弃
+  其在压缩包内的路径。它绝不会覆盖现有文件。
+
+在压缩包根目录时，- 会打开其包含的文件系统目录。
+
+限制                                                *zip-limitations*
+
+无法更新存档条目。重新加载时不会重新获取远程存档，也没有 PowerShell 回退方案、自定义后端命令以及对旧版 `g:zip_*` 变量的支持。如需这些功能，请使用 |old-zip|。
+
+仅支持原始的 zip 加密，不支持 AES。
+
+==============================================================================
+旧版插件：zip                                                   *old-zip*
+
+旧版 Vimscript zip 插件可浏览、更新和提取存档
+条目。它默认未加载；使用 `:packadd` 激活它： >lua
+
+    vim.cmd.packadd('old-zip')
+<
+可随时执行此操作。之后其手册可通过
+`:help pi_zip.txt` 查看。
+
+vim:tw=78:ts=8:noet:ft=help

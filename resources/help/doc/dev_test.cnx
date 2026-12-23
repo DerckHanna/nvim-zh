@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 为 Nvim 编写测试                                                    *dev-test*
 
                                   输入 |gO| 查看目录。
@@ -17,8 +18,8 @@ Nvim 拥有一套强大又简单的测试框架。它大约比你工作中所用
 你用 `t.eq()` 和 `screen:expect()`（后者会按需自动等待）来做断言。差不多就
 这么简单。
 
-TODO: 把测试框架暴露为公开接口，以供第三方插件使用：
-https://github.com/neovim/neovim/issues/34592
+外部调用方（插件等）可以使用测试框架 |dev-test-plugin|。
+相关改进的跟踪地址为：https://github.com/neovim/neovim/issues/34592
 
 ==============================================================================
 测试框架
@@ -42,11 +43,8 @@ https://github.com/neovim/neovim/issues/34592
 
 harness 隔离                                       *dev-test-harness-isolation*
 
-Lua harness 在单个底层 `nvim -ll` 进程中运行所有选中的 spec 文件，然后在每个
-文件之前恢复一份基线。每一次 suite 迭代中，文件边界的基线是在 `--helper` 加载
-之后捕获的，所以由 helper 提供的模块与默认值会跨文件保留。
-helper 文件只做预加载：它们可以 require 模块、设置默认值、注册 suite 结束时的
-清理，但它们不定义测试或 hook。
+Lua 测试框架会在同一个 `nvim -l` 进程中运行所有已选中的规范文件，然后在运行每个文件前恢复基线。对于每个测试套件迭代，会在加载 `--helper` 后捕获文件边界基线，因此由辅助程序提供的模块和默认设置可在多个文件间持续保留。
+辅助文件仅支持预加载：它们可以需要模块、设置默认值以及注册套件结束时的清理操作，但不能定义测试或钩子。
 
 harness 以与 busted 相同的浅层文件边界模型，恢复 `_G`、`package.loaded`、
 `package.preload`、`arg` 以及进程环境。
@@ -207,7 +205,7 @@ harness 以与 busted 相同的浅层文件边界模型，恢复 `_G`、`package
         command = "nlua",
       },
       args = {
-        "-ll",
+        "-l",
         "test/runner.lua",
         "--helper=test/functional/preload.lua",
         "--lpath=build/?.lua",
@@ -255,7 +253,7 @@ harness 以与 busted 相同的浅层文件边界模型，恢复 `_G`、`package
 你可以把这份配置加进 `dap.configurations.lua` 列表（如 `:help dap-configuration`
 中所述），也可以在你的用户命令或函数里动态创建它，并通过 `dap.run(config)`
 直接调用。后者很实用：如果你用 treesitter 配合下面这样的查询找到光标位置附近的
-测试用例，并把 `--filter` 属性设成它。 >query
+使用如下查询，并将其 `--filter` 属性设置为该值。 >query
 
     (function_call
       name: (identifier) @name (#any-of? @name "describe" "it")
@@ -395,16 +393,50 @@ https://github.com/neovim/neovim/pull/35768
 
 修复 lint 失败
 
-`make lint`（以及 `make lintlua`）会对测试代码运行
-[LuaLS](https://github.com/LuaLS/lua-language-server/wiki/Annotations)。
+`make emmylua-check` 使用 `.emmyrc.json` 对运行时 Lua 代码运行 EmmyLua。检查器会自动下载。通过从 `diagnostics.disable` 中移除代码并修复由此产生的诊断信息，可逐步启用更多检查。
 
-如果必须忽略某条 LuaLS/EmmyLS 警告，就指定该警告代码。示例： >lua
+如果必须忽略 EmmyLua 警告，请指定警告代码。示例： >lua
 
-    ---@diagnostic disable-next-line: unused-vararg
+    ---@diagnostic disable-next-line: unused
 
-https://github.com/LuaLS/lua-language-server/wiki/Annotations#diagnostic
+https://github.com/EmmyLuaLs/emmylua-analyzer-rust
 
 忽略尽可能小的适用作用域（例如在函数内部，而不是在文件顶部）。
+
+
+==============================================================================
+测试插件                                              *dev-test-plugin*
+
+插件（以及 CI）无需克隆 Nvim 仓库即可使用测试框架：
+
+1. 将 `contrib/plugin_test.mk` 复制到您的插件仓库，并将其命名为 "Makefile"，或从您现有的 Makefile 中引入它。https://github.com/neovim/neovim/blob/master/contrib/plugin_test.mk
+   将 `.deps/` 添加到 `.gitignore` 中。
+2. 在 `test/*_spec.lua` 中编写测试。每个测试启动 Nvim 时都以 `-u NONE` 开头，因此
+   将您的插件添加到 'runtimepath' 中： >lua
+    local t = require('test.testutil')
+    local n = require('test.functional.testnvim')()
+
+    t.describe('myplugin', function()
+      t.before_each(function()
+        n.clear()
+        n.exec_lua(function()
+          vim.opt.runtimepath:append(vim.fn.getcwd())
+        end)
+      end)
+
+      t.it('works', function()
+        t.eq(2, n.exec_lua(function()
+          return require('myplugin').add(1, 1)
+        end))
+      end)
+    end)
+3. 运行测试： >sh
+    make test
+    make test TEST_FILE=test/foo_spec.lua TEST_FILTER=works
+    make test NVIM_PRG=/path/to/bin/nvim
+<
+`make test` 会将测试框架模块下载到 `.deps/`，这些模块来自 Nvim 的 git 引用
+`NVIM_TEST_VERSION`（默认为 "master"）。请使用与待测试 Nvim 相匹配的引用。
 
 
 ==============================================================================
@@ -440,7 +472,8 @@ Number 处理；!必须定义才能正常工作)：
 
 - `TEST_TIMEOUT` (FU) (I): 指定测试套件运行被终止前的最长秒数
 
-- `NVIM_TEST` (FU) (D): 让 Nvim 进程检测到它正在测试中运行。
+- `NVIM_TEST` (FU) (D)：让 Nvim 进程检测其正在测试环境中运行。
+  若同时设置了 |v:testing|，所有文件 I/O 均视为慢速操作（参见 `slow_io_ns()`）。
 
 - `NVIM_LUA_NOTRACK` (F) (D): 禁用 Lua 对象的引用计数
 
@@ -475,11 +508,11 @@ Number 处理；!必须定义才能正常工作)：
 - `NVIM_TEST_CORE_EXC_RE` (FU) (S): 把某些目录排除在 core 文件搜索之外的正则
   表达式。例如用 `^/%.deps$` 来不搜索 `/.deps` 内部。若缺省，则不排除任何内容。
 
-- `NVIM_TEST_CORE_DB_CMD` (FU) (S): 从调试器获取回溯的命令。例如
-  `gdb -n -batch -ex "thread apply all bt full"
-  "$_NVIM_TEST_APP" -c "$_NVIM_TEST_CORE"`。默认为该示例命令。
-  该调试命令可以使用环境变量 `_NVIM_TEST_APP`（被调试应用的路径：通常是 nvim
-  或 luajit）与 `_NVIM_TEST_CORE`（要从中获取回溯的 core 文件）。
+- `NVIM_TEST_CORE_DB_CMD` (FU) (S)：用于从调试器中获取回溯信息的命令。
+  该命令可能使用环境变量 `_NVIM_TEST_APP`（被调试应用程序的路径：通常为 nvim 或 luajit）以及
+  `_NVIM_TEST_CORE`（用于获取回溯信息的核心转储文件）。默认值： >
+    gdb -n -batch -ex "thread apply all bt full" "$_NVIM_TEST_APP" -c "$_NVIM_TEST_CORE"
+<
 
 - `NVIM_TEST_CORE_RANDOM_SKIP` (FU) (D): 让 `check_cores` 在大约 90% 的测试之后
   不再检查 core 文件。当因某种原因很难找到 core 文件时应当使用。正常情况下（在

@@ -4,6 +4,7 @@
                             NVIM REFERENCE MANUAL
 
 
+==============================================================================
 如何开发 Nvim，模块与子系统的说明                        *dev-arch*
 
 各模块的专属细节记录在该模块文件顶部（`terminal.c`、`undo.c`、……）。每个
@@ -19,7 +20,7 @@
                                   输入 |gO| 查看目录。
 
 ==============================================================================
-项目布局：东西该放在哪
+项目布局：文件存放的位置                                   *dev-layout*
 
 C 代码
 
@@ -85,6 +86,39 @@ Lua 代码位于四个位置之一：
 - 如果它们是公开的，在 `runtime/lua/vim/` 下挑一个新路径，
   并把它加到 src/nvim/CMakeLists.txt 里的 VIM_MODULE_FILE。
 
+==============================================================================
+内部实践与模式                                         *dev-internals-howto*
+
+------------------------------------------------------------------------------
+新增 excmd 或 vimfn（“f_xx”）函数    *dev-new-excmd* *dev-new-vimfn*
+
+要实现一个 Ex 命令或 f_xx 函数，可从三种方式中选一种（按偏好顺序）：
+
+1. 完全 Lua 实现：实现完全使用 Lua。这有性能优势：当从 Lua 调用 `vim.fn.xx()` 函数时，会跳过 Vimscript 与 Lua 之间的桥接。示例：
+    - `f_hostname`
+2. 部分 Lua 实现：C 实现会调用 `nlua_call_typval` 或 `nlua_call_excmd`。（或在极少数情况下：`nlua_exec` / `NLUA_EXEC_STATIC`。）示例：
+   - `ex_log`
+   - `ex_lsp`
+   - `f_serverlist`
+3. 传统方式：完全使用 C 实现该函数。
+   示例：
+   - `f_chansend`
+   - `f_flatten`
+   - `f_searchpos`
+
+------------------------------------------------------------------------------
+新增事件（autocmd）                                       *dev-new-event*
+
+新增编辑器事件（autocmd）：
+
+1. 在 `src/nvim/auevents.lua` 中注册事件名。如果该事件是 Nvim 独有的
+   （Vim 没有），还要更新 `nvim_specific` 表。
+2. 触发事件，用以下方式之一：
+   - 从 C 中，用 `aucmd_defer()` 以延后方式触发（安全、可预测）。示例见
+     `do_markset_autocmd`。
+   - 从 Lua 中，用 `vim.api.nvim_exec_autocmds()`。
+3. 在 `runtime/lua/vim/_meta/events.lua` 中定义 |event-data| 类型（若有）。
+4. 在 `runtime/doc/autocmd.txt` 中为事件写文档。
 
 ==============================================================================
 数据结构
@@ -100,10 +134,16 @@ Buffer 文本存为线段树（tree of line segments），定义在 `src/nvim/me
 
 许多编辑器概念被定义为 Lua 数据文件：
 
-- 事件（autocmd）：src/nvim/auevents.lua
-- Ex（cmdline）命令：src/nvim/ex_cmds.lua
+- 事件 (autocmds)：src/nvim/auevents.lua
+- Ex (命令行) 命令：src/nvim/ex_cmds.lua
 - 选项：src/nvim/options.lua
 - Vimscript 函数：src/nvim/eval.lua
+  - 函数可以用 C 实现 (`f_foo` 位于 eval/funcs.c)，也可以用 Lua 实现
+    (在 eval.lua 中设置 `func_lua`，并在 _core/vimfn.lua 中实现)。为兼顾性能和维护性，
+    推荐使用 Lua 实现。
+    - VimScript 调用者会通过 `lua_wrapper` (typval <=> Object 转换)。
+    - Lua 调用者 (`vim.fn.foo()`) 会通过 `nlua_call()` 中的快速路径直接调用
+      Lua 函数，从而避免任何转换。
 - v: 变量：src/nvim/vvars.lua
 
 ==============================================================================
@@ -147,12 +187,39 @@ UI 事件定义在 `src/nvim/api/ui_events.in.h`，该文件不直接编译，�
 - https://github.com/neovim/neovim/pull/21605
 
 ==============================================================================
+状态                                                              *dev-state*
+
+"编辑器状态" 由以下（有时存在重叠的）概念表示：
+
+- shada (`src/nvim/shada.c`)：用户数据：寄存器、标记等。Msgpack 格式。
+- 会话/视图 (`src/nvim/ex_session.c`)：窗口/布局、各窗口的
+  光标/选项、当前工作目录等。Vimscript 格式：命令，非合并数据。
+  与 shada 在缓冲区列表和全局变量方面存在重叠。
+- 上下文 (`src/nvim/context.c`): |nvim_get_context()|。shada 接口和其他状态；此外还有用于 |multicursor| 的每个光标的内存内状态 (`kCtxVisual`、`kCtxMarks`、…)。需要进一步考虑。
+- 作用域内执行（“临时状态”）：`ctx_switch()`, `vim._with()`,
+  |nvim_win_call()|, |nvim_buf_call()|, `cmdmod_T`。临时切换项，而非
+  快照。C 机制会相互重叠；`vim._with()` 是
+  统一接口。
+- 可重入性保护：在嵌套执行前后保存/恢复状态。`InsState`,
+  `RedoState`。
+- TODO：用于类型前导的临时配对仍然存在（`tasave_T`）、|v:event|、视图状态、命令行，其嵌套语义不一致（栈 vs 引用计数 vs 单次使用）。
+
+长期愿景（？）：shada 是所有用户数据状态的权威，包括会话
+布局状态？新的状态类型应扩展 shada 模式，而不是添加
+新格式或内存中的配套数据。取消 context.c？
+
+跨进程 LUA 函数
+
+测试框架在 Nvim 实例之间传输 Lua 闭包
+(`test/functional/testnvim/exec_lua.lua`)。此功能仅适用于相同构建版本的
+实例（LuaJIT 字节码无法跨版本/构建移植），且仅对
+可信对端有效。上值仅限于可转换为 msgpack 的值（不包括
+函数/userdata；表会丢失元表和身份）。
+
+==============================================================================
 文件系统                                                     *dev-filesystem*
 
-https://github.com/neovim/neovim/issues/36112 路径处理（尤其是分隔符
-（「/」与「\」））按如下方式设计：除「边缘」处之外一律使用「/」分隔符，也就是
-说分隔符只在绝对必要时才即时转换。这与内部所有文本都按 UTF-8 编码、而
-Buffer 可读写各种编码的做法类似。
+https://github.com/neovim/neovim/issues/36112 路径处理，尤其是分隔符字符（“/” 与 “\”），按如下方式设计：除了“边缘”位置外，所有地方都使用 “/” 分隔符，也就是说，分隔符字符仅在绝对必要时才会即时转换。这与 UTF-8 编码在内部对所有文本的使用方式类似，但缓冲区可以读写各种编码。
 
 附言：Windows 处理「/」分隔符毫无问题，只有极少数例外。会没事的，别担心。
 看在老天份上，直接用「/」就行！
@@ -161,54 +228,43 @@ Buffer 可读写各种编码的做法类似。
 API
 
                                                         *dev-api-fast*
-API 函数与 Vimscript 的「eval」函数可被标记为 |api-fast|，意味着在 Lua 回调
-等场景中调用它们是安全的。如果一个函数可能触发 `os_breakcheck()`，它就不能
-被标记为「fast」，因为该调用可能「让出」当前执行，并启动一段不期待这种情形
-的新代码执行：
-- 意外递归进入某个不期待此事的函数。
-- 改变（全局）状态，却没有在返回「被让出的」调用点之前恢复它。
+API 函数和 Vimscript 的 "eval" 函数可能会被标记为 |api-fast|，这意味着可以在其他内部工作进行到中途时“预先”调用它们，因为这些函数是独立的，不会干扰共享的全局状态。因此，这些函数在 `uv_run()`（Luv 内部）调用也是安全的。
+回调、非延迟 RPC 请求），以及 |vim.ui_attach()| "msg_show"
+（重绘）回调。
 
-在实践中，这意味着任何可能触发 `os_breakcheck()` 的代码都不能是「fast」。
-例如，提交 3940c435e405 用 `EW_NOBREAK` 标志显式禁止 `os_breakcheck()`，修掉
-了 `nvim__get_runtime` 里这样一个 bug。
+如果以下情况可能发生，则函数 CANNOT 被标记为“快速”：
+- 等待事件（这会导致重新进入 `uv_run()`）。
+- 递归调用或“嵌套”一个未预期递归的函数。
+- 更改（全局）状态但未将其恢复。
+- 运行用户代码（例如求值表达式）。
 
-非 fast 代码的常见例子：正则匹配、通配符展开、表达式求值。
+非快速代码的常见示例：表达式求值（用户代码）、通配符展开（Shell 代码）。（例外：|nvim_eval_statusline()| 是 api-fast 的，并且会求值 `%{}` 个项目。）
+
+`os_breakcheck()` 在快速上下文中会跳过自身，但正常（非快速）代码如果未预期在操作中途被中断，则必须手动跳过它，以避免产生 yield。例如，提交 3940c435e405 通过 `EW_NOBREAK` 明确禁止 `os_breakcheck()`，从而修复了这样一个由 `nvim__get_runtime` 引起的错误。
 
 ==============================================================================
-内部实践与模式                                         *dev-internals-howto*
+外部标记                                                        *dev-extmarks*
+
+外部标记（`extmark.c`、`marktree.c`）是会随编辑操作而移动
+的缓冲区位置。装饰（`decoration.c`）可为其关联高亮、虚拟文本、符号和
+隐藏内容。标记树节点会统计某些类型的装饰（`MetaIndex`），因此
+调用者可跳过不含这些装饰的行。
 
 ------------------------------------------------------------------------------
-新增 excmd 或 vimfn（“f_xx”）函数    *dev-new-excmd* *dev-new-vimfn*
+隐藏                                                          *dev-conceal*
 
-要实现一个 Ex 命令或 f_xx 函数，可从三种方式中选一种（按偏好顺序）：
+两种机制：
+- extmark-conceal（已存储的标记，包括 Treesitter 的标记）会重新流动 'wrap'。
+  换行前缀、'linebreak' 和行高使用“显示的 vcol”
+ （参见 `CharsizeArg.extconceal_off`）；`getvcol()`、标记和 'virtualedit'
+  则保留原始的 vcol。`extconceal_vcol_map()` 用于在它们之间进行映射。
+- `:syntax`、|matchadd()| 和临时隐藏仅在绘制期间存在，因此测量无法看到它们：`win_line()` 使用 `boguscols` 隐藏其单元格，并保留原始布局。
 
-1. 全 Lua：实现完全位于 Lua 中。这有性能好处：从 Lua 调用 `vim.fn.xx()`
-   时会跳过 Vimscript <=> Lua 桥接。示例：
-    - `f_hostname`
-2. 部分 Lua：C 实现调用 `nlua_call_vimfn` 或 `nlua_call_excmd`。（极少数情况
-   下用：`nlua_exec` / `NLUA_EXEC_STATIC`）。示例：
-    - `ex_log`
-    - `ex_lsp`
-    - `f_serverlist`
-3. 遗留方式：完全用 C 实现该函数。
-   示例：
-    - `f_chansend`
-    - `f_flatten`
-    - `f_searchpos`
+测量行（高度、移动、鼠标）时，会将该行的 extmark-conceal 复制到 `ConcealSpans`（`init_charsize_arg_extconceal()`）中，在执行 `_on_conceal` 提供程序（`decor_providers_invoke_conceal()`）之后进行，因此尚未绘制的行会以隐藏状态被测量。没有隐藏标记（`kMTMetaConceal`）的行会走快速路径。
 
-------------------------------------------------------------------------------
-新增事件（autocmd）                                       *dev-new-event*
+'concealcursor' 会显示光标所在行和 Visual 区域；显示内容会改变高度，因此 `conceal_reveal_changed()` 会使这些行失效。
 
-新增编辑器事件（autocmd）：
-
-1. 在 `src/nvim/auevents.lua` 中注册事件名。如果该事件是 Nvim 独有的
-   （Vim 没有），还要更新 `nvim_specific` 表。
-2. 触发事件，用以下方式之一：
-   - 从 C 中，用 `aucmd_defer()` 以延后方式触发（安全、可预测）。示例见
-     `do_markset_autocmd`。
-   - 从 Lua 中，用 `vim.api.nvim_exec_autocmds()`。
-3. 在 `runtime/lua/vim/_meta/events.lua` 中定义 |event-data| 类型（若有）。
-4. 在 `runtime/doc/autocmd.txt` 中为事件写文档。
+TODO：为 `:syntax` 生成 `ConcealSpans`，同时匹配隐藏内容，使它们重新换行，并让 `boguscols` 消失？
 
 ==============================================================================
 事件循环                                                  *event-loop*
@@ -391,7 +447,7 @@ Nvim 如何处理输入。
 的其它模式：
 
 - 命令行模式：`command_line_{enter,check,execute}()`（`ex_getln.c`）
-- 插入模式：`insert_{enter,check,execute}()`（`edit.c`）
+- 插入模式：`insert_{enter,check,execute}()`(`insert.c`)
 - 终端模式：`terminal_{enter,execute}()`（`terminal.c`）
 
 重要变量
@@ -406,14 +462,11 @@ window 中的光标位置、选项值、文件名等。
 
 主事件循环
 
-主循环实现在 state_enter 中。基本思路是 Vim 等待用户输入一个字符，并处理
-它，直到需要下一个字符。因此 Vim 有多处等待字符输入的地方。`vgetc()` 函数
-用于此目的。它也处理映射。
+主循环在 state_enter 中实现。其基本思路是，Nvim 等待用户输入一个字符，然后处理该字符，直到需要输入下一个字符为止。因此，Nvim 在多个位置会等待用户输入字符。`vgetc()` 函数用于实现此功能，同时也会处理映射。
 
-我们所谓的「Nvim 事件循环」实际上是围绕 `uv_run` 的包装，用来同时处理
-`fast_events` 队列以及可能的（合适的子集）延后事件。因此「裸」的
-`vim.uv.run()` 往往不足以从 Lua 插件「让出」；反之它们可以调用
-`vim.wait(0)`。
+内部逻辑仅对当前调用栈上的某个消费者（`exec_stuffed()`，或其调用的嵌套读取器）“填充”键（预读）。请参阅 input.c 中的“Stuffing”部分。（这种方式比 Vim 更简单、更可预测：在 Vim 中，一个命令可能会填充字符，然后交由主循环在未来的某个任意时间点处理，因此需要在代码库各处设置全局标志，并在适当时机进行检查。）
+
+我们所说的“Nvim 事件循环”实际上是一个围绕 `uv_run` 的包装器，用于处理 `fast_events` 队列以及（其合适子集的）延迟事件。因此，仅使用“原始”`vim.uv.run()` 通常不足以在 Lua 中让出控制权；应转而调用 `vim.wait(0)` 并检查其结果。
 
 屏幕更新大多推迟到某条命令或一组命令完成之后。这项工作由
 `update_screen()` 完成，它对每个 window 调用 `win_update()`，后者对每一行
@@ -448,6 +501,123 @@ Ex 命令由函数 `do_cmdline()` 处理。它做 `:` 命令行的通用解析�
 执行 `i` 或 `a` 命令时，`normal_cmd()` 会调用 `edit()` 函数。它包含一个
 等待下一个字符并处理它的循环。它在离开插入模式时返回。
 
+==============================================================================
+多光标                                       *dev-multicursor* *dev-cmdatom*
+
+多光标本质上是一组“级联”用户操作（由主光标驱动）的扩展标记(|CmdAtom|)。
+
+“原子”是指任何用户操作，即一个已解析的（“基础”的、映射后的）键序列，它由 dot-repeat 重放相同的素材（“redobuf”）而产生（|single-repeat|）。而宏则是一系列无意义的字符，其含义取决于上下文，并在执行时赋予意义；原子则将一个输入序列限定为一次具有语义的用户操作。例如：“x”是
+捕获为“dl”，插入会话为 `ciwfoo<Esc>`，Visual 模式编辑为
+`viweed`。
+
+概念
+
+- ATOM：用户输入的一个可重复单元：已解析的键序列，加上
+  结构化字段（`CmdSpec`）。每个用户操作都会发出一个 |CmdAtom| 事件。
+  - SPAN：插入或视觉序列的一个片段，会级联但不会发出
+    CmdAtom。
+  - FRAME：限定一个 MODE_NORMAL 命令的作用域（普通、视觉、选择、
+    操作待定）。非 MODE_NORMAL 模式（插入、命令行）是“会话”，而非
+    “帧”。所有模式都会发出原子。
+- 级联：在每次光标移动时，于“时钟边沿”重放已排队的原子。可视化
+  编辑以级联方式逐段执行，每段前都带有“gv”；非编辑的“尾部”
+  会进行预演以显示选区。
+- 复合原子：由子原子组成的原子（`CmdAtom.atoms`）：映射/宏，
+  或可视化序列。
+- INSERT-SESSION：来自插入模式会话的所有更改，直到 <Esc>。
+  - INSERTION：会话内的一个 `Ins.start`..cursor “撤销单元”。
+- INSERT-CASCADE：按输入时的原始方式逐段重放插入会话（每个段都封装为一个准会话：`i` + 键 + `<Esc>`），通过嵌套的 `edit()` 实现。在段完成之前，待处理的纯文本会作为预览显示。
+- 有损：当捕获丢失了复合内容的一部分（没有捕获原子的有效负载、不完整的插入会话）时：`keys` 无法重放，而 `lhs` 可以。
+- 有效负载：命令在执行时交互式读取的键，例如搜索/Ex 命令行（`d/pat<CR>`）、`f{char}`，或映射的 `getchar()`。
+- REPLAY：执行键（dot-repeat 或原子）。
+- VOID：当待处理的（Visual）原子的键被污染/中毒时（由鼠标、
+  选择模式、拖动光标的滚动条等引起），便无法重放。
+
+实现
+
+捕获在 `atom_xx()` 钩子处发生。
+- `prep_redo()` 标记一个可重做命令（运算符、`r`、`J`、`p` 等）。然后
+  `atom_cmd_end()` 将最终的 redobuff 作为原子（包括
+  有效负载，例如 `d/pat<CR>`）。而无需准备工作的命令（yank、`D`、折叠）
+  则会在 `atom_capture_op()` 中重新构建。
+- `atom_cmd_start()` 用于界定 `normal_execute()` 中的一个命令。上述未涵盖的所有内容（移动、跳转、滚动、鼠标）均在此处确定。
+- `atom_ins_start()` 用于界定一次插入会话。
+- `atom_map_start()`、`atom_macro_start()` 用于界定一个复合项。
+- `atom_visual_end()` 补全待处理的 Visual 原子，`viweex` => `viweed`。
+  <Esc> 会丢弃它；不可重放的命令会将其置空。
+- `atom_cmdline_set()` 获取已调用的命令行有效负载（例如，`/pat<CR>` 是
+  一个移动原子，`:cnext<CR>` 是一个 "excmd" 原子。）
+
+DOT-REPEAT
+
+重做缓冲区是待处理的更改，其形式为 `CmdSpec` (`RedoState`)：`["x][count]` 前缀是由 `prep_redo()` 设置的结构化字段，而命令体则是在执行期间由 `redo_append_xx()` 系列（Vim 的 `AppendToRedobuff*`）追加的字节。各使用方会在边界处重建键序列 (`redo_keys()`, `start_redo()`, `atom_from_redo()`)。
+
+级联
+
+光标是带有相关 `Context` 数据（`mc_cursors`）的扩展标记。扩展标记具有权威性：它会跟随编辑操作，用户代码可以通过删除扩展标记来删除光标。在重放时，光标本地状态会被换入，因此每个光标都会读写自己的寄存器、Visual 区域和更改标记。
+
+CmdAtoms 已排队等待级联（`g_atoms`），并将在每个光标的“时钟边沿”时重放：即顶层 `normal_execute()` 完成时。当映射正在执行时（其键仍位于 typebuf 中），该边沿会被推迟（子原子会排队/累积）。
+
+撤销操作是缓冲区全局的，并且会批量应用。每个级联操作都会增加一个撤销状态，而撤销/重做本身不会级联。
+
+insert-cascade 的预览/提交模型（为何文本以预览而非重放方式呈现）已在 `mc_ins_span` 中记录。无法执行 insert-cascade 的会话（计数 `3iZ`、替换模式、块状模式 `CTRL-V c`）已在 <Esc> 中捕获。
+- 请参阅 `CmdAtomType` 和 `atom_key_class()`，了解输入如何被分类，以决定是否可以重放以及重放方式。
+
+右侧与左侧
+
+多光标“级联”仅对编辑和移动操作有意义。例如：当您已放置多个光标时，可能希望临时滚动或切换到另一个窗口；如果执行这些操作前必须先退出多光标模式，那就很麻烦了。
+
+因此，级联操作更倾向于重放、跳过或部分应用 RHS（已解析的
+`keys`），而不是简单地重放 LHS（未解析、启用了重新映射的用户
+输入）。通常，RHS 会通过执行更少的操作来“优雅降级”（按一次 “u”
+即可撤销），而 LHS 在最坏情况下则可能无限制地执行（它会因执行更多操作而失败；按 “u”
+无法撤销其副作用）。
+
+LHS 可能会解析为在主要位置有意义、但在级联位置无意义的任意 Excmd/Lua 命令。而 RHS 分类则允许多光标跳过（或部分应用）涉及不可重放子原子的用户操作。这与插入式补全的行为类似：它不会在每个光标处都显示菜单，但会进行级联。
+
+RHS 重放比 LHS 表现更优的场景示例：
+
+- 性能：
+  - LHS 会针对每个光标重放整个回调，如果回调涉及
+    treesitter 查询、LSP 请求等，速度可能会非常慢。
+  - RHS 仅重放已解析的正常命令。
+- 视口相关命令（映射中的 zt/<C-d>/H/L/…）：
+  - LHS 级联没有意义，因为光标可能位于屏幕外。
+- 跳转 / 全局操作（绝对位置，非相对于光标）：
+  - `nnoremap X Gdd`: 右侧仅重放 dd，以光标为单位。
+  - `nnoremap <Down> ]C`: 左侧（跟随模式）将每个光标移至其相邻光标处。
+  - `nnoremap u u`: 左侧内容会撤销 N 次。
+  - `nnoremap X <Cmd>lua place_cursors()<CR>`: 左侧内容会在其放置的光标位置重新播放。
+- 当前缓冲区之外的编辑器状态：
+  - `nnoremap ]x <Cmd>cnext<CR>x`:
+    - 左侧无意义。
+    - 右侧：`:cnext` 在主节点仅运行一次；只有 `x` 会级联。
+  - `nnoremap X <Cmd>set wrap!<CR>x`:
+    - 左侧切换 N 次，结果取决于 N。
+    - RHS 不会级联 `<Cmd>`。
+
+LHS 重放表现更优（而 RHS 重放错误）的示例：
+
+- 条件映射，例如 `nnoremap X <Cmd>if getline('.') =~ 'foo' \| normal! dd \| endif<CR>`。
+  - 未被 `setrepeat()` API 阻止：https://github.com/neovim/neovim/issues/42069
+
+渲染
+
+显示由 `runtime/lua/vim/_core/mcursor.lua` 拥有。C 核心维护
+模型，作为扩展标记：
+
+- “nvim.multicursor”：跟踪标记（光标位置）。
+- “nvim.multicursor.cursor”：Visual 模式期间的 selection-END 显示光标（每个光标显示在其各自的 selection-end 位置）。会显示光标的实现（UI）在有这些光标存在时，会使用这些位置，而不是跟踪标记。
+- "nvim.multicursor.visual"：待处理的选中范围。
+
+GUI 支持
+
+GUI 可通过单元格高亮免费获得可用的显示功能。如果它想要绘制“真实”的光标，则应执行以下操作：
+- 通过 `win_extmark` UI 事件接收位置：跟踪标记为 ui_watched，因此每次重绘时都会推送可见的光标位置。（已知问题：win_extmark 不会发出移除信号；如有疑问，请重新查询。）
+- 或使用 |nvim_buf_get_extmarks()| 查询上述命名空间；只要存在（进行中的 Visual
+  选择）"nvim.multicursor.cursor" 位置，就优先使用这些位置。
+- 渲染来自 "nvim.multicursor.visual" 的选择，或仅保留其
+  |hl-MCursorVisual| 网格高亮。
 
 ==============================================================================
 

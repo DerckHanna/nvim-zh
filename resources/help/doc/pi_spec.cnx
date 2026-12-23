@@ -1,5 +1,8 @@
 *pi_spec.txt*   Nvim
 
+==============================================================================
+RPM spec 文件类型插件
+
 作者：Gustavo Niemeyer ~
 
 这是一个用于处理 rpm spec 文件的文件类型插件。
@@ -16,7 +19,7 @@
 ==============================================================================
 1. 如何使用					*spec-how-to-use-it*
 
-spec_chglog 插件提供了如下形式的映射：
+spec_chglog 插件提供了如下形式的映射： >vim
 
 	:map <buffer> <LocalLeader>c <Plug>SpecChangelog
 

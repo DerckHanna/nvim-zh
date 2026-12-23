@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 LSP 客户端/框架                                  *lsp* *LSP* *vim.lsp*
 
 Nvim 支持语言服务器协议（LSP），也就是说它可以作为 LSP 服务器的客户端，并内置了
@@ -26,28 +27,25 @@ Nvim 提供了 LSP 客户端，但服务器由第三方提供。按下列步骤�
    https://microsoft.github.io/language-server-protocol/implementors/servers/
 2. 定义一个新的配置 |lsp-new-config|（或安装 https://github.com/neovim/nvim-lspconfig）。
    示例： >lua
-     vim.lsp.config['lua_ls'] = {
+     vim.lsp.config['emmylua_ls'] = {
        -- Command and arguments to start the server.
-       cmd = { 'lua-language-server' },
+       cmd = { 'emmylua_ls' },
        -- Filetypes to automatically attach to.
        filetypes = { 'lua' },
-       -- Sets the "workspace" to the directory where any of these files is found.
-       -- Files that share a root directory will reuse the LSP server connection.
+       -- Sets the workspace "root" to the directory where any of these files is found.
+       -- Files sharing a root will reuse the LSP client/connection.
        -- Nested lists indicate equal priority, see |vim.lsp.Config|.
-       root_markers = { { '.luarc.json', '.luarc.jsonc' }, '.git' },
-       -- Specific settings to send to the server. The schema is server-defined.
-       -- Example: https://raw.githubusercontent.com/LuaLS/vscode-lua/master/setting/schema.json
+       root_markers = { { '.emmyrc.json', '.luarc.json' }, '.git' },
+       -- Server-specific settings. https://github.com/EmmyLuaLs/emmylua-analyzer-rust/blob/main/docs/config/emmyrc_json_EN.md
        settings = {
-         Lua = {
-           runtime = {
-             version = 'LuaJIT',
-           }
+         runtime = {
+           version = 'LuaJIT',
          }
        }
      }
-3. 用 |vim.lsp.enable()| 启用该配置。
+3. 使用 |vim.lsp.enable()| 启用配置。请参阅 |lsp-activate|。
    示例： >lua
-     vim.lsp.enable('lua_ls')
+     vim.lsp.enable('emmylua_ls')
 4. 打开一个与配置中 `filetypes` 之一匹配的代码文件。
    注意：视 LSP 服务器而定，你可能需要确保项目中存在某个 |lsp-root_markers| 文
 件，    工作区才能被识别。
@@ -138,14 +136,22 @@ BUFFER 局部默认值
     })
 <
 ==============================================================================
-命令                                                 *:lsp* *lsp-commands*
+命令                                        *:lsp* *lsp-commands* *E5800*
 
-:lsp enable [config_name]                                 *:lsp-enable*
-    为当前和今后的 buffer 激活 LSP。见 |vim.lsp.enable()|。
+                                                *E5801*
+以下命令用于操作 |lsp-config|：
 
-:lsp disable [config_name]                                *:lsp-disable*
-    为当前和今后的 buffer 禁用 LSP（若正在运行则同时停止）。见
-    |vim.lsp.enable()|。
+                                                *:lsp-enable* *E5802* *E5803*
+:lsp enable [config_name]
+    为当前及未来的缓冲区启用 LSP。请参阅 |vim.lsp.enable()|。
+
+                                                *:lsp-disable* *E5804*
+:lsp disable [config_name]
+    为当前及未来的缓冲区禁用 LSP（如果正在运行则停止）。
+    请参阅 |vim.lsp.enable()|。
+
+                                                *E5805* *E5806*
+以下命令用于操作正在运行的客户端：
 
 :lsp restart [client_name]                                *:lsp-restart*
     重启 LSP 客户端和服务器。如果没有给出客户端名称，则重启附加到当前 buffer 的
@@ -165,15 +171,18 @@ BUFFER 局部默认值
 这基本上是 |vim.lsp.start()| 的封装，让你可以共享和合并配置（由 Nvim、插件以及
 你自己的本地配置提供）。
 
+
 新配置                                            *lsp-new-config*
-要创建新配置，你可以使用 `vim.lsp.config()`，也可以创建
-`lsp/<config-name>.lua` 文件。
+
+要创建新配置，您可以使用 `vim.lsp.config()` 或创建一个 `lsp/<config-name>.lua` 文件。
+
 
 示例：以代码方式定义配置 ~
 
 1. 运行 `:lua vim.lsp.config('foo', {cmd={'true'}})`
 2. 运行 `:lua vim.lsp.enable('foo')`
 3. 运行 `:checkhealth vim.lsp`，查看 "Enabled Configurations"。😎
+
 
 示例：以文件方式定义配置 ~
 
@@ -190,9 +199,22 @@ BUFFER 局部默认值
    :lua vim.lsp.enable('foo')
 5. 运行 `:checkhealth vim.lsp`，查看 "Enabled Configurations"。🌈
 
-配置如何合并                                      *lsp-config-merge*
-LSP 客户端启动时，会按优先级从低到高合并下列来源来解析其配置（合并语义由
-|vim.tbl_deep_extend()| 的 "force" 行为定义）：
+
+配置如何激活                                    *lsp-activate*
+
+调用 |vim.lsp.enable()| 以启用配置：每当您打开一个缓冲区时，它都会自动激活（附加客户端），前提是：
+
+- 'filetype' 与某个配置 `filetypes` 匹配
+- 'buftype' 为空或为 "help"
+- `root_markers` 或 `root_dir()` 解析出了工作区根目录，或该配置包含
+  `workspace_required=false`
+
+注意：首次调用 |vim.lsp.enable()|（或 |:lsp-enable|）时，也会主动检查并激活现有的缓冲区（如有）。
+
+
+配置如何合并                                  *lsp-config-merge*
+
+LSP 客户端启动时，会通过合并以下来源来解决其配置（合并语义由 |vim.tbl_deep_extend()| 定义，并采用“强制”行为），按优先级递增顺序排列：
 
 1. 为 `'*'` 名称定义的配置。
 2. 'runtimepath' 中所有 `lsp/<config>.lua` 文件为名为 `<config>` 的配置合并后的
@@ -202,7 +224,7 @@ LSP 客户端启动时，会按优先级从低到高合并下列来源来解析�
      插件（例如 nvim-lspconfig）提供的 `lsp/*.lua` 配置。
 4. 在其他任何地方定义的配置。
 
-示例：给定下列配置…… >lua
+示例：给定以下配置…… >lua
 
   -- Defined in init.lua
   vim.lsp.config('*', {
@@ -250,15 +272,15 @@ LSP 客户端启动时，会按优先级从低到高合并下列来源来解析�
     }
   }
 <
-附加时配置                                         *lsp-attach*
-要使用 Nvim 自带之外（见 |lsp-buf|）的 LSP 功能，你可以在 |Client:on_attach()| 或
-|LspAttach| 上设置键位映射和选项。并非所有语言服务器都提供相同的能力；请在你的
-LspAttach 处理器中用 `supports_method()` 检查。
+
+附加时配置                                     *lsp-attach*
+
+要使用超出 Nvim 所提供范围的功能（参见 |lsp-buf|），您可以在 |Client:on_attach()| 或 |LspAttach| 上设置键映射和选项。并非所有语言服务器都提供相同的功能；请在您的 LspAttach 处理程序中检查 `supports_method()`。
                                                         *lsp-lint* *lsp-format*
 示例：启用自动补全和自动格式化（"linting"）： >lua
 
     vim.api.nvim_create_autocmd('LspAttach', {
-      group = vim.api.nvim_create_augroup('my.lsp', {}),
+      group = vim.api.nvim_create_augroup('my.lsp'),
       callback = function(ev)
         local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
         if client:supports_method('textDocument/implementation') then
@@ -285,6 +307,20 @@ LspAttach 处理器中用 `supports_method()` 检查。
               vim.lsp.buf.format({ bufnr = ev.buf, id = client.id, timeout_ms = 1000 })
             end,
           })
+        end
+      end,
+    })
+<
+                                                         *lsp-buf-working-dir*
+LSP 服务器会决定缓冲区的“工作区根目录”(|lsp-root_dir()|)，但 Nvim 的 |current-directory| 不会遵循该设置，因此像 |:make|、|:grep| 和 |:terminal| 这样的命令不会从工作区根目录运行。您可以使用 |:bcd|
+将每个缓冲区的目录同步到其 LSP 工作区根目录： >lua
+
+    vim.api.nvim_create_autocmd('LspAttach', {
+      group = vim.api.nvim_create_augroup('my.lsp.bufdir', {}),
+      callback = function(ev)
+        local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+        if client.root_dir then
+          vim.cmd.bcd(client.root_dir)
         end
       end,
     })
@@ -334,24 +370,23 @@ LspAttach 处理器中用 `supports_method()` 检查。
      但它快速、轻量，对在多语言项目中导航很有用。
 
 ================================================================================
-LSP API                                                 *lsp-api*
+概念
+
+API                                                                  *lsp-api*
 
 |lsp-core| API 提供了用于创建和管理客户端的核心函数，
 你甚至可以创建自定义的（进程内）|lsp-server|。
 |lsp-buf| 系列函数操作的是附加到当前 buffer 的 LSP 客户端。
 
-------------------------------------------------------------------------------
-概念
 
-                                                                  *lsp-method*
-LSP 规范中定义的请求和通知被称为"LSP 方法"。它们由 |lsp-handler| 函数处理。
+方法                                                            *lsp-method*
+LSP 规范中定义的请求和通知被称为“LSP 方法”。这些方法由 |lsp-handler| 函数处理。
 
-                                                                 *lsp-handler*
-LSP 处理器是处理 Nvim 发给服务器的请求所对应的 |lsp-response| 的函数。
-（与请求相对，通知是"发出即忘"的：没有响应，因此也无法被处理。
-|lsp-notification|）
+处理程序                                                          *lsp-handler*
+LSP 处理程序是用于处理 Nvim 向服务器发出的 |lsp-response| 请求的函数。（与请求不同，通知是即发即忘的：
+没有响应，因此无法处理。|lsp-notification|）
 
-每个处理器都有下列签名： >
+每个处理程序都具有以下签名： >
 
     vim.lsp.ResponseHandler:
         fun(err, result, ctx)
@@ -467,17 +502,20 @@ https://microsoft.github.io/language-server-protocol/specifications/specificatio
 `runtime/lua/vim/pack/_lsp.lua`，它在 vim.pack 的 "Confirm Updates" 界面中提供了
 "docs hover" 之类的功能。
 
-之所以可行，是因为 |vim.lsp.start()| 接受 `cmd` 为 Lua 函数。
-该函数必须接受 `vim.lsp.rpc.Dispatchers`，并返回一个形如
-|vim.lsp.rpc.PublicClient| 的表。用 `dispatchers.on_exit()` 表示服务器已停止。
+这是可能的，因为 |vim.lsp.start()| 接受 `cmd` 作为 Lua 函数。
+该函数必须接受 `vim.lsp.rpc.Dispatchers` 并返回一个
+形式为 |vim.lsp.rpc.Client| 的表。使用 `dispatchers.on_exit()` 来表明
+服务器已停止。
 
-示例（用 `:lua` 选中并运行这段代码，然后执行 `:che vim.lsp` 并查找 "my-server"）： >lua
+示例（用 `:lua` 选中并运行这段代码，然后执行 `:che vim.lsp` 并查找 "my-server"）：
+查找 "my-server"): >lua
 
+  --- @return vim.lsp.rpc.Client
   local function cmd_fn(dispatchers)
     local closing = false
     local request_id = 0
 
-    local srv = {}
+    local srv = {} --[[@type vim.lsp.rpc.Client]]
     function srv.request(method, params, callback)
       if method == 'initialize' then
         callback(nil, {
@@ -666,10 +704,10 @@ LspAttach                                                          *LspAttach*
     示例： >lua
     vim.lsp.handlers['client/registerCapability'] = (function(overridden)
       return function(err, res, ctx)
-        local result = overridden(err, res, ctx)
+        local result, response_err = overridden(err, res, ctx)
         local client = vim.lsp.get_client_by_id(ctx.client_id)
-        if not client then
-          return
+        if not client or response_err then
+          return result, response_err
         end
         for bufnr, _ in pairs(client.attached_buffers) do
           -- Call your custom on_attach logic...
@@ -815,18 +853,18 @@ LspTokenUpdate                                                *LspTokenUpdate*
 ==============================================================================
 Lua 模块：vim.lsp                                      *lsp-core*
 
-*vim.lsp.Config*
-    继承自：|vim.lsp.ClientConfig|
+vim.lsp.Config                                                *vim.lsp.Config*
+    扩展自：|vim.lsp.ClientConfig|
 
 
     字段：~
-      • {cmd}?           (`string[]|fun(dispatchers: vim.lsp.rpc.Dispatchers, config: vim.lsp.ClientConfig): vim.lsp.rpc.PublicClient`)
-                         见 |vim.lsp.ClientConfig| 中的 `cmd`。另见
-                         `reuse_client`，以（按 buffer）动态决定何时应当重新调用
-                         `cmd`。
+      • {cmd}?           (`string[]|fun(dispatchers: vim.lsp.rpc.Dispatchers, config: vim.lsp.ClientConfig): vim.lsp.rpc.Client?`)
+                         请参阅 |vim.lsp.ClientConfig| 中的 `cmd`。另请参阅
+                         `reuse_client`，以便动态决定（按缓冲区）
+                         何时应重新调用 `cmd`。
       • {filetypes}?     (`string[]`) 客户端将附加到的文件类型；若要附加到所有
                          文件类型则为 `nil`。要按文件名、模式或内容匹配文件，你
-                         可以用 |vim.filetype.add()| 定义自定义文件类型： >lua
+                         文件类型，使用 |vim.filetype.add()|： >lua
                              vim.filetype.add({
                                filename = {
                                  ['my_filename'] = 'my_filetype1',
@@ -911,10 +949,9 @@ buf_notify({bufnr}, {method}, {params})                 *vim.lsp.buf_notify()*
     返回值：~
         (`boolean`) 若有客户端返回 true 则返回成功值 true；否则为 false
 
-                                                   *vim.lsp.buf_request_all()*
-buf_request_all({bufnr}, {method}, {params}, {handler})
-    对所有附加到该 buffer 的活动客户端发送异步请求，并以合并后的结果执行 `handler`
-    回调。
+buf_request_all({bufnr}, {method}, {params}, {handler})  *vim.lsp.buf_request_all()*
+    向所有附加到该缓冲区的活动客户端发送异步请求，
+    并将组合结果传递给 `handler` 回调。
 
     属性：~
         起始版本：0.5.0
@@ -931,8 +968,7 @@ buf_request_all({bufnr}, {method}, {params}, {handler})
     返回值：~
         (`function`) 取消函数，用于取消所有请求。
 
-                                                  *vim.lsp.buf_request_sync()*
-buf_request_sync({bufnr}, {method}, {params}, {timeout_ms})
+buf_request_sync({bufnr}, {method}, {params}, {timeout_ms})  *vim.lsp.buf_request_sync()*
     向所有服务器发送请求，并等待它们全部响应。
 
     调用 |vim.lsp.buf_request_all()|，但在等待结果期间阻塞 Nvim。参数与
@@ -1033,8 +1069,8 @@ config({name}, {cfg})                                       *vim.lsp.config()*
       filetypes = { 'c', 'cpp' },
     }
 <
-    • 取得 "lua_ls" 解析后的配置： >lua
-      local cfg = vim.lsp.config.lua_ls
+    • 获取 "emmylua_ls" 的已解析配置： >lua
+      local cfg = vim.lsp.config.emmylua_ls
 <
 
     属性：~
@@ -1042,11 +1078,11 @@ config({name}, {cfg})                                       *vim.lsp.config()*
 
     参数：~
       • {name}  (`string`)
-      • {cfg}   (`vim.lsp.Config`) 见 |vim.lsp.Config|。
+      • {cfg}   (`vim.lsp.Config`)
 
 enable({name}, {enable})                                    *vim.lsp.enable()*
-    根据 |lsp-config| 的 `filetypes`、`root_markers` 和 `root_dir`，在每个 buffer
-    中自动激活 LSP。
+    启用 |lsp-config|：根据 `filetypes`、`root_markers` 和 `root_dir` 配置，自动将客户端附加到任何缓冲区。有关详细信息，请参阅
+    |lsp-activate|。
 
     要禁用，请传入 `enable=false`：停止相关联的客户端和服务器（超时后会强制停止
     服务器，除非 `exit_timeout=false`）。
@@ -1060,12 +1096,12 @@ enable({name}, {enable})                                    *vim.lsp.enable()*
 
     示例： >lua
         vim.lsp.enable('clangd')
-        vim.lsp.enable({'lua_ls', 'pyright'})
+        vim.lsp.enable({'emmylua_ls', 'pyright'})
 <
 
     示例：要动态决定是否激活 LSP，请定义一个 |lsp-root_dir()| 函数，只在你想让
-    该配置激活时才调用 `on_dir()`： >lua
-        vim.lsp.config('lua_ls', {
+    用于激活的配置： >lua
+        vim.lsp.config('emmylua_ls', {
           root_dir = function(bufnr, on_dir)
             if vim.fs.ext(vim.fn.bufname(bufnr)) ~= 'txt' then
               on_dir(vim.fn.getcwd())
@@ -1085,9 +1121,9 @@ enable({name}, {enable})                                    *vim.lsp.enable()*
                   停止服务器）。
 
 foldclose({kind}, {winid})                               *vim.lsp.foldclose()*
-    关闭 {winid} 这个 window 中所有 {kind} 类型的折叠。
+    使用 {winid} 关闭窗口中所有折叠的 {kind}。
 
-    要在打开文件时自动折叠导入语句，可以使用自动命令： >lua
+    若要在打开文件时自动折叠导入项，可使用自动命令： >lua
         vim.api.nvim_create_autocmd('LspNotify', {
           callback = function(ev)
             if ev.data.method == 'textDocument/didOpen' then
@@ -1110,7 +1146,7 @@ foldexpr({lnum})                                          *vim.lsp.foldexpr()*
 
     要使用它，请把 'foldmethod' 设为 "expr"，并设置 'foldexpr' 的值： >lua
         vim.o.foldmethod = 'expr'
-        vim.o.foldexpr = 'v:lua.vim.lsp.foldexpr()'
+        vim.o.foldexpr = vim.lsp.foldexpr
 <
 
     或者只在受支持时使用：在 |LspAttach| 自动命令中检查
@@ -1118,14 +1154,14 @@ foldexpr({lnum})                                          *vim.lsp.foldexpr()*
     示例： >lua
         vim.o.foldmethod = 'expr'
         -- Default to treesitter folding
-        vim.o.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
+        vim.o.foldexpr = vim.treesitter.foldexpr
         -- Prefer LSP folding if client supports it
         vim.api.nvim_create_autocmd('LspAttach', {
           callback = function(ev)
             local client = vim.lsp.get_client_by_id(ev.data.client_id)
             if client:supports_method('textDocument/foldingRange') then
               local win = vim.api.nvim_get_current_win()
-              vim.wo[win][0].foldexpr = 'v:lua.vim.lsp.foldexpr()'
+              vim.wo[win][0].foldexpr = vim.lsp.foldexpr
             end
           end,
         })
@@ -1134,22 +1170,30 @@ foldexpr({lnum})                                          *vim.lsp.foldexpr()*
     参数：~
       • {lnum}  (`integer`) 行号
 
-foldtext()                                                *vim.lsp.foldtext()*
+foldtext({lnum})                                          *vim.lsp.foldtext()*
     提供一个 `foldtext` 函数，显示所获取的 `collapsedText`，如果未提供
     `collapsedText`，则默认为折叠后的第一行。
+
+    显示的折叠文本将通过 Treesitter 高亮显示。
+
+    参数：~
+      • {lnum}  (`integer?`) 行号（默认：当前折叠起始行）
 
 formatexpr({opts})                                      *vim.lsp.formatexpr()*
     在内置客户端与 `formatexpr` 函数之间提供接口。
 
-    目前只支持单个客户端。可以通过
-    `setlocal formatexpr=v:lua.vim.lsp.formatexpr()` 设置，或（更常见地）在
-    `on_attach` 中通过
-    `vim.bo[bufnr].formatexpr = 'v:lua.vim.lsp.formatexpr(#{timeout_ms:250})'`
-    设置。
+    当前仅支持单个客户端。可通过
+    `vim.bo[bufnr].formatexpr = vim.lsp.formatexpr` 或包装器传递
+    选项： >lua
+        vim.bo[bufnr].formatexpr = function()
+          return vim.lsp.formatexpr({ timeout_ms = 250 })
+        end
+<
 
     参数：~
       • {opts}  (`table?`) 含下列字段的表：
-                • {timeout_ms} (`integer`，默认值：500ms) 格式化请求的超时时间。
+                • {timeout_ms}? (`integer`，默认：500ms) 格式化请求的
+                  超时时间……
 
 get_client_by_id({client_id})                     *vim.lsp.get_client_by_id()*
     按 id 取得客户端；如果 id 无效或该客户端已停止，则返回 nil。返回的客户端可能
@@ -1158,8 +1202,8 @@ get_client_by_id({client_id})                     *vim.lsp.get_client_by_id()*
     参数：~
       • {client_id}  (`integer`) 客户端 id
 
-    返回值：~
-        (`vim.lsp.Client?`) 客户端 rpc 对象。见 |vim.lsp.Client|。
+    返回：~
+        (`vim.lsp.Client?`) 客户端 RPC 对象
 
 get_clients({filter})                                  *vim.lsp.get_clients()*
     取得活动客户端。
@@ -1257,12 +1301,10 @@ start({config}, {opts})                                      *vim.lsp.start()*
         起始版本：0.8.0
 
     参数：~
-      • {config}  (`vim.lsp.ClientConfig`) 该服务器的配置。见
-                  |vim.lsp.ClientConfig|。
+      • {config}  (`vim.lsp.ClientConfig`) 服务器的配置。
       • {opts}    (`table?`) 可选的关键字参数。
-                  • {attach}? (`boolean`) 是否把该客户端附加到某个 buffer（默认
-                    true）。如果设为 `false`，`reuse_client` 和 `bufnr` 都会被
-                    忽略。
+• {attach}? (`boolean`, 默认值：true) 是否将客户端附加到缓冲区。如果设置为 `false`，则 `reuse_client` 和
+                    `bufnr` 将被忽略。
                   • {bufnr}? (`integer`) 启动或复用客户端时要附加到的 Buffer
                     句柄（0 表示当前 buffer）。
                   • {reuse_client}?
@@ -1272,6 +1314,8 @@ start({config}, {opts})                                      *vim.lsp.start()*
                     全部被包含在该客户端的工作区文件夹中时复用该客户端。
                   • {silent}? (`boolean`) 如果 LSP 服务器启动失败，抑制错误报告
                     （默认 false）。
+                  • {silent}? (`boolean`，默认值：false) 如果 LSP 服务器启动失败，则抑制错误
+                    报告。
 
     返回值：~
         (`integer?`) client_id
@@ -1295,8 +1339,9 @@ tagfunc({pattern}, {flags})                                *vim.lsp.tagfunc()*
       • {pattern}  (`string`) 用于查找工作区符号的模式
       • {flags}    (`string`) 见 |tag-function|
 
-    返回值：~
-        (`table[]`) tags 匹配标签的列表
+    返回：~
+        (`table[]|vim.NIL`) 标签 匹配的标签列表，或 `vim.NIL` 以使用
+        内置标签。
 
 
 ==============================================================================
@@ -1305,60 +1350,79 @@ Lua 模块：vim.lsp.buf                                              *lsp-buf*
 `vim.lsp.buf_…` 系列函数为附加到当前 buffer 的 LSP 客户端执行操作。
 
 
-*vim.lsp.ListOpts*
+vim.lsp.ListOpts                                            *vim.lsp.ListOpts*
 
     字段：~
       • {loclist}?  (`boolean`) 在默认处理器中，是使用 |location-list| 还是
-                    |quickfix| 列表。 >lua
+                    默认处理程序中的 |quickfix| 列表。 >lua
                         vim.lsp.buf.definition({ loclist = true })
                         vim.lsp.buf.references(nil, { loclist = false })
 <
-      • {on_list}?  (`fun(t: vim.lsp.LocationOpts.OnList)`) 取代默认处理器的
-                    list 处理器。对任何非空结果都会调用。该表可以与
-                    |setqflist()| 或 |setloclist()| 一起使用。例如： >lua
-                        local function on_list(options)
-                          vim.fn.setqflist({}, ' ', options)
-                          vim.cmd.cfirst()
+• {on_list}? (`fun(what: vim.fn.setqflist.what)`) list-handler
+                    替换默认处理程序。对于任何非空结果都会调用。默认处理程序会将结果填充到快速修复列表（或位置）列表中。如果只有一个结果（并且该方法不是 `implementation` 或
+                    `references`) 时，它会将一个标签压入标签栈并跳转到
+                    结果处。例如，当 `loclist == false`（默认
+                    时，该处理程序等效于： >lua
+                        local function on_list(what)
+                          vim.fn.setqflist({}, ' ', what)
+                          if
+                            #what.items == 1
+                            and what.context.method ~= 'textDocument/implementation'
+                            and what.context.method ~= 'textDocument/references'
+                          then
+                            local tagstack = { { tagname = tagname, from = from } }
+                            vim.fn.settagstack(vim.fn.win_getid(win), { items = tagstack }, 't')
+                            vim.cmd('cfirst')
+                          else
+                            vim.cmd('botright copen')
+                          end
                         end
 
                         vim.lsp.buf.definition({ on_list = on_list })
                         vim.lsp.buf.references(nil, { on_list = on_list })
 <
 
-*vim.lsp.LocationOpts*
-    继承自：|vim.lsp.ListOpts|
+                    列表在显示前可以进行转换。例如，要移除由多个客户端返回的重复位置：
+多个客户端： >lua
+                        local function on_list(what)
+                          vim.list.unique(what.items, function(item)
+                            return ('%s\0%d\0%d\0%d\0%d'):format(
+                              item.filename or '',
+                              item.lnum or 0,
+                              item.col or 0,
+                              item.end_lnum or 0,
+                              item.end_col or 0
+                            )
+                          end)
+                          vim.fn.setqflist({}, ' ', what)
+                          vim.cmd('botright copen')
+                        end
 
+                        vim.lsp.buf.definition({ on_list = on_list })
+                        vim.lsp.buf.references(nil, { on_list = on_list })
+<
 
-    字段：~
-      • {reuse_win}?  (`boolean`) 如果 buffer 已经打开，则跳转到已有的 window。
+                    有关 `what` 参数的结构，请参阅 |setqflist-what|。
+      • {pos}?      (`vim.Pos`，默认值：光标位置) 要请求的缓冲区位置。
 
-*vim.lsp.LocationOpts.OnList*
-
-    字段：~
-      • {context}?  (`{ bufnr: integer, method: string }`) |lsp-handler| 中 `ctx`
-                    的子集。
-      • {items}     (`vim.quickfix.entry[]`) 见 |setqflist-what|
-      • {title}?    (`string`) 该列表的标题。
-
-*vim.lsp.buf.hover.Opts*
-    继承自：|vim.lsp.util.open_floating_preview.Opts|
+vim.lsp.buf.hover.Opts                                *vim.lsp.buf.hover.Opts*
+    扩展自：|vim.lsp.util.open_floating_preview.Opts|
 
 
     字段：~
       • {silent}?  (`boolean`)
 
-*vim.lsp.buf.signature_help.Opts*
-    继承自：|vim.lsp.util.open_floating_preview.Opts|
+vim.lsp.buf.signature_help.Opts              *vim.lsp.buf.signature_help.Opts*
+    扩展：|vim.lsp.util.open_floating_preview.Opts|
 
 
     字段：~
       • {silent}?  (`boolean`)
 
 
-                                          *vim.lsp.buf.add_workspace_folder()*
-add_workspace_folder({workspace_folder})
-    把该路径下的文件夹加入工作区文件夹。如果没有提供 {path}，则用 |input()| 提示
-    用户输入路径。
+add_workspace_folder({workspace_folder})  *vim.lsp.buf.add_workspace_folder()*
+    将 path 路径下的文件夹添加到工作区文件夹中。如果未提供 {path}，
+    系统将使用 |input()| 提示用户输入路径。
 
     参数：~
       • {workspace_folder}  (`string?`)
@@ -1402,13 +1466,13 @@ declaration({opts})                                *vim.lsp.buf.declaration()*
       • 许多服务器并未实现该方法。一般请改见 |vim.lsp.buf.definition()|。
 
     参数：~
-      • {opts}  (`vim.lsp.LocationOpts?`) 见 |vim.lsp.LocationOpts|。
+      • {opts}  (`vim.lsp.ListOpts?`)
 
 definition({opts})                                  *vim.lsp.buf.definition()*
     跳转到光标下符号的定义处。
 
     参数：~
-      • {opts}  (`vim.lsp.LocationOpts?`) 见 |vim.lsp.LocationOpts|。
+      • {opts}  (`vim.lsp.ListOpts?`)
 
 document_highlight()                        *vim.lsp.buf.document_highlight()*
     向服务器发送请求，以解析当前文本文档位置处的文档高亮。该请求可以由键位映射或
@@ -1426,7 +1490,7 @@ document_symbol({opts})                        *vim.lsp.buf.document_symbol()*
     在当前 buffer 的 |location-list| 中列出所有符号。
 
     参数：~
-      • {opts}  (`vim.lsp.ListOpts?`) 见 |vim.lsp.ListOpts|。
+      • {opts}  (`vim.lsp.ListOpts?`)
 
 format({opts})                                          *vim.lsp.buf.format()*
     使用已附加（且可选经过筛选）的语言服务器客户端格式化某个 buffer。
@@ -1454,14 +1518,13 @@ format({opts})                                          *vim.lsp.buf.format()*
                 • {name}? (`string`) 把格式化限制到名称（client.name）与该字段
                   匹配的客户端。
                 • {range}?
-                  (`{start:[integer,integer],end:[integer, integer]}|{start:[integer,integer],end:[integer,integer]}[]`，
+                  (`{start:[integer,integer],end:[integer, integer]}|{start:[integer,integer],end:[integer,integer]}[]`,
                   默认：可视模式下的当前选区，其他模式下为 `nil`，即格式化整个
                   buffer）要格式化的范围。该表必须含有 `start` 和 `end` 键，其值
                   为使用 (1,0) 索引的 {row,col} 元组。也可以是由上述含有 `start`
-                  和 `end` 键的表构成的列表，此时需要服务器支持
-                  `textDocument/rangesFormatting`。
-                • {timeout_ms}? (`integer`，默认：`1000`) 为格式化请求阻塞的
-                  时间，单位为毫秒。async=true 时无效。
+使用 (1,0) 索引。结束列可以设为 -1，以格式化至该行末尾。它也可以是一个表列表，其中包含如上所述的 `start` 和 `end` 键，在这种情况下，需要支持 `textDocument/rangesFormatting`。
+• {timeout_ms}？(`integer`，默认值：对于同步操作为 `1000`)
+requests) 每次格式化请求允许的最长时间（单位：毫秒）。若超时，则取消该请求并继续处理下一个客户端。当 async=true 时，除非设置了此选项，否则不会超时。在请求超时后收到的响应将被忽略。
 
 hover({config})                                          *vim.lsp.buf.hover()*
     在 floating window 中显示光标下符号的悬停信息。光标移动时该 window 会被关闭。
@@ -1478,13 +1541,13 @@ hover({config})                                          *vim.lsp.buf.hover()*
 <
 
     参数：~
-      • {config}  (`vim.lsp.buf.hover.Opts?`) 见 |vim.lsp.buf.hover.Opts|。
+      • {config}  (`vim.lsp.buf.hover.Opts?`)
 
 implementation({opts})                          *vim.lsp.buf.implementation()*
     在 quickfix window 中列出光标下符号的所有实现。
 
     参数：~
-      • {opts}  (`vim.lsp.LocationOpts?`) 见 |vim.lsp.LocationOpts|。
+      • {opts}  (`vim.lsp.ListOpts?`)
 
 incoming_calls()                                *vim.lsp.buf.incoming_calls()*
     在 |quickfix| window 中列出光标下符号的所有调用点。如果该符号可以解析为
@@ -1502,15 +1565,14 @@ references({context}, {opts})                       *vim.lsp.buf.references()*
 
     参数：~
       • {context}  (`lsp.ReferenceContext?`) 该请求的上下文
-      • {opts}     (`vim.lsp.ListOpts?`) 见 |vim.lsp.ListOpts|。
+      • {opts}     (`vim.lsp.ListOpts?`)
 
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocument_references
 
-                                       *vim.lsp.buf.remove_workspace_folder()*
-remove_workspace_folder({workspace_folder})
-    从工作区文件夹中移除该路径下的文件夹。如果没有提供 {path}，则用 |input()| 提示
-    用户输入路径。
+remove_workspace_folder({workspace_folder})  *vim.lsp.buf.remove_workspace_folder()*
+    从工作区文件夹中移除 path 路径下的文件夹。如果未提供 {path}，
+    系统将使用 |input()| 提示用户输入路径。
 
     参数：~
       • {workspace_folder}  (`string?`)
@@ -1529,8 +1591,7 @@ rename({new_name}, {opts})                              *vim.lsp.buf.rename()*
                     • {name}? (`string`) 把用于重命名的客户端限制为 client.name
                       与该字段匹配的客户端。
 
-                                               *vim.lsp.buf.selection_range()*
-selection_range({direction}, {timeout_ms})
+selection_range({direction}, {timeout_ms})     *vim.lsp.buf.selection_range()*
                                                    *lsp-incremental-selection*
 
     根据 LSP 给出的范围，在光标处扩展或收缩 |Visual| 选区。`direction` 参数指定
@@ -1550,14 +1611,13 @@ signature_help({config})                        *vim.lsp.buf.signature_help()*
 <
 
     参数：~
-      • {config}  (`vim.lsp.buf.signature_help.Opts?`) 见
-                  |vim.lsp.buf.signature_help.Opts|。
+      • {config}  (`vim.lsp.buf.signature_help.Opts?`)
 
 type_definition({opts})                        *vim.lsp.buf.type_definition()*
     跳转到光标下符号的类型的定义处。
 
     参数：~
-      • {opts}  (`vim.lsp.LocationOpts?`) 见 |vim.lsp.LocationOpts|。
+      • {opts}  (`vim.lsp.ListOpts?`)
 
 typehierarchy({kind})                            *vim.lsp.buf.typehierarchy()*
     在 |quickfix| window 中列出光标下符号的所有子类型或超类型。如果该符号可以
@@ -1574,8 +1634,8 @@ workspace_diagnostics({opts})            *vim.lsp.buf.workspace_diagnostics()*
                 • {client_id}? (`integer`) 只向指定的客户端请求诊断。如果为 nil，
                   则向所有客户端发送该请求。
 
-    另见：~
-      • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#workspace_dagnostics
+另请参阅：~
+      • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#workspace_diagnostic
 
 workspace_symbol({query}, {opts})             *vim.lsp.buf.workspace_symbol()*
     在 quickfix window 中列出当前工作区中的所有符号。
@@ -1585,13 +1645,13 @@ workspace_symbol({query}, {opts})             *vim.lsp.buf.workspace_symbol()*
 
     参数：~
       • {query}  (`string?`) 可选
-      • {opts}   (`vim.lsp.ListOpts?`) 见 |vim.lsp.ListOpts|。
+      • {opts}   (`vim.lsp.ListOpts?`)
 
 
 ==============================================================================
 Lua 模块：vim.lsp.client                                        *lsp-client*
 
-*vim.lsp.Client*
+vim.lsp.Client                                                *vim.lsp.Client*
 
     字段：~
       • {attached_buffers}      (`table<integer,string>`) 每个 buffer 上次使用的
@@ -1601,52 +1661,60 @@ Lua 模块：vim.lsp.client                                        *lsp-client*
       • {capabilities}          (`lsp.ClientCapabilities`) 客户端（编辑器或工具）
                                 在启动时提供的能力。
       • {commands}              (`table<string,fun(command: lsp.Command, ctx: table)>`)
+      • {commands}              (`table<string,fun(command: lsp.Command, ctx: table)>`)
                                 客户端命令。见 |vim.lsp.ClientConfig|。
-      • {config}                (`vim.lsp.ClientConfig`) 传给 |vim.lsp.start()| 的
-                                配置的副本。见 |vim.lsp.ClientConfig|。
+      • {config}                (`vim.lsp.ClientConfig`) 传递给 |vim.lsp.start()| 的配置副本。
       • {dynamic_capabilities}  (`lsp.DynamicCapabilities`) 运行时（启动之后）
                                 提供的能力。
       • {exec_cmd}              (`fun(self: vim.lsp.Client, cmd: lsp.Command, context: {bufnr?: integer}?, handler: lsp.Handler?)`)
                                 见 |Client:exec_cmd()|。
       • {exit_timeout}          (`integer|boolean`，默认：`false`) 见
-                                |vim.lsp.ClientConfig|。
+                                |vim.lsp.ClientConfig|.
       • {flags}                 (`table`) 实验性客户端标志：
-                                • {allow_incremental_sync}? (`boolean`，默认：
+                                • {allow_incremental_sync}? (`boolean`,
+                                  默认：`true`) 允许使用增量
+      • {flags}                 (`table`) 实验性客户端标志：
+                                • {debounce_text_changes}? (`integer`,
                                   `true`) 允许对 buffer 编辑使用增量同步
                                 • {debounce_text_changes}? (`integer`，默认：`150`)
                                   把发往服务器的 `didChange` 通知按给定毫秒数去抖。
       • {get_language_id}       (`fun(bufnr: integer, filetype: string): string`)
                                 见 |vim.lsp.ClientConfig|。
       • {handlers}              (`table<string,lsp.Handler>`) 见
-                                |vim.lsp.ClientConfig|。
+                                |vim.lsp.ClientConfig|.
       • {id}                    (`integer`) 分配给该客户端的 id。
       • {initialized}           (`true?`)
       • {is_stopped}            (`fun(self: vim.lsp.Client): boolean`) 见
-                                |Client:is_stopped()|。
+                                |Client:is_stopped()|.
       • {name}                  (`string`) 见 |vim.lsp.ClientConfig|。
       • {notify}                (`fun(self: vim.lsp.Client, method: string, params: table?, bufnr: integer?): boolean`)
                                 见 |Client:notify()|。
       • {offset_encoding}       (`'utf-8'|'utf-16'|'utf-32'`) 见
-                                |vim.lsp.ClientConfig|。
+                                |vim.lsp.ClientConfig|.
       • {on_attach}             (`fun(self: vim.lsp.Client, bufnr: integer)`)
                                 见 |Client:on_attach()|。
       • {progress}              (`vim.lsp.Client.Progress`) 一个 ring buffer
                                 （|vim.ringbuf()|），含有服务器发来的进度消息。见
-                                |vim.lsp.Client.Progress|。
+                                由服务器发送的内容。
       • {request}               (`fun(self: vim.lsp.Client, method: string, params: table?, handler: lsp.Handler?, bufnr: integer?): boolean, integer?`)
                                 见 |Client:request()|。
       • {request_sync}          (`fun(self: vim.lsp.Client, method: string, params: table, timeout_ms: integer?, bufnr: integer?): {err: lsp.ResponseError?, result:any}?, string?`)
                                 见 |Client:request_sync()|。
-      • {requests}              (`table<integer,{ type: string, bufnr: integer, method: string}?>`)
+      • {requests}              (`table<integer,{ type: string, bufnr: integer, method: vim.lsp.protocol.Method}?>`)
                                 当前已发出、正在等待服务器响应的请求。这些条目是
                                 键值对，键为请求 id，值为含有 `type`、`bufnr` 和
                                 `method` 键值对的表。`type` 对于活动请求为
                                 "pending"，对于取消请求为 "cancel"。在收到服务器
+                                键值对。`type` 的值要么是 "pending"（表示活动请求），要么是 "cancel"（表示取消请求）。它将是 "complete"
                                 回复、执行 |LspRequest| 自动命令期间，它会短暂地为
+                                当从 lsp 收到回复时触发的自动命令
                                 "complete"。
       • {root_dir}              (`string?`) 见 |vim.lsp.ClientConfig|。
-      • {rpc}                   (`vim.lsp.rpc.PublicClient`) RPC 客户端对象，用于
-                                与该客户端进行底层交互。见 |vim.lsp.rpc.start()|。
+      • {rpc}                   (`vim.lsp.rpc.Client`) RPC 客户端对象，用于
+                                与客户端进行底层交互。请参阅
+                                |vim.lsp.rpc.start()|.
+      • {server_capabilities}   (`lsp.ServerCapabilities`) 服务器在 `initialize` 上发送的
+                                响应，用于描述
       • {server_capabilities}   (`lsp.ServerCapabilities?`) 服务器在 `initialize`
                                 时发来的响应，描述该服务器具备的能力。
       • {server_info}           (`lsp.ServerInfo?`) 服务器在 `initialize` 时发来的
@@ -1657,16 +1725,16 @@ Lua 模块：vim.lsp.client                                        *lsp-client*
       • {supports_method}       (`fun(self: vim.lsp.Client, method: string|string, bufnr: integer?): boolean`)
                                 见 |Client:supports_method()|。
       • {workspace_folders}     (`lsp.WorkspaceFolder[]?`) 见
-                                |vim.lsp.ClientConfig|。
+                                |vim.lsp.ClientConfig|.
 
-*vim.lsp.Client.Progress*
-    继承自：|vim.Ringbuf|
+vim.lsp.Client.Progress                              *vim.lsp.Client.Progress*
+    扩展：|vim.Ringbuf|
 
 
     字段：~
       • {pending}  (`table<lsp.ProgressToken,lsp.LSPAny>`)
 
-*vim.lsp.ClientConfig*
+vim.lsp.ClientConfig                                    *vim.lsp.ClientConfig*
 
     字段：~
       • {before_init}?         (`fun(params: lsp.InitializeParams, config: vim.lsp.ClientConfig)`)
@@ -1676,7 +1744,7 @@ Lua 模块：vim.lsp.client                                        *lsp-client*
                                |vim.lsp.start()| 的配置。
 
                                提示：用 |vim.tbl_deep_extend()| 可轻松设置嵌套
-                               字段。 >lua
+                               轻松操作字段。 >lua
                                    before_init = function(_, config)
                                      config.settings = vim.tbl_deep_extend('force',
                                        config.settings,
@@ -1684,31 +1752,50 @@ Lua 模块：vim.lsp.client                                        *lsp-client*
                                      )
                                    end
 <
+      • {capabilities}?        (`lsp.ClientCapabilities`) 映射可覆盖
       • {capabilities}?        (`lsp.ClientCapabilities`) 覆盖
-                               |vim.lsp.protocol.make_client_capabilities()| 所定义
+                               |vim.lsp.protocol.make_client_capabilities()|,
                                默认能力的映射，会在初始化时传给语言服务器。提示：
                                使用 make_client_capabilities() 并修改其结果。
+                               make_client_capabilities() 并修改其
+                               结果。
+                               • 注意：要发送空字典，请使用
                                • 注意：要发送空字典请使用 |vim.empty_dict()|，否则
-                                 它会被编码为数组。
+                                 数组形式。
+      • {cmd}                  (`string[]|fun(dispatchers: vim.lsp.rpc.Dispatchers, config: vim.lsp.ClientConfig): vim.lsp.rpc.Client?`)
       • {cmd}                  (`string[]|fun(dispatchers: vim.lsp.rpc.Dispatchers, config: vim.lsp.ClientConfig): vim.lsp.rpc.PublicClient`)
                                启动语言服务器的命令 `string[]`（按 |jobstart()|
                                的方式处理，必须是绝对路径或在 `$PATH` 上，像 "~"
                                这样的 shell 构造不会被展开）；或是创建 RPC 客户端
                                （或进程内 |lsp-server|）的函数。该函数接收
+                               函数接收一个 `dispatchers` 表以及
                                `dispatchers` 表和解析后的 `config`，并且必须返回
-                               一个形如 |vim.lsp.rpc.PublicClient| 的对象。
-                               • 见 |vim.lsp.rpc.request()|
-                                 |vim.lsp.rpc.notify()|
+                               以 |vim.lsp.rpc.Client| 的形式，或 `nil` 来
+                               表明客户端不应启动（例如，
+                               如果缺少必需的可执行文件）。
+
+                               示例（列表）： >lua
+                                   cmd = { 'flow', 'lsp' }
+<
+
+                               示例（函数）： >lua
+                                   cmd = function(dispatchers, config)
+                                     local cmd = vim.fn.executable('flow') == 1 and { 'flow', 'lsp' } or { 'npx', '--no-install', 'flow', 'lsp' }
+                                     return vim.lsp.rpc.start(cmd, dispatchers)
+                                   end
+<
+                               • 参见 |vim.lsp.rpc.Client|。
                                • 对于 TCP，有一个内置的 RPC 客户端工厂：
                                  |vim.lsp.rpc.connect()|
-      • {cmd_cwd}?             (`string`，默认：cwd) 启动 `cmd` 进程的目录。与
-                               `root_dir` 无关。
+• {cmd_cwd}?             (`string`) 当 `cmd` 是一个字符串数组时，`cmd` 进程启动所在的目录。如果可用，默认值为 `root_dir`，否则为当前工作目录。
       • {cmd_env}?             (`table`) 生成 LSP 进程时传给它的环境变量。非字符串
-                               值会被强制转换为字符串。示例： >lua
+                               强制转换为字符串。示例： >lua
                                    { PORT = 8080, HOST = '0.0.0.0' }
 <
       • {commands}?            (`table<string,fun(command: lsp.Command, ctx: table)>`)
+      • {commands}?            (`table<string,fun(command: lsp.Command, ctx: table)>`)
                                由客户端定义、覆盖全局 |vim.lsp.commands| 的命令
+      • {detached}?            (`boolean`, 默认值：`true`) 将
                                映射。
       • {detached}?            (`boolean`，默认：`true`）让服务器进程守护化，使其
                                在与 Nvim 不同的进程组中运行。Nvim 退出时会关闭该
@@ -1719,36 +1806,49 @@ Lua 模块：vim.lsp.client                                        *lsp-client*
                                |Client:stop()|。
                                注意：当 Nvim 自身正在退出时，
                                • `false`：Nvim 不会强制停止 LSP 服务器。
-                               • `true`：Nvim 会强制停止未响应 "shutdown" 请求的
+                                 服务器（未初始化的服务器除外；请参阅
+                                 |Client:stop()|).
                                  LSP 服务器。
                                • `number`：Nvim 会最多等待 `exit_timeout` 毫秒
                                  再执行强制停止。
       • {flags}?               (`table`) 实验性客户端标志：
                                • {allow_incremental_sync}? (`boolean`，默认：
                                  `true`) 允许对 buffer 编辑使用增量同步
-                               • {debounce_text_changes}? (`integer`，默认：`150`)
+                               • {allow_incremental_sync}? (`boolean`,
                                  把发往服务器的 `didChange` 通知按给定毫秒数
                                  去抖。
       • {get_language_id}?     (`fun(bufnr: integer, filetype: string): string`)
                                语言 ID 字符串。默认为该 buffer 的文件类型。
       • {handlers}?            (`table<string,function>`) LSP 方法名称到
+                                 毫秒。
+      • {get_language_id}?     (`fun(bufnr: integer, filetype: string): string`)
+                               作为字符串的语言 ID。默认为缓冲区的
+                               文件类型。
+      • {handlers}?            (`table<string,function>`) LSP 方法映射
                                |lsp-handler| 的映射。
       • {init_options}?        (`lsp.LSPObject`) 作为 `initializationOptions` 放在
                                初始化请求中传递的值。见 LSP 规范中的 `initialize`。
       • {name}?                (`string`，默认：client-id) 日志和用户消息中显示的
                                名称。
+      • {name}?                (`string`，默认：client-id) 日志和用户消息中显示的
+                               名称。
       • {offset_encoding}?     (`'utf-8'|'utf-16'|'utf-32'`) 在 LSP 规范中称为
+LSP 规范中的“encoding”。LSP 服务器期望的编码，用于通信。此编码未经过验证。可在文本发送服务器前，于 `on_init` 中对其进行修改。
+      • {on_attach}?           (`elem_or_list<fun(client: vim.lsp.Client, bufnr: integer)>`)
+当客户端附加到某个缓冲区时调用的回调
+      • {bufnr}      (`integer`) 要高亮的 Buffer，或 `0` 表示当前 buffer。
+• {on_error}?            (`fun(code: integer, err: string)`) 当客户端操作抛出错误时调用的回调函数。`code` 是一个描述该错误的数字。根据具体情况，可能还会传递其他参数。
                                "position encoding"。它是 LSP 服务器所期望的编码，
                                用于通信。不做校验。可以在文本发给服务器之前于
                                `on_init` 中修改。
       • {on_attach}?           (`elem_or_list<fun(client: vim.lsp.Client, bufnr: integer)>`)
-                               客户端附加到 buffer 时调用的回调。
-      • {on_error}?            (`fun(code: integer, err: string)`) 客户端操作抛出
+      • {on_exit}?             (`elem_or_list<fun(code: integer, signal: integer, client_id: integer)>`)
+在客户端退出时调用的回调。在 Neovim 退出时，仅当服务器在 `exit_timeout` 毫秒内退出时才会执行。
                                错误时调用的回调。`code` 是描述该错误的数字。视错误
                                类型而定，可能会传入其他参数。可能的错误见
                                `vim.lsp.rpc.client_errors`。用
                                `vim.lsp.rpc.client_errors[code]` 可取得易读的名称。
-      • {on_exit}?             (`elem_or_list<fun(code: integer, signal: integer, client_id: integer)>`)
+      • {on_init}?             (`elem_or_list<fun(client: vim.lsp.Client, init_result: lsp.InitializeResult)>`)
                                客户端退出时调用的回调。
                                • code：进程的退出码
                                • signal：描述用于终止（若有）的信号数字
@@ -1776,6 +1876,11 @@ Lua 模块：vim.lsp.client                                        *lsp-client*
                                支持"单文件"模式）。注意：即使服务器不要求工作区，
                                在没有工作区时，跨文件功能（导航、悬停）能否工作也
                                可能因语言服务器而异。
+工作区（不支持“单个文件”模式）。注意：
+如果没有工作区，跨文件功能
+（导航、悬浮提示）可能有效，也可能无效，
+具体取决于语言服务器，即使该语言服务器
+本身不需要工作区。
 
 
 Client:cancel_request({id})                          *Client:cancel_request()*
@@ -1823,8 +1928,7 @@ Client:on_attach({bufnr})                                 *Client:on_attach()*
     参数：~
       • {bufnr}  (`integer`) Buffer 编号
 
-                                                            *Client:request()*
-Client:request({method}, {params}, {handler}, {bufnr})
+Client:request({method}, {params}, {handler}, {bufnr})      *Client:request()*
     向服务器发送一个请求。
 
     这是对 {client.rpc.request} 的轻量封装，额外做了一些关于能力和处理器可用性的
@@ -1845,8 +1949,7 @@ Client:request({method}, {params}, {handler}, {bufnr})
     另见：~
       • |vim.lsp.buf_request_all()|
 
-                                                       *Client:request_sync()*
-Client:request_sync({method}, {params}, {timeout_ms}, {bufnr})
+Client:request_sync({method}, {params}, {timeout_ms}, {bufnr})  *Client:request_sync()*
     向服务器发送请求并同步等待响应。
 
     这是对 |Client:request()| 的封装
@@ -1868,10 +1971,8 @@ Client:request_sync({method}, {params}, {timeout_ms}, {bufnr})
 Client:stop({force})                                           *Client:stop()*
     停止客户端，可选择在超时后施加强制。
 
-    默认情况下，这会向服务器发送一个 "shutdown" 请求，如果服务器在
-    `self.exit_timeout` 毫秒后仍未退出，则升级为强制停止（除非
-    `exit_timeout=false`）。对先前已被请求关闭的客户端调用 stop() 会立即升级为
-    强制停止，不论 `force`（或 `force=nil` 时的 `self.exit_timeout`）如何。
+默认情况下，这会向服务器发送一个“关闭”请求；如果服务器在 `self.exit_timeout` 毫秒后仍未退出，则会强制停止（除非 `exit_timeout=false`）。如果对一个之前已请求关闭的客户端调用 stop()，则会立即强制停止，无论 `force`（或如果 `force=nil`，则 `self.exit_timeout`）如何设置。尚未响应“initialize”的服务器无法接收
+    “shutdown”，因此会立即强制停止。
 
     注意：在服务器正忙于写出项目文件或索引文件时强制关闭，可能导致文件损坏。
 
@@ -1922,6 +2023,9 @@ get({filter})                                         *vim.lsp.codelens.get()*
       • {filter}  (`table?`) 可选筛选条件 |kwargs|：
                   • {bufnr}? (`integer`，默认：0) Buffer 句柄，0 表示当前 buffer。
                   • {client_id}? (`integer`，默认：全部) 客户端 ID，nil 表示全部。
+
+    重载：~
+      • `fun(filter: integer): lsp.CodeLens[]`
 
     返回值：~
         (`table[]`) 含下列字段的对象列表：
@@ -1976,19 +2080,21 @@ Lua 模块：vim.lsp.completion                                *lsp-completion*
 
                                                           *lsp-autocompletion*
 
-LSP 的 `triggerCharacters` 字段决定何时触发自动补全。如果你想在每次按键时都触发，
-可以：
-
-
 • 在 `LspAttach` 时、调用
   `vim.lsp.completion.enable(… {autotrigger=true})` 之前，扩展
   `client.server_capabilities.completionProvider.triggerCharacters`。见 |lsp-attach|
   中的示例。
 • 在 |InsertCharPre| 自动命令中调用 `vim.lsp.completion.get()`。
 
-                                                 *vim.lsp.completion.enable()*
-enable({enable}, {client_id}, {bufnr}, {opts})
-    启用或禁用给定语言客户端在给定 buffer 中的补全。启用补全的效果是：
+如果服务器为某个补全项目提供了 `commitCharacters`，则在选中该项目时输入以下任一字符，即可接受补全，然后
+插入该字符。要禁用此功能： >lua
+    vim.lsp.completion.enable(true, client_id, bufnr, { commit_characters = false })
+<
+
+
+enable({enable}, {client_id}, {bufnr}, {opts})   *vim.lsp.completion.enable()*
+    在指定缓冲区中启用或禁用来自指定语言客户端的补全功能。
+    启用补全功能后会产生以下效果：
     • 调用 |vim.lsp.completion.get()| 时，会使用已启用的客户端获取补全候选。
     • 如果 'completeopt' 含有 "popup"，选择某个补全项时会显示预览弹窗
       （"completionItem/resolve"）。
@@ -1998,28 +2104,31 @@ enable({enable}, {client_id}, {bufnr}, {opts})
 
     示例：|lsp-attach| |lsp-completion|
 
-    注意：`autotrigger=true` 的行为由 LSP 的 `triggerCharacters` 字段控制。你可以
-    在 LspAttach 时覆盖它，见 |lsp-autocompletion|。
+    注意：~
+• |vim.lsp.omnifunc()| (|i_CTRL-X_CTRL-O|) 会查询每个声明支持补全的客户端，包括被 `enable(false)` 禁用的客户端。要禁止某个客户端的补全，请在 |LspAttach| 上清除其能力：
+`client.server_capabilities.completionProvider = nil`。
+      • `autotrigger=true` 的行为由 LSP 的 `triggerCharacters` 字段控制。您可以在 LspAttach 上覆盖它，请参阅 |lsp-autocompletion|。
 
+    参数：~
     参数：~
       • {enable}     (`boolean`) true 表示启用，false 表示禁用
       • {client_id}  (`integer`) 客户端 ID
       • {bufnr}      (`integer`) Buffer 句柄，0 表示当前 buffer
       • {opts}       (`table?`) 含下列字段的表：
                      • {autotrigger}? (`boolean`) （默认：false）为 true 时，
-                       补全会根据服务器的 `triggerCharacters` 自动触发。
+                       `triggerCharacters`.
                      • {cmp}? (`fun(a: table, b: table): boolean`) 用于对来自
                        所有服务器、已合并的补全项排序的比较函数。
-                     • {convert}? (`fun(item: lsp.CompletionItem): table`) 把
+                     • {commit_characters}? (`boolean`)（默认：true）当值为 false 时，提交字符将被忽略。
+                     • {convert}? (`fun(item: lsp.CompletionItem): table`)
                        一个 LSP CompletionItem 转换为 |complete-items|。
 
 get({opts})                                         *vim.lsp.completion.get()*
     如果已启用 LSP 补全（见 |lsp-attach| |lsp-completion|），则在当前 buffer 中
     触发一次 LSP 补全。
 
-    由默认的 LSP |omnicompletion| 提供者 |vim.lsp.omnifunc()| 使用，因此在已启用
-    LSP 的 buffer 中 |i_CTRL-X_CTRL-O| 会调用它。用 CTRL-Y 从补全菜单中选择一项。
-    |complete_CTRL-Y|
+    使用 CTRL-Y 从补全菜单中选择一个项目。|complete_CTRL-Y|
+
     要用 CTRL-空格 手动调用，请使用这个映射： >lua
         -- Use CTRL-space to trigger LSP completion.
         -- Use CTRL-Y to select an item. |complete_CTRL-Y|
@@ -2030,6 +2139,8 @@ get({opts})                                         *vim.lsp.completion.get()*
 
     参数：~
       • {opts}  (`table?`) 含下列字段的表：
+                • {client_id}? (`integer|integer[]`) 仅从这些
+                  客户端请求。默认为所有启用了补全的客户端。
                 • {ctx}? (`lsp.CompletionContext`) 补全上下文。默认为触发类型
                   `invoked`。
 
@@ -2052,9 +2163,9 @@ from({diagnostics})                                *vim.lsp.diagnostic.from()*
     返回值：~
         (`lsp.Diagnostic[]`)
 
-                                          *vim.lsp.diagnostic.get_namespace()*
-get_namespace({client_id}, {is_pull}, {pull_id})
-    取得与某个 LSP 客户端相关联的诊断命名空间 |vim.diagnostic|
+get_namespace({client_id}, {is_pull}, {pull_id})  *vim.lsp.diagnostic.get_namespace()*
+    获取与 LSP 客户端关联的诊断命名空间
+    |vim.diagnostic| 用于诊断
 
     参数：~
       • {client_id}  (`integer`) 该 LSP 客户端的 id
@@ -2063,8 +2174,7 @@ get_namespace({client_id}, {is_pull}, {pull_id})
       • {pull_id}    (`string?`) （默认：nil）拉取式诊断提供者的可选标识符。仅在
                      `is_pull` 为 `true` 时使用。
 
-                                          *vim.lsp.diagnostic.on_diagnostic()*
-on_diagnostic({error}, {result}, {ctx})
+on_diagnostic({error}, {result}, {ctx})   *vim.lsp.diagnostic.on_diagnostic()*
     "textDocument/diagnostic" 方法的 |lsp-handler|
 
     配置选项见 |vim.diagnostic.config()|。
@@ -2074,8 +2184,7 @@ on_diagnostic({error}, {result}, {ctx})
       • {result}  (`lsp.DocumentDiagnosticReport`)
       • {ctx}     (`lsp.HandlerContext`)
 
-                                 *vim.lsp.diagnostic.on_publish_diagnostics()*
-on_publish_diagnostics({_}, {params}, {ctx})
+on_publish_diagnostics({_}, {params}, {ctx})  *vim.lsp.diagnostic.on_publish_diagnostics()*
     "textDocument/publishDiagnostics" 方法的 |lsp-handler|
 
     配置选项见 |vim.diagnostic.config()|。
@@ -2142,9 +2251,10 @@ enable({enable}, {filter})                       *vim.lsp.inlay_hint.enable()*
 
     参数：~
       • {enable}  (`boolean?`) true/nil 表示启用，false 表示禁用
-      • {filter}  (`table?`) 可选筛选条件 |kwargs|，或 `nil` 表示全部。
-                  • {bufnr} (`integer?`) Buffer 编号，0 表示当前 buffer，nil 表示
-                    全部。
+      • {filter}  (`table?`) 可选筛选条件 |kwargs|，
+                  • {bufnr}? (`integer`，默认：全部) Buffer 编号，0 表示当前
+                    buffer，nil 表示全部。
+                  • {client_id}? (`integer`，默认：全部) 客户端 ID，nil 表示全部。
 
 get({filter})                                       *vim.lsp.inlay_hint.get()*
     取得内联提示的列表，（可选地）按 buffer 或范围加以限制。
@@ -2154,7 +2264,10 @@ get({filter})                                       *vim.lsp.inlay_hint.get()*
 
         local client = vim.lsp.get_client_by_id(hint.client_id)
         local resp = client:request_sync('inlayHint/resolve', hint.inlay_hint, 100, 0)
-        local resolved_hint = assert(resp and resp.result, resp.err)
+        local resolved_hint = assert(
+          resp and resp.result,
+          resp and resp.err and vim.lsp.rpc.format_rpc_error(resp.err) or 'request failed'
+        )
         vim.lsp.util.apply_text_edits(resolved_hint.textEdits, 0, client.encoding)
 
         location = resolved_hint.label[1].location
@@ -2185,9 +2298,10 @@ is_enabled({filter})                         *vim.lsp.inlay_hint.is_enabled()*
         起始版本：0.10.0
 
     参数：~
-      • {filter}  (`table?`) 可选筛选条件 |kwargs|，或 `nil` 表示全部。
-                  • {bufnr} (`integer?`) Buffer 编号，0 表示当前 buffer，nil 表示
-                    全部。
+      • {filter}  (`table?`) 可选筛选条件 |kwargs|，
+                  • {bufnr}? (`integer`，默认：全部) Buffer 编号，0 表示当前
+                    buffer，nil 表示全部。
+                  • {client_id}? (`integer`，默认：全部) 客户端 ID，nil 表示全部。
 
     返回值：~
         (`boolean`)
@@ -2207,9 +2321,8 @@ https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/spe
 1. 安装 Copilot： >sh
     npm install --global @github/copilot-language-server
 <
-
 2. 定义一个配置（或从 https://github.com/neovim/nvim-lspconfig 复制
-   `lsp/copilot.lua`）： >lua
+   https://github.com/neovim/nvim-lspconfig): >lua
     vim.lsp.config('copilot', {
      cmd = { 'copilot-language-server', '--stdio' },
      root_markers = { '.git' },
@@ -2220,22 +2333,18 @@ https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/spe
         },
    })
 <
-
-3. 激活该配置： >lua
+3. 激活配置： >lua
     vim.lsp.enable('copilot')
 <
-
 4. 登录 Copilot，或使用来自 https://github.com/neovim/nvim-lspconfig 的
    `:LspCopilotSignIn` 命令
-
-5. 启用内联补全： >lua
+5. 启用行内补全： >lua
     vim.lsp.inline_completion.enable()
 <
-
 6. 为 `vim.lsp.inline_completion.get()` 设置一个键位映射并调用它。
 
 
-*vim.lsp.inline_completion.Item*
+vim.lsp.inline_completion.Item                *vim.lsp.inline_completion.Item*
 
     字段：~
       • {client_id}    (`integer`) 客户端 ID
@@ -2315,7 +2424,8 @@ https://microsoft.github.io/language-server-protocol/specification/#textDocument
 
 
 enable({enable}, {filter})             *vim.lsp.linked_editing_range.enable()*
-    全局或针对特定客户端启用/禁用关联编辑会话。下面是一个实用的用法示例： >lua
+    为已{filter}的作用域启用或禁用链接编辑会话。
+    以下是一个实际使用示例： >lua
         vim.lsp.start({
           name = 'html',
           cmd = '…',
@@ -2327,8 +2437,10 @@ enable({enable}, {filter})             *vim.lsp.linked_editing_range.enable()*
 
     参数：~
       • {enable}  (`boolean?`) `true` 或 `nil` 表示启用，`false` 表示禁用。
-      • {filter}  (`table?`) 可选筛选条件 |kwargs|：
-                  • {client_id} (`integer?`) 客户端 ID，或 `nil` 表示全部。
+      • {filter}  (`table?`) 可选筛选条件 |kwargs|，
+                  • {bufnr}? (`integer`，默认：全部) Buffer 编号，0 表示当前
+                    buffer，nil 表示全部。
+                  • {client_id}? (`integer`，默认：全部) 客户端 ID，nil 表示全部。
 
 
 ==============================================================================
@@ -2341,10 +2453,8 @@ Lua 模块：vim.lsp.log                                              *lsp-log*
 <
 
 然后尝试运行语言服务器，并用下面的方式打开日志： >vim
-    :lua vim.cmd('tabnew ' .. vim.lsp.log.get_filename())
+    :log lsp
 <
-
-（如果安装了 nvim-lspconfig，也可以使用 `:LspLog`。）
 
 注意：
 • 记得要 _禁用_ 详细日志（"debug" 或 "trace" 级别），否则你可能会遇到性能问题。
@@ -2408,15 +2518,15 @@ enable({enable}, {filter})               *vim.lsp.on_type_formatting.enable()*
 ==============================================================================
 Lua 模块：vim.lsp.rpc                                              *lsp-rpc*
 
-*vim.lsp.rpc.PublicClient*
+vim.lsp.rpc.Client                                        *vim.lsp.rpc.Client*
     客户端 RPC 对象
 
     字段：~
       • {is_closing}  (`fun(): boolean`) 表示该 RPC 是否正在关闭。
-      • {notify}      (`fun(method: string, params: any): boolean`) 见
-                      |vim.lsp.rpc.notify()|
+      • {notify}      (`fun(method: string, params: any): boolean`) 向 LSP 服务器发送一条
+                      通知。
       • {request}     (`fun(method: string, params: table?, callback: fun(err?: lsp.ResponseError, result: any, request_id: integer), notify_reply_callback?: fun(message_id: integer)):boolean,integer?`)
-                      见 |vim.lsp.rpc.request()|
+                      向 LSP 服务器发送一条请求。
       • {terminate}   (`fun()`) 终止该 RPC 客户端。
 
 
@@ -2433,8 +2543,8 @@ connect({host_or_path}, {port})                        *vim.lsp.rpc.connect()*
       • {port}          (`integer?`) 要连接的 TCP 端口。如果省略，第一个参数必须
                         是管道
 
-    返回值：~
-        (`fun(dispatchers: vim.lsp.rpc.Dispatchers): vim.lsp.rpc.PublicClient`)
+    返回：~
+        (`fun(dispatchers: vim.lsp.rpc.Dispatchers): vim.lsp.rpc.Client`)
 
 format_rpc_error({err})                       *vim.lsp.rpc.format_rpc_error()*
     从 LSP 错误对象构造一条错误消息。
@@ -2445,34 +2555,7 @@ format_rpc_error({err})                       *vim.lsp.rpc.format_rpc_error()*
     返回值：~
         (`string`) error_message 格式化后的错误消息
 
-notify({method}, {params})                              *vim.lsp.rpc.notify()*
-    向 LSP 服务器发送一条通知。
-
-    参数：~
-      • {method}  (`string`) 所调用的 LSP 方法
-      • {params}  (`table?`) 所调用 LSP 方法的参数
-
-    返回值：~
-        (`boolean`) 如果可以发送该通知则为 `true`，否则为 `false`
-
-                                                       *vim.lsp.rpc.request()*
-request({method}, {params}, {callback}, {notify_reply_callback})
-    向 LSP 服务器发送请求，并在收到响应时运行 {callback}。
-
-    参数：~
-      • {method}                 (`string`) 所调用的 LSP 方法
-      • {params}                 (`table?`) 所调用 LSP 方法的参数
-      • {callback}               (`fun(err: lsp.ResponseError?, result: any)`)
-                                 要调用的回调
-      • {notify_reply_callback}  (`fun(message_id: integer)?`) 请求不再处于待处理
-                                 状态时立即调用的回调
-
-    返回值（多个）：~
-        (`boolean`) success 如果可以发送该请求则为 `true`，否则为 `false`
-        (`integer?`) message_id 如果可以发送该请求则为其 id，否则为 `nil`
-
-                                            *vim.lsp.rpc.rpc_response_error()*
-rpc_response_error({code}, {message}, {data})
+rpc_response_error({code}, {message}, {data})  *vim.lsp.rpc.rpc_response_error()*
     创建一个 RPC 响应的 `error` 表，用于放在 LSP 响应中发送。
 
     参数：~
@@ -2509,8 +2592,8 @@ start({cmd}, {dispatchers}, {extra_spawn_params})        *vim.lsp.rpc.start()*
                               • {env}? (`table<string,string>`) LSP 服务器进程的
                                 额外环境变量。见 |vim.system()|
 
-    返回值：~
-        (`vim.lsp.rpc.PublicClient`) 见 |vim.lsp.rpc.PublicClient|。
+    返回：~
+        (`vim.lsp.rpc.Client`)
 
 
 ==============================================================================
@@ -2540,9 +2623,8 @@ force_refresh({bufnr})               *vim.lsp.semantic_tokens.force_refresh()*
       • {bufnr}  (`integer?`) 按 buffer 筛选。nil 表示所有 buffer，0 表示当前
                  buffer
 
-                                        *vim.lsp.semantic_tokens.get_at_pos()*
-get_at_pos({bufnr}, {row}, {col})
-    返回给定位置处的语义 token。如果调用时不传参数，则返回光标下的 token。
+get_at_pos({bufnr}, {row}, {col})       *vim.lsp.semantic_tokens.get_at_pos()*
+    返回给定位置处的语义 token。如果未传递参数，则返回光标下的 token。
 
     参数：~
       • {bufnr}  (`integer?`) Buffer 编号（0 表示当前 buffer，为默认值）
@@ -2560,8 +2642,7 @@ get_at_pos({bufnr}, {row}, {col})
           { static = true, readonly = true }
         • client_id (integer)
 
-                                   *vim.lsp.semantic_tokens.highlight_token()*
-highlight_token({token}, {bufnr}, {client_id}, {hl_group}, {opts})
+highlight_token({token}, {bufnr}, {client_id}, {hl_group}, {opts})  *vim.lsp.semantic_tokens.highlight_token()*
     高亮一个语义 token。
 
     为某个语义 token 应用一个带有给定高亮组的 extmark。语义 token 引擎会在适当
@@ -2592,18 +2673,21 @@ is_enabled({filter})                    *vim.lsp.semantic_tokens.is_enabled()*
 ==============================================================================
 Lua 模块：vim.lsp.util                                            *lsp-util*
 
-*vim.lsp.util.open_floating_preview.Opts*
+vim.lsp.util.open_floating_preview.Opts  *vim.lsp.util.open_floating_preview.Opts*
 
     字段：~
       • {anchor_bias}?   (`'auto'|'above'|'below'`，默认：`'auto'`）调整相对于
+                         相对于光标的位置。
+                         • "auto"：根据光标哪一侧的
+                           行数更多来决定窗口位置
                          光标的位置。
                          • "auto"：根据光标哪一侧有更多行来决定 window 的位置
                          • "above"：把 window 放在光标上方，除非没有足够的行
                            来显示完整的 window 高度。
-                         • "below"：把 window 放在光标下方，除非没有足够的行
-                           来显示完整的 window 高度。
-      • {border}?        (`string|(string|[string,string])[]`) 覆盖 `border`
-      • {close_events}?  (`table`) 用于关闭该 floating window 的事件列表
+                         • "auto"：根据光标哪一侧有更多行来决定 window 的位置
+                         • "above"：把 window 放在光标上方，除非没有足够的行
+      • {border}?        (`''|'none'|'single'|'double'|'rounded'|'solid'|'shadow'|'bold'|(string|[string,string])[]`)
+                         覆盖 `border`
       • {focus}?         (`boolean`，默认：`true`）如果为 `true`，且 {focusable}
                          也为 `true`，则把焦点放到已有且 {focus_id} 相同的
                          floating window 上
@@ -2614,6 +2698,9 @@ Lua 模块：vim.lsp.util                                            *lsp-util*
       • {max_width}?     (`integer`) floating window 的最大宽度
       • {offset_x}?      (`integer`) 加到 `col` 上的偏移量
       • {offset_y}?      (`integer`) 加到 `row` 上的偏移量
+      • {max_width}?     (`integer`) 浮动窗口的最大宽度
+      • {offset_x}?      (`integer`) 要加到 `col` 上的偏移量
+      • {offset_y}?      (`integer`) 要加到 `row` 上的偏移量
       • {relative}?      (`'mouse'|'cursor'|'editor'`）（默认：`'cursor'`）
       • {title}?         (`string|[string,string][]`)
       • {title_pos}?     (`'left'|'center'|'right'`)
@@ -2621,40 +2708,39 @@ Lua 模块：vim.lsp.util                                            *lsp-util*
       • {wrap}?          (`boolean`，默认：`true`）对长行折行
       • {wrap_at}?       (`integer`) 在启用折行时用于计算高度的折行字符位置
       • {zindex}?        (`integer`) 覆盖 `zindex`，默认为 50
+      • {zindex}?        (`integer`) 覆盖 `zindex`，默认为 50
 
 
-                                     *vim.lsp.util.apply_text_document_edit()*
-apply_text_document_edit({text_document_edit}, {index}, {position_encoding},
-                         {change_annotations})
-    应用一个 `TextDocumentEdit`，即对单个文档的一串改动。
+apply_text_document_edit({text_document_edit}, {index}, {position_encoding}, {change_annotations})  *vim.lsp.util.apply_text_document_edit()*
+    应用一个 `TextDocumentEdit`，即对单个文档的一系列更改。
 
     参数：~
       • {text_document_edit}  (`lsp.TextDocumentEdit`)
       • {index}               (`integer?`) 该编辑的可选索引（若来自一组编辑），
                               否则为 nil
-      • {position_encoding}   (`'utf-8'|'utf-16'|'utf-32'?`)
+      • {position_encoding}   (`'utf-8'|'utf-16'|'utf-32'`)
       • {change_annotations}  (`table<string, lsp.ChangeAnnotation>?`)
 
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocumentEdit
 
-                                             *vim.lsp.util.apply_text_edits()*
-apply_text_edits({text_edits}, {bufnr}, {position_encoding},
-                 {change_annotations})
-    把一组文本编辑应用到某个 buffer。注意：这会改动 `text_edits`（就地排序并添加
-    `_index` 字段）。
+apply_text_edits({text_edits}, {bufnr}, {position_encoding}, {change_annotations}, {opts})  *vim.lsp.util.apply_text_edits()*
+将一系列文本编辑应用于一个缓冲区。注意：此操作会修改 `text_edits`（会就地排序并添加 `_index` 字段）。
 
     参数：~
       • {text_edits}          (`(lsp.TextEdit|lsp.AnnotatedTextEdit)[]`)
       • {bufnr}               (`integer`) Buffer id
       • {position_encoding}   (`'utf-8'|'utf-16'|'utf-32'`)
       • {change_annotations}  (`table<string, lsp.ChangeAnnotation>?`)
+      • {bufnr}      (`integer`) Buffer 句柄，0 表示当前 buffer
+• {keep_cursor}? (`boolean`, 默认值：`false`)
+                                在编辑时，将光标保留在原文本所在位置，
+                                而不是让编辑操作移动光标。
 
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textEdit
 
-                                         *vim.lsp.util.apply_workspace_edit()*
-apply_workspace_edit({workspace_edit}, {position_encoding})
+apply_workspace_edit({workspace_edit}, {position_encoding})  *vim.lsp.util.apply_workspace_edit()*
     应用一个 `WorkspaceEdit`。
 
     参数：~
@@ -2670,8 +2756,7 @@ buf_clear_references({bufnr})            *vim.lsp.util.buf_clear_references()*
     参数：~
       • {bufnr}  (`integer?`) Buffer id
 
-                                     *vim.lsp.util.buf_highlight_references()*
-buf_highlight_references({bufnr}, {references}, {position_encoding})
+buf_highlight_references({bufnr}, {references}, {position_encoding})  *vim.lsp.util.buf_highlight_references()*
     为某个 buffer 显示一组文档高亮。
 
     参数：~
@@ -2682,26 +2767,8 @@ buf_highlight_references({bufnr}, {references}, {position_encoding})
     另见：~
       • https://microsoft.github.io/language-server-protocol/specification/#textDocumentContentChangeEvent
 
-                                             *vim.lsp.util.character_offset()*
-character_offset({buf}, {row}, {col}, {offset_encoding})
-    返回某个 buffer 中某个位置对应的 UTF-32 和 UTF-16 偏移量。
-
-    参数：~
-      • {buf}              (`integer`) buffer 编号（0 表示当前 buffer）
-      • {row}              (`integer`) 从 0 开始的行号
-      • {col}              (`integer`) 行内从 0 开始的字节偏移
-      • {offset_encoding}  (`'utf-8'|'utf-16'|'utf-32'?`) 默认为 `buf` 第一个
-                           客户端的 `offset_encoding`
-
-    返回值：~
-        (`integer`) buffer {buf} 中第 {row} 行第 {col} 列字符的
-        `offset_encoding` 索引
-
-                              *vim.lsp.util.convert_input_to_markdown_lines()*
-convert_input_to_markdown_lines({input}, {contents})
-    把 `MarkedString` | `MarkedString[]` | `MarkupContent` 中的任意一种转换为
-    若干行合法的 markdown。这可用于填充 `textDocument/hover` 的 hover window、解析
-    `textDocument/signatureHelp` 的结果，以及潜在的其他用途。
+convert_input_to_markdown_lines({input}, {contents})  *vim.lsp.util.convert_input_to_markdown_lines()*
+将 `MarkedString` | `MarkedString[]` | `MarkupContent` 中的任意一种转换为一个包含有效 Markdown 的列表行。此功能可用于填充 `textDocument/hover` 的悬浮提示窗口、解析 `textDocument/signatureHelp` 的输出结果，以及处理其他潜在用途。
 
     注意，如果输入的类型是 `MarkupContent` 且其 kind 为 `plaintext`，则原样返回
     对应的值，不再做进一步修改。
@@ -2716,8 +2783,7 @@ convert_input_to_markdown_lines({input}, {contents})
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocument_hover
 
-                     *vim.lsp.util.convert_signature_help_to_markdown_lines()*
-convert_signature_help_to_markdown_lines({signature_help}, {ft}, {triggers})
+convert_signature_help_to_markdown_lines({signature_help}, {ft}, {triggers})  *vim.lsp.util.convert_signature_help_to_markdown_lines()*
     把 `textDocument/signatureHelp` 的响应转换为 markdown 行。
 
     参数：~
@@ -2747,9 +2813,8 @@ get_effective_tabstop({bufnr})          *vim.lsp.util.get_effective_tabstop()*
     另见：~
       • 'shiftwidth'
 
-                                          *vim.lsp.util.locations_to_items()*
-locations_to_items({locations}, {position_encoding})
-    返回字节位置计算正确且已排序的条目，用于在 quickfix 和位置列表中显示。
+locations_to_items({locations}, {position_encoding})  *vim.lsp.util.locations_to_items()*
+    返回字节位置计算正确且已排序的项目，以便在快速修复列表和位置列表中显示。
 
     每个结果条目的 `user_data` 字段会包含它所计算自的原始 `Location` 或
     `LocationLink`。
@@ -2758,28 +2823,24 @@ locations_to_items({locations}, {position_encoding})
 
     参数：~
       • {locations}          (`lsp.Location[]|lsp.LocationLink[]`)
-      • {position_encoding}  (`'utf-8'|'utf-16'|'utf-32'?`) 默认为该 buffer 的
-                             第一个客户端
+      • {position_encoding}  (`'utf-8'|'utf-16'|'utf-32'`)
 
     返回值：~
         (`vim.quickfix.entry[]`) 格式见 |setqflist()|
 
-                                  *vim.lsp.util.make_floating_popup_options()*
-make_floating_popup_options({width}, {height}, {opts})
-    创建一个含 floating window 合理默认选项的表。该表可以传给 |nvim_open_win()|。
+make_floating_popup_options({width}, {height}, {opts})  *vim.lsp.util.make_floating_popup_options()*
+    创建一个包含合理默认选项的表格，用于浮动窗口。该表格可传递给 |nvim_open_win()|。
 
     参数：~
       • {width}   (`integer`) window 宽度（以字符单元为单位）
       • {height}  (`integer`) window 高度（以字符单元为单位）
-      • {opts}    (`vim.lsp.util.open_floating_preview.Opts?`) 见
-                  |vim.lsp.util.open_floating_preview.Opts|。
+      • {opts}    (`vim.lsp.util.open_floating_preview.Opts?`)
 
     返回值：~
         (`vim.api.keyset.win_config`)
 
-                                      *vim.lsp.util.make_formatting_params()*
-make_formatting_params({options})
-    为当前 buffer 和光标位置创建一个 `DocumentFormattingParams` 对象。
+make_formatting_params({options})      *vim.lsp.util.make_formatting_params()*
+    为当前缓冲区和光标位置创建一个 `DocumentFormattingParams` 对象。
 
     参数：~
       • {options}  (`lsp.FormattingOptions?`) 含合法 `FormattingOptions` 条目
@@ -2790,10 +2851,8 @@ make_formatting_params({options})
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocument_formatting
 
-                                      *vim.lsp.util.make_given_range_params()*
-make_given_range_params({start_pos}, {end_pos}, {bufnr}, {position_encoding})
-    使用当前 buffer 中给定的范围，创建一个与
-    |vim.lsp.util.make_range_params()| 类似的对象。
+make_given_range_params({start_pos}, {end_pos}, {bufnr}, {position_encoding})  *vim.lsp.util.make_given_range_params()*
+    使用当前缓冲区中给定的范围，创建一个与 |vim.lsp.util.make_range_params()| 类似的对象。
 
     参数：~
       • {start_pos}          (`[integer,integer]?`) {row,col} 标记索引位置。默认
@@ -2807,9 +2866,8 @@ make_given_range_params({start_pos}, {end_pos}, {bufnr}, {position_encoding})
     返回值：~
         (`{ textDocument: { uri: lsp.DocumentUri }, range: lsp.Range }`)
 
-                                        *vim.lsp.util.make_position_params()*
-make_position_params({win}, {position_encoding})
-    为当前 buffer 和光标位置创建一个 `TextDocumentPositionParams` 对象。
+make_position_params({win}, {position_encoding})  *vim.lsp.util.make_position_params()*
+    为当前缓冲区和光标位置创建一个 `TextDocumentPositionParams` 对象。
 
     参数：~
       • {win}                (`integer?`) |window-ID|，0 表示当前 window，默认为
@@ -2822,11 +2880,10 @@ make_position_params({win}, {position_encoding})
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocumentPositionParams
 
-                                           *vim.lsp.util.make_range_params()*
-make_range_params({win}, {position_encoding})
-    使用当前 buffer 中的当前位置，创建一个可用作多种 LSP 请求（例如
-    `textDocument/codeAction`、`textDocument/colorPresentation`、
-    `textDocument/rangeFormatting`）构建块的对象。
+make_range_params({win}, {position_encoding})  *vim.lsp.util.make_range_params()*
+使用当前缓冲区中的当前位置，创建一个对象，该对象可用作多个 LSP 请求的构建块，例如
+`textDocument/codeAction`、`textDocument/colorPresentation`、
+`textDocument/rangeFormatting`。
 
     参数：~
       • {win}                (`integer?`) |window-ID|，0 表示当前 window，默认为
@@ -2836,8 +2893,7 @@ make_range_params({win}, {position_encoding})
     返回值：~
         (`{ textDocument: { uri: lsp.DocumentUri }, range: lsp.Range }`)
 
-                                   *vim.lsp.util.make_text_document_params()*
-make_text_document_params({bufnr})
+make_text_document_params({bufnr})  *vim.lsp.util.make_text_document_params()*
     为当前 buffer 创建一个 `TextDocumentIdentifier` 对象。
 
     参数：~
@@ -2849,8 +2905,7 @@ make_text_document_params({bufnr})
     另见：~
       • https://microsoft.github.io/language-server-protocol/specifications/specification-current/#textDocumentIdentifier
 
-                                       *vim.lsp.util.make_workspace_params()*
-make_workspace_params({added}, {removed})
+make_workspace_params({added}, {removed})  *vim.lsp.util.make_workspace_params()*
     创建工作区参数
 
     参数：~
@@ -2860,17 +2915,16 @@ make_workspace_params({added}, {removed})
     返回值：~
         (`lsp.DidChangeWorkspaceFoldersParams`)
 
-                                       *vim.lsp.util.open_floating_preview()*
-open_floating_preview({contents}, {syntax}, {opts})
+open_floating_preview({contents}, {syntax}, {opts})  *vim.lsp.util.open_floating_preview()*
     在 floating window 中显示内容。
 
     参数：~
       • {contents}  (`table`) 要在 window 中显示的各行
       • {syntax}    (`string`) 为所打开的 buffer 设置的语法
-      • {opts}      (`vim.lsp.util.open_floating_preview.Opts?`) 含可选字段
-                    （额外的键在传给 |nvim_open_win()| 之前会被
-                    |vim.lsp.util.make_floating_popup_options()| 过滤掉）。见
-                    |vim.lsp.util.open_floating_preview.Opts|。
+      • {opts}      (`vim.lsp.util.open_floating_preview.Opts?`) 带可选
+                    字段（在将其传递给
+                    |nvim_open_win()| 之前，会用
+                    |vim.lsp.util.make_floating_popup_options()| 过滤掉其他键）
 
     返回值（多个）：~
         (`integer`) 新建 float window 的 bufnr
@@ -2885,8 +2939,7 @@ preview_location({location}, {opts})         *vim.lsp.util.preview_location()*
 
     参数：~
       • {location}  (`lsp.Location|lsp.LocationLink`)
-      • {opts}      (`vim.lsp.util.open_floating_preview.Opts?`) 见
-                    |vim.lsp.util.open_floating_preview.Opts|。
+      • {opts}      (`vim.lsp.util.open_floating_preview.Opts?`)
 
     返回值（多个）：~
         (`integer?`) float window 的 buffer id
@@ -2908,13 +2961,12 @@ rename({old_fname}, {new_fname}, {opts})               *vim.lsp.util.rename()*
                      • {ignoreIfExists}? (`boolean`)
                      • {overwrite}? (`boolean`)
 
-                                               *vim.lsp.util.show_document()*
-show_document({location}, {position_encoding}, {opts})
+show_document({location}, {position_encoding}, {opts})  *vim.lsp.util.show_document()*
     显示文档，并可选地跳到该位置。
 
     参数：~
       • {location}           (`lsp.Location|lsp.LocationLink`)
-      • {position_encoding}  (`'utf-8'|'utf-16'|'utf-32'?`)
+      • {position_encoding}  (`'utf-8'|'utf-16'|'utf-32'`)
       • {opts}               (`table?`) 含下列字段的表：
                              • {focus}? (`boolean`) 是否在可能时把焦点移到/跳到
                                该位置。（默认：true）
@@ -2924,8 +2976,7 @@ show_document({location}, {position_encoding}, {opts})
     返回值：~
         (`boolean`) `true` 表示成功
 
-                                            *vim.lsp.util.symbols_to_items()*
-symbols_to_items({symbols}, {bufnr}, {position_encoding})
+symbols_to_items({symbols}, {bufnr}, {position_encoding})  *vim.lsp.util.symbols_to_items()*
     把符号转换为 quickfix 列表条目。
 
     参数：~
@@ -2933,8 +2984,7 @@ symbols_to_items({symbols}, {bufnr}, {position_encoding})
                              符号列表
       • {bufnr}              (`integer?`) buffer 句柄，0 表示当前 buffer，默认为
                              当前 buffer
-      • {position_encoding}  (`'utf-8'|'utf-16'|'utf-32'?`) 默认为该 buffer 的
-                             第一个客户端
+      • {position_encoding}  (`'utf-8'|'utf-16'|'utf-32'`)
 
     返回值：~
         (`vim.quickfix.entry[]`) 格式见 |setqflist()|
@@ -2943,15 +2993,14 @@ symbols_to_items({symbols}, {bufnr}, {position_encoding})
 ==============================================================================
 Lua 模块：vim.lsp.protocol                                    *lsp-protocol*
 
-                                *vim.lsp.protocol.make_client_capabilities()*
-make_client_capabilities()
-    取得一个新的 ClientCapabilities 对象，描述 LSP 客户端具备的能力。
+make_client_capabilities()       *vim.lsp.protocol.make_client_capabilities()*
+    获取一个新的 ClientCapabilities 对象，用于描述 LSP 客户端
+    功能。
 
     返回值：~
         (`lsp.ClientCapabilities`)
 
-                                    *vim.lsp.protocol.resolve_capabilities()*
-resolve_capabilities({server_capabilities})
+resolve_capabilities({server_capabilities})  *vim.lsp.protocol.resolve_capabilities()*
     创建一个描述 LSP 服务器能力的规范化对象。
 
     参数：~

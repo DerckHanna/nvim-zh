@@ -4,7 +4,7 @@ Neovim 简体中文本地化插件。基础安装提供核心消息、中文帮�
 
 ## 安装
 
-需要 Neovim 0.12 或更高版本。项目以官方 0.12.6 验证固定源码接缝。自动切换核心 gettext 消息需要 Linux/glibc 与 LuaJIT，中文帮助和 Lua 界面可独立使用。见[兼容性](docs/compatibility.md)。
+需要 Neovim 0.12 或更高版本。项目以官方 0.12.6 与 0.13.0 双版本验证固定源码接缝。自动切换核心 gettext 消息需要 Linux/glibc 与 LuaJIT，中文帮助和 Lua 界面可独立使用。见[兼容性](docs/compatibility.md)。
 
 ```lua
 vim.pack.add({ 'https://github.com/DerckHanna/nvim-zh' }, { load = true })
@@ -25,12 +25,12 @@ require('nvim-zh').setup()
 
 运行 `vim.pack.update()` 更新主包，在确认界面用 `:write` 接受变更。可选包在 `:NvimZhPacks` 中独立更新。面板会在插件实现变化时提示重启。在线安装需要 `curl`，离线可用面板的 `a` 菜单导入已下载的附件。
 
-公开目录提供 SDK 2 格式。升级到 0.4.1 后，可在 `:NvimZhPacks` 中安装或更新可选包。见[发行说明](CHANGELOG.md)。
+公开目录提供 SDK 2 格式。升级到 0.5.0 后，可在 `:NvimZhPacks` 中安装或更新全部 23 个可选包。见[发行说明](CHANGELOG.md)。
 
 ## 可选汉化包
 
-- **插件** · which-key、Telescope、nvim-tree、nvim-cmp、nvim-dap、nvim-dap-ui、nvim-dap-view、snacks.nvim、blink.cmp、cmake-tools.nvim、aerial.nvim、gitsigns.nvim、conform.nvim、mini.nvim、nvim-treesitter。逐项适配范围见[插件指南](docs/adapters.md)。
-- **C/C++** · clangd、Clang 和 clang-tidy。诊断、悬浮、签名、构建列表及若干其他显示依赖固定工具版本和来源证据。见 [C/C++ 工作流](docs/workflows.md)与[工具链覆盖](docs/toolchain-coverage.md)。
+- **插件（20 个）** · which-key、Telescope、nvim-tree、nvim-cmp、nvim-dap、nvim-dap-ui、nvim-dap-view、snacks.nvim、blink.cmp、cmake-tools.nvim、aerial.nvim、gitsigns.nvim、conform.nvim、mini.nvim、nvim-treesitter、noice.nvim、trouble.nvim、lualine.nvim、render-markdown.nvim、lazydev.nvim。逐项适配范围见[插件指南](docs/adapters.md)。
+- **C/C++（3 个）** · clangd、Clang 和 clang-tidy（支持 LLVM 23.1.5 / 23.1.7）。诊断、悬浮、签名、构建列表及若干其他显示依赖固定工具版本和来源证据。见 [C/C++ 工作流](docs/workflows.md)与[工具链覆盖](docs/toolchain-coverage.md)。
 
 ## 文档
 

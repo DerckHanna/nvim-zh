@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 终端 UI						*TUI* *tui*
 
 默认情况下，运行 `nvim`（不带 |--embed| 或 |--headless|）时会启动内置的
@@ -19,7 +20,7 @@ Nvim 采用客户端-服务器架构：默认情况下运行 `nvim` 时，会启
 该客户端会启动一个 `nvim --embed` 服务器（子）进程，由 UI 客户端连接过去。
 连接到服务器之后，UI 客户端会调用 |nvim_set_client_info()|（这是所有 UI 的推荐
 做法 |dev-ui|），并在自己的 channel 上设置以下字段：
->
+并在其通道上设置这些字段： >
 
   client = {
     attributes = {
@@ -30,7 +31,9 @@ Nvim 采用客户端-服务器架构：默认情况下运行 `nvim` 时，会启
     name = 'nvim-tui',
     type = 'ui',
     version = { … },
-  }
+  },
+  -- Preserved across :restart.
+  detach = <false if the UI started the server, true after :detach!>,
 
 Nvim 会在启动时推测终端类型（|--embed| 和 |--headless| 模式除外）。|$TERM| 环境
 变量是决定终端类型的主要线索。
@@ -47,37 +50,52 @@ Unibilium 库（用于读取 terminfo）允许你用 "$HOME/.terminfo/" 目录�
   gunzip terminfo.src.gz
   tic -x terminfo.src
 <
+
+*$NVIM_TERMDEFS*
+要覆盖内置的 terminfo，请将 $NVIM_TERMDEFS 设置为一个 JSON 对象，其键对应以下一个或多个字段，每个字段都将覆盖内置 terminfo 中相应的字段（如果存在）。系统将完全跳过系统 terminfo：仅使用内置定义以及 $NVIM_TERMDEFS 覆盖项。
+
+例如，要禁用备用屏幕，请覆盖“重置光标
+例如，要禁用备用屏幕，请覆盖“重置光标样式”序列，并设置 <Home> 和 <S-Home> 序列： >
+
+  NVIM_TERMDEFS='{
+    "enter_ca_mode": "",
+    "exit_ca_mode": "",
+    "reset_cursor_style": "\u001b[0 q",
+    "key_home": ["\u001bOH", "\u001b[1;2H"]
+  }' nvim
+<
+在字符串中插入转义序列时要小心，因为 JSON 使用 Unicode
+转义符，例如 `\u001b`。有关所有可用字段的完整信息，请参阅 |tui-termdefs|。
+
 								*$TERM*
-$TERM 环境变量必须与你正在使用的终端相匹配！否则 Nvim 无法知道你的终端期望什么
-序列，从而导致怪异或不佳的行为（滚动异常、颜色错误等）。
+$TERM 环境变量必须与您正在使用的终端匹配！
+否则 Nvim 无法知道您的终端期望哪些序列，从而导致异常
+或次优的行为（滚动异常、颜色错误等）。
 
 $TERM 之所以也很重要，是因为与其他大多数环境变量不同，它会通过 SSH 转发到远程
 会话。
 
->
-  For this terminal           Set $TERM to                  |builtin-terms|
-  -------------------------------------------------------------------------
-  ansi                        (unknown)                           Y
-  Ghostty                     ghostty, xterm-ghostty              Y
-  iTerm (original)            iterm, iTerm.app                    N
-  iTerm2 (new capabilities)   iterm2, iTerm2.app                  Y
-  Konsole                     konsole-256color                    N
-  libvte-based                vte, vte-256color                   Y
-   (e.g. GNOME Terminal)      (aliases: gnome, gnome-256color)
-  Linux virtual terminal      linux, linux-256color               Y
-  PuTTY                       putty, putty-256color               Y
-  rxvt                        rxvt, rxvt-256color                 Y
-  screen                      screen, screen-256color             Y
-  simple terminal (st)        st, st-256color                     Y
-  Terminal.app                nsterm                              N
-  tmux                        tmux, tmux-256color                 Y
-  Windows/ConEmu              conemu                              Y
-  Windows/Cygwin-built Nvim   cygwin                              Y
-  Windows/Interix             interix                             Y
-  Windows/legacy console      win32con                            Y
-  Windows/VTP console         vtpcon                              Y
-  xterm or compatible         xterm, xterm-256color               Y
-<
+对于此终端	将 $TERM 设置为		|builtin-terms| ~
+  ansi				(未知)		Y
+  Ghostty			ghostty, xterm-ghostty	Y
+  iTerm (原始版本)		iterm, iTerm.app	N
+  iTerm2 (新特性)	iterm2, iTerm2.app	Y
+  Konsole			konsole-256color	N
+  基于 libvte 的终端			vte, vte-256color	Y
+  (例如 GNOME Terminal)		(别名: gnome, gnome-256color)
+  Linux 虚拟终端	linux, linux-256color	Y
+  PuTTY				putty, putty-256color	Y
+  rxvt				rxvt, rxvt-256color	Y
+  screen			screen, screen-256color	Y
+  simple terminal (st)		st, st-256color		Y
+  Terminal.app			nsterm			N
+  tmux				tmux, tmux-256color	Y
+  Windows/ConEmu		conemu			Y
+  Windows/Cygwin-built Nvim	cygwin			Y
+  Windows/Interix		interix			Y
+  Windows/legacy console	win32con		Y
+  Windows/VTP console		vtpcon			Y
+  xterm 或兼容终端		xterm, xterm-256color	Y
 
 					*builtin-terms* *builtin_terms*
 如果满足以下条件，Nvim 会把 |$TERM| 按上表映射到某个内置条目：
@@ -95,6 +113,7 @@ $TERM 之所以也很重要，是因为与其他大多数环境变量不同，�
 
 取决于终端的设置				*term-dependent-settings*
 
+如果您想设置与终端相关的选项或映射，可以在以下位置进行设置
 如果你想设置取决于终端的选项或映射，可以在自己的 init.vim 中这样做。示例： >vim
 
     if $TERM =~ '^\(rxvt\|screen\|interix\|putty\)\(-.*\)\?$'
@@ -149,13 +168,13 @@ kitty 键盘协议 https://sw.kovidgoyal.net/kitty/keyboard-protocol/ 得到部�
 						*tui-modifyOtherKeys* *tui-csiu*
 启动时 Nvim 会向你的终端查询它是否支持 "CSI u" 编码，方式是写入序列 >
         CSI ? u CSI c
-如果你的终端模拟器以下面的内容作为响应 >
+如果您的终端仿真程序返回 >
         CSI ? <flags> u
 这就说明你的终端支持 "CSI u" 编码，Nvim 随后会告诉你的终端启用它，方式就是写入
-下面的序列 >
+终端，通过写入该序列来启用它 >
         CSI > 3 u
 如果你的终端不支持 "CSI u"，那么 Nvim 会改为启用 "modifyOtherKeys" 编码，方式
-就是写入下面的序列 >
+"modifyOtherKeys" 编码，通过写入该序列来设置 >
         CSI > 4 ; 2 m
 
 这里的 "3" 请求 kitty 键盘协议的 "progressive enhancement" 标志 1
@@ -215,9 +234,10 @@ Nvim 可以在某些实现了 dtterm 首创的扩展的终端上调整终端显�
 终端的控制序列。它与 Nvim 有一个共同的机制：如果存在来自 terminfo（针对输出
 终端）的 "Ss" 和 "Se" 能力，就使用它们。与 Nvim 不同，如果它们不在 terminfo 中，
 你必须通过在 ~/.tmux.conf 中设置 "terminal-overrides" 来添加。
-
 关于在 tmux 配置文件中如何操作以及要做什么，请参阅 tmux(1) 手册页。它看起来大致
-如下： >bash
+
+有关在 tmux 中如何操作以及要执行哪些操作的详细信息，请参阅 tmux(1) 手册页
+配置文件。其内容大致如下： >bash
         set -ga terminal-overrides '*:Ss=\E[%p1%d q:Se=\E[ q'
 或者（唉！）对于 Konsole 18.07.70 或更早版本，则要用更复杂一些的写法： >bash
         set -ga terminal-overrides 'xterm*:\E]50;CursorShape=%?%p1%{3}%<%t%{0}%e%{1}%;%d\007'
@@ -251,11 +271,100 @@ window。]
 选项。
 
 如果你使用的彩色终端在显示 buffer 末尾之后的行时很慢，那是因为 Nvim 要用两组颜色
-和属性把空白区域绘制两遍。要避免这种情况，请使用这条命令： >vim
+两组颜色和属性。为避免此问题，请使用此命令： >vim
         hi NonText cterm=NONE ctermfg=NONE
 这样就会用默认的颜色和属性绘制空格，从而使第二遍绘制被优化掉。注意：虽然理论上
 空白的颜色无关紧要，但实际上它们会改变跨越这些空白的光标和选区的颜色。这可能对
 某些 UI 产生可见但轻微的影响。
 
+==============================================================================
+Terminfo 覆盖                                               *tui-termdefs*
 
- vim:et:sw=2:tw=78:ts=8:ft=help:norl:
+以下是 |$NVIM_TERMDEFS| 中可用的字段。对于类型为 `string[]` 的键，
+第一个条目是该键的非移位变体，第二个条目是
+其移位变体。
+
+    字段			类型 ~
+    RGB				布尔值
+    Su				布尔值
+    Tc				布尔值
+    back_color_erase		布尔值
+    ------------------------------------
+    columns			整数
+    lines			整数
+    max_colors			整数
+    ------------------------------------
+    carriage_return		字符串
+    change_scroll_region	字符串
+    clear_screen		字符串
+    clr_eol			字符串
+    clr_eos			字符串
+    cursor_address		字符串
+    cursor_down			字符串
+    cursor_home			字符串
+    cursor_invisible		字符串
+    cursor_left			字符串
+    cursor_normal		字符串
+    cursor_right		字符串
+    cursor_up			字符串
+    delete_line			字符串
+    enter_blink_mode		字符串
+    enter_bold_mode		字符串
+    enter_ca_mode		字符串
+    enter_dim_mode		字符串
+    enter_italics_mode		字符串
+    enter_reverse_mode		字符串
+    enter_secure_mode		字符串
+    enter_standout_mode		字符串
+    enter_underline_mode	字符串
+    erase_chars			字符串
+    exit_attribute_mode		字符串
+    exit_ca_mode		字符串
+    from_status_line		字符串
+    insert_line			字符串
+    keypad_local		字符串
+    keypad_xmit			字符串
+    parm_delete_line		字符串
+    parm_down_cursor		字符串
+    parm_insert_line		字符串
+    parm_left_cursor		字符串
+    parm_right_cursor		字符串
+    parm_up_cursor		字符串
+    set_a_background		字符串
+    set_a_foreground		字符串
+    set_attributes		字符串
+    set_lr_margin		字符串
+    to_status_line		字符串
+    ------------------------------------
+    enter_strikethrough_mode	字符串
+    reset_cursor_color		字符串
+    reset_cursor_style		字符串
+    set_cursor_color		字符串
+    set_cursor_style		字符串
+    set_rgb_background		字符串
+    set_rgb_foreground		字符串
+    set_underline_style		字符串
+    ------------------------------------
+    key_backspace		字符串
+    key_btab			字符串
+    key_clear			字符串
+    key_npage			字符串
+    key_ppage			字符串
+    key_select			字符串
+    ------------------------------------
+    key_beg			字符串数组
+    key_dc			字符串数组
+    key_end			字符串数组
+    key_find			字符串数组
+    key_home			字符串数组
+    key_ic			字符串数组
+    key_left			字符串数组
+    key_right			字符串数组
+    key_suspend			字符串数组
+    key_undo			字符串数组
+    ------------------------------------
+    key_f1			字符串
+    ...				字符串
+    key_f63			字符串
+
+ vim:tw=78:ts=8:sw=4:sts=4:et:ft=help:norl:

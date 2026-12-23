@@ -26,6 +26,10 @@ jobs:
             asset: nvim-linux-x86_64
             sha256: 474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87
             experimental: false
+          - version: v0.13.0
+            asset: nvim-linux-x86_64
+            sha256: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+            experimental: false
           - version: nightly
             asset: nvim-linux-x86_64
             # A moving nightly cannot have a stable pin; do not reuse a stale hash.
@@ -80,18 +84,28 @@ jobs:
         run: nvim --version | head -n 3
 
   upstream-smoke:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: v0.12.6
+            sha256: 474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87
+            watch: true
+          - version: v0.13.0
+            sha256: c5729f72f4e1928b5a986237f6b9e0751471724734389c3d6110dab857a805a0
+            watch: false
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-      - name: Install Neovim 0.12.6
+      - name: Install Neovim ${{ matrix.version }}
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 https://github.com/neovim/neovim/releases/download/v0.12.6/nvim-linux-x86_64.tar.gz -o /tmp/nvim.tar.gz
-          printf '%s  %s\n' '474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87' /tmp/nvim.tar.gz | sha256sum -c -
+          curl -fsSL --retry 3 "https://github.com/neovim/neovim/releases/download/${{ matrix.version }}/nvim-linux-x86_64.tar.gz" -o /tmp/nvim.tar.gz
+          printf '%s  %s\n' '${{ matrix.sha256 }}' /tmp/nvim.tar.gz | sha256sum -c -
           tar -xzf /tmp/nvim.tar.gz -C /tmp
           echo /tmp/nvim-linux-x86_64/bin >> "$GITHUB_PATH"
       - name: Install terminal and debug test dependencies
@@ -127,15 +141,15 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: adapter-upstream-evidence
+          name: adapter-upstream-evidence-${{ matrix.version }}
           path: /tmp/nvim-zh-upstream-report.json
       - name: Resolve, audit, and test upstream candidates
-        if: github.event_name == 'schedule'
+        if: github.event_name == 'schedule' && matrix.watch
         run: |
           python3 tools/adapter_tool.py watch --source-root /tmp/nvim-zh-smoke \
             --report-dir /tmp/nvim-zh-candidates --test
       - name: Upload candidate source and catalog audit
-        if: always() && github.event_name == 'schedule'
+        if: always() && github.event_name == 'schedule' && matrix.watch
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: adapter-upstream-candidates

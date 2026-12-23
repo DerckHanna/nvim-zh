@@ -2,6 +2,7 @@
 
                             NVIM 参考手册
 
+==============================================================================
 将 Vim 的补丁合并到 Nvim                                    *dev-vimpatch*
 
 
@@ -9,9 +10,9 @@ Nvim 是从 Vim 7.4.160 分叉出来的；为了不做重复劳动，它持续�
 补丁。运行 `vim-patch.sh` 可以看到 Vim 补丁的状态： >bash
     ./scripts/vim-patch.sh -l
 <
-欢迎向 |dev-vimpatch-pull-requests| 提交相关的 Vim 补丁，但有些类型的补丁
-属于 |dev-vimpatch-not-applicable|。想立刻上手，见
-|dev-vimpatch-quickstart|。
+欢迎任何人就相关的 Vim 补丁创建 |dev-vimpatch-pr|，
+但某些类型的补丁是 |dev-vimpatch-na|。请参阅 |dev-vimpatch-quickstart|
+即可立即开始。
 
 
                                          输入 |gO| 查看目录。
@@ -28,11 +29,11 @@ Nvim 是从 Vim 7.4.160 分叉出来的；为了不做重复劳动，它持续�
 4. 运行 `./scripts/vim-patch.sh -p 8.0.0123`
 5. 按照脚本给出的指示操作。
 
-注意 ~
+注意事项
 
 - 强烈建议从最旧的缺失补丁开始做，因为较晚的补丁可能会依赖这些改动。
 - 用 `git log --grep` 或 `git log -G` 搜索 Nvim/Vim 的源码历史（连已删除的
-  代码也能搜到）。例如要查找 `reset_option_was_set`： >bash
+  （包括已删除的代码）。例如，要查找 `reset_option_was_set`： >bash
 
     git log -p -G reset_option_was_set
 <
@@ -42,7 +43,7 @@ Nvim 是从 Vim 7.4.160 分叉出来的；为了不做重复劳动，它持续�
     ./scripts/vim-patch.sh -L --grep quickfix -- src
 <
 ==============================================================================
-拉取请求                                  *dev-vimpatch-pull-requests*
+拉取请求                                                *dev-vimpatch-pr*
 
 注意：vim-patch.sh 会为你自动完成下列步骤。请用它！
 
@@ -61,15 +62,16 @@ Nvim 是从 Vim 7.4.160 分叉出来的；为了不做重复劳动，它持续�
 https://github.com/neovim/neovim/pull/1744#issuecomment-68202876
 
 ==============================================================================
-NA（不适用）补丁                              *dev-vimpatch-not-applicable*
+不适用补丁                                  *dev-vimpatch-na*
 
-许多 Vim 补丁并不适用于 Nvim。如果你发现 NA 补丁，请访问一个开放的
-"version.c: update" PR
+大多数 Vim 补丁不适用于 Nvim。如果您发现不适用补丁，请访问
+最新的 "version.c: update" 拉取请求
 https://github.com/neovim/neovim/pulls?q=is%3Apr+author%3Aapp%2Fgithub-actions+version.c+is%3Aopen
-并在评论中提及这些 NA 补丁（请编辑/更新同一条评论，而不是为每个补丁都新增
-一条评论）。
+并在评论中提及这些不适用补丁（请编辑/更新同一条评论，
+而不是为每个补丁添加新评论）。
 
-如果没有开放的 `version.c: update` PR，就把 NA 补丁写进提交信息，格式如下：
+或者，如果没有打开的 `version.c: update` 拉取请求，请将不适用补丁包含
+在格式如下的一条提交消息中：
 >
     vim-patch:<version-or-commit>
     vim-patch:<version-or-commit>
@@ -78,62 +80,36 @@ https://github.com/neovim/neovim/pulls?q=is%3Apr+author%3Aapp%2Fgithub-actions+v
 其中 `<version-or-commit>` 是合法的 Vim 版本号（如 `8.0.0123`）或提交 ID
 （SHA）。每个补丁各占一行。
 
-更好的做法是把 NA 补丁压缩进适用的 Vim 补丁里，尤其是当这些 Vim 补丁彼此
-相关时。提交信息的第一行应当来自那个适用的 Vim 补丁。
->
-    ./scripts/vim-patch -p <na-patch>
-    ./scripts/vim-patch -p <na-patch>
-    ...
-    ./scripts/vim-patch -P <patch>
-    git rebase -i master
-<
 示例：
 https://github.com/neovim/neovim/commit/00f60c2ce78fc1280e93d5a36bc7b2267d5f4ac6
 
-"不适用"的 Vim 补丁类型 ~
+------------------------------------------------------------------------------
+如何判断是否希望采用 Vim 补丁
 
-- 不受欢迎的功能：
-  - "modelinestrict" https://github.com/neovim/neovim/issues/38985
-  - "tabpanel"
-- Vim9script 特性，以及任何与 `:scriptversion` 相关的东西。（Nvim 只支持
-  Vimscript 版本 1。）注意：标着 `Vim9:` 的补丁仍可能包含对代码库其它部分
-  适用的修复，所以这些补丁需要逐个检查。
-- 对 `testdir/Makefile` 的更新通常属于 NA，因为该 Makefile 会隐式找到
-  https://github.com/neovim/neovim/commit/8a677f8a4bff6005fa39f090c14e970c3dfdbe6e#diff-b3c6ad6680a25a1b42095879e3a87104R52
-  所有 `test_*.vim` 文件。
-- 编译器警告修复：Nvim 力求完全没有警告，而且构建系统与 Vim 差别很大。
-    - 注意：Vim 里的 Coverity 修复对 Nvim 同样适用。
-- `*.proto` 改动：Nvim 自动生成函数原型
-- `#ifdef` 调整：例如 Vim 决定在所有平台上启用 `FEAT_VISUAL`，但 Nvim 早就
-  这么做了。新增 `FEAT_` 保护宏同样与 Nvim 无关。
-- 旧系统支持：针对 Amiga、OS/2 Xenix、Mac OS 9、比 XP SP2 更旧的 Windows
-  这类老平台的修复并不需要，因为 Nvim 不支持它们。
-    - NA 文件：`src/Make_*`、`src/testdir/Make__*`
-- `if_*.c` 改动：`if_python.c` 等文件已被移除。
-- 大多数 `term.c` 改动：Nvim 的 TUI 使用 `libtermkey` 读取终端序列；
-  注意：`replace_termcodes()` 是适用的，并且已移到 `src/nvim/keycodes.c`。
-- `job` 补丁：API 与实现都不兼容
-    - NA 文件：`src/channel_*`、`src/job_*`、`src/testdir/test_channel_*`、
-      `src/testdir/test_job_*`
-- 会修改 NA 文件的 `:terminal` 补丁：API 与实现都不兼容
-    - NA 文件：`src/terminal_*`、`src/testdir/test_terminal_*`
-- `defaults.vim` 补丁
-- 大多数 GUI 相关改动：Nvim 的 GUI 实现在核心 C 代码库之外。
-    - NA 文件：`src/gui_*`、`src/gvim_*`、`src/GvimExt/*`、
-      `src/testdir/test_gui*`
-- `balloon` 改动：Nvim 不支持 balloon 功能
-    - NA 文件：`src/beval_*`、`src/testdir/test_balloon_*`
-- `test_popupwin.vim`、`test_popupwin_textprop.vim` 里的截屏测试：
-  https://github.com/neovim/neovim/pull/12741#issuecomment-704677141
-- json 改动：API 不兼容 https://github.com/neovim/neovim/pull/4131
-    - NA 文件：`src/json*`、`src/testdir/test_json.vim`
-- `test_restricted.vim` 中的 restricted 模式已在
-  https://github.com/neovim/neovim/pull/11996 中移除
-- `test_prompt_buffer.vim` 里的许多测试需要 `channel` 这类不兼容的 Vim 特性；
-  它们仍应被收录，但应跳过
-- 非 runtime 文档：已移到 `BUILD.md`、`INSTALL.md`。
-    - NA 文件：`Filelist`、`README`、`INSTALL`、
-- 其它任何东西都可能相关；宁可谨慎行事，如果你不确定就提交一个 issue。
+传统 Vim 对 Nvim 的重要性正大幅下降：我们预计将拒绝
+大部分来自它的补丁。因此，这是一个“允许列表”而非
+“拒绝列表”。通常，只有下方“由 VIM 维护”
+列表中明确列出的模块才在适用范围内；其余内容都应标记为“不适用”。
+
+由 VIM 维护
+
+- 快速修复列表
+- 正则表达式
+- 运行时文件
+
+其余一切均由 Nvim 拥有。Vim 针对缓冲区/窗口行为、事件/自动命令子系统或 "getchar"（输入引擎）所做的多数“错误修复”，对于 Nvim 而言已不再适用，因为我们已大幅增强并重新设计了这些子系统，使其更加简洁。
+
+不需要的 Vim 补丁
+
+- "channel"
+- "job"
+- "modelinestrict" https://github.com/neovim/neovim/issues/38985
+- "tabpanel"
+- "terminal"
+- Vim9script 功能以及与 `:scriptversion` 相关的一切内容。（Nvim 仅支持 Vimscript 1 版本。）
+- 修复构建警告。
+- 与 GUI 相关的更改。
+- 大多数新的 Vimscript 函数或 Ex 命令（少数例外）。
 
 ==============================================================================
 VERSION.C                                          *dev-vimpatch-version.c*
@@ -149,7 +125,7 @@ https://github.com/neovim/neovim/pull/7780。
   不识别 `vim-patch:<hash>`。
 
 ==============================================================================
-代码差异                                    *dev-vimpatch-code-differences*
+代码差异                                           *dev-vimpatch-diff*
 
 下列函数已被移除或废弃，改用更新的替代品。更多信息见 `memory.c`
 https://github.com/neovim/neovim/blob/master/src/nvim/memory.c。
@@ -174,6 +150,8 @@ https://github.com/neovim/neovim/blob/master/src/nvim/memory.c。
   vim_isNormalIDc                                      ascii_isident
   vim_islower vim_isupper                          mb_islower mb_isupper
   vim_tolower vim_toupper                          mb_tolower mb_toupper
+  vim_strsize                                           mb_string2cells
+  vim_strnsize                                          mb_string2cells_len
   mb_ptr2len                                           utfc_ptr2len
   mb_ptr2len_len                                     utfc_ptr2len_len
   mb_char2len                                          utf_char2len
@@ -235,7 +213,7 @@ https://github.com/neovim/neovim/blob/master/src/nvim/memory.c。
   https://github.com/neovim/neovim/pull/16936）
 
 ==============================================================================
-list 管理                                    *dev-vimpatch-list-management*
+列表管理                                       *dev-vimpatch-list-impl*
 
 list 的管理方式（来自 vim 的 `list_T` 与 `listitem_T` 类型）已在
 https://github.com/neovim/neovim/pull/7708/ 中改变。有一项 lint 会针对"旧式"
@@ -272,7 +250,7 @@ https://github.com/neovim/neovim/pull/7708/ 中改变。有一项 lint 会针对
 更多细节和一些更高级的用法，见 `typval.h` 和 `typval.c`。
 
 ==============================================================================
-文档差异                                      *dev-vimpatch-documentation*
+文档差异                                   *dev-vimpatch-doc*
 
 下列内容应当从所有引入的文档中删除，并且不要在新文档里使用：
 
@@ -296,7 +274,7 @@ Nvim 的文件类型检测行为与 Vim 一致，但它是作为 |vim.filetype| 
 移植 Vim 的文件类型补丁时，请记住以下几点：
 
 比起 pattern，优先使用显式文件名或扩展名，尤其是大小写不敏感的匹配
-（见 https://github.com/neovim/neovim/pull/29800）： >
+不区分大小写的匹配（见 https://github.com/neovim/neovim/pull/29800）： >
     "*[mM]akefile" regex -> "makefile", "Makefile" filenames
     "*.js\c"       regex -> "js", "jS", "Js", "jS" extensions
 

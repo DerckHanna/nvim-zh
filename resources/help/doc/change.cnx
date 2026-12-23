@@ -4,6 +4,9 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
+删除和替换文本
+
 本文件介绍删除或修改文本的命令。在这里，修改文本指的是删除文本并用另一条命令
 把它替换为其他文本。所有这些命令都可以撤销。非 Ex 命令可以用 "." 命令重复。
 
@@ -14,45 +17,54 @@
 ==============================================================================
 1. 删除文本					*deleting* *E470*
 
-["x]<Del>	或					*<Del>* *x* *dl*
-["x]x			删除光标所在位置及其后的 [count] 个字符 [存入
-			register x]（非 |linewise|）。与 "dl" 相同。
-			<Del> 键不接收 [count]，它删除的是 count 中的最后一个字符。
-			删除换行（连接行）见 'whichwrap'。
+["x"]<Del>						*<Del>*
+["x"]x							*x* *dl*
+			删除光标下方及之后的 [count] 个字符
+			[存入寄存器 x]（非 |linewise|）。其作用与
+			“dl”相同。
+			<Del> 键不接受 [count]。相反，它会
+			删除 count 的最后一个字符。
+			有关删除换行符（合并
+			行）的信息，请参阅 'whichwrap'。
 
-							*X* *dh*
+*X* *dh*
 ["x]X			删除光标之前的 [count] 个字符 [存入 register x]
 			（非 |linewise|）。与 "dh" 相同。另见 'whichwrap'。
 
-							*d*
+*d*
 ["x]d{motion}		删除 {motion} 移过的文本 [存入 register x]。
 			例外情况见下文。
 
-							*dd*
+*dd*
 ["x]dd			删除 [count] 行 [存入 register x] |linewise|。
 
-							*D*
+*D*
 ["x]D			删除从光标处到行尾的字符，以及另外 [count]-1 行
 			[存入 register x]；是 "d$" 的同义词。
 			（非 |linewise|）
 
-{Visual}["x]x	或					*v_x* *v_d* *v_<Del>*
-{Visual}["x]d   或
-{Visual}["x]<Del>	删除高亮的文本 [存入 register x]（{Visual} 见 |Visual-mode|）
+{Visual}["x]x						*v_x*
+{Visual}["x]d						*v_d*
+{Visual}["x]<Del>					*v_<Del>*
+			将高亮文本删除[到寄存器 x 中]（有关
+			{Visual} 请参阅 |Visual-mode|）。
 
-{Visual}["x]CTRL-H	或				*v_CTRL-H* *v_<BS>*
-{Visual}["x]<BS>	在 Select 模式中：删除高亮的文本 [存入
-			register x]。
+{Visual}["x]CTRL-H					*v_CTRL-H*
+{Visual}["x]<BS>					*v_<BS>*
+			当处于选择模式时：将高亮文本删除[到寄存器 x 中]。
 
-{Visual}["x]X	或					*v_X* *v_D* *v_b_D*
-{Visual}["x]D		删除高亮的行 [存入 register x]（{Visual} 见
-			|Visual-mode|）。在可视块模式中，"D" 会删除高亮的
-			文本以及直到行尾的所有文本。
+{Visual}["x]X						*v_X*
+{Visual}["x]D						*v_D* *v_b_D*
+			删除高亮行 [存入寄存器 x]（有关
+			{Visual} 的说明，请参阅 |Visual-mode|）。在可视化块模式下，
+			“D”会删除高亮文本以及该行末尾之前的所有文本。
 
-					*:d* *:de* *:del* *:delete* *:dl* *:dp*
-:[range]d[elete] [x]	删除 [range] 行（默认：当前行）[存入
-			register x]。
+:[range]d[elete] [x]		*:d* *:de* *:del* *:delete* *:dl* *:dp*
+			删除 [range] 行（默认：当前行）[并保存到
+			寄存器 x]。
 			注意这些奇怪的缩写：
+
+			  命令	含义 ~
 			   :dl		删除并列出
 			   :dell	同上
 			   :delel	同上
@@ -81,22 +93,22 @@ d{motion} 命令的一个例外：如果移动不是按行的，移动的起点�
 当 'cpoptions' 包含 'E' 标志时，试图删除空文本区域（例如在第 1 列执行
 "d0"）会报错。
 
-							*J*
+*J*
 J			连接 [count] 行，至少两行。移除缩进并插入最多
 			两个空格（见下文）。在 buffer 的最后一行上会失败。
 			如果 [count] 过大，会缩减为可用的行数。
 
-							*v_J*
+*v_J*
 {Visual}J		连接高亮的行，至少两行。移除缩进并插入最多两个
 			空格（见下文）。
 
-							*gJ*
+*gJ*
 gJ			连接 [count] 行，至少两行。不插入也不移除任何空格。
 
-							*v_gJ*
+*v_gJ*
 {Visual}gJ		连接高亮的行，至少两行。不插入也不移除任何空格。
 
-							*:j* *:join*
+*:j* *:join*
 			连接 [range] 行。与 "J" 相同，但带 [!] 时连接不会
 			插入或删除任何空格。如果 [range] 的起止值相等，此
 			命令不做任何事。默认行为是把当前行与其下一行连接。
@@ -124,18 +136,18 @@ gJ			连接 [count] 行，至少两行。不插入也不移除任何空格。
 ==============================================================================
 2. 删除并插入				*delete-insert* *replacing*
 
-							*R*
+*R*
 R			进入替换模式：输入的每个字符都会替换一个已有字符，
 			从光标下的字符开始。把输入的文本重复 [count]-1 次。
 			更多细节见 |Replace-mode|。
 
-							*gR*
+*gR*
 gR			进入虚拟替换模式：输入的每个字符按屏幕空间替换已有
 			字符。因此一个 <Tab> 可能一次替换多个字符。把输入的
 			文本重复 [count]-1 次。更多细节见
 			|Virtual-Replace-mode|。
 
-							*c*
+*c*
 ["x]c{motion}		删除 {motion} 文本 [存入 register x] 并开始
 			插入。当 'cpoptions' 包含 'E' 标志且没有可删除的文本
 			时（例如光标紧跟在 'x' 之后执行 "cTx"），会发生错误
@@ -143,34 +155,34 @@ gR			进入虚拟替换模式：输入的每个字符按屏幕空间替换已有
 			包含 'E' 标志时，"c" 命令总会进入插入模式，即使没有
 			可删除的文本。
 
-							*cc*
+*cc*
 ["x]cc			删除 [count] 行 [存入 register x] 并开始插入
 			|linewise|。如果打开了 'autoindent'，会保留第一行的
 			缩进。
 
-							*C*
+*C*
 ["x]C			删除从光标位置到行尾的内容，以及另外 [count]-1 行
 			[存入 register x]，并开始插入。是 c$ 的同义词
 			（非 |linewise|）。
 
-							*s*
+*s*
 ["x]s			删除 [count] 个字符 [存入 register x] 并开始插入
 			（s 表示 Substitute）。是 "cl" 的同义词
 			（非 |linewise|）。
 
-							*S*
+*S*
 ["x]S			删除 [count] 行 [存入 register x] 并开始插入。是
 			"cc" 的同义词 |linewise|。
 
-{Visual}["x]c	or					*v_c* *v_s*
-{Visual}["x]s		删除高亮的文本 [存入 register x] 并开始插入
-			（{Visual} 见 |Visual-mode|）。
+{Visual}["x]c						*v_c*
+{Visual}["x]s						*v_s*
+			将高亮文本删除[到寄存器 x 中]，然后开始插入模式（有关 {Visual} 的说明，请参阅 |Visual-mode|）。
 
-							*v_r*
+*v_r*
 {Visual}r{char}		把选中的所有字符替换为 {char}。CTRL-C 会按字面
 			插入。
 
-							*v_C*
+*v_C*
 {Visual}["x]C		删除高亮的行 [存入 register x] 并开始插入。在可视块
 			模式中它的行为不同 |v_b_C|。
 							*v_S*
@@ -203,15 +215,25 @@ register 的说明见 |registers|。
 如果你希望 "cw" 包含单词之后的空格，见 |cpo-_| 修改该行为。或者使用
 "caw"（见 |aw|）。
 
-							*:c* *:ch* *:change*
-:{range}c[hange][!]	把若干行文本替换为其他文本。输入只包含 "." 的
-			一行以停止替换。不带 {range} 时，此命令只修改当前行。
-			加上 [!] 会在执行此命令期间切换 'autoindent'。
+:[range]c[hange][!]					*:c* *:ch* *:change*
+{text}
+.
+			将 [range] 行文本替换为其他文本。仅包含一个“.”的行将终止替换文本。
+			如果未指定 [range]，文本将替换当前行。
+			添加 [!] 可临时切换 'autoindent'
+命令已执行。
+			请参阅 |ex-text-input|。
+
+:[range]c[hange][!] {count}
+{text}
+.
+			将 [range] 开始的 {count} 行文本（默认：当前行 |cmdline-ranges|）替换为其他
+			文本。
 
 ==============================================================================
 3. 简单修改				*simple-change* *changing*
 
-							*r*
+*r*
 r{char}			把光标下的字符替换为 {char}。如果 {char} 是 <CR> 或
 			<NL>，则用换行替换该字符。要替换为真正的 <CR>，请使用
 			CTRL-V <CR>。CTRL-V <NL> 会替换为 <Nul>。
@@ -230,7 +252,7 @@ r{char}			把光标下的字符替换为 {char}。如果 {char} 是 <CR> 或
 			关于 'encoding' 为 Unicode 时使用组合字符，见
 			|utf-8-char-arg|。
 
-							*gr*
+*gr*
 gr{char}		把光标下的虚拟字符替换为 {char}。这是按屏幕空间替换，
 			而非按文件空间。更多细节见 |gR| 和
 			|Virtual-Replace-mode|。与 |r| 一样可以给出计数。
@@ -252,25 +274,25 @@ gr{char}		把光标下的虚拟字符替换为 {char}。这是按屏幕空间替
 以下命令改变字母的大小写。使用当前活动的 |locale|。见 |:language|。
 此处 LC_CTYPE 的值很重要。
 
-							*~*
+*~*
 ~			'notildeop' 选项：切换光标下字符的大小写，并把光标向右
 			移动。如果给出 [count]，则作用于那么多个字符。
 
 ~{motion}		'tildeop' 选项：切换 {motion} 文本的大小写。
 
-							*g~*
+*g~*
 g~{motion}		切换 {motion} 文本的大小写。
 
 g~g~							*g~g~* *g~~*
 g~~			切换当前行的大小写。
 
-							*v_~*
+*v_~*
 {Visual}~		切换高亮文本的大小写（{Visual} 见 |Visual-mode|）。
 
-							*v_U*
+*v_U*
 {Visual}U		把高亮文本转为大写（{Visual} 见 |Visual-mode|）。
 
-							*gU* *uppercase*
+*gU* *uppercase*
 gU{motion}		把 {motion} 文本转为大写。
 			示例： >
 				:map! <C-F> <Esc>gUiw`]a
@@ -282,25 +304,26 @@ gU{motion}		把 {motion} 文本转为大写。
 gUgU							*gUgU* *gUU*
 gUU			把当前行转为大写。
 
-							*v_u*
+*v_u*
 {Visual}u		把高亮文本转为小写（{Visual} 见 |Visual-mode|）。
 
-							*gu* *lowercase*
+*gu* *lowercase*
 gu{motion}		把 {motion} 文本转为小写。
 
 gugu							*gugu* *guu*
 guu			把当前行转为小写。
 
-							*g?* *rot13*
+*g?* *rot13*
 g?{motion}		对 {motion} 文本做 Rot13 编码。
 
-							*v_g?*
+*v_g?*
 {Visual}g?		对高亮文本做 Rot13 编码（{Visual} 见 |Visual-mode|）。
 
 g?g?							*g?g?* *g??*
 g??			对当前行做 Rot13 编码。
 
-要把一行转为标题式大写，可把每个单词的首字母改为大写： >
+要将一行转换为标题大小写，请将每个单词的首字母
+大写： >
 	:s/\v<(.)(\w*)/\u\1\L\2/g
 
 
@@ -308,14 +331,14 @@ g??			对当前行做 Rot13 编码。
 							*CTRL-A*
 CTRL-A			把 [count] 加到光标所在处或其后的数字或字母字符上。
 
-                                                       *v_CTRL-A*
+*v_CTRL-A*
 {Visual}CTRL-A		把 [count] 加到高亮文本中的数字或字母字符上。
 
-							*v_g_CTRL-A*
+*v_g_CTRL-A*
 {Visual}g CTRL-A	把 [count] 加到高亮文本中的数字或字母字符上。
 			如果高亮了多行，每一行都会额外增加 [count]（因而实际
 			形成步长为 [count] 的递增序列）。
-			例如，如果有这样一个数字列表： >
+			例如，如果您有如下数字列表： >
 				1.
 				1.
 				1.
@@ -327,13 +350,13 @@ CTRL-A			把 [count] 加到光标所在处或其后的数字或字母字符上�
 				3.
 				4.
 <
-							*CTRL-X*
+*CTRL-X*
 CTRL-X			从光标所在处或其后的数字或字母字符中减去 [count]。
 
-							*v_CTRL-X*
+*v_CTRL-X*
 {Visual}CTRL-X		从高亮文本中的数字或字母字符中减去 [count]。
 
-							*v_g_CTRL-X*
+*v_g_CTRL-X*
 {Visual}g CTRL-X	从高亮文本中的数字或字母字符中减去 [count]。
 			如果高亮了多行，每个值都会额外减去 [count]（因而实际
 			形成步长为 [count] 的递减序列）。
@@ -396,7 +419,7 @@ CTRL-A 命令在宏中非常有用。示例：用以下步骤制作编号列表�
 							*<<*
  <<			把 [count] 行向左移动一个 'shiftwidth'。
 
-							*v_<*
+*v_<*
 {Visual}[count]<	把高亮的行向左移动 [count] 个 'shiftwidth'（{Visual}
 			见 |Visual-mode|）。
 
@@ -408,11 +431,11 @@ CTRL-A 命令在宏中非常有用。示例：用以下步骤制作编号列表�
 							*>>*
  >>			把 [count] 行向右移动一个 'shiftwidth'。
 
-							*v_>*
+*v_>*
 {Visual}[count]>	把高亮的行向右移动 [count] 个 'shiftwidth'（{Visual}
 			见 |Visual-mode|）。
 
-							*:<*
+*:<*
 :[range]<		把 [range] 行向左移动一个 'shiftwidth'。要移动多个
 			'shiftwidth'，请重复 '<'。
 
@@ -423,7 +446,7 @@ CTRL-A 命令在宏中非常有用。示例：用以下步骤制作编号列表�
 :[range]le[ft] [indent]	左对齐 [range] 中的行。把这些行的缩进设为
 			[indent]（默认 0）。
 
-							*:>*
+*:>*
 :[range]> [flags]	把 [range] 行向右移动一个 'shiftwidth'。要移动多个
 			'shiftwidth'，请重复 '>'。[flags] 见 |ex-flags|。
 
@@ -447,7 +470,8 @@ CTRL-A 命令在宏中非常有用。示例：用以下步骤制作编号列表�
 的相同缩进。如果打开了 'expandtab' 选项，Vim 只使用空格。这时可以用
 ">><<" 把缩进中的 <Tab> 替换为空格（或使用 `:retab!`）。
 
-要把一行移动多个 'shiftwidth'，请使用可视模式或 `:` 命令。例如： >
+要把一行移动多个 'shiftwidth'，请使用可视模式或 `:` 命令。例如：
+例如： >
 	Vjj4>		move three lines 4 indents to the right
 	:<<<		move current line 3 indents to the left
 	:>> 5		move 5 lines 2 indents to the right
@@ -465,13 +489,13 @@ CTRL-A 命令在宏中非常有用。示例：用以下步骤制作编号列表�
 选项指定 Vim 执行过滤命令时使用的 shell。过滤器命令可以用 "." 重复。Vim
 不识别 `:!` 命令之后的注释（以 '"' 开头）。
 
-							*!*
+*!*
 !{motion}{filter}	把 {motion} 文本行通过外部程序 {filter} 过滤。
 
-							*!!*
+*!!*
 !!{filter}		把 [count] 行通过外部程序 {filter} 过滤。
 
-							*v_!*
+*v_!*
 {Visual}!{filter}	把高亮的行通过外部程序 {filter} 过滤（{Visual} 见
 			|Visual-mode|）。
 
@@ -488,16 +512,16 @@ CTRL-A 命令在宏中非常有用。示例：用以下步骤制作编号列表�
 				:keepmarks '<,'>!sort
 <			当过滤后的行数少于过滤前时，缺失行中的标记仍会被删除。
 
-							*=*
+*=*
 ={motion}		把 {motion} 行通过 'equalprg' 选项给出的外部程序过滤。
 			当 'equalprg' 选项为空时（这是默认值），使用内部格式化函数
 			|C-indenting| 和 'lisp'。但当 'indentexpr' 不为空时，将改用
 			|indent-expression|。
 
-							*==*
+*==*
 ==			像 ={motion} 那样过滤 [count] 行。
 
-							*v_=*
+*v_=*
 {Visual}=		像 ={motion} 那样过滤高亮的行。
 
 
@@ -555,37 +579,39 @@ Nvim tempdir 创建在第一个可用的系统临时目录中：
 			用相同的替换字符串但上次使用的搜索模式重复上一次替换。这类似
 			于 `:&r`。[flags] 见 |:s_flags|。
 
-								*&*
+*&*
 &			`:s` 的同义词（重复上一次替换）。注意标志不会被记住，因此
 			实际行为可能不同。你可以用 `:&&` 保留标志。
 
 								*&-default*
 			默认映射为 ":&&<CR>"。|default-mappings|
 
-								*g&*
+*g&*
 g&			`:%s//~/&` 的同义词（用上次的搜索模式在所有行上以相同的
 			标志重复上一次替换）。例如，先执行 `:s/pattern/repl/flags`
 			做替换，然后用 `/search` 搜索别的内容，`g&` 会执行
 			`:%s/search/repl/flags`。
 			助记：global substitute。
 
-						*:snomagic* *:sno*
+*:snomagic* *:sno*
 :[range]sno[magic] ...	与 `:substitute` 相同，但总是使用 'nomagic'。
 
-						*:smagic* *:sm*
+*:smagic* *:sm*
 :[range]sm[agic] ...	与 `:substitute` 相同，但总是使用 'magic'。
 
 							*:s_flags*
 可用于替换命令的标志：
 
-							*:&&*
-[&]	必须是第一个：保留上一次替换命令的标志。示例： >
+*:&&*
+	命令。 示例： >
 		:&&
 		:s/this/that/&
 <	注意 `:s` 和 `:&` 不会保留标志。
 
-[c]	确认每次替换。Vim 会高亮匹配的字符串（使用
-	|hl-IncSearch|）。你可以输入：				*:s_c*
+[c]	确认每次替换。Vim 会用高亮显示匹配字符串（使用
+	|hl-IncSearch|）。您可以输入：				*:s_c*
+
+	    键		操作 ~
 	    'y'	    替换此匹配
 	    'l'	    替换此匹配后退出（"last"）
 	    'n'	    跳过此匹配
@@ -605,18 +631,18 @@ g&			`:%s//~/&` 的同义词（用上次的搜索模式在所有行上以相同�
 		尾部字符
 		已中断
 
-							*:s_g*
+*:s_g*
 [g]	替换行中的所有出现位置。不带此参数时，只替换每行中的第一个
 	出现位置。如果打开了 'gdefault' 选项，此标志默认开启，而 [g]
 	参数会关闭它。
 
-							*:s_i*
+*:s_i*
 [i]	忽略模式的大小写。不使用 'ignorecase' 和 'smartcase' 选项。
 
-							*:s_I*
+*:s_I*
 [I]	不忽略模式的大小写。不使用 'ignorecase' 和 'smartcase' 选项。
 
-							*:s_n*
+*:s_n*
 [n]	报告匹配数，不实际替换。[c] 标志被忽略。报告匹配数时就像
 	'report' 为零。用于 |count-items| 很有用。
 	如果使用了 \= |sub-replace-expression|，表达式会在每个匹配处于
@@ -628,13 +654,13 @@ g&			`:%s//~/&` 的同义词（用上次的搜索模式在所有行上以相同�
 
 [l]	与 [p] 相同，但像 |:list| 那样打印文本。  *:s_l*
 
-							*:s_r*
+*:s_r*
 [r]	只在与不带参数的 `:&` 或 `:s` 组合时有用。`:&r` 的工作方式与
 	`:~` 相同：当搜索模式为空时，使用先前用过的搜索模式，而不是上次替换
 	或 `:global` 的搜索模式。如果最后做搜索的命令是替换或 `:global`，则
 	没有效果。如果最后一条命令是 "/" 这样的搜索命令，则使用该命令的
 	模式。
-	对于带参数的 `:s`，这已经会发生： >
+	对于带参数的 `:s`，此操作已自动执行： >
 		:s/blue/red/
 		/green
 		:s//red/   or  :~   or  :&r
@@ -678,38 +704,34 @@ g&			`:%s//~/&` 的同义词（用上次的搜索模式在所有行上以相同�
 
 否则 {string} 中的这些字符具有特殊含义：
 
-magic	nomagic	  动作    ~
-  &	  \&	  替换为整个匹配到的模式	     *s/\&*
- \&	   &	  替换为 &
-      \0	  替换为整个匹配到的模式	   *\0* *s/\0*
-      \1	  替换为第 1 对 () 中匹配到的
-		  模式					     *s/\1*
-      \2	  替换为第 2 对 () 中匹配到的
-		  模式					     *s/\2*
-      ..	  ..						     *s/\3*
-      \9	  替换为第 9 对 () 中匹配到的
-		  模式					     *s/\9*
-  ~	  \~	  替换为上一次
-		  替换的 {string}				     *s~*
- \~	   ~	  替换为 ~				     *s/\~*
-      \u	  下一个字符转为大写			     *s/\u*
-      \U	  后续字符转为大写，直到 \E      *s/\U*
-      \l	  下一个字符转为小写			     *s/\l*
-      \L	  后续字符转为小写，直到 \E      *s/\L*
-      \e	  \u、\U、\l 和 \L 的结束（注意：不是 <Esc>！）	     *s/\e*
-      \E	  \u、\U、\l 和 \L 的结束			     *s/\E*
-      <CR>	  在此处把行拆成两行
-		  （把 <CR> 输入为 CTRL-V <Enter>）		     *s<CR>*
-      \r	  同上						     *s/\r*
-      \<CR>	  插入一个回车符（CTRL-M）
-		  （把 <CR> 输入为 CTRL-V <Enter>）		     *s/\<CR>*
-      \n	  插入一个 <NL>（在文件中是 <NUL>）
-		  （不会断行）			     *s/\n*
-      \b	  插入一个 <BS>					     *s/\b*
-      \t	  插入一个 <Tab>				     *s/\t*
-      \\	  插入单个反斜杠			     *s/\\*
-      \x	  其中 x 是上面未提到的任意字符：
-		  保留供将来扩展
+magic	nomagic	操作 ~
+*s/\&*		&	\&	替换为整个匹配模式
+		\&	&	替换为 &
+*\0* *s/\0*	\0	\0	替换为整个匹配模式
+*s/\1*		\1	\1	替换为第一对 () 中匹配的模式
+				*s/\2*		\2	\2	替换为第二对 () 中匹配的模式
+				*s/\3*		..	..	..
+*s/\9*		\9	\9	替换为第九对 () 中匹配的模式
+*s~*		~	\~	替换为上一次替换的 {string}
+*s/\~*		\~	~	替换为 `~`
+*s/\u*		\u	\u	将下一个字符转为大写
+*s/\U*		\U	\U	将后续字符转为大写，直到 \E
+*s/\l*		\l	\l	将下一个字符转为小写
+*s/\L*		\L	\L	将后续字符转为小写，直到 \E
+*s/\e*		\e	\e	\u、\U、\l 和 \L 的结尾（注意：不是 <Esc>！）
+*s/\E*		\E	\E	\u、\U、\l 和 \L 的结尾
+*s<CR>*		<CR>	<CR>	在此处将一行拆分为两行
+				（输入 <CR> 的方式为 CTRL-V <Enter>）
+*s/\r*		\r	\r	同上
+*s/\<CR>*	\<CR>	\<CR>	插入一个回车符（CTRL-M）
+				（输入 <CR> 的方式为 CTRL-V <Enter>）
+*s/\n*		\n	\n	插入一个 <NL>（文件中为 <NUL>）
+				（不会换行）
+*s/\b*		\b	\b	插入一个 <BS>
+*s/\t*		\t	\t	插入一个 <Tab>
+*s/\\*		\\	\\	插入单个反斜杠
+ 		\x	\x	其中 x 是上述未提及的任何字符：
+				保留用于未来扩展
 
 这些特殊含义也用于 |substitute()| 函数的第三个参数 {sub} 中，但有
 以下例外：
@@ -757,31 +779,33 @@ magic	nomagic	  动作    ~
 		*:srn* *:srp* *:substitute-repeat*
 两字母和三字母 :substitute 命令 ~
 
-这些命令用给定的标志重复上一次 `:substitute` 命令。首字母总是 "s"，后面
-跟一个或两个可能的标志字符。例如 `:sce` 的作用相当于 `:s///ce`。表中列出
-了可能的组合，并非所有标志都可行，因为该命令是另一条命令的缩写。
+这些命令会重复执行上一个 `:substitute` 命令，并带上指定的标志。
+首字母始终为“s”，其后跟一个或两个可能的标志字符。例如，“:sce”的作用与“:s ce”相同。下表列出了所有可能的组合，但并非所有标志都可用，因为该命令是另一个命令的简写。
 
-     :substitute 命令列表
-     |      c    e    g    i    I    n    p    l    r
-     | c  :sc  :sce :scg :sci :scI :scn :scp :scl
-     | e
-     | g  :sgc :sge :sg  :sgi :sgI :sgn :sgp :sgl :sgr
-     | i  :sic :sie      :si  :siI :sin :sip      :sir
-     | I  :sIc :sIe :sIg :sIi :sI  :sIn :sIp :sIl :sIr
-     | n
-     | p
-     | l
-     | r  :src      :srg :sri :srI :srn :srp :srl :sr
+可用的 :substitute 命令列表：
+
+	 	c	e	g	i	I	n	p	l	r ~
+	c	:sc	:sce	:scg	:sci	:scI	:scn	:scp	:scl
+	e	 
+g	:sgc	:sge	:sg	:sgi	:sgI	:sgn	:sgp	:sgl	:sgr
+	i	:sic	:sie	 	:si	:siI	:sin	:sip	 	:sir
+	I	:sIc	:sIe	:sIg	:sIi	:sI	:sIn	:sIp	:sIl	:sIr
+	n	 
+	p	 
+	l	 
+r	:src	 	:srg	:sri	:srI	:srn	:srp	:srl	:sr
 
 例外：
-     :scr  即  `:scriptnames`
-     :se   即  `:set`
-     :sig  即  `:sign`
-     :sil  即  `:silent`
-     :sn   即  `:snext`
-     :sp   即  `:split`
-     :sl   即  `:sleep`
-     :sre  即  `:srewind`
+
+	缩写	命令 ~
+	:scr		`:scriptnames`
+	:se		`:set`
+	:sig		`:sign`
+	:sil		`:silent`
+	:sn		`:snext`
+	:sp		`:split`
+	:sl		`:sleep`
+	:sre		`:srewind`
 
 
 用表达式替换					*sub-replace-expression*
@@ -847,12 +871,12 @@ magic	nomagic	  动作    ~
 ==============================================================================
 5. 复制与移动文本					*copy-move*
 
-							*quote*
+*quote*
 "{register}		把 {register} 用于下一次删除、抽取或放置。用大写字符
 			可以在删除和抽取时追加。register "."、"%"、"#" 和 ":" 只能用于
 			放置。
 
-							*:reg* *:registers*
+*:reg* *:registers*
 :reg[isters]		显示所有编号 register 和命名 register 的类型与内容。
 			如果某个 register 是为 |:redir| 写入的，则不会列出它。
 			类型可以是以下之一：
@@ -866,71 +890,71 @@ magic	nomagic	  动作    ~
 				:reg 1a
 <			显示 register '1' 和 'a'。{arg} 中允许有空格。
 
-							*:di* *:dis* *:display*
+*:di* *:dis* *:display*
 :di[splay] [arg]	与 :registers 相同。
 
-							*y* *yank*
+*y* *yank*
 ["x]y{motion}		抽取 {motion} 文本 [存入 register x]。当没有字符
 			可抽取时（例如在第 1 列执行 "y0"），如果 'cpoptions' 包含 'E'
 			标志则视为错误。
 
-							*yy*
+*yy*
 ["x]yy			抽取 [count] 行 [存入 register x] |linewise|。
 
-							*Y*
+*Y*
 ["x]Y			抽取 [count] 行 [存入 register x]（yy 的同义词，
 			|linewise|）。
 							*Y-default*
 			默认映射为 "y$"。|default-mappings|
 
-							*zy*
+*zy*
 ["x]zy{motion}		抽取 {motion} 文本 [存入 register x]。只有在选中文本块时
 			才与 `y` 不同，见 |v_zy|。
 
-							*v_y*
+*v_y*
 {Visual}["x]y		抽取高亮的文本 [存入 register x]（{Visual} 见
 			|Visual-mode|）。
 
-							*v_Y*
+*v_Y*
 {Visual}["x]Y		抽取高亮的行 [存入 register x]（{Visual} 见
 			|Visual-mode|）。
 
-							*v_zy*
+*v_zy*
 {Visual}["x]zy		抽取高亮的文本 [存入 register x]。选中块中每一行末尾的
 			尾部空白不会被抽取。与 `zp` 组合时特别有用。
 			（{Visual} 见 |Visual-mode|）
 
-							*:y* *:yank* *E850*
+*:y* *:yank* *E850*
 :[range]y[ank] [x]	抽取 [range] 行 [存入 register x]。
 
 :[range]y[ank] [x] {count}
 			抽取 {count} 行，从 [range] 中的最后一个行号开始（默认：
 			当前行 |cmdline-ranges|）[存入 register x]。
 
-						*p* *put* *E353* *E1240*
+*p* *put* *E353* *E1240*
 ["x]p			把文本 [从 register x] 放在光标之后 [count] 次。
 
-							*P*
+*P*
 ["x]P			把文本 [从 register x] 放在光标之前 [count] 次。
 
-							*<MiddleMouse>*
+*<MiddleMouse>*
 ["x]<MiddleMouse>	把来自某个 register 的文本放在光标之前 [count] 次。
 			除非另有指定，否则使用 "* register。
 			光标留在新文本的末尾。
 			只有在 'mouse' 包含 'n' 或 'a' 时才能使用鼠标。
 			如果你有滚轮并且经常误粘贴文本，可以用下面这些映射禁用中键
-			粘贴： >
+			使用鼠标中键粘贴： >
 				:map <MiddleMouse> <Nop>
 				:imap <MiddleMouse> <Nop>
 <			你可能还想禁用多次点击的版本，见 |double-click|。
 
-							*gp*
+*gp*
 ["x]gp			与 "p" 相同，但把光标留在新文本之后。
 
-							*gP*
+*gP*
 ["x]gP			与 "P" 相同，但把光标留在新文本之后。
 
-							*:pu* *:put*
+*:pu* *:put*
 :[line]pu[t] [x]	把文本 [从 register x] 放在 [line] 之后（默认当前行）。
 			这总是按 |linewise| 工作，因此此命令可用来把抽取的块作为新行
 			放置。
@@ -939,32 +963,38 @@ magic	nomagic	  动作    ~
 			粘贴。否则，如果 'clipboard' 包含 "unnamed"，则从 * register
 			|quotestar| 粘贴。否则从无名 register |quote_quote| 粘贴。
 			register 也可以是 '=' 后跟一个可选表达式。表达式一直延续到命令
-			末尾。你需要对 '|' 和 '"' 字符转义，以免它们终止命令。示例： >
+			命令。  示例： >
 				:put ='path' .. \",/test\"
 <			如果 '=' 之后没有表达式，Vim 使用上一个表达式。你可以用
 			":dis =" 查看它。
 
 :[line]pu[t]! [x]	把文本 [从 register x] 放在 [line] 之前（默认当前行）。
 
-							*:ip* *:iput*
+*:ip* *:iput*
 :[line]ip[ut] [x]	与 |:put| 相同，但把缩进调整为当前行。
 
 :[line]ip[ut]! [x]	与 |:put|! 相同，但把缩进调整为当前行。
 
-["x]]p		或					*]p* *]<MiddleMouse>*
-["x]]<MiddleMouse>	与 "p" 相同，但把缩进调整为当前行。
-			只有在 'mouse' 包含 'n' 或 'a' 时才能使用鼠标。
+["x]]p							*]p*
+["x]]<MiddleMouse>					*]<MiddleMouse>*
+			与 "p" 类似，但会根据当前行调整缩进。
+			仅当 'mouse' 包含 'n'
+			或 'a' 时，使用鼠标才有效。
 
-["x][P		或					*[P*
-["x]]P		或					*]P*
-["x][p		或					*[p* *[<MiddleMouse>*
-["x][<MiddleMouse>	与 "P" 相同，但把缩进调整为当前行。
-			只有在 'mouse' 包含 'n' 或 'a' 时才能使用鼠标。
+["x][P							*[P*
+["x]]P							*]P*
+["x][p							*[p*
+["x][<MiddleMouse>					*[<MiddleMouse>*
+			与“P”类似，但会将缩进调整为当前行的缩进。
+			仅当 'mouse' 包含 'n'
+			或 'a' 时，使用鼠标才有效。
 
-["x]zp		或					*zp* *zP*
-["x]zP		与 "p" 和 "P" 相同，只是在粘贴块时不会添加
-			尾部空格。因此插入的文本不总是矩形。与 |v_zy| 组合时
-			特别有用。
+["x]zp							*zp*
+["x]zP							*zP*
+			与 "p" 和 "P" 类似，但在粘贴块时不会添加尾随
+			空格。因此，插入的文本
+			不一定总是矩形。与 |v_zy| 结合使用时
+			尤其有用。
 
 你可以用这些命令把文本从一个地方复制到另一个地方。做法是先用抽取、删除或
 修改命令把文本放入某个 register，再用放置命令插入该 register 的内容。
@@ -1118,23 +1148,24 @@ register。
 	如果命令完全由映射执行，它保持不变。
 
 -----------------------------------------------------------------------------
-6. 备用文件 register "#                               *quote_#* *quote#*
+6. 备用文件寄存器 "#                          *quote_#* *quote#* *@#*
 
-含有当前 window 的备用文件名。它会改变 |CTRL-^| 命令的工作方式。此
-register 可写，主要是为了允许在插件修改它之后恢复它。
+包含当前窗口的 |alternate-file| 名称。
+可通过 `:let` 和 |setreg()| 向此寄存器写入内容。这会更改
+CTRL-^ 命令进入的缓冲区。您无法向此寄存器执行复制或删除操作。
+字符串会与现有的缓冲区名称进行匹配，例如 |:buffer|： >
+    let @# = 'buffer_name'
+还支持使用缓冲区编号和 |file-pattern|。
 
-它接受 buffer 编号： >
-     let altbuf = bufnr(@#)
-     ...
-     let @# = altbuf
+当缓冲区编号不存在时抛出
+  |E86|
+  当多个缓冲区匹配时抛出
+  |E93|
+  当没有任何缓冲区匹配时抛出
+  |E94|
 
-如果你传入 buffer 编号而该 buffer 不存在，会给出错误 |E86|。
-
-它也可以接受与已有 buffer 名的匹配： >
-     let @# = 'buffer_name'
-
-如果有多个 buffer 匹配给定的名字，则给出错误 |E93|；如果没有 buffer
-匹配给定的名字，则给出 |E94|。
+使用空字符串清除寄存器： >
+    let @# = ''
 
 -----------------------------------------------------------------------------
 7. 表达式 register "=                              *quote_=* *quote=* *@=*
@@ -1170,10 +1201,9 @@ register 可写，主要是为了允许在插件修改它之后恢复它。
 -----------------------------------------------------------------------------
 10. 上次搜索模式 register "/			    *quote_/* *quote/*
 
-含有最近的搜索模式。它用于 "n" 和 'hlsearch'。可以用 `:let` 写入它，
-你可以修改它，让 'hlsearch' 高亮其他匹配而不实际搜索。你不能抽取或删除
-到该 register 中。搜索方向可在 |v:searchforward| 中获得。注意从函数
-返回时会恢复该值 |function-search-undo|。
+包含最近一次搜索模式。此内容用于 "n" 和 'hlsearch'。
+此寄存器可通过 `:let` 和 |setreg()| 写入。你可以修改它，以便在不实际搜索的情况下让 'hlsearch' 高亮其他匹配项。你无法向此寄存器复制或删除内容。搜索方向可在 |v:searchforward| 中获取。
+请注意，当从函数返回时，该值会被恢复 |function-search-undo|。
 
 							*@/*
 你可以用 `:let` 命令 |:let-@| 写入 register。示例： >
@@ -1186,14 +1216,16 @@ register 标记为 '"'）。
 
 接下来的三个命令总是作用于整行。
 
-:[range]co[py] {address}				*:co* *:copy*
-			把 [range] 给出的行复制到 {address} 给出的行之下。
+:[range]co[py] {address} [flags]			*:co* *:copy*
+			将 [range] 指定的行复制到 {address} 指定的行下方。
+			有关 [flags] 的说明，请参阅 |ex-flags|。
 
-							*:t*
+*:t*
 :t			copy 的同义词。
 
-:[range]m[ove] {address}			*:m* *:mo* *:move* *E134*
-			把 [range] 给出的行移动到 {address} 给出的行之下。
+:[range]m[ove] {address} [flags]		*:m* *:mo* *:move* *E134*
+			将 [range] 指定的行移动至 {address} 指定行的下方。
+			有关 [flags] 的说明，请参阅 |ex-flags|。
 
 ==============================================================================
 6. 格式化文本						*formatting*
@@ -1206,11 +1238,11 @@ register 标记为 '"'）。
 			把 [range] 中的行右对齐于 [width] 列（默认 'textwidth'，
 			当 'textwidth' 为 0 时为 80）。
 
-							*:le* *:left*
+*:le* *:left*
 :[range]le[ft] [indent]
 			左对齐 [range] 中的行。把这些行的缩进设为 [indent]（默认 0）。
 
-							*gq*
+*gq*
 gq{motion}		格式化 {motion} 移过的行。格式化使用三种方法之一：
 			1. 如果 'formatexpr' 不为空，则对表达式求值。这可能因每个
 			   buffer 而异。
@@ -1225,21 +1257,21 @@ gq{motion}		格式化 {motion} 移过的行。格式化使用三种方法之一�
 gqgq							*gqgq* *gqq*
 gqq			格式化当前行。带计数时格式化那么多行。
 
-							*v_gq*
+*v_gq*
 {Visual}gq		格式化高亮的文本。（{Visual} 见 |Visual-mode|）。
 
-							*gw*
+*gw*
 gw{motion}		格式化 {motion} 移过的行。与 |gq| 相似，但会把光标放回
 			文本中的同一位置。不过不使用 'formatprg' 和 'formatexpr'。
 
 gwgw							*gwgw* *gww*
 gww			像 "gw" 那样格式化当前行。
 
-							*v_gw*
+*v_gw*
 {Visual}gw		像 "gw" 那样格式化高亮的文本。（{Visual} 见
 			|Visual-mode|）。
 
-示例：要格式化当前段落，请使用：			*gqap*  >
+示例：要格式化当前段落，请使用：			*gqap* >
 	gqap
 
 "gq" 命令会把光标留在移动命令把光标带到的那一行。这让你可以用 "."
@@ -1276,25 +1308,24 @@ gww			像 "gw" 那样格式化当前行。
 也就是说，你会在文件 `$VIMRUNTIME/autoload/xmlformat.vim` 中找到定义
 xmlformat#Format() 函数的相应脚本
 
-下面是一个示例脚本，它删除选中文本中的尾部空白。把它放在你的 autoload
-目录中，例如 ~/.vim/autoload/format.vim：
->vim
-  func! format#Format()
-    " only reformat on explicit gq command
-    if mode() != 'n'
-      " fall back to Vim's internal reformatting
+以下是一个从所选文本中删除末尾空格的示例。
+将其放入您的 |ftplugin| 中：
+>lua
+  vim.bo.formatexpr = function()
+    -- only reformat on explicit gq command
+    if vim.fn.mode() ~= 'n' then
+      -- fall back to the internal reformatting
       return 1
-    endif
-    let lines = getline(v:lnum, v:lnum + v:count - 1)
-    call map(lines, {key, val -> substitute(val, '\s\+$', '', 'g')})
-    call setline('.', lines)
+    end
+    local lines = vim.fn.getline(vim.v.lnum, vim.v.lnum + vim.v.count - 1)
+    for i, val in ipairs(lines) do
+      lines[i] = (val:gsub('%s+$', ''))
+    end
+    vim.fn.setline('.', lines)
 
-    " do not run internal formatter!
+    -- do not run internal formatter!
     return 0
-  endfunc
-
-然后你可以通过执行以下命令来启用该格式化： >
-  setlocal formatexpr=format#Format()
+  end
 
 注意：当从插入模式调用时，此函数显式返回非零值（这基本上意味着插入的
 文本超过了 'textwidth' 限制）。这会让 Vim 回退到使用内部格式化器重新
@@ -1338,8 +1369,9 @@ Vim 可以以特殊方式自动插入和格式化注释。Vim 通过行首的特
 
   b	{string} 之后需要空白（<Space>、<Tab> 或 <EOL>）。
 
-  f	只有第一行有注释字符串。不要在下一行重复注释，但保留缩进
-	（例如项目符号列表）。
+  f	只有第一行包含注释字符串。请勿在
+	下一行重复注释，但请保留缩进（例如项目符号列表）。
+	使用 |fo-j| 合并行时，注释字符串不会被删除。
 
   s	三段式注释的开始
 
@@ -1373,7 +1405,7 @@ Vim 可以以特殊方式自动插入和格式化注释。Vim 通过行首的特
 或尾部空白，除非这些空白是注释字符串必需的部分。
 
 当一个注释引导符是另一个的一部分时，请把该部分放在整体之后。例如，
-要同时包含 "-" 和 "->"，请使用 >
+例如，要同时包含 "-" 和 "->"，请使用 >
 	:set comments=f:->,f:-
 
 三段式注释必须按 start,middle,end 给出，中间不能有其他部分。三段式
@@ -1460,15 +1492,19 @@ n	格式化文本时识别编号列表。这实际上使用 'formatlistpat' 选�
 		1. the first item
 		   wraps
 		2. the second item
-<							*fo-2*
-2	格式化文本时，对段落的其余部分使用段落第二行的缩进，而不是第一行的
-	缩进。这支持第一行缩进与其余行不同的段落。注意还必须设置
+<
+2							*fo-2*
+	在格式化文本时，对于段落中的其余部分，请使用段落的第二行的缩进，
+	而不是第一行的缩进。 这可以支持那些第一行缩进
+	与其余部分不同的段落。 请注意，'autoindent' 必须被设置
 	'autoindent'。示例： >
 			first line of a paragraph
 		second line of the same paragraph
 		third line.
 <	这在注释内部也有效，会忽略注释引导符。
 							*fo-v*
+v	在插入模式下与 Vi 兼容的自动换行：仅在你当前插入命令期间输入的
+	空白处换行。（注意：
 v	插入模式中与 Vi 兼容的自动折行：只在当前插入命令中你输入过的空白
 	处断行。（注意：这与 Vi 并非 100% 兼容。Vi 在这方面有一些「意外
 	特性」或 bug。它使用屏幕列而不是行内列。）
@@ -1476,31 +1512,41 @@ v	插入模式中与 Vi 兼容的自动折行：只在当前插入命令中你�
 b	与 'v' 类似，但只有在你于折行边界处或之前输入空白时才自动折行。
 	如果开始插入时该行已长于 'textwidth'，或者你在到达 'textwidth' 之前
 	没有输入空白，Vim 不会执行自动折行。
+	到达 'textwidth' 时，Vim 不会执行自动换行。
 							*fo-l*
+l	在插入模式下不换行长行：当一行的长度超过
 l	插入模式中不折行过长的行：当插入命令开始时某行已长于 'textwidth'，
 	Vim 不会自动格式化它。
 							*fo-m*
 m	也在大于 255 的多字节字符处断行。这对每个字符自成单词的亚洲文本
 	很有用。注意，为了符合 CJK 断行规则，也可能在冒号等标点字符之后
 	添加换行。
+	冒号以匹配 CJK 换行规则。
 							*fo-M*
+M	合并行时，不要在多字节字符前后插入空格
 M	连接行时，不在多字节字符之前或之后插入空格。覆盖 'B' 标志。
 							*fo-B*
 B	连接行时，不在两个多字节字符之间插入空格。被 'M' 标志覆盖。
+	。此行为会被 'M' 标志覆盖。
 							*fo-1*
 1	不在单字母单词之后断行。改为在它之前断行（如果可能）。
+	（如果可能的话）代替。
 							*fo-]*
+]	严格遵循 'textwidth'。  设置此标志后，任何行都
 ]	严格遵守 'textwidth'。设置此标志后，任何行都不能长于 'textwidth'，
 	除非禁止断行的规则使其不可能。主要用于 CJK 文字，并且只在 'encoding'
 	为 "utf-8" 时有效。
 							*fo-j*
 j	在有意义的地方，连接行时移除注释引导符。例如，连接：
-		int i;   // 索引 ~
-			 // 在列表中 ~
-	变成：
-		int i;   // 列表中的索引 ~
-							*fo-p*
-p	不在句点之后的单个空格处断行。这旨在配合 'joinspaces' 和 |cpo-J|，
+		int i;   // 索引 ~ >
+		int i;   // the index
+			 // in the list
+<
+		int i;   // 列表中的索引 ~ >
+		int i;   // the index in the list
+<
+p							*fo-p*
+	不要在句点后跟随的单个空格处换行。此设置旨在与 'joinspaces' 和 |cpo-J| 配合使用，适用于以两个空格分隔句子的正文。例如，当 'textwidth' 已设置时
 	用于句子之间用两个空格分隔的散文。例如，'textwidth' 设为 28 时： >
 		Surely you're joking, Mr. Feynman!
 <	变成： >
@@ -1512,11 +1558,12 @@ p	不在句点之后的单个空格处断行。这旨在配合 'joinspaces' 和 
 
 
 用 't' 和 'c' 可以指定 Vim 何时执行自动折行：
-value	动作	~
-""	不自动格式化（你可以用 "gq" 手动格式化）
-"t"	自动格式化文本，但不格式化注释
-"c"	自动格式化注释，但不格式化文本（适合 C 代码）
-"tc"	自动格式化文本和注释
+
+值	操作	~
+""	无自动格式设置（可使用 "gq" 手动格式设置）
+"t"	自动格式设置文本，但不包括注释
+"c"	自动格式设置注释，但不包括文本（适用于 C 代码）
+"tc"	自动格式设置文本和注释
 
 注意，当 'textwidth' 为 0 时，Vim 无论如何都不会自动格式化（但会按
 'comments' 选项插入注释引导符）。例外情况是存在 'a' 标志时。
@@ -1530,7 +1577,7 @@ value	动作	~
 'formatoptions' 中有 'r' 或 'o' 时）会自动给出正确的行首。格式化和自动
 折行时也是如此。在以 "/*" 或 "*" 开头且含有 "*/" 的行之后打开一行，不会
 插入注释引导符，新行的缩进取自包含注释开始处的那一行。
-例如： >
+E.g.: >
     /*
      * Your typical comment.
      */
@@ -1591,7 +1638,7 @@ value	动作	~
 Vim 有一个排序函数和一条排序命令。排序函数见这里：|sort()|、|uniq()|。
 另见 |:uniq|。
 
-							*:sor* *:sort*
+*:sor* *:sort*
 :[range]sor[t][!] [b][f][i][l][n][o][r][u][x] [/{pattern}/]
 			对 [range] 中的行排序。未给出范围时，对所有行排序。
 
@@ -1667,7 +1714,7 @@ Vim 有一个排序函数和一条排序命令。排序函数见这里：|sort()
 Vim 有一个去重函数和一条去重命令。去重函数见这里：|uniq()|。
 另见 |:sort-uniq|。
 
-							*:uni* *:uniq*
+*:uni* *:uniq*
 :[range]uni[q][!] [i][l][r][u] [/{pattern}/]
 			移除 [range] 中彼此相邻的重复行。未给出范围时，处理所有行。
 
@@ -1688,7 +1735,8 @@ Vim 有一个去重函数和一条去重命令。去重函数见这里：|uniq()
 			跳过，比较针对匹配之后的内容进行。'ignorecase' 作用于该模式，
 			但不使用 'smartcase'。除斜杠外，也可以使用任何非字母字符。
 
-			例如，要基于第二个逗号分隔字段移除相邻的重复行： >
+			例如，要基于……移除相邻的重复行
+			在第二个以逗号分隔的字段上： >
 				:uniq /[^,]*,/
 <			或者只保留唯一的行，忽略前 5 个字符： >
 				:uniq u /.\{5}/

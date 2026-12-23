@@ -2,31 +2,31 @@
 
                             NVIM 参考手册
 
+==============================================================================
                                 Nvim 扩展
-
 
                                       输入 |gO| 查看目录。
 
 ==============================================================================
 使用 Vim 包                                                  *packages*
 
-一个 Vim "package"（包）是包含若干 |plugin| 的目录。与普通插件相比，包可以……
-- 以归档文件的形式下载，并解压到它自己的目录中，这样其中的文件就不会与其他
-  插件的文件混在一起。
-- 是 git、mercurial 等仓库，因而便于更新。
+Vim“软件包”是一个包含 |plugin| 的目录。与常规插件相比，软件包可以：
+- 作为压缩包下载并解压到其专属目录中，从而避免文件与其他插件的文件混在一起。
+- 是一个 Git、Mercurial 等仓库，因而易于更新。
 - 包含多个相互依赖的插件。
-- 包含在启动时自动加载的插件（"start" 包，位于 "pack/*/start/*"），以及仅在
-  需要时用 |:packadd| 加载的插件（"opt" 包，位于 "pack/*/opt/*"）。
+- 包含可在启动时自动加载的插件（“start”软件包，位于“pack/*/start/*”中），以及仅在需要时才加载的插件
+  |:packadd|（“opt”软件包，位于“pack/*/opt/*”中）。
 
                                                         *runtime-search-path*
 Nvim 会在下列位置搜索 |:runtime| 文件：
 - 1. 'runtimepath' 中的所有路径
 - 2. 所有 "pack/*/start/*" 目录
 
-注意，"pack/*/start/*" 路径并未显式包含在 'runtimepath' 中，所以 ":set rtp" 或
-"echo &rtp" 不会报告它们。
-脚本可以用 |nvim_list_runtime_paths()| 列出所有用到的目录，用
-|nvim_get_runtime_file()| 查询 runtime 路径中的特定文件或子文件夹。示例： >
+请注意，"pack/*/start/*" 路径并未明确包含在
+'runtimepath' 中，因此不会通过 ":set rtp" 或 "echo &rtp" 被报告。
+脚本可使用 |nvim_list_runtime_paths()| 列出所有已使用的目录，以及
+|nvim_get_runtime_file()| 查询运行时路径中的特定文件或子文件夹。
+示例： >
     " List all runtime dirs and packages with Lua paths.
     :echo nvim_get_runtime_file("lua/", v:true)
 
@@ -74,12 +74,13 @@ syntax/some.vim 文件，因为该文件所在目录位于 runtime 搜索路径�
 
 使用单个插件并自动加载它 ~
 
-如果你没有包，只有一个插件，就需要多创建一层目录： >
+如果您没有软件包，而只有一个插件，则需要创建额外的
+目录层级： >
     % mkdir -p ~/.local/share/nvim/site/pack/foo/start/foobar
     % cd ~/.local/share/nvim/site/pack/foo/start/foobar
     % unzip /tmp/someplugin.zip
 
-你现在会得到这些文件： >
+现在您将拥有这些文件： >
     pack/foo/start/foobar/plugin/foo.vim
     pack/foo/start/foobar/syntax/some.vim
 
@@ -97,7 +98,8 @@ syntax/some.vim 文件，因为该文件所在目录位于 runtime 搜索路径�
 这可以在满足某些条件时进行。例如，取决于 Nvim 是否支持某个特性，或者某个依赖
 是否缺失。
 
-你也可以在启动时加载可选插件：把这条命令放进你的 |config|： >
+您也可以在启动时加载一个可选插件，只需将此命令放入
+您的 |config| 中： >
     :packadd! foodebug
 多出的 "!" 是为了在 Nvim 以 |--noplugin| 启动时不加载该插件。
 
@@ -113,7 +115,7 @@ syntax/some.vim 文件，因为该文件所在目录位于 runtime 搜索路径�
 
 filetype 插件应放在 "pack/*/start" 之下，这样它们总能被找到。除非你针对某个
 文件类型有不止一个插件，并且想用 `:packadd` 选择加载其中哪一个。例如，取决于
-编译器版本： >
+版本： >
     if foo_compiler_version > 34
       packadd foo_new
     else
@@ -135,7 +137,7 @@ filetype 插件应放在 "pack/*/start" 之下，这样它们总能被找到。�
 使用，但更新到新版本会稍难一些。仓库通常能轻松保持最新，但它需要 "git" 之类的
 程序可用。你可以两者都做，github 能为一次 release 自动创建归档文件。
 
-你的目录布局会是这样： >
+您的目录结构将如下所示： >
    start/foobar/plugin/foo.vim          " always loaded, defines commands
    start/foobar/plugin/bar.vim          " always loaded, defines commands
    start/foobar/autoload/foo.vim        " loaded when foo command used
@@ -146,21 +148,22 @@ filetype 插件应放在 "pack/*/start" 之下，这样它们总能被找到。�
    opt/fooextra/doc/extra.txt           " help for extra.vim
    opt/fooextra/doc/tags                " help tags
 <
-这样用户就可以这样做： >
+这样用户就可以执行以下操作： >
     mkdir ~/.local/share/nvim/site/pack
     cd ~/.local/share/nvim/site/pack
     git clone https://github.com/you/foobar.git myfoobar
 
 这里 "myfoobar" 是用户可以自行选择的名称，唯一的条件是它要与其他包不同。
 
-在你的文档中说明这些插件做什么，并告诉用户如何加载可选插件： >
+在文档中，您需要说明这些插件的功能，并告知用户如何
+要加载可选插件： >
     :packadd! fooextra
 
 你可以把这条 packadd 命令加到你某个插件中，在需要该可选插件时执行。
 
 运行 `:helptags` 命令来生成 doc/tags 文件。把生成好的文件一并放进包中，意味着
 用户只需把包放进 pack 目录，help 命令就能立即工作。改了插件帮助之后别忘了重新
-运行该命令： >
+更改插件帮助后的命令： >
     :helptags path/start/foobar/doc
     :helptags path/opt/fooextra/doc
 
@@ -170,7 +173,7 @@ filetype 插件应放在 "pack/*/start" 之下，这样它们总能被找到。�
 假设你有两个插件依赖同一份功能。你可以把这份公共功能放在 autoload 目录中，这样
 它就会被自动找到。你的包会有这些文件：
 
-pack/foo/start/one/plugin/one.vim  >
+pack/foo/start/one/plugin/one.vim >
     call foolib#getit()
 pack/foo/start/two/plugin/two.vim >
     call foolib#getit()
@@ -182,8 +185,7 @@ pack/foo/start/lib/autoload/foolib.vim >
 ==============================================================================
 插件管理器                                                       *vim.pack*
 
-安装、更新与删除外部插件。警告：它仍被视为实验性的，但对日常使用应当已经足够
-稳定。
+安装、更新和删除外部插件。
 
 插件只在专用目录 *vim.pack-directory* 中管理（见 |packages|）：它是 "data"
 |standard-path| 的 `site/pack/core/opt` 子目录。"data" 标准路径的 `site`
@@ -196,14 +198,8 @@ pack/foo/start/lib/autoload/foolib.vim >
 遵循 semver 约定的具名 tag 表示，即 `v<major>.<minor>.<patch>`（带或不带 `v`
 前缀）。例如 `v1.2.0` 或 `1.2.0`，而不是 `1.2` 或 `v1`。
 
-所有被管理插件的最新状态保存在 *vim.pack-lockfile* 中，位置为
-`$XDG_CONFIG_HOME/nvim/nvim-pack-lock.json`。它是一个 JSON 文件，用来持久记录
-插件相关的数据。若想要更稳健的配置，就把 lockfile 当作配置的一部分：纳入版本
-控制，等等。在这种情况下，lockfile 中的所有插件都会一次性按 lockfile 的修订版
-安装（而不是从 `version` 推断）。这会在第一次调用 `vim.pack` 函数时完成，以
-确保 lockfile 与磁盘上的实际情况一致。不应手工编辑 lockfile。已安装插件的损坏
-数据会被修复（包括整个文件被删除之后），但尚未添加的插件会缺少 `version`
-字段。
+所有受管理插件的最新状态都存储在一个位于 *vim.pack-lockfile* 的 |'packlockfile'| 中。它是一个 JSON 文件，用于持久化跟踪有关插件的数据。为了获得更可靠的配置，应将锁定文件视为其一部分：将其置于版本控制之下等。在这种情况下，锁定文件中的所有插件将一次性（按字母顺序）安装，并安装锁定文件对应的修订版本（而不是从 `version` 推断）。这是在首次调用 `vim.pack` 函数时执行的，以确保锁定文件与以下内容保持一致：
+实际上存储在磁盘上。锁定文件不应手动编辑。已安装插件的损坏数据会被修复（包括在删除整个文件之后），但对于尚未添加的插件，`version` 字段将会缺失。
 
                                                            *vim.pack-examples*
 
@@ -237,13 +233,11 @@ pack/foo/start/lib/autoload/foolib.vim >
     -- Plugin's code can be used directly after `add()`
     plugin1 = require('plugin1')
 <
-• 重启 Nvim（例如用 |:restart|）。尚未安装的插件在 `add()` 调用之后就会出现在
-  磁盘上。它们的修订版取自 |vim.pack-lockfile|（若有），或从 `version` 推断。
-• 要更新所有插件以取得新改动：
-  • 执行 |vim.pack.update()|。这会从源下载更新，并在一个单独的 tabpage 中显示
-    确认 buffer。
-  • 审阅改动。要确认全部更新，执行 |:write|。要丢弃更新，执行 |:quit|。
-  • （可选）用 |:restart| 开始使用更新后插件的代码。
+• 重启 Nvim（例如，使用 |:restart|）。尚未安装的插件在调用 `add()` 后将可在磁盘上获取。其修订版本取自 |vim.pack-lockfile|（如果存在），或从 `version` 推断。
+• 要更新所有包含新更改的插件：
+  • 执行 |:packupdate|。这将从源下载更新，并在一个独立的标签页中显示确认缓冲区。
+  • 审查更改。要确认所有更新，请执行 |:write|。要放弃更新，请执行 |:quit|。
+  • （可选）执行 |:restart|，开始使用已更新插件中的代码。
 
 使用更短的源 ~
 
@@ -261,20 +255,21 @@ pack/foo/start/lib/autoload/foolib.vim >
   这些源会原样用在 |vim.pack-lockfile| 中，所以在另一台机器上复用该配置需要
   同样的 Git 配置。
 
-浏览已安装的插件 ~
-• `vim.pack.update(nil, { offline = true })`
-• 用 `[[` 与 `]]` 在插件之间跳转。用 `gO` 列出它们
-  （|vim.lsp.buf.document_symbol()|）。
+探索已安装的插件 ~
+• `:packupdate ++offline`
+• 使用 `[[` 和 `]]` 在插件之间导航。使用 `gO`
+  (|vim.lsp.buf.document_symbol()|) 列出它们。
 
 切换插件的版本和/或来源 ~
-• 在 'init.lua' 中把该插件的 `version`（和/或 `src`）改为目标值。假定要切换的是
-  名为 'plugin1' 的插件。
-• |:restart|。插件在磁盘上的状态（修订版和/或跟踪的源）尚未改变。只有
-  |vim.pack-lockfile| 中该插件的 `version` 被更新。
-• 执行 `vim.pack.update({ 'plugin1' })`。插件的源会被更新。如果只切换版本，就
-  用 `{ offline = true }` 选项表。
-• 审阅改动，然后确认或丢弃。若丢弃，也要把 'init.lua' 中的 `version` 改动
-  改回，否则下次运行 |vim.pack.update()| 时会再次提示你。
+• 更新 'init.lua'，使插件拥有所需的 `version` 和/或 `src`。假设
+  此次切换是针对名为 'plugin1' 的插件。
+• |:restart|。插件在磁盘上的状态（修订版和/或跟踪的来源）
+  尚未更改。只有 |vim.pack-lockfile| 中的插件 `version` 已更新。
+• 执行 `:packupdate plugin1`。插件的来源已更新。如果仅
+  切换版本，还需传递 `++offline` 参数。
+• 审查更改，然后确认或放弃。如果放弃，请还原
+  `version` 在 'init.lua' 中的更改，否则下次
+  运行 `:packupdate` 时仍会收到提示。
 
 冻结插件使其不被更新 ~
 • 在 'init.lua' 中把该插件的 `version` 设为当前修订版。可从
@@ -285,14 +280,14 @@ pack/foo/start/lib/autoload/foolib.vim >
 • 在 'init.lua' 中把该插件的 `version` 设为你希望它更新到的版本。
 • |:restart|。
 
-更新之后回退插件 ~
-• 把 |vim.pack-lockfile| 回退到更新之前的状态：
-  • 若由 Git 跟踪：`git checkout HEAD -- nvim-pack-lock.json`
-  • 若未跟踪：查看日志文件（"nvim-pack.log"，位于 "log" |standard-path|），
-    找到最近一次更新之前的修订版，（小心地）把当前 lockfile 调整为这些修订版。
+更新后回滚插件 ~
+• 将 |vim.pack-lockfile| 回滚至更新前的状态：
+  • 如果已用 Git 跟踪：`git checkout HEAD -- nvim-pack-lock.json`
+  • 如果未跟踪：检查日志文件（位于 "log" 目录下的 "nvim-pack.log"）
+    |standard-path|，找到最近一次更新之前的修订版本，然后
+    （小心地）调整当前的锁定文件以包含这些修订版本。
 • |:restart|。
-• `vim.pack.update({ 'plugin' }, { offline = true, target = 'lockfile' })`。
-  阅读并确认。
+• `:packupdate ++offline ++lockfile plugin`。请阅读并确认。
 
 在多台机器间同步配置 ~
 • 在主机器上：
@@ -304,27 +299,53 @@ pack/foo/start/lib/autoload/foolib.vim >
     如果某些安装失败，但你知道它本不该失败（比如因为网络连接不佳），就回退
     |vim.pack-lockfile| 并再次 |:restart|。
   • `vim.pack.update(nil, { target = 'lockfile' })`。阅读并确认。
-  • 用 `vim.pack.del( { 'plugin' })` 手动删除过时的插件（本地存在但在重启前的
-    lockfile 中不存在）。可以通过查看 lockfile 的 VCS 差异来定位它们
-    （Git 用 `git diff -- nvim-pack-lock.json`）。
+  • `:packupdate ++lockfile`。请阅读并确认。
+  • 使用 `:packdel plugin` 手动删除过时的插件（本地存在，但在重启前
+    的锁定文件中不存在）。可以通过检查锁定文件的版本控制系统差异
+    （Git 情况下为 `git diff -- nvim-pack-lock.json`）来定位这些插件。
 
-从磁盘移除插件 ~
-• 从 'init.lua' 的 |vim.pack.add()| 调用中移除插件规格，否则它们稍后会被重新
-  安装。
+从磁盘中移除插件 ~
+• 从 |vim.pack.add()| 调用中移除插件规范（位于 'init.lua' 中），否则它们稍后
+  将被重新安装。
 • |:restart|。
-• 用 |vim.pack.del()| 并传入要移除的插件名列表。用 |vim.pack.get()| 取得所有
-  非活动插件： >lua
-    vim.iter(vim.pack.get())
-     :filter(function(x) return not x.active end)
-     :map(function(x) return x.spec.name end)
-     :totable()
-<
+• 使用 |:packdel| 并指定要移除的插件名称。使用 `:packdel ++all` 删除
+  所有未激活的插件。
+
+检查待处理的更新 ~
+• 运行 `vim.pack.get(nil, { offline = false })`，并检查输出中 `rev` 和 `rev_to` 字段
+  不同的条目。若要从源下载新更新，请使用纯 `vim.pack.get()`。
+
+检查问题 ~
+• 运行 `:checkhealth vim.pack`，并在检测到问题时按照建议操作。
+
+命令                                             *vim.pack-commands* *E5807*
+
+                                                    *:packu* *:packupdate* *E5808*
+:packu[pdate][!] [++offline] [++lockfile] [name]
+
+    交互式更新指定的插件。如果提供了 `!`，则跳过确认。
+    如果未提供插件名称，则更新所有插件。
+
+    如果提供了 `++offline`，则跳过下载新更新。
+
+    如果提供了 `++lockfile`，则使用锁定文件中的修订版本。
+
+                                           *:packd* *:packdel* *E5809* *E5810* *E5811*
+:packd[el][!] {name}
+
+    移除指定的插件。除非提供 `!`，否则只能移除未激活的插件。
+
+:packd[el][!] ++all
+
+    移除所有未激活的插件。当提供 `!` 时，则改为移除所有插件。
 
                                                              *vim.pack-events*
 
 通过 `vim.pack` 函数执行操作会触发这些事件：
 • *PackChangedPre* - 在试图改变插件状态之前。
 • *PackChanged* - 在插件状态改变之后。
+
+事件会按插件提供它们的顺序成批触发。首先执行所有 `PackChangedPre`，然后执行所有操作，最后才执行所有针对成功操作的 `PackChanged`。这为相关联的插件提供了更强的控制力，例如可以在插件本身之前指定依赖项。
 
 |event-data| 含有这些键（类型：`vim.event.packchanged.data`）：
 • `active` - 插件是否已通过 |vim.pack.add()| 添加到当前会话。
@@ -333,9 +354,7 @@ pack/foo/start/lib/autoload/foolib.vim >
 • `spec` - 插件的规格，其中默认值已显式写出。
 • `path` - 插件目录的完整路径。
 
-见 `vim.event.packchanged.data` 与 `vim.event.packchangedpre.data`。
-
-这些事件可用来执行插件钩子。例如： >lua
+这些事件可用于执行插件钩子。例如： >lua
     local hooks = function(ev)
       -- Use available |event-data|
       local name, kind = ev.data.spec.name, ev.data.kind
@@ -362,9 +381,86 @@ pack/foo/start/lib/autoload/foolib.vim >
     vim.api.nvim_create_autocmd('PackChanged', { callback = hooks })
 <
 
+                                                           *vim.pack-manifest*
 
-*vim.pack.Spec*
+插件可以附带一个特殊的顶层 `pkg.json` 清单文件，其中包含额外信息。如果存在此文件，`vim.pack` 会利用它来改善用户体验：
+• 在触发相应的 |vim.pack-events| 后，为脚本应用 |:source|。这允许插件定义将在其生命周期内执行的钩子。脚本的加载会在一个特殊上下文中进行：
+  • |current-directory| 会被临时设置为插件的根目录（以便更轻松地运行 |vim.system()| 命令）。
+  • 插件的路径会被临时确保位于 |'runtimepath'| 内（以便
+    脚本可使用插件模块的 |require()|，并可在 `"update"` 脚本中显式使用 |package.loaded| 进行重置）。
+• 为 `vim.pack` 运行 |:checkhealth| 将执行额外检查，以确保
+  插件正确安装。
 
+完整规范请参见 https://packspec.org/.。另请参阅 |vim.pack.Manifest|。
+一个简单示例： >json
+    {
+      "name": "best-plugin.nvim",
+      "description": "The best plugin for Neovim",
+      "version": "1.0.0",
+      "engines": {
+        "nvim": ">=0.13.0",
+        "vim": ">=9.1.0"
+      },
+      "scripts": {
+        "install": "scripts/install.lua",
+        "preupdate": "scripts/preupdate.vim",
+        "update": "scripts/update.vim",
+        "preuninstall": "scripts/preuninstall.lua"
+      },
+      "dependencies": [
+        {
+          "src": "https://github.com/user/plugin1"
+        },
+        {
+          "src": "https://github.com/user/plugin2",
+          "version": ">=1.0.0"
+        },
+        {
+          "src": "https://github.com/user/plugin3",
+          "version": "'branch'"
+        }
+      ]
+    }
+<
+
+
+vim.pack.Manifest                                          *vim.pack.Manifest*
+
+字段：~
+      • {dependencies}?  (`table[]`) 插件声明为其插件依赖项的一组数据列表。所有数据都应可通过 |vim.pack.add()| 安装。每个数据包含以下字段：
+                         • {src} (`string`) 用于安装的来源。必须与 |vim.pack.add()| 中的 |vim.pack.Spec| 来源完全匹配。
+                         • {version}? (`string`) 建议版本。如果
+描述了一个版本约束，用于
+|vim.pack.Spec| `version` 应是一个
+完全符合该约束的 |vim.VersionRange|。如果为带引号的字符串，则表示分支/标签/提交，且 |vim.pack.Spec| `version`
+应精确定义该字符串。如果省略，则不推荐任何版本。
+• {description}?   (`string`) 插件描述
+• {engines}?       (`table`) 支持的引擎版本。值应为
+                         |vim.version.range()| 兼容的规范。
+                         • {nvim}? (`string`) Nvim 的版本范围。
+                         • {vim}? (`string`) Vim 的版本范围。
+      • {name}?          (`string`) 插件名称
+      • {scripts}?       (`table`) 脚本位置（相对于插件的
+                         根目录），在触发相应的
+                         |vim.pack-events| 后执行 |:source|。
+                         • {install}? (`string`) 安装后脚本。
+                         • {preuninstall}? (`string`) 删除前脚本。
+                         • {preupdate}? (`string`) 更新前脚本。
+                         • {update}? (`string`) 更新后脚本。
+      • {version}?       (`string`) 插件版本，以 semver 字符串形式表示（例如
+                         "1.0.0"、"0.0.1-dev"）。
+
+vim.pack.Spec                                                  *vim.pack.Spec*
+
+字段：~
+      • {data}?     (`any`) 与插件关联的任意数据。
+      • {name}?     (`string`) 插件名称。将用作目录名。
+                    默认值：`src` 仓库名称。
+      • {src}       (`string`) 用于安装和拉取更新的 URI。任何
+                    由 `git clone` 支持的格式均可。
+      • {version}?  (`string|vim.VersionRange`) 用于安装和
+                    更新的版本。可以是：
+                    • `nil`（无值，默认）以使用仓库的默认版本
     字段：~
       • {data}?     (`any`) 与插件关联的任意数据。
       • {name}?     (`string`) 插件名。会用作目录名。默认：`src` 仓库名。
@@ -375,19 +471,18 @@ pack/foo/start/lib/autoload/foolib.vim >
                       或 `master`）。
                     • 字符串，表示使用特定的分支、tag 或 commit hash。
                     • |vim.version.range()| 的输出，表示安装版本约束内
-                      最大/最后的 semver tag。
 
 
 add({specs}, {opts})                                          *vim.pack.add()*
-    把插件添加到当前会话
-    • 对每个规格，检查插件是否存在于磁盘上的 |vim.pack-directory| 中：
-      • 若存在，检查其 `src` 是否与输入相同。若不同——就立即删除，以便从新源
-        干净安装。否则什么也不做。
-      • 若不存在，就从 `src` 下载到 `name` 子目录（通过部分无 blob 的
-        `git clone`）来安装它，并把修订版更新到与 `version` 匹配（通过
-        `git checkout`）。如果任一步骤出错，插件就不会出现在磁盘上。
-    • 对每个插件执行 |:packadd|（或可自定义的 `load` 函数），使 Nvim 能访问
-      它。
+    将插件添加到当前会话
+    • 对于每个规范，请检查插件是否存在于磁盘上的
+      |vim.pack-directory| 中：
+      • 如果存在，请检查其 `src` 是否与输入相同。如果不同，则立即删除，
+        以便从新来源干净地安装。否则，请勿执行任何操作。
+      • 如果不存在，则通过从 `src` 下载并安装到 `name`
+        子目录（通过部分无内容物 blob 的 `git clone`）来安装，并将修订版本更新为
+匹配 `version`（通过 `git checkout`）。如果任何步骤导致错误，插件将不会被保存到磁盘。
+• 对每个插件执行 |:packadd|（或可自定义的 `load` 函数），使其能被 Nvim 访问。
 
     注意：
     • 安装是并行进行的，但会等待全部完成后再继续执行后面的代码。
@@ -421,23 +516,31 @@ del({names}, {opts})                                          *vim.pack.del()*
 get({names}, {opts})                                          *vim.pack.get()*
     获取 |vim.pack| 插件信息，可选地按 `names` 过滤。
 
-    参数：~
-      • {names}  (`string[]?`) 插件名列表。默认：所有由 |vim.pack| 管理的
-                 插件。
-      • {opts}   (`table?`) 含下列字段的表：
-                 • {info} (`boolean`) 是否包含额外的插件信息。默认 `true`。
+参数：~
+      • {names}  (`string[]?`) 插件名称列表。默认值：由 |vim.pack| 管理的所有插件。
+      • {opts}   (`table?`) 一个包含以下字段的表：
+                 • {info}? (`boolean`) 是否包含额外的插件信息。
+                   默认值 `true`。
+                 • {offline}? (`boolean`) 是否跳过下载新
+                   更新。需要 `info=true`。默认值：`true`。
 
-    返回值：~
-        (`table[]`) 对象列表，每个对象含下列字段：
-        • {active} (`boolean`) 插件是否已通过 |vim.pack.add()| 添加到当前
-          会话。
-        • {branches}? (`string[]`) 可用的 Git 分支（第一个是默认分支）。当
-          `info=false` 时缺失。
+返回：~
+        (`table[]`) 一个包含以下字段的对象列表：
+        • {active} (`boolean`) 插件是否通过 |vim.pack.add()|
+          添加到当前会话。
+        • {branches}? (`string[]`) 可用的 Git 分支（第一个为默认分支）。
+          如果 `info=false`，则此字段缺失。
+        • {manifest}? (`vim.pack.Manifest`) 来自 |vim.pack-manifest| 的数据。
+          如果读取错误，则为空。如果 `info=false`，则此字段缺失。
         • {path} (`string`) 插件在磁盘上的路径。
-        • {rev} (`string`) 当前 Git 修订版。
-        • {spec} (`vim.pack.SpecResolved`) 已解析出 `name` 的
-          |vim.pack.Spec|。
-        • {tags}? (`string[]`) 可用的 Git tag。当 `info=false` 时缺失。
+• {rev} (`string`) 当前 Git 提交版本。取自
+          |vim.pack-lockfile|（如果 `info=false`）。
+        • {rev_to}? (`string`) 待更新版本的 Git 提交版本。与
+          |vim.pack.update()| 期间使用的版本相同，并指向一个已解决的
+          `spec.version`。如果 `info=false`，则该字段缺失。
+        • {spec} (`vim.pack.SpecResolved`) 一个已解决
+          `name` 的 |vim.pack.Spec|。
+        • {tags}? (`string[]`) 可用的 Git 标签。如果 `info=false`，则该字段缺失。
 
 update({names}, {opts})                                    *vim.pack.update()*
     更新插件
@@ -463,15 +566,15 @@ update({names}, {opts})                                    *vim.pack.update()*
     这里有一些方便的 buffer 局部键位映射：
     • |]]| 与 |[[| 用于在各插件区段之间跳转。
 
-    有些特性通过 LSP 提供：
-    • 'textDocument/documentSymbol'（`gO`，经 |lsp-defaults| 或
-      |vim.lsp.buf.document_symbol()|）- 显示该 buffer 的结构。
-    • 'textDocument/hover'（`K`，经 |lsp-defaults| 或 |vim.lsp.buf.hover()|）-
-      显示光标处的更多信息。例如某条待处理改动或较新 tag 的细节。
-    • 'textDocument/codeAction'（`gra`，经 |lsp-defaults| 或
-      |vim.lsp.buf.code_action()|）- 显示与"光标处插件"相关的代码操作。例如
-      "delete"（若插件非活动）、"update" 或 "skip updating"（若有待处理的
-      更新）。
+部分功能通过 LSP 提供：
+• 'textDocument/documentLink' - 为插件路径、来源、提交和标签计算链接。它会尽力对链接结构做出合理的推测。使用 |gx| 打开指向光标处对象的链接。
+• 'textDocument/documentSymbol'（通过 `gO` 或 |lsp-defaults| 调用 |vim.lsp.buf.document_symbol()|）- 显示缓冲区的结构。
+• 'textDocument/hover'（通过 `K` 或 |lsp-defaults| 调用 |vim.lsp.buf.hover()|）- 在光标处显示更多信息。例如特定待处理项的详细信息
+更改或更新的标签。
+    • 'textDocument/codeAction'（通过 '`gra`' 或
+      '|lsp-defaults|' 或
+      '|vim.lsp.buf.code_action()|'）- 显示与“光标处的插件”相关的代码操作。例如“删除”（对于活动插件需额外确认）、
+      “更新”或“跳过更新”（如果有待处理的更新）。
 
     参数：~
       • {names}  (`string[]?`) 要更新的插件名列表。必须由 |vim.pack| 管理，但

@@ -4,6 +4,7 @@
                   VIM REFERENCE MANUAL    by Bram Moolenaar
 
 
+==============================================================================
 Nvim 图形用户界面                                       *gui* *GUI*
 
 任何支持 Nvim |ui-protocol| 的客户端都可以用作 Nvim 的 UI。而且多个 UI 可以
@@ -50,30 +51,41 @@ Nvim 的 |clientserver| 架构允许你 |:restart|、|:detach|（Nvim 继续在�
 使用场景：
 - 在（意外）SSH 断开后让远程机器上的会话继续运行
 - 从操作系统的文件管理器中在已有会话里打开文件
-- 把 Nvim 作为后台进程（守护进程/服务）运行，按需 attach/detach
+- 将 Nvim 作为后台进程（守护进程/服务）运行，并根据需要附加/分离
 
 ------------------------------------------------------------------------------
 停止或分离当前 UI
 
-                                                *:detach*
-:detach
-                分离当前 UI。其他 UI（如果有）保持挂接状态。
-                服务器（通常是 `nvim --embed`）继续作为后台进程运行，
-                并且你之后可以重新挂接上去。
-                分离之前，你可能想记下服务器地址：
+                                                        *:detach* *E5768*
+:[range]detach  分离当前 UI。除非指定了 [range]，否则其他 UI（如有）仍保持连接；
+                如果 [range] 为 "%"，则除当前 UI 外的所有 UI 都将被分离：
+当前的 UI 已分离： >vim
+
+                    :%detach
+
+<服务器（通常是 `nvim --embed`）会继续作为后台进程运行。使用 |:connect| 或 |--remote-ui| 重新连接。在分离之前，您可能需要先记下服务器地址：
                 >vim
                     :echo v:servername
 <
-                注意：服务器会关闭 UI 的 RPC 通道，因此 :detach 对任何 UI 客户端都有效。
-                但如果客户端没有预料到这一点，它可能会（错误地）报告一个错误。
+注意：服务器会关闭 UI RPC 通道，因此 :detach 适用于任何 GUI/UI；但如果客户端未预料到这一点，则可能（错误地）报告一个错误。
+
+*detachable* *:detach!*
+:detach!        将当前 UI 标记为“可分离”，但不会立即分离。如果 UI 意外断开连接（主机终端关闭、SSH 断开连接等），服务器仍会在后台继续运行。使用 |:connect| 重新连接。
+
+                与 UI 通道上的 |nvim_chan_set()| `detach=true` 相同。
+                在 |:restart| 期间保留。
+
+                如果你希望 Nvim 在意外断开连接时始终保留，请设置
+                以下内容到你的配置中： >vim
+
+                    silent detach!
+<
 
 ------------------------------------------------------------------------------
 重启 Nvim
 
-                                                *:restart* *:restart!* *E5201*
-:restart[!] [+cmd] [command]
-                重启 Nvim。设置 |v:exitreason|。另见 |ZR|。
-                包含 [!] 时，不恢复会话。
+:restart[!] [+cmd] [command]			*:restart* *:restart!* *E5201*
+                重启 Nvim。除非指定了 [!]，否则会保存并恢复当前会话。设置 |v:exitreason|。另请参阅 |ZR|。
 
                 1. 保存当前会话（除非给出了 [!]）。
                 2. 使用 `:qall` 停止 Nvim（如果给出，则用 |+cmd|）。
@@ -82,36 +94,72 @@ Nvim 的 |clientserver| 架构允许你 |:restart|、|:detach|（Nvim 继续在�
                 4. 恢复已保存的会话（除非给出了 [!]）。
                 5. 把所有 UI 挂接到新的 Nvim 服务器，并在其上运行 `[command]`。
 
-                示例：丢弃改动并用 `:qall!` 停止，然后重启： >
+                示例：使用 `:qall!` 放弃更改并退出，然后重启： >
                     :restart +qall!
-<                示例：重启并恢复当前会话： >
+<                示例：重启并（手动）恢复会话： >
                     :mksession! Session.vim | restart! source Session.vim
 <                示例：重启并更新插件： >
-                    :restart lua vim.pack.update()
+                    :restart packupdate
 <
                 注意：
-                • 仅当 UI 和服务器位于同一系统上时才有效。
-                • Windows 限制：执行 +cmd 时，|v:servername| 指向一个临时地址。
+                • 连接到远程主机的 UI（例如 |remote-ssh|）
+                  仅在使用服务器的 |--listen| 地址时才会重新连接。
+• Windows 限制：在执行 +cmd 期间，|v:servername| 指的是一个临时地址。不支持远程重启。
                 • 如果没有 UI 处理 "restart" 事件，这会留下一个悬空的进程。
                 • 要调整 `:restart` 恢复的内容，请设置 'sessionoptions'。
 
 ------------------------------------------------------------------------------
 把 UI 连接到另一个服务器
 
-                                                *:connect*
-:connect {address}
-                把 UI 从它当前挂接的服务器上分离，转而挂接到 {address} 处的服务器。
+:connect                                                *:connect*
+                显示一个由 |serverlist()| 在 `~/.ssh/config` 中发现的 Nvim 服务器
+                和主机名菜单 (|vim.ui.select()|)，并按最近的活动时间排序
+                (|v:useractive|)。选择一个项目即可连接到它
+                （见下文）。
 
-                注意：如果当前 UI 没有实现 "connect" UI 事件，该命令等价于 |:detach|。
+同样适用于 |remote-ssh| 会话。
 
-:connect! {address}
-                与 |:connect| 相同，但如果被分离的服务器当前没有其他 UI 挂接，则同时停止
-                该服务器。
+:connect {address}                                      *E6102*
+                将 UI 附加到另一个 Nvim 实例：先与当前服务器分离，然后附加到 {address}。如果这是该服务器唯一的 UI 且 ":qall" 成功，则停止当前服务器，除非当前 UI 是 |detachable|。如果 {address} 是一个 `ssh://` URI，请参阅 |remote-ssh|。
+
+                注意：UI 必须实现 |ui-event-connect|，否则此命令等同于 |:detach|。
+
+:connect ssh://[{user}@]{host}[:{port}]                 *remote-ssh* *E6101*
+                通过 SSH 连接到 {host}（“远程”）上的 Nvim：
+
+1. 如果远程 `$PATH` 中的 `nvim` 版本 >= 本地版本（“更新 Neovim”选项被选中时除外），则使用该版本；否则自动安装 Neovim。（注意：`$PATH` 来自非登录 shell，因此不会应用您的 shell rc 配置文件。）
+2. 将您的本地配置文件 (`stdpath("config")`) 复制到 `~/.config/nvim-remote/`。
+3. 在远程主机上启动 Nvim。
+4. 通过由当前（本地）服务器管理的 SSH 隧道，将 UI 连接到它。
+
+                                                        *remote-ssh-reconnect*
+当远程 Nvim 退出时（例如 |:qall|），会话便会结束。如果连接中断，远程 Nvim 仍会继续运行（前提是曾有过用户活动 |v:useractive|）。要重新连接到之前的会话：
+1. 运行 `:connect ssh://{host}` 以重新连接到 SSH 服务器。
+2. 在远程主机上运行 `:connect`（无参数），查看最近的会话。选择您之前的会话。
+
+                远程 Nvim 以 `NVIM_APPNAME=nvim-remote` 模式运行，因此其
+                配置/数据是隔离的（"nvim-remote" 应用名称
+                专为此用途保留）：
+- 配置：`~/.config/nvim-remote/`，在连接时会被您本地配置文件的一份副本（`stdpath("config")`，不包括 `.git/`）覆盖。插件不会被复制，该操作会交由您的插件管理器处理（|vim.pack|）。
+                - 数据：`~/.local/share/nvim-remote/`，跨会话保留，用于快速重新连接。自动安装内容缓存至 `…/releases/`。夜间版仅安装一次；在提示时选择“Update Nvim”即可刷新（可能会破坏其他使用它的会话）。
+
+                要求：
+- 本地：`ssh`（OpenSSH 7.6+）。Win32-OpenSSH 不支持多路复用（`ControlMaster`），因此不受支持。
+                - 本地：基于密钥的身份验证。`ssh` 使用 `BatchMode=yes` 运行，因此绝不会弹出提示。未知的主机密钥会被接受并记录，除非您的 ssh_config 设置了 `StrictHostKeyChecking`。
+                - 远程：POSIX `sh`、`tar`、可写的 `/tmp`。
+- 远程（自动安装）：Linux（x86_64/aarch64，glibc）或
+  macOS（arm64/x86_64）、`curl`、`sha256sum`。否则，`nvim` 必须位于 `$PATH` 中。
+
+或 "disable" 关键字。例如： >vim
+                    :connect ssh://myhost
+                    :connect ssh://user@192.168.1.100
+                    :connect ssh://root@server:2222
+<
 
 ------------------------------------------------------------------------------
 GUI 命令
 
-                                                *:winp* *:winpos* *E188*
+*:winp* *:winpos* *E188*
 :winp[os]
                 以像素为单位显示 GUI vim window 左上角的当前位置。并非所有版本都可用。
                 另见 |getwinpos()|、|getwinposx()| 和 |getwinposy()|。
@@ -121,7 +169,7 @@ GUI 命令
                 window 左上角的位置。当 GUI window 尚未打开时，这些值会被记住，直到
                 window 打开。位置会被调整，以尽量让 window 适配屏幕（如果可能）。
 
-                                            *:wi* *:win* *:winsize* *E465*
+*:wi* *:win* *:winsize* *E465*
 :win[size] {width} {height}
                 把 window 大小设为 {width} 字符宽、{height} 字符高。
                 已过时，请使用 ":set lines=11 columns=22"。
@@ -132,65 +180,60 @@ GUI 命令
                                         *mouse-mode-table* *mouse-overview*
 当 'mousemodel' 为 "extend" 时，鼠标按键行为的概览：
 
-               *<S-LeftMouse>* *<A-RightMouse>* *<S-RightMouse>* *<RightDrag>*
+*<S-LeftMouse>* *<A-RightMouse>* *<S-RightMouse>* *<RightDrag>*
                                                  *<RightRelease>* *<LeftDrag>*
-普通模式： >
-  event         position     selection        change  action
-                 cursor                       window
-  ---------------------------------------------------------------------------
-  <LeftMouse>     yes          end              yes
-  <C-LeftMouse>   yes          end              yes    "CTRL-]" (2)
-  <S-LeftMouse>   yes       no change           yes    "*" (2)
-  <LeftDrag>      yes     start or extend (1)   no
-  <LeftRelease>   yes     start or extend (1)   no
-  <MiddleMouse>   yes       if not active       no     put
-  <MiddleMouse>   yes       if active           no     yank and put
-  <RightMouse>    yes     start or extend       yes
-  <A-RightMouse>  yes start or extend blockw.   yes
-  <S-RightMouse>  yes        no change          yes    "#" (2)
-  <C-RightMouse>  no         no change          no     "CTRL-T"
-  <RightDrag>     yes         extend            no
-  <RightRelease>  yes         extend            no
+普通模式：
 
-插入或替换模式： >
-  event         position     selection        change  action
-                 cursor                       window
-  ---------------------------------------------------------------------------
-  <LeftMouse>     yes     (cannot be active)    yes
-  <C-LeftMouse>   yes     (cannot be active)    yes    "CTRL-O^]" (2)
-  <S-LeftMouse>   yes     (cannot be active)    yes    "CTRL-O*" (2)
-  <LeftDrag>      yes     start or extend (1)   no     like CTRL-O (1)
-  <LeftRelease>   yes     start or extend (1)   no     like CTRL-O (1)
-  <MiddleMouse>   no      (cannot be active)    no     put register
-  <RightMouse>    yes     start or extend       yes    like CTRL-O
-  <A-RightMouse>  yes start or extend blockw.   yes
-  <S-RightMouse>  yes     (cannot be active)    yes    "CTRL-O#" (2)
-  <C-RightMouse>  no      (cannot be active)    no     "CTRL-O CTRL-T"
+事件	移动光标	选择	  切换窗口	操作 ~
+  <LeftMouse>		是	结束			是
+  <C-LeftMouse>		否	无变化		否	切换多光标
+  <S-LeftMouse>		是	无变化		是	"*" (2)
+  <LeftDrag>		是	开始或扩展 (1)	否
+  <LeftRelease>		是	开始或扩展 (1)	否
+  <MiddleMouse>		是	若未激活		否	粘贴
+  <MiddleMouse>		是	若已激活		否	复制并粘贴
+  <RightMouse>		是	开始或扩展		是
+  <A-RightMouse>	yes	开始或扩展块选择。	yes
+  <S-RightMouse>	yes	no change		yes	"#" (2)
+  <C-RightMouse>	no	no change		no	"CTRL-T"
+  <RightDrag>		yes	extend			no
+  <RightRelease>	yes	extend			no
 
-在 help window 中： >
-  event         position     selection        change  action
-                 cursor                       window
-  ---------------------------------------------------------------------------
-  <2-LeftMouse>   yes     (cannot be active)    no     "^]" (jump to help tag)
+插入或替换模式：
+
+事件	定位光标	选择	  更改窗口	动作 ~
+  <LeftMouse>		是	（无法激活）	是
+  <C-LeftMouse>		否	（无法激活）	否	无操作
+  <S-LeftMouse>		是	（无法激活）	是	“CTRL-O*” (2)
+  <LeftDrag>		是	开始或扩展 (1)	否	类似 CTRL-O (1)
+  <LeftRelease>		是	开始或扩展 (1)	否	类似 CTRL-O (1)
+  <MiddleMouse>		否	（无法激活）	否	放入寄存器
+  <RightMouse>		是	开始或扩展		是	类似 CTRL-O
+  <A-RightMouse>	yes	开始或扩展块选区。	yes
+  <S-RightMouse>	yes	（无法激活）	yes	"CTRL-O#" (2)
+  <C-RightMouse>	no	（无法激活）	no	"CTRL-O CTRL-T"
+
+在 help window 中：
+
+  事件		移动光标	选择	  切换窗口	操作 ~
+  <2-LeftMouse>		yes	（无法激活）	no	"^]" (跳转到帮助标签)
 
 当 'mousemodel' 为 "popup" 时，情况有所不同：
 
                                                                *<A-LeftMouse>*
-普通模式： >
-  event         position     selection        change  action
-                 cursor                       window
-  ---------------------------------------------------------------------------
-  <S-LeftMouse>   yes     start or extend (1)   no
-  <A-LeftMouse>   yes     start/extend blockw   no
-  <RightMouse>    no      popup menu            no
+普通模式：
 
-插入或替换模式： >
-  event         position     selection        change  action
-                 cursor                       window
-  ---------------------------------------------------------------------------
-  <S-LeftMouse>   yes     start or extend (1)   no     like CTRL-O (1)
-  <A-LeftMouse>   yes     start/extend blockw   no
-  <RightMouse>    no      popup menu            no
+  事件		移动光标	选择	  切换窗口	操作 ~
+  <S-LeftMouse>		是	开始或扩展 (1)	否
+  <A-LeftMouse>		是	开始/扩展块状选择	否
+  <RightMouse>		否	弹出菜单		否
+
+插入或替换模式：
+
+事件		定位光标	选择	  更改窗口	动作 ~
+  <S-LeftMouse>		是	开始或扩展 (1)	否	类似 CTRL-O (1)
+  <A-LeftMouse>		是	开始/扩展块状选择	否
+  <RightMouse>		否	弹出菜单	否
 
 (1) 仅当按下后鼠标指针移动过
 (2) 仅当点击发生在同一个 buffer 中
@@ -215,13 +258,12 @@ Alt 键时 window 管理器会吞掉鼠标事件的系统上，此功能无效�
 window）。
 
                 *double-click* *<2-LeftMouse>* *<3-LeftMouse>* *<4-LeftMouse>*
-支持双击、三击和四击。选择文本时，额外的点击会扩展选区： >
+支持单击、双击、三击和四击。对于文本选择，额外的单击可扩大选区：
 
-        click           select
-        ---------------------------------
-        double          word or % match
-        triple          line
-        quadruple       rectangular block
+	单击		选择 ~
+	双击		单词或 % 匹配项
+	三击		行
+	四击		矩形块
 
 例外：在 :help window 中，双击会跳转到被点击单词的 help。
 
@@ -245,28 +287,28 @@ window）。
                                                 *X1Mouse* *X1Drag* *X1Release*
                                                 *X2Mouse* *X2Drag* *X2Release*
                                               *<MiddleRelease>* *<MiddleDrag>*
-鼠标点击可以用这些 |keycodes| 来映射： >
-      code           mouse button              normal action
-  ---------------------------------------------------------------------------
-  <LeftMouse>     left pressed               set cursor position
-  <LeftDrag>      left moved while pressed   extend selection
-  <LeftRelease>   left released              set selection end
-  <MiddleMouse>   middle pressed             paste text at cursor position
-  <MiddleDrag>    middle moved while pressed -
-  <MiddleRelease> middle released            -
-  <RightMouse>    right pressed              extend selection
-  <RightDrag>     right moved while pressed  extend selection
-  <RightRelease>  right released             set selection end
-  <X1Mouse>       X1 button pressed          -
-  <X1Drag>        X1 moved while pressed     -
-  <X1Release>     X1 button release          -
-  <X2Mouse>       X2 button pressed          -
-  <X2Drag>        X2 moved while pressed     -
-  <X2Release>     X2 button release          -
+可使用这些 |keycodes| 映射鼠标点击：
+
+代码			鼠标按钮			普通操作 ~
+  <LeftMouse>		左键按下			设置光标位置
+  <LeftDrag>		按下时左键移动	扩展选区
+  <LeftRelease>		左键释放			设置选区末尾
+  <MiddleMouse>		中键按下			在光标位置粘贴文本
+  <MiddleDrag>		按下时中键移动	-
+  <MiddleRelease>		中键释放			-
+  <RightMouse>		右键按下			扩展选区
+<RightDrag>		按下时向右移动	扩展选区
+  <RightRelease>		松开时向右移动		设置选区末尾
+  <X1Mouse>		X1 按钮已按下		-
+  <X1Drag>		按下时移动 X1		-
+  <X1Release>		X1 按钮已松开		-
+  <X2Mouse>		X2 按钮已按下		-
+  <X2Drag>		按下时移动 X2		-
+  <X2Release>		X2 按钮已松开		-
 
 X1 和 X2 按键指某些鼠标上的额外按键（例如右侧拇指键）。
 
-示例： >vim
+或 "disable" 关键字。例如： >vim
         :noremap <MiddleMouse> <LeftMouse><MiddleMouse>
 在中键点击的位置粘贴（否则粘贴会在光标位置进行）。 >vim
 
@@ -733,7 +775,7 @@ Syntax 菜单中的第一项可以用来在菜单里显示所有可用的 filety
 
 注意，在 umenu 命令后输入菜单名时按 <Tab>，可以为相应模式补全菜单项的名称。
 
-要移除所有菜单，请使用：                        *:unmenu-all*  >
+要移除所有菜单，请使用：                        *:unmenu-all* >
         :unmenu *       " remove all menus in Normal and visual mode
         :unmenu! *      " remove all menus in Insert and Command-line mode
         :aunmenu *      " remove all menus in all modes, except for Terminal

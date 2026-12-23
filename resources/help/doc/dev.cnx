@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 Nvim 的开发                                   *development* *dev*
 
 本参考手册描述设计约束与准则，用于开发 Nvim 应用或 Nvim 本身。关于 Nvim 的
@@ -221,11 +222,14 @@ Docstring 格式：
   - api-level 到 Nvim 版本的对应关系见 scripts/util.lua。
 - 用 `@deprecated` 标记已废弃的函数。
 - 用 `@nodoc` 阻止生成文档。
+- 对于可调用的模块表，请在 `__call` 中记录 `setmetatable(M, { ... })`。
 - 如果函数是内部的或在其他方面非公开的，用 `@private`。
-  - 给函数名加下划线前缀（"_foo" 而不是 "foo"）就意味着 `@nodoc` 和
+- 对私有函数使用 `@private`。
     `@private`。
 - 用 `@inlinedoc` 把 `@class` 块内联进 `@param` 块。
-  例如： >lua
+- 对跨 Nvim 模块共享的非公开函数使用 `@internal`，或对共享的内部类型使用 `@class (internal)`。两者都会隐藏生成的文档。
+- 使用 `@inlinedoc` 将 `@class` 块内联到 `@param` 块中。
+  E.g. >lua
       --- Object with fields:
       --- @class myOpts
       --- @inlinedoc
@@ -288,12 +292,15 @@ EXX 错误码                                               *dev-error-codes*
 <
 
 ------------------------------------------------------------------------------
-Stdlib 设计                                              *dev-lua*
+标准库                                                               *dev-lua*
 
-另见 |dev-naming|。
+指导
 
+- Lua 名称通常应符合 |dev-naming|。
 - 让核心 Lua 模块（|lua-stdlib|）保持简单。避免精巧的 OOP 或伪 OOP 设计。插件
-  作者想要的只是可调用的函数，而不是庞大花哨的继承层级。
+  伪面向对象设计。插件作者只希望有可调用的函数，而不是一个庞大而
+  复杂的继承层次结构。
+作者想要的只是可调用的函数，而不是庞大花哨的继承层级。
 - 在 Nvim stdlib 中避免要求传入或返回特殊对象。普通 table 或值更容易序列化、
   更容易由字面量构造、更容易查看与打印，并且天然与所有 Lua 插件兼容。（这条准
   则不适用于 `vim.cmd` 这类不透明的非数据对象。）
@@ -305,9 +312,12 @@ Stdlib 设计                                              *dev-lua*
       让它接受 iterable 没有道理，因为输入需要被"具体化"，它无法作用于一个
       "流"。
   - 尽可能返回 iterable（生成器），而不是 table。
+  - 如果函数是为此目的而设计的，请模仿 pairs() 或 ipairs() 接口
   - 如果函数是打算用于 |for-in| 循环的，模仿 pairs() 或 ipairs() 的接口。
 
-                                                      *dev-error-patterns*
+错误                                                    *dev-error-patterns*
+
+若要将失败情况告知消费者，可从以下模式中选择（按顺序排列）
 要把失败告知消费者，可以从这些模式中选择（按偏好顺序）：
 1. `retval, errmsg`
   - 当失败是正常情况，或消费者在实际上可以用其他方式继续（回退）时。参见
@@ -315,18 +325,48 @@ Stdlib 设计                                              *dev-lua*
 2. 可选结果，不带 errormsg
   - 1 的特例。当"不存在"只有单一情形时（例如缓存查找、字典查找）。
 3. `error("no luck")`
-  - 用于非法状态（"不可能发生"）、失败属于例外情况，或在消费者不太可能有意义
+3. `error("no luck")`
     地处理它的低层。优点是传播免费得到，而且错误更难被意外吞掉。（例如不检查
     返回值就调用 `uv_handle/pipe:write()` 很常见。）
 4. `on_error` 回调
   - 用于异步场景和遍历图的"访问器"，此时工作还在继续，可能收集到许多错误。
 5. `vim.notify`（有时配合可选的 `opts.silent`（异步、访问器））
-  - 高层／应用级消息。最终用户直接调用它们。
+- 高层／应用级消息。最终用户直接调用它们。
+  - 对于异步场景和遍历图的“访问者”，在继续工作的同时可能会收集到多个错误。
+5. `nvim_echo`（对于异步/访问者场景，可考虑使用 `opts.silent`）
+  - 高层级/应用层级的消息。最终用户直接调用这些消息。
 
 
-INTERFACE 约定                                          *dev-patterns*
+------------------------------------------------------------------------------
+API                                                                  *dev-api*
 
-在适用之处，这些模式同时适用于 Lua 与 API：
+在适用时，本节内容同时适用于 Lua 标准库和 RPC API。
+
+指导
+
+- 添加 API 时，检查以下几点：
+  - 你借鉴了哪些先例？你的方案与它们相比如何？
+  - 你的新 API 是否允许未来的扩展？怎么扩展？或者为什么不行？
+  - 新 API 与已有 API 是否相似？我们是否需要废弃旧的？
+  - 你在文档中交叉引用了相关概念吗？
+- 避免使用“互斥”参数（如有必要，可通过约束或限制实现）。例如，nvim_create_autocmd() 具有互斥的
+  符串形式的 "callback" 参数当作 Ex 命令（它可以调用 Vimscript 函数），
+  "command" 参数就可以去掉。"buffer" 参数同理，只要把数字形式的 "pattern" 当
+  作 buffer 编号即可去掉。
+- 避免依赖光标位置、当前 buffer 等的函数。函数应当接受位置参数、buffer 参数
+  等。
+- 避免依赖光标位置、当前 buffer 等的函数。函数应当接受位置参数、buffer 参数
+  等。
+
+各种东西应放在哪里
+
+- API（libnvim/RPC）：暴露底层内部细节，或客户端、C 消费者所需的基础功能（例
+  如 `nvim_exec_lua()`）。
+- Lua stdlib = 建立在 API 之上的高层功能。
+
+另请参阅 |dev-layout|。
+
+API 模式                                                *dev-api-patterns*
 
 - 当接受 buffer id 之类时，0 表示"当前 buffer"，nil 表示"所有 buffer"。对
   window id、tabpage id 等同样如此。
@@ -339,81 +379,65 @@ INTERFACE 约定                                          *dev-patterns*
     `function(<args>) -> <ret>` 这种形式的函数转换过来。
   - 示例： >lua
     -- ✅ OK:
-    filter(…, opts, function() … end)
+    filter(…, opts, fn)
     -- ❌ NO:
-    filter(function() … end, …, opts)
-    -- ❌ NO:
-    filter(…, function() … end, opts)
-- 如果模块接受用户配置，就暴露一个 `config(opts)` 函数。如果省略 `opts`（或为
-  `nil`），它返回当前配置。
-  - 示例：参见 |vim.diagnostic.config()|。
+    filter(…, fn, opts)
+- 如果模块或主题需要支持配置：
+  - 优先使用新的 'option'（或一组相关选项，或类似 'jumpoptions' 的“xxoptions”风格）。选项可“免费”获得以下优势：
+    - 自动完成：`:set a<tab>`、`:lua vim.o.a<tab>`
+    - |OptionSet| 事件
+    - 作用域：全局/缓冲区/窗口/标签页（可先设为全局，之后再“升级”）
+    - 用户界面：`:verbose set`、`:options` 等
+- 或者，如果编辑器 |options| 系统完全不符合要求：暴露一个 `config(opts)` 接口（示例：|vim.diagnostic.config()|）。如果省略 `opts`（或 `nil`），则返回当前配置。
 - "启用"（"切换"）接口与行为：
   - `enable(…, nil)` 与 `enable(…, {buf=nil})` 是同义的，控制某个特性的"全局"
     启用状态。
     - `is_enabled(nil)` 与 `is_enabled({buf=nil})` 同样查询该特性的全局状态。
   - `enable(…, {buf: number})` 设置 buffer 局部的"启用"标志。
     - `is_enabled({buf: number})` 同样查询该特性的 buffer 局部状态。
-  - 这些"最佳实践"的参考实现见 |vim.lsp.inlay_hint.enable()| 与
-    |vim.lsp.inlay_hint.is_enabled()|。
-  - 注意：待定问题：https://github.com/neovim/neovim/issues/28603
+    - `is_enabled({buf: number})` 同样会查询该功能在缓冲区本地的状态。
+  - 参见 |vim.lsp.inlay_hint.enable()| 和 |vim.lsp.inlay_hint.is_enabled()|，
+    了解这些“最佳实践”的参考实现。
+  - 注意：待开放问题：https://github.com/neovim/neovim/issues/28603
+- 注意：待定问题：https://github.com/neovim/neovim/issues/28603
 - 转换函数在合适时也应具备"过滤"功能：当函数返回 nil 值时，它就排除（过滤掉）
   自己的输入，否则使用转换后的值。
   - 示例：参见 |vim.diagnostic.Opts.Float| 的 format() 字段。
 - 不要添加 "foreach" 函数（例如 |LanguageTree:for_each_tree()|）。改为返回一
-  个 |iterable|，它更灵活、更易组合： >
+  改为返回一个 |iterable|，这样更灵活且具备组合性： >
     vim.iter(parser.tree_iter()):each(function()
       ...
     end)
 <
 
 ------------------------------------------------------------------------------
-API 设计                                                 *dev-api*
+命名                                                            *dev-naming*
 
-另见 |dev-naming|。
-
-- 添加 API 时，检查以下几点：
-  - 你借鉴了哪些先例？你的方案与它们相比如何？
-  - 你的新 API 是否允许未来的扩展？怎么扩展？或者为什么不行？
-  - 新 API 与已有 API 是否相似？我们是否需要废弃旧的？
-  - 你在文档中交叉引用了相关概念吗？
-- 避免"互斥"参数——必要时通过约束或限制来处理。例如 nvim_create_autocmd() 有
-  互斥的 "callback" 与 "command" 参数；但只要不支持 Vimscript 函数名，并把字
-  符串形式的 "callback" 参数当作 Ex 命令（它可以调用 Vimscript 函数），
-  "command" 参数就可以去掉。"buffer" 参数同理，只要把数字形式的 "pattern" 当
-  作 buffer 编号即可去掉。
-- 避免依赖光标位置、当前 buffer 等的函数。函数应当接受位置参数、buffer 参数
-  等。
-
-各种东西应放在哪里
-
-- API（libnvim/RPC）：暴露底层内部细节，或客户端、C 消费者所需的基础功能（例
-  如 `nvim_exec_lua()`）。
-- Lua stdlib = 建立在 API 之上的高层功能。
-
-命名准则                                                 *dev-naming*
-
-命名极其重要：一个事物的名字，就是使用它、讨论它、搜索它、分享它的人最主要的
-接口……stdlib、API 与 UI 中一致的命名，能帮助用户和开发者发现并直觉地理解相关
-概念（"家族"），并减少认知负担。可发现性鼓励代码复用，同样也避免冗余、重叠的
-机制，从而缩小代码表面积，进而把 bug 降到最少……
+命名至关重要：事物的名称是使用它、讨论它、搜索它、分享它的主要接口……标准库、API 和用户界面中一致的命名，有助于用户和开发者发现并直观地理解相关概念（“家族”），同时也能减轻认知负担。可发现性能够鼓励代码复用，并避免冗余。
+重叠的机制，从而减少代码暴露面积，并因此最大限度地减少
+错误……
 
 一般来说，选名字时要寻找先例，也就是查看已有的（未废弃的）函数。特别是见下
 文……
 
-                                                      *dev-name-common*
+                                                        *dev-name-common*
 尽可能使用已有的通用 {verb}（动作）名：
     - add:          追加或插入到一个集合中
     - attach:       监听某个东西以从中获取事件（TODO：改名为 "on"？）
     - call:         调用一个函数
     - callback      |continuation|：返回异步函数结果的函数参数（不是字段）。其
+                    返回异步函数的结果。对于所有其他回调和事件处理程序，请使用 "on_…"
+                    命名规范。
+    - cancel:       取消或关闭某个事件或交互，通常
                     余所有回调和事件处理器请使用 "on_…" 命名约定。
     - cancel:       取消或解散一个事件或交互，通常是用户主动发起且不报错。（对
                     比 "abort"，后者是取消并报出错误／失败。）
+    - close:        释放/销毁资源。
     - clear:        清除状态但不销毁容器
     - create:       创建一个新的（非平凡的）事物（TODO：改名为 "def"？）
     - del:          删除一个事物（或一组事物）
     - detach:       处置已附加的监听器（TODO：改名为 "un"？）
-    - enable:       启用／禁用功能。签名应当是
+                    `enable(enable?:boolean, filter?:table)`.
                     `enable(enable?:boolean, filter?:table)`。
     - eval:         求一个表达式的值
     - exec:         执行代码，可能返回结果
@@ -437,6 +461,7 @@ API 设计                                                 *dev-api*
 
 不要使用这些已废弃的动词：
     - contains:     优先用 "has"。
+    - destroy:      优先使用 "close"。
     - disable:      优先用 `enable(enable: boolean)`。
     - exit:         优先用 "cancel"（或在合适时用 "stop"）。
     - is_disabled:  优先用 `!is_enabled()`。
@@ -464,6 +489,22 @@ API 函数中的 {topic} 要使用一致的名称：buffer 到处都叫 "buf"，
     - command       改用 "cmd"
     - window        改用 "win"
 
+                                                      *continuation*
+"continuation" 实现为一个回调函数，它返回异步函数的结果，并且只被调用一次。
+通常接受 `err` 作为第一个参数，以避免在主线程上报错。示例： >
+    foo(…, callback: fun(err, …))
+仅将名称 `callback` 用于续写。所有其他回调和事件
+处理程序都应使用 `on_…` 命名约定。|dev-name-events|
+
+                                                      *dev-namespace-name*
+命名空间名使用 `nvim.foo.bar` 这种形式： >
+    vim.api.nvim_create_namespace('nvim.lsp.codelens')
+<
+
+                                                      *dev-augroup-name*
+autocommand 组名使用 `nvim.foo.bar` 这种形式： >
+    vim.api.nvim_create_augroup('nvim.treesitter.dev')
+<
                                                       *dev-name-events*
 给事件处理回调命名时使用 "on_" 前缀，同时也用它命名"注册"这类处理器的接口
 （on_key）。这种双重性质是可以接受的，它能避免针对这些相关概念出现一堆混乱的
@@ -472,20 +513,12 @@ API 函数中的 {topic} 要使用一致的名称：buffer 到处都叫 "buf"，
 Editor |events|（autocommand）历来这样命名： >
     {Noun}{Event}
 
-用这种格式给 API（RPC）事件命名： >
-    nvim_{noun}_{event-name}_event
-
-示例： >
-    nvim_buf_changedtick_event
+RPC API 事件使用此格式： >
+    nvim_{noun}_{event}_event (example: nvim_buf_changedtick_event)
 <
-                                                      *continuation*
-"continuation" 实现为一个回调函数，它返回异步函数的结果，并且只被调用一次。
-通常接受 `err` 作为第一个参数，以避免在主线程上报错。示例： >
-    foo(…, callback: fun(err, …))
-只在 continuation 上使用 `callback` 这个名字。其余所有回调与事件处理器都应当
-按 |dev-name-events| 的 "on_…" 约定命名。
 
-                                                      *dev-api-name*
+RPC API 命名规范                                          *dev-api-name*
+
 用这种格式给新的 RPC |API| 函数命名： >
     nvim_{topic}_{verb}_{arbitrary-qualifiers}
 
@@ -502,19 +535,7 @@ tabpage/global）起作用的那一个 TOPIC（"ns"、"extmark"、"option"、…
 - 示例：`nvim_buf_del_mark` 作用于一个 `Buffer` 对象（第一个参数），并使用
   "del" 这个 {verb}。
 
-                                                      *dev-namespace-name*
-命名空间名使用 `nvim.foo.bar` 这种形式： >
-    vim.api.nvim_create_namespace('nvim.lsp.codelens')
-<
-
-                                                      *dev-augroup-name*
-autocommand 组名使用 `nvim.foo.bar` 这种形式： >
-    vim.api.nvim_create_augroup('nvim.treesitter.dev')
-<
-
-INTERFACE 模式                                           *dev-api-patterns*
-
-对某个主题，优先为它添加单个 `nvim_{topic}_{verb}_…` 接口。
+RPC API 没有“模块”，因此其函数通过命名规范进行分组。请尽可能采用 `nvim_{topic}_{verb}_…` 规范。
 
 示例： >
 
@@ -563,6 +584,31 @@ INTERFACE 模式                                           *dev-api-patterns*
     nvim_win_get_ns(…)
     nvim_tabpage_get_ns(…)
 
+
+------------------------------------------------------------------------------
+接口模式                                    *dev-interface-patterns*
+
+Ex 命令                                                        *dev-excmd*
+
+优先使用“扁平” Ex 命令 (`:foobar`)，而非“子命令” (`:foo bar`)。
+除非以下优势超过其代价。
+
+子命令的优点：
+- 当子命令在_运行时_被发现时很有用（例如 `:checkhealth foo`）。
+  插件可以通过注入子命令来扩展调度器。
+- `:Foo<tab>` 仅补全 `Foo` 子命令，而补全一个扁平名称则会匹配所有共享该前缀的命令（例如 `:FooBar` 和
+  `:FootballBar`）。
+- 补全可以动态变化：例如，如果没有客户端正在运行，`:lsp <tab>` 可能会隐藏 `stop`。（但这可能是一个反特性，因为它会使行为更难预测。)
+
+子命令的缺点：
+- 与模糊选择器的配合不够和谐。选择器可以轻松地列出 `:foobar`，
+  而枚举子命令则需要特殊逻辑。此外，在选择器中，
+  `:foo bar` 通常需要两个“步骤”。
+- 在 Tab 补全时会增加一个步骤。
+- 为每个子命令分别支持 `[!]`、范围、`[count]` 等时操作不便。
+- 实现成本：一个带有自定义补全的分发器。
+
+
 ------------------------------------------------------------------------------
 API 客户端                                               *dev-api-client*
 
@@ -601,7 +647,7 @@ API 客户端包名示例：
 - ❌ NO: python-client
 - ❌ NO: neovim_
 
-API 客户端实现准则
+API 客户端实现
 
 - 把传输层与库的其余部分分开。|rpc-connecting|
 - 使用一个至少实现 MessagePack 规范第 5 版的 MessagePack 库，该版本支持 Nvim 使
@@ -622,7 +668,7 @@ API 客户端实现准则
 
 
 ------------------------------------------------------------------------------
-外部 UI                                                  *dev-ui*
+外部用户界面                                                           *dev-ui*
 
 外部 UI 应当注意 |api-contract|。特别是，未来的 Nvim 版本可能在已有事件中新增
 条目。API 具有很强的向后兼容性，但如果已有事件中新增了（可选的）字段，客户端

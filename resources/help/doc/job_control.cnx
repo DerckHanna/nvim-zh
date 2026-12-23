@@ -4,6 +4,7 @@
 		 NVIM 参考手册	  by Thiago de Arruda
 
 
+==============================================================================
 Nvim 作业控制		*job* *job-control* *E901* *E903* *E947* *E948*
 
 作业控制（job control）是在 Nvim 中实现多任务的一种方式，因此脚本可以启动和控制多个
@@ -16,10 +17,7 @@ Nvim 作业控制		*job* *job-control* *E901* *E903* *E947* *E948*
 
 作业 Id								       *job-id*
 
-每个作业由一个整数 id 标识，该 id 在当前 Nvim 会话的整个生存期内唯一。每个 job-id
-都是一个有效的 |channel-id|：它们共享同一个「键空间」。像 |jobstart()| 这样的函数
-返回 job id；像 |jobstop()|、|chansend()|、|rpcnotify()| 和 |rpcrequest()| 这样的
-函数接受 job id。
+每个作业都由一个整数 ID 标识，该 ID 在当前 Nvim 会话的生命周期内是唯一的。每个作业 ID 都是有效的 |channel-id|：它们共享相同的“键空间”。像 |jobstart()| 这样的函数会返回作业 ID；而像 |jobstop()|、|chansend()|、|vim.rpcnotify()| 和 |vim.rpcrequest()| 这样的函数则接受作业 ID。
 
 作业的 stdio 流构成一个 |channel|，它可以收发原始字节或 |msgpack-rpc| 消息。
 

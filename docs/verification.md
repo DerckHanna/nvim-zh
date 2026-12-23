@@ -1,5 +1,17 @@
 # 验证记录
 
+## 0.5.0 · 验收基线（2026-12-23）
+
+主仓库对照基线为 `a11f957`（`v0.4.1` 后主干），包目录对照基线为 `010f213`。本轮在 Linux x86_64/glibc 使用官方 Neovim `0.12.6` 与 `0.13.0` 双版本、隔离 XDG 与固定上游源码验证全部核心消息、136 篇中文帮助、LLVM `23.1.7` 工具链、5 个新增适配器及 12 个 `0.13.0` 目标。
+
+| 检查 | 本地结果 |
+| --- | --- |
+| Neovim `0.12.6` + `0.13.0` 双版本离线与发布门禁 | PASS。两个版本均通过 `make check-syntax check-translations check-native check-adapters check-resources check-reproducible test release-check`（`CATALOG_CHECK=PASS domains=24 entries=71886`，`NATIVE_BUILD=PASS messages=2263 translated=2251 untranslated=12`，`RESOURCE_BUNDLE=PASS 145 files`，发布候选含 692 个文件）与平台探针（`localization.lua` / `packs.lua`）；`0.13.0` 额外通过 `HELP_PARITY=PASS documents=136 problems=0`、`NVIM_ZH_TEST_NATIVE_RUNTIME=1`、`NVIM_ZH_TEST_CLANGD=/usr/sbin/clangd` 与离线 `make sync`（`changes=0`）。 |
+| 固定上游双版本矩阵（`0.12.6` + `0.13.0`） | PASS。使用 `adapter_tool.py lock all` + `fetch` 从 GitHub 公开归档拉取全部 21 个适配器与共享依赖并核验 SHA-256；`0.12.6` 基线 103 项（含官方 CodeLLDB `1.12.3` 的 `nvim-dap-view` 实机调试）与 `0.13.0` 17 个适配器目标全量通过 `make test-upstream`。 |
+| LLVM `23.1.7` 与构建/DAP 工作流 | PASS。`TOOLCHAIN_COMPLETE=PASS`（`unmatched_inputs=0`、`evidence_gaps=0`、`registration_gaps=0`、`analyzer_audit_gaps=0`）；真实 CMake/CTest/ASan/UBSan/TSan/GCC 快速修复投影与真实 CodeLLDB `1.12.3` `nvim-dap`/`nvim-dap-ui` PTY 实测全部通过。 |
+| 真实配置四组对照与宽窄屏 PTY 验收 | PASS。覆盖禁用、原版 `a11f957`、无个人补丁候选、共存配置与最小环境（`132x36` 与 `80x24`），`ACCEPTANCE_4WAY=PASS`；验证 `blink.cmp` 晚挂载菜单类型/来源补丁及用户覆盖保留、Noice 无 `window/showMessage` 启动告警。 |
+| SDK 2 `0.5.0` 全部 23 个发行附件 | PASS。23 个 `0.5.0` 附件与合并后的 `catalog.json` 双次独立构建逐字节及 SHA-256 一致，完整保留既有 `0.2.0`/`0.3.0`/`0.4.0`/`0.4.1` 公开目录记录。 |
+
 ## 0.4.0 · 验收基线（2026-11-22）
 
 主仓库对照基线为 `20bae89`（`v0.3.0`），包目录对照基线为 `7f09e53`。本轮在 Linux x86_64/glibc 使用官方 Neovim 0.12.6、隔离 XDG 与固定上游源码验证新增 8 个插件包及 `nvim-tree` 新 target。

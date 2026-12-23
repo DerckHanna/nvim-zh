@@ -4,6 +4,7 @@
                  NVIM 参考手册    作者 Thiago de Arruda
 
 
+==============================================================================
 Nvim API                                                           *API* *api*
 
 Nvim 对外提供一个强大的 API，插件和外部进程可以经由 |RPC|、|Lua| 和
@@ -55,32 +56,44 @@ Nvim 在 |startup| 时创建一个默认 RPC socket，其地址由 |v:servername
 或全功能 |api-client| 即可完成。下面这个 Ruby 脚本会在当前 Nvim 实例中
 打印 "hello world!"： >ruby
     #!/usr/bin/env ruby
-    # Requires msgpack-rpc: gem install msgpack-rpc
+    # Requires msgpack: gem install msgpack
     #
     # To run this script, use Nvim's built-in terminal emulator:
     #
-    #   :term ./hello.rb
+    #   :term ruby hello.rb
     #
     # Or from another shell by setting NVIM:
-    # $ NVIM=[address] ./hello.rb
+    # :echo v:servername -- this is the unix socket path address
+    # $ NVIM=[unix_socket_path_address] ruby ./hello.rb
+    # or if you run the command above: nvim --listen 127.0.0.1:6666 -- tcp socket address
+    # $ NVIM=127.0.0.1:6666 ruby hello.rb
 
-    require 'msgpack/rpc'
-    require 'msgpack/rpc/transport/unix'
+    require 'msgpack'
+    require 'socket'
 
-    nvim = MessagePack::RPC::Client.new(MessagePack::RPC::UNIXTransport.new, ENV['NVIM'])
-    result = nvim.call(:nvim_command, 'echo "hello world!"')
+    sock =
+    if ENV['NVIM'] =~ /:\d+$/
+        host, port = ENV['NVIM'].split(':')
+        TCPSocket.new(host, port)
+    else
+        UNIXSocket.new(ENV['NVIM'])
+    end
+    sock.write([0, 0, 'nvim_command', ['echo "hello world!"']].to_msgpack)
+    p MessagePack::Unpacker.new(sock).read.last
 <
-更好的方式是配合 "pynvim" 包使用 Python REPL，这样可以交互式地调用 API
-函数： >
+另一种方法是使用带有 "pynvim" 包的 Python REPL，其中可以交互式地调用 API 函数（需要 `pip install pynvim` 或
+`uv add pynvim`): >
+
     >>> from pynvim import attach
     >>> nvim = attach('socket', path='[address]')
     >>> nvim.command('echo "hello world!"')
 <
-你也可以通过 |jobstart()| 嵌入 Nvim，并用 |rpcrequest()| 和 |rpcnotify()|
-通信： >vim
-    let nvim = jobstart(['nvim', '--embed'], {'rpc': v:true})
-    echo rpcrequest(nvim, 'nvim_eval', '"Hello " . "world!"')
-    call jobstop(nvim)
+您也可以通过 |jobstart()| 嵌入 Nvim，并使用以下方式通信
+|vim.rpcrequest()| 和 |vim.rpcnotify()|： >lua
+
+    local nvim = vim.fn.jobstart({ 'nvim', '--embed' }, { rpc = true })
+    print(vim.rpcrequest(nvim, 'nvim_eval', '"Hello " . "world!"'))
+    vim.fn.jobstop(nvim)
 <
 
 ==============================================================================
@@ -91,22 +104,28 @@ Nvim C API 为所有函数参数定义了自定义类型。其中一些只是 C9
 typedef，另一些则是 Nvim 自定义的数据结构。
 
 基本类型 ~
->
-  API Type                              C type
-  ------------------------------------------------------------------------
-  Nil
-  Boolean                               bool
-  Integer (signed 64-bit integer)       int64_t
-  Float (IEEE 754 double precision)     double
-  String                                {char* data, size_t size} struct
-  Array                                 kvec
-  Dict (msgpack: map)                   kvec
-  Object                                any of the above
-<
+
+API 类型				C 类型 ~
+  空值					 
+  布尔值				bool
+  整数（有符号 64 位整数）	int64_t
+  浮点数（IEEE 754 双精度）	double
+  字符串				{char* data, size_t size} 结构体
+  数组					kvec
+  字典（msgpack: 映射）			kvec
+  对象				上述任意类型
+
   注意：
     - 空 Array 可作为合法的 Dictionary 参数被接受。
     - 函数不能跨越 RPC 边界。但 API 函数（例如 |nvim_create_autocmd()|）在
       非 RPC 调用中可能支持 Lua 函数参数。
+
+*api-string*
+字符串是二进制的（“8 位干净”），可以包含任何字节，包括 NUL。
+多行文本在 NL（换行符："\n"）处换行。Vimscript（非 Lua）受 |NL-used-for-Nul| 限制。
+*api-lines*
+某些函数（例如 nvim_buf_set_lines()）接受和/或返回缓冲区
+以 |readfile()|-style 行数组的形式提供文本（每行均为 |api-string|，但不得包含换行符）。在二进制模式下（如 `readfile(…,'b')`），最后的 "" 项目表示文本以换行符结尾：`{ "a", "" }` 是 "a\n"。
 
 特殊类型（msgpack EXT） ~
 
@@ -116,19 +135,16 @@ typedef，另一些则是 Nvim 自定义的数据结构。
 
   EXT 对象数据即（整数）对象句柄。|api-metadata| 的 `types` 键中给出的 EXT
   类型码是稳定的：它们不会改变，因此是向前兼容的。
->
-  EXT Type      C type                                  Data
-  ------------------------------------------------------------------------
-  Buffer        enum value kObjectTypeBuffer            |bufnr()|
-  Window        enum value kObjectTypeWindow            |window-ID|
-  Tabpage       enum value kObjectTypeTabpage           internal handle
-<
 
-                                                        *api-indexing*
-API 的大部分都使用 0 基索引，且范围是尾端开区间。对于范围的末尾，-1 表示
-最后一行/列。
+EXT 类型	C 类型					数据 ~
+  缓冲区	枚举值 kObjectTypeBuffer		|bufnr()|
+  窗口	枚举值 kObjectTypeWindow		|window-ID|
+  标签页	枚举值 kObjectTypeTabpage		内部句柄
 
-例外：以下 API 函数使用「类 mark」索引（1 基行号，0 基列号）：
+*api-indexing*
+大多数 API 均使用从 0 开始的索引，且范围是左闭右开的。对于范围的结束位置，-1 表示最后一行/列。缓冲区文本中的列是字节索引，而非字符索引或屏幕单元格。有关如何表示和转换位置的信息，请参阅 |vim.pos|、|vim.range|。
+
+例外：以下 API 函数使用“类标记”索引（1 起始的行号、0 起始的列号，另请参阅 |vim.pos.mark()|）：
 
 - |nvim_get_mark()|
 - |nvim_buf_get_mark()|
@@ -136,7 +152,7 @@ API 的大部分都使用 0 基索引，且范围是尾端开区间。对于范�
 - |nvim_win_get_cursor()|
 - |nvim_win_set_cursor()|
 
-例外：以下 API 函数使用 |extmarks| 索引（0 基索引，尾端闭区间）：
+例外：以下 API 函数使用 |extmarks| 索引（0 起始的索引，包含结束位置，另请参阅 |vim.pos.extmark()|）：
 
 - |nvim_buf_del_extmark()|
 - |nvim_buf_get_extmark_by_id()|
@@ -182,6 +198,7 @@ Nvim 以 Dictionary 的形式暴露它的 API 元数据，其中包含以下各�
 
   - 容器类型可以附加类型/大小约束，例如 ArrayOf(Buffer) 或
     ArrayOf(Integer, 2)。
+  - 每个函数 `parameters` 项都是一个 `[type, name, optional]` 元组。
   - 被视为「方法」、作用于 Nvim 特殊类型（msgpack EXT）实例的函数带有
     "method=true" 标志。接收者类型即第一个参数的类型。方法名以 `nvim_` 加
     类型名作前缀，例如 `nvim_buf_get_lines` 是 Buffer 实例的 `get_lines`
@@ -218,7 +235,7 @@ Nvim API 由函数和事件构成。
 - 可以新增函数和事件。
   - 这类扩展都是可选的：旧客户端可以忽略它们。
 - 新函数在发布前可能变更。客户端可以动态检查 `api_prerelease`、
-  |api-metadata|。
+  `api_prerelease`, |api-metadata|.
 - 函数签名在发布后不会变更，但以下情况除外：
   - Map/list 参数/结果可以被扩展（可以新增字段）。
     - 这类新字段是可选的：旧客户端可以忽略它们。
@@ -227,7 +244,9 @@ Nvim API 由函数和事件构成。
   - 可以新增可选参数 `opts`。
   - 可以在 `opts` 参数之后追加可选参数。
 - 事件参数不会被移除或重排（发布之后）。
+  - 客户端可以省略 `opts` 参数以及其后的任何参数（相当于传入一个空字典）。显式传入 nil 值属于错误。
 - 事件可以被扩展：可以新增参数。
+- 被废弃的函数直到 Nvim 2.0 才会移除。
 - 被废弃的函数直到 Nvim 2.0 才会移除。
 
 「私有」接口不在本契约覆盖范围内：
@@ -344,8 +363,9 @@ LUA ~
 参数是（"changedtick"、{buf}、{changedtick}）。
 
                                                         *api-lua-detach*
-进程内 Lua 回调可以通过返回 `true` 来分离。这会分离用同一次
-|nvim_buf_attach()| 调用附着的所有回调。
+进程内 Lua 回调可通过返回 `true` 来分离。这将分离所有
+使用相同 |nvim_buf_attach()| 调用附加的回调，而不会执行
+“on_detach”回调。
 
 
 ==============================================================================
@@ -466,29 +486,27 @@ Extmark 具有「前向重力」：如果你把光标直接放在某个 extmark 
 <
 >vim
     let g:mark_ns = nvim_create_namespace('myplugin')
-    let g:mark_id = nvim_buf_set_extmark(0, g:mark_ns, 0, 2, {})
+    let g:mark_id = nvim_buf_set_extmark(0, g:mark_ns, 0, 2)
 <
 我们可以按 id 取出该 mark： >vim
 
-    echo nvim_buf_get_extmark_by_id(0, g:mark_ns, g:mark_id, {})
+    echo nvim_buf_get_extmark_by_id(0, g:mark_ns, g:mark_id)
     " => [0, 2]
 
-<
 我们可以按 |namespace|（或按范围）取出 buffer 中的所有 mark： >vim
 
-    echo nvim_buf_get_extmarks(0, g:mark_ns, 0, -1, {})
+    echo nvim_buf_get_extmarks(0, g:mark_ns, 0, -1)
     " => [[1, 0, 2]]
 
-<
 删除周围的全部文本并不会移除 extmark！要移除 extmark，请使用
-|nvim_buf_del_extmark()|。在我们的示例中删除 "x"： >
+使用 |nvim_buf_del_extmark()|。在我们的示例中删除“x”： >
 
       0 12345678
     0 e|ample..
        ^ extmark position
 <
 >vim
-    echo nvim_buf_get_extmark_by_id(0, g:mark_ns, g:mark_id, {})
+    echo nvim_buf_get_extmark_by_id(0, g:mark_ns, g:mark_id)
     " => [0, 1]
 <
     注意：Extmark 的「重力」决定文本编辑后它如何移动。见
@@ -516,8 +534,9 @@ nvim_ui_term_event({event}, {value})                      *nvim_ui_term_event*
     由 TUI 客户端发出，用于通知宿主终端事件的发生。
 
     支持以下事件：
-    • "termresponse"：宿主终端向 Nvim 发送了 DA1、OSC、DCS 或 APC 响应序列。
-      载荷是收到的响应。会设置 |v:termresponse| 并触发 |TermResponse|。
+    • "termresponse"：主机终端向 Nvim 发送了 OSC、DCS、APC 或已识别的
+      CSI（DA1、kitty 多光标）响应。有效载荷为
+      接收到的响应。会设置 |v:termresponse| 并触发 |TermResponse|。
 
     属性： ~
         |RPC| only
@@ -550,7 +569,24 @@ nvim_chan_send({chan}, {data})                              *nvim_chan_send()*
 
     参数： ~
       • {chan}  (`integer`) Channel id
-      • {data}  (`string`) 要写入的数据。8 位洁净：可以包含 NUL 字节。
+      • {data}  (`string`) 要写入的数据。|api-string|
+
+nvim_chan_set({chan}, {config})                              *nvim_chan_set()*
+    设置通道属性。
+
+    属性：~
+        |api-fast|
+        版本：0.13.0
+
+    参数： ~
+      • {chan}    (`integer`) 通道 ID，或 0 表示当前（RPC）通道。
+• {config} (`vim.api.keyset.chan_set`) 属性：
+• addr: (字符串) 对端用于连接到此服务器的地址。
+此为客户端提示，用于对端位于其他系统且无法直接连接 |serverlist()| 地址（例如 |remote-ssh| 隧道）的情况。|:restart| 会发出此信息以重新连接远程用户界面。
+• detach：（布尔值，默认值：true）关闭通道不会导致 Nvim 自动退出。当最后一个 `detach=false` |RPC| 通道关闭时，Nvim 才会自动退出。另请参阅 |:detach!|。
+                  • trust: (布尔值，默认值：true) 信任对端：允许其
+                    传入的 |RPC| |API| 调用。对于不可信
+                    (远程) 对端，请设为 false。
 
 nvim_create_buf({listed}, {scratch})                       *nvim_create_buf()*
     创建一个新的、空的、无名的 buffer。
@@ -567,9 +603,6 @@ nvim_create_buf({listed}, {scratch})                       *nvim_create_buf()*
     返回： ~
         (`integer`) Buffer id，出错时为 0
 
-    另见： ~
-      • buf_open_scratch
-
 nvim_del_current_line()                              *nvim_del_current_line()*
     删除当前行。
 
@@ -577,7 +610,7 @@ nvim_del_current_line()                              *nvim_del_current_line()*
         |textlock| 生效时不允许
         自： 0.1.0
 
-nvim_del_keymap({mode}, {lhs})                             *nvim_del_keymap()*
+nvim_del_keymap({mode}, {lhs}, {opts})                     *nvim_del_keymap()*
     取消给定模式下某个全局 |mapping| 的映射。
 
     要取消 buffer 局部的映射，请使用 |nvim_buf_del_keymap()|。
@@ -586,8 +619,10 @@ nvim_del_keymap({mode}, {lhs})                             *nvim_del_keymap()*
         自： 0.4.0
 
     参数： ~
-      • {mode}  (`string`)
-      • {lhs}   (`string`)
+      • {mode}  (`string`) 模式短名（"n"、"i"、"v" 等）
+      • {lhs}   (`string`) 映射的左侧 |{lhs}|。
+      • {opts}  (`vim.api.keyset.keymap_del?`) 可选参数。
+                • lhs: 当为 true 时，仅匹配 {lhs}，而非 {rhs}。
 
     另见： ~
       • |nvim_set_keymap()|
@@ -629,7 +664,7 @@ nvim_echo({chunks}, {history}, {opts})                           *nvim_echo()*
     指定字符串 id 的插件应使用限定名（如 "my.msg.id"）以避免意外的冲突。
 
     示例： >lua
-        vim.api.nvim_echo({ { 'chunk1-line1\nchunk1-line2\n' }, { 'chunk2-line1' } }, true, {})
+        vim.api.nvim_echo({ { 'chunk1-line1\nchunk1-line2\n' }, { 'chunk2-line1' } }, true)
 <
 
     属性： ~
@@ -640,17 +675,20 @@ nvim_echo({chunks}, {history}, {opts})                           *nvim_echo()*
                    列表，其中每项是由（可选的）名称或 ID `hl_group` 高亮的
                    `text` 字符串。
       • {history}  (`boolean`) 若为 true，则加入 |message-history|。
-      • {opts}     (`vim.api.keyset.echo_opts`) 可选参数。
-                   • data (`table?`) 任意数据的字典，可在 |Progress|
-                     |event-data| 中使用。
+      • {opts}     (`vim.api.keyset.echo_opts?`) 可选参数。
+                   • data (`table?`) 任意数据的字典，在以下位置可用：
+                     |Progress| |event-data|.
                    • err (`boolean?`) 视该消息如同 `:echoerr`。默认把
                      `hl_group` 设为 |hl-ErrorMsg|。
                    • id (`integer|string?`) 由先前的 `nvim_echo` 调用返回的
                      message-id，或用户定义的 id（字符串）。如果已有消息
                      具有该 id，则更新它而不是创建新消息。
+                     创建新消息时。
                    • kind (`string?`) 决定发出消息的 |ui-messages| 类别。
-                     设为 "progress" 会发出 |progress-message|。
-                   • percent (`integer?`) |progress-message| 百分比。
+                     已发出的消息。将 "progress" 设置为以发出
+                     |progress-message|.
+                   • 百分比 (`integer?`) |progress-message| 百分比，或
+                     nil 以表示 "进度未知"。
                    • source (`string?`) |progress-message| 来源。
                    • status (`string?`) |progress-message| 状态：
                      • "success"：进程已成功完成。
@@ -659,9 +697,11 @@ nvim_echo({chunks}, {history}, {opts})                           *nvim_echo()*
                      • "cancel"：进程应当被取消。进度持有者必须处理
                        |Progress| 事件来执行取消。
                    • title (`string?`) 消息标题。目前仅用于
+                   • 标题 (`string?`) 消息标题。仅用于
                      |progress-message|。
                    • verbose (`boolean?`) 消息受 'verbose' 选项控制。
                      `nvim -V3log` 会把消息写入 "log" 文件而不是标准输出。
+                     将日志写入 "log" 文件，而非标准输出。
 
     返回： ~
         (`integer|string`) Message-id，若消息未显示则为 -1。
@@ -674,10 +714,10 @@ nvim_eval_statusline({str}, {opts})                   *nvim_eval_statusline()*
         自： 0.6.0
 
     参数： ~
-      • {str}   (`string`) statusline 字符串（见 'statusline'）。
-      • {opts}  (`vim.api.keyset.eval_statusline`) 可选参数。
-                • fillchar: (string) 用于填充 statusline 中空白的字符
-                  （见 'fillchars'）。即使它并非单宽，也按单宽处理。
+    参数： ~
+      • {opts}  (`vim.api.keyset.eval_statusline?`) 可选参数。
+                • fillchar: (字符串) 用于填充状态行中空白
+                  区域的单宽字符（参见 'fillchars'）。
                 • highlights: (boolean) 返回高亮信息。
                 • maxwidth: (number) statusline 的最大宽度。
                 • use_statuscol_lnum: (number) 求值该行号的 statuscolumn，
@@ -687,6 +727,7 @@ nvim_eval_statusline({str}, {opts})                   *nvim_eval_statusline()*
                 • use_winbar: (boolean) 求值 winbar 而不是 statusline。
                 • winid: (number) 用作 statusline 上下文的 window 的
                   |window-ID|。
+                  用于状态行。
 
     返回： ~
         (`vim.api.keyset.eval_statusline_ret`) 包含 statusline 信息的字典，
@@ -735,11 +776,9 @@ nvim_feedkeys({keys}, {mode}, {escape_ks})                   *nvim_feedkeys()*
 
     执行出错时：不会失败，但会更新 v:errmsg。
 
-    要输入 <C-o> 之类的序列，请使用 |nvim_replace_termcodes()|（通常
-    配合 escape_ks=false）替换 |keycodes|，然后把结果传给 nvim_feedkeys()。
-
-    示例： >vim
-        :let key = nvim_replace_termcodes("<C-o>", v:true, v:false, v:true)
+    要输入像 <C-o> 这样的键码，请传入以下内容的结果：
+    |nvim_replace_termcodes()|: >vim
+        :let key = nvim_replace_termcodes('<C-o>', v:true, v:false, v:true)
         :call nvim_feedkeys(key, 'n', v:false)
 <
 
@@ -747,11 +786,11 @@ nvim_feedkeys({keys}, {mode}, {escape_ks})                   *nvim_feedkeys()*
         自： 0.1.0
 
     参数： ~
-      • {keys}       (`string`) 要输入的按键
-      • {mode}       (`string`) 行为标志，见 |feedkeys()|
-      • {escape_ks}  (`boolean`) 若为 true，则转义 `keys` 中的 K_SPECIAL
-                     字节。如果你已经用过 |nvim_replace_termcodes()|，此项
-                     应为 false，否则设为 true。
+      • {keys}       (`string`) 要作为输入发送的键。
+      • {mode}       (`string`) 行为标志，请参阅 |feedkeys()|。
+      • {escape_ks}  (`boolean`) 如果为真，则在 `keys` 中转义 K_SPECIAL 字节。
+                     如果您使用了 |nvim_replace_termcodes()|，则应设为假；
+                     否则设为真。
 
     另见： ~
       • feedkeys()
@@ -772,23 +811,28 @@ nvim_get_api_info()                                      *nvim_get_api_info()*
 nvim_get_chan_info({chan})                              *nvim_get_chan_info()*
     获取某个 channel 的信息。
 
-    如何获取 channel 信息的示例见 |nvim_list_uis()|。
+    |nvim_list_uis()| 的文档中显示了一个示例。
 
     属性： ~
         自： 0.3.0
 
-    参数： ~
-      • {chan}  (`integer`) channel_id，或 0 表示当前 channel
+    参数：~
+      • {chan}  (`integer`) 通道 ID，或 0 表示当前 (RPC) 通道
 
     返回： ~
         (`table<string,any>`) 包含以下键的 channel 信息字典：
-        • "id" Channel id。
+        • "addr"（可选）对端/客户端用于连接此服务器的地址。
+          |nvim_chan_set()|
         • "argv" （可选）job 参数列表。
-        • "stream" channel 底层的流。
-          • "stdio" 此 Nvim 实例的 stdin 与 stdout
-          • "stderr" 此 Nvim 实例的 stderr
-          • "socket" TCP/IP socket 或命名管道
-          • "job" 通过其 stdio 通信的 job。
+        • "buf" （可选）连接到 |terminal| 实例的 Buffer。
+        • "buffer" （可选）`buf` 的已废弃别名。
+        • "client" （可选）对端（channel 另一端的客户端）的信息，
+          由 |nvim_set_client_info()| 设置。
+        • "detach"（可选）关闭 |RPC| 通道不会退出 Nvim。
+          |nvim_chan_set()|
+        • "exitcode" （可选）|terminal| 进程的退出码。
+        • "id" Channel id。
+        • “internal”（可选）进程内通道（stream=socket）。
         • "mode" channel 上收到的数据如何解释。
           • "bytes" 发送和接收原始字节。
           • "terminal" |terminal| 实例按 ASCII 序列解释。
@@ -796,11 +840,13 @@ nvim_get_chan_info({chan})                              *nvim_get_chan_info()*
         • "pty" （可选）伪终端名称。在 POSIX 系统上这是一个形如
           "/dev/pts/1" 的设备路径。如果未知，但在使用 pty 的情况下
           （例如 Windows 上的 conpty），该键仍会存在。
-        • "buf" （可选）连接到 |terminal| 实例的 Buffer。
-        • "buffer" （可选）`buf` 的已废弃别名。
-        • "client" （可选）对端（channel 另一端的客户端）的信息，
-          由 |nvim_set_client_info()| 设置。
-        • "exitcode" （可选）|terminal| 进程的退出码。
+        • "stream" channel 底层的流。
+          • "stdio" 此 Nvim 实例的 stdin 与 stdout
+          • "stderr" 此 Nvim 实例的 stderr
+          • "socket" TCP/IP socket 或命名管道
+          • "job" 通过其 stdio 通信的 job。
+        • “trust”（可选）信任对端：允许其发起的 |RPC| |API|
+          调用。|nvim_chan_set()|
 
 nvim_get_color_by_name({name})                      *nvim_get_color_by_name()*
     返回 |nvim_get_color_map()| 颜色名或 "#rrggbb" 十六进制字符串的
@@ -832,18 +878,24 @@ nvim_get_color_map()                                    *nvim_get_color_map()*
         (`table<string,integer>`) 颜色名与 RGB 值的映射。
 
 nvim_get_context({opts})                                  *nvim_get_context()*
-    获取当前编辑器状态的映射。
+    获取当前编辑器状态的映射（msgpack 编码）：
+    • “bufs” |buffer-list|
+    • “funcs” Vimscript 全局和 |script-local| 函数
+    • “gvars” |global-variable|
+    • “跳转” |jumplist|
+    • “寄存器” |registers|
+    • “sfuncs” Vimscript |script-local| 函数
 
     属性： ~
         自： 0.4.0
 
     参数： ~
-      • {opts}  (`vim.api.keyset.context`) 可选参数。
-                • types: 要收集的 |context-types| 列表（"regs"、"jumps"、
-                  "bufs"、"gvars" 等），为空则表示 "all"。
+      • {opts}  (`vim.api.keyset.context?`) 可选参数。
+                • types: 要收集的环境类型列表（见上文），或空值
+                  表示“全部”。
 
-    返回： ~
-        (`table<string,any>`) 全局 |context| 的映射。
+    返回：~
+        (`table<string,any>`) 以 msgpack 编码的映射表示的编辑器状态。
 
 nvim_get_current_buf()                                *nvim_get_current_buf()*
     获取当前 buffer。
@@ -894,7 +946,7 @@ nvim_get_hl({ns_id}, {opts})                                   *nvim_get_hl()*
     参数： ~
       • {ns_id}  (`integer`) 获取 namespace ns_id 的高亮组
                  |nvim_get_namespaces()|。用 0 获取全局高亮组 |:highlight|。
-      • {opts}   (`vim.api.keyset.get_highlight`) 选项字典：
+      • {opts}   (`vim.api.keyset.get_highlight?`) 选项字典：
                  • create: (boolean，默认 true) 当高亮组不存在时创建它。
                  • id: (integer) 按 id 获取高亮定义。
                  • link: (boolean，默认 true) 显示链接的组名，而不是
@@ -927,7 +979,7 @@ nvim_get_hl_ns({opts})                                      *nvim_get_hl_ns()*
         自： 0.10.0
 
     参数： ~
-      • {opts}  (`vim.api.keyset.get_ns`) 可选参数
+      • {opts}  (`vim.api.keyset.get_ns?`) 可选参数
                 • winid: (number) 用于获取某个 window 的高亮 namespace 的
                   |window-ID|。若该 window 从未调用过 |nvim_win_set_hl_ns()|
                   （或以 namespace -1 调用过），则返回 -1。
@@ -963,7 +1015,8 @@ nvim_get_mark({name}, {opts})                                *nvim_get_mark()*
 
     参数： ~
       • {name}  (`string`) Mark 名称
-      • {opts}  (`vim.api.keyset.empty`) 可选参数。为将来使用保留。
+      • {opts}  (`vim.api.keyset.empty?`) 可选参数。保留用于
+                未来用途。
 
     返回： ~
         (`[integer, integer, integer, string]`) 4 元组 (row, col, buffer,
@@ -974,7 +1027,7 @@ nvim_get_mark({name}, {opts})                                *nvim_get_mark()*
       • |nvim_del_mark()|
 
 nvim_get_mode()                                              *nvim_get_mode()*
-    获取当前模式。若 Nvim 正在等待输入，|mode()| 的 "blocking" 为 true。
+    获取当前的 |mode()|。如果 Nvim 正在等待输入，则 "blocking" 为 true。
 
     属性： ~
         |api-fast|
@@ -983,6 +1036,9 @@ nvim_get_mode()                                              *nvim_get_mode()*
     返回： ~
         (`vim.api.keyset.get_mode`) 字典 { "mode": String, "blocking":
         Boolean }
+
+    另请参阅：~
+      • |state()|
 
 nvim_get_proc({pid})                                         *nvim_get_proc()*
     获取描述进程 `pid` 的信息。
@@ -1076,8 +1132,7 @@ nvim_input({keys})                                              *nvim_input()*
     返回： ~
         (`integer`) 实际写入的字节数（若 buffer 已满，可能少于请求的数量）。
 
-                                                          *nvim_input_mouse()*
-nvim_input_mouse({button}, {action}, {modifier}, {grid}, {row}, {col})
+nvim_input_mouse({button}, {action}, {modifier}, {grid}, {row}, {col})  *nvim_input_mouse()*
     从 GUI 发送鼠标事件。
 
     非阻塞：不等待任何结果，而是把事件入队，由事件循环尽快处理。
@@ -1176,13 +1231,14 @@ nvim_list_wins()                                            *nvim_list_wins()*
         (`integer[]`) |window-ID| 列表
 
 nvim_load_context({dict})                                *nvim_load_context()*
-    根据给定的 |context| 映射设置当前编辑器状态。
+    从给定的映射设置当前的编辑器状态。
 
     属性： ~
         自： 0.4.0
 
-    参数： ~
-      • {dict}  (`table<string,any>`) |Context| 映射。
+    参数：~
+      • {dict}  (`table<string,any>`) 经 Msgpack 编码的编辑器状态，其
+                格式与 |nvim_get_context()| 返回的格式相同。
 
     返回： ~
         (`any`)
@@ -1194,16 +1250,20 @@ nvim_open_term({buf}, {opts})                               *nvim_open_term()*
     channel 上发送的输入将由该终端直接回显。这适合用于显示作为 RPC 消息
     的一部分返回的 ANSI 终端序列，或类似用途。
 
-    注意：要用正确的尺寸直接初始化终端，请在调用本函数之前先把该 buffer
-    显示在一个配置好的 window 中。例如，对于浮动显示，先用 |nvim_create_buf()|
-    创建一个空 buffer，再用 |nvim_open_win()| 显示它，然后调用本函数。之后
-    就可以立即调用 |nvim_chan_send()|，在具有预期尺寸的虚拟终端中处理序列。
+    注意：在通道关闭前，|:ls| 会将该缓冲区报告为 "R"（正在运行）。
+    |chanclose()|
+
+注意：要初始化终端大小，请先在窗口中显示缓冲区。例如，对于浮动显示：
+1. 使用 |nvim_create_buf()| 创建一个空缓冲区。
+2. 使用 |nvim_open_win()| 显示该缓冲区。
+3. 调用 nvim_open_term()。
+4. 然后调用 |nvim_chan_send()| 将以预期大小（由窗口宽度/高度定义）处理虚拟终端中的序列。
 
     示例：这个 `TermHl` 命令可用于显示并高亮原始 ANSI 终端码，因此你可以把
     Nvim 当作"回滚分页器"（适用于 kitty 之类的终端）：
-                                 *ansi-colorize* *terminal-scrollback-pager* >lua
+    例如 kitty):                     *ansi-colorize* *terminal-scrollback-pager* >lua
         vim.api.nvim_create_user_command('TermHl', function()
-          vim.api.nvim_open_term(0, {})
+          vim.api.nvim_open_term(0)
         end, { desc = 'Highlights ANSI termcodes in curbuf' })
 <
 
@@ -1212,14 +1272,14 @@ nvim_open_term({buf}, {opts})                               *nvim_open_term()*
         自： 0.5.0
 
     参数： ~
-      • {buf}   (`integer`) 要使用的 Buffer。Buffer 内容（如果有）会被写入
-                PTY。
-      • {opts}  (`vim.api.keyset.open_term`) 可选参数。
-                • force_crlf: (boolean，默认 true) 把 "\n" 转换为 "\r\n"。
-                • on_input: 输入（即终端模式下的按键）的 Lua 回调。注意：
-                  按键会按其发送给 pty 主端的原始形式发送。例如回车以 "\r"
-                  发送，而不是 "\n"。|textlock| 生效。不过在回调中可以直接
-                  调用 |nvim_chan_send()|。`["input", term, bufnr, data]`
+      • {buf}   (`integer`) 用于显示 PTY 输出的缓冲区。初始
+                缓冲区内容（如有）将被写入 PTY。
+      • {opts}  (`vim.api.keyset.open_term?`) 可选参数。
+                • force_crlf: (布尔值，默认值：true) 将 "\n" 转换为 "\r\n"。
+                • on_input:
+                  (`fun("input", chan: integer, buf: integer, data: string)`)
+                  终端发出字节时调用的函数，见上文。
+                  适用 |textlock|。可直接调用 |nvim_chan_send()|。
 
     返回： ~
         (`integer`) Channel id，出错时为 0
@@ -1250,8 +1310,7 @@ nvim_paste({data}, {crlf}, {phase})                             *nvim_paste()*
         自： 0.4.0
 
     参数： ~
-      • {data}   (`string`) 多行输入。行在 LF（"\n"）处断开。可以是二进制
-                 （包含 NUL 字节）。
+      • {data}   (`string`) 输入文本。|api-string|
       • {crlf}   (`boolean`) 也在 CR 与 CRLF 处断行。
       • {phase}  (`integer`) -1：在一次调用中粘贴（即不使用流式）。要"流式"
                  粘贴，请用以下 `phase` 值依次调用 `nvim_paste`：
@@ -1275,7 +1334,9 @@ nvim_put({lines}, {type}, {after}, {follow})                      *nvim_put()*
         自： 0.4.0
 
     参数： ~
-      • {lines}   (`string[]`) |readfile()| 风格的行的列表。|channel-lines|
+      • {lines}   (`string|string[]`) 输入文本：行列表（|api-lines|
+                  二进制模式），或一个多行字符串|api-string|（按以下方式拆分
+                  |setreg()|).
       • {type}    (`string`) 编辑行为：任何 |getregtype()| 的结果，或：
                   • "b" |blockwise-visual| 模式（可包含宽度，例如 "b3"）
                   • "c" |charwise| 模式
@@ -1285,14 +1346,11 @@ nvim_put({lines}, {type}, {after}, {follow})                      *nvim_put()*
                   插入到之前（如 |P|）。
       • {follow}  (`boolean`) 若为 true 则把光标置于插入文本的末尾。
 
-                                                    *nvim_replace_termcodes()*
-nvim_replace_termcodes({str}, {from_part}, {do_lt}, {special})
-    把字符串中的终端码与 |keycodes|（<CR>、<Esc> 等）替换为内部表示。
-
-    注意： ~
-      • Lua 可以改用 |vim.keycode()|。
+nvim_replace_termcodes({str}, {from_part}, {do_lt}, {special})  *nvim_replace_termcodes()*
+    将键序列中的终端代码和 |keycodes| (<CR>, <Esc>, …) 转换为内部表示。另请参阅 Lua |vim.keycode()|。
 
     属性： ~
+        |api-fast|
         自： 0.1.0
 
     参数： ~
@@ -1308,8 +1366,7 @@ nvim_replace_termcodes({str}, {from_part}, {do_lt}, {special})
       • replace_termcodes
       • cpoptions
 
-                                                *nvim_select_popupmenu_item()*
-nvim_select_popupmenu_item({item}, {insert}, {finish}, {opts})
+nvim_select_popupmenu_item({item}, {insert}, {finish}, {opts})  *nvim_select_popupmenu_item()*
     选择补全弹出菜单中的某一项。
 
     若 |ins-completion| 与 |cmdline-completion| 弹出菜单均未激活，本 API
@@ -1326,12 +1383,11 @@ nvim_select_popupmenu_item({item}, {insert}, {finish}, {opts})
       • {insert}  (`boolean`) 对 |ins-completion| 而言，表示该选择是否应插入
                   到 buffer 中。对 |cmdline-completion| 忽略。
       • {finish}  (`boolean`) 结束补全并关闭弹出菜单。隐含 {insert}。
-      • {opts}    (`vim.api.keyset.empty`) 可选参数。为将来使用保留。
+      • {opts}    (`vim.api.keyset.empty?`) 可选参数。保留供未来使用。
 
-                                                      *nvim_set_client_info()*
-nvim_set_client_info({name}, {version}, {type}, {methods}, {attributes})
-    自标识客户端，并在 channel 上设置可选标志。
-    定义 |nvim_get_chan_info()| 返回的 `client` 对象。
+nvim_set_client_info({name}, {version}, {type}, {methods}, {attributes})  *nvim_set_client_info()*
+    自我标识客户端，并为通道设置可选标志。
+    定义由 |nvim_get_chan_info()| 返回的 `client` 对象。
 
     客户端应在刚连接后立即调用本函数，以便为调试与编排提供提示。（注意：
     有一点总比什么都没有强！各字段都是可选的，但至少要设置 `name`。）
@@ -1386,7 +1442,7 @@ nvim_set_current_buf({buf})                           *nvim_set_current_buf()*
     把当前 window 的 buffer 设为 `buf`。
 
     属性： ~
-        |textlock| 生效时或在 |cmdwin| 中不允许
+        |textlock| 生效时不允许
         自： 0.1.0
 
     参数： ~
@@ -1415,7 +1471,7 @@ nvim_set_current_tabpage({tabpage})               *nvim_set_current_tabpage()*
     设置当前 tabpage。
 
     属性： ~
-        |textlock| 生效时或在 |cmdwin| 中不允许
+        |textlock| 生效时不允许
         自： 0.1.0
 
     参数： ~
@@ -1425,7 +1481,7 @@ nvim_set_current_win({win})                           *nvim_set_current_win()*
     导航到给定的 window（并隐含地切换到相应 tabpage）。
 
     属性： ~
-        |textlock| 生效时或在 |cmdwin| 中不允许
+        |textlock| 生效时不允许
         自： 0.1.0
 
     参数： ~
@@ -1448,7 +1504,9 @@ nvim_set_hl({ns_id}, {name}, {val})                            *nvim_set_hl()*
       • {ns_id}  (`integer`) 该高亮使用的 namespace id
                  |nvim_create_namespace()|。用 0 来全局设置高亮组
                  |:highlight|。非全局 namespace 的高亮默认不生效，请用
-                 |nvim_set_hl_ns()| 或 |nvim_win_set_hl_ns()| 激活它们。
+                 默认不处于活动状态，请使用 |nvim_set_hl_ns()| 或
+                 |nvim_win_set_hl_ns()| 激活它们。
+      • {name}   (`string`) 高亮组名称，例如 "ErrorMsg"
       • {name}   (`string`) 高亮组名，例如 "ErrorMsg"
       • {val}    (`vim.api.keyset.highlight`) 高亮定义映射，接受以下键：
                  • altfont: boolean
@@ -1463,13 +1521,18 @@ nvim_set_hl({ns_id}, {name}, {val})                            *nvim_set_hl()*
                    |:syn-conceal| 无关。
                  • cterm: cterm 属性映射，同 |highlight-args|。若未设置，
                    cterm 属性将沿用上面文档所述属性映射中的值。
+                   已在上方记录映射。
                  • ctermbg: 设置 cterm 颜色的背景 |ctermbg|
                  • ctermfg: 设置 cterm 颜色的前景 |ctermfg|
-                 • default: boolean 不覆盖已有定义 |:hi-default|
+                 • 默认值：布尔值 不覆盖现有定义
+                   |:hi-default|
+                 • dim: boolean
                  • dim: boolean
                  • fg: 颜色名或 "#RRGGBB"，见注意。
-                 • fg_indexed: boolean。与 `bg_indexed` 相同，但作用于 `fg`
-                   与 `ctermfg`。
+                   `ctermfg`.
+                 • 字体：GUI 字体名称（字符串）。设置 |highlight-font|。使用
+                   "NONE" 可清除。
+                 • 强制：（布尔值，默认值：false）更新高亮组
                  • force: boolean（默认 false）即使高亮组已存在也更新它。
                  • italic: boolean
                  • link: 要链接到的高亮组名。|:hi-link|
@@ -1486,8 +1549,8 @@ nvim_set_hl({ns_id}, {name}, {val})                            *nvim_set_hl()*
                  • underdotted: boolean
                  • underdouble: boolean
                  • underline: boolean
-                 • update: boolean（默认 false）只更新指定的属性，其余保持
-                   不变。
+                 • update: (布尔值，默认：false) 仅更新指定的
+                   属性，其余保持不变。
 
 nvim_set_hl_ns({ns_id})                                     *nvim_set_hl_ns()*
     设置用 |nvim_set_hl()| 定义的高亮的活动 namespace。也可以为单个
@@ -1534,16 +1597,16 @@ nvim_set_keymap({mode}, {lhs}, {rhs}, {opts})              *nvim_set_keymap()*
     参数： ~
       • {mode}  (`string`) 模式短名（映射命令前缀："n"、"i"、"v"、"x"…），
                 或 "!" 表示 |:map!|，或空字符串表示 |:map|。Insert 模式、
+                "ia"、"ca" 或 "!a"，用于插入模式中的缩写或命令行
                 Cmdline 模式或两者中的缩写分别用 "ia"、"ca" 或 "!a"
       • {lhs}   (`string`) 映射的左侧 |{lhs}|。
       • {rhs}   (`string`) 映射的右侧 |{rhs}|。
-      • {opts}  (`vim.api.keyset.keymap`) 可选参数映射：接受所有
-                |:map-arguments| 作为键（<buffer> 除外），值为布尔
-                （默认 false）。另有：
+      • {opts}  (`vim.api.keyset.keymap?`) 可选参数映射：接受所有 |:map-arguments| 作为键，但 <buffer> 除外；值为布尔值（默认为 false）。此外：
                 • "callback" 代替 {rhs} 调用的 Lua 函数。
                 • "desc" 人类可读的描述。
                 • "noremap" 禁用 |recursive_mapping|，如同 |:noremap|
                 • "replace_keycodes"（boolean）当 "expr" 为 true 时，替换
+                  结果字符串中的键码（请参阅
                   结果字符串中的 keycodes（见 |nvim_replace_termcodes()|）。
                   从 Lua "callback" 返回 nil 等价于返回空字符串。
 
@@ -1568,7 +1631,14 @@ nvim_set_vvar({name}, {value})                               *nvim_set_vvar()*
       • {value}  (`any`) 变量的值
 
 nvim_strwidth({text})                                        *nvim_strwidth()*
-    计算 `text` 占用的显示单元格数。控制字符（包括 <Tab>）计为一个单元格。
+    计算 `text` 占用的显示单元格数。
+
+    不可打印字符的宽度与 |strtrans()| 生成的替换文本相同，
+    TAB 字符亦同。不可打印字节的宽度为 2 或 4 个
+    单元格，不可打印 Unicode 字符的宽度最多为 6 个
+    单元格。
+
+    'ambiwidth' 选项和 'display' `uhex` 标志生效，同时 |setcellwidths()| 设置的覆盖项也生效
 
     属性： ~
         自： 0.1.0
@@ -1579,19 +1649,18 @@ nvim_strwidth({text})                                        *nvim_strwidth()*
     返回： ~
         (`integer`) 单元格数
 
-nvim__chan_set_detach({detach})                      *nvim__chan_set_detach()*
+nvim__cmdwin_set({type}, {buf})                           *nvim__cmdwin_set()*
     WARNING: 本功能是实验性/不稳定的。
 
-    为 channel 设置 detach 标志。
-
-    detach 的 channel 在被关闭时不会触发自我退出。
+    记录 cmdwin 临时缓冲区和类型，或在 type="" /
+    buf=0 时清除两者。仅供内部使用。
 
     属性： ~
-        |RPC| only
         自： 0.12.0
 
     参数： ~
-      • {detach}  (`boolean`) channel 的新 detach 值。
+      • {type}  (`string`) ':', '/', '?'（仅第一个字符）；留空可清除。
+      • {buf}   (`integer`) 命令窗口缓冲区 ID，或 0 以清除。
 
 nvim__complete_set({index}, {opts})                     *nvim__complete_set()*
     WARNING: 本功能是实验性/不稳定的。
@@ -1601,13 +1670,13 @@ nvim__complete_set({index}, {opts})                     *nvim__complete_set()*
 
     参数： ~
       • {index}  (`integer`) 补全候选项索引
-      • {opts}   (`vim.api.keyset.complete_set`) 可选参数。
+      • {opts}   (`vim.api.keyset.complete_set?`) 可选参数。
                  • info: (string) 信息文本。
 
-    返回： ~
-        (`table<string,number>`) 包含以下键的 Dict：
-        • winid: (number) 浮动 window 的 id
-        • bufnr: (number) 浮动 window 中 buffer 的 id
+    返回：~
+        (`table<string,integer>`) 包含以下键的字典：
+        • winid：（整数）浮动窗口 ID
+        • bufnr：（整数）浮动窗口中的缓冲区 ID
 
 nvim__exec_lua_fast({code}, {args})                    *nvim__exec_lua_fast()*
     WARNING: 本功能是实验性/不稳定的。
@@ -1643,11 +1712,11 @@ nvim__get_runtime({pat}, {all}, {opts})                  *nvim__get_runtime()*
 
     参数： ~
       • {pat}   (`string[]`) 要查找的文件模式
-      • {all}   (`boolean`) 是返回所有匹配还是只返回第一个
-      • {opts}  (`vim.api.keyset.runtime`) is_lua: 只搜索 Lua 子目录
+      • {all}   (`boolean`) 返回全部匹配还是仅第一个
+      • {opts}  (`vim.api.keyset.runtime?`) is_lua: 仅搜索 Lua 子目录
 
     返回： ~
-        (`string[]`) 找到的文件绝对路径列表
+        (`string[]`) 找到的文件的绝对路径列表
 
 nvim__id({obj})                                                   *nvim__id()*
     WARNING: 本功能是实验性/不稳定的。
@@ -1723,12 +1792,13 @@ nvim__invalidate_glyph_cache()                *nvim__invalidate_glyph_cache()*
 nvim__redraw({opts})                                          *nvim__redraw()*
     WARNING: 本功能是实验性/不稳定的。
 
-    指示 Nvim 重绘各项组件。
+    重绘各个组件。与 |:redraw| 不同，此操作不会清除消息。
 
     属性： ~
         自： 0.10.0
 
     参数： ~
+      • {opts}  (`vim.api.keyset.redraw?`) 可选参数。
       • {opts}  (`vim.api.keyset.redraw`) 可选参数。
                 • buf: 以下述方式指定目标 buffer 号。
                 • cursor: 立即更新 `win` 或当前 window 中的光标屏幕位置。
@@ -1751,6 +1821,14 @@ nvim__redraw({opts})                                          *nvim__redraw()*
     另见： ~
       • |:redraw|
 
+nvim__set_restart_on_crash({progpath}, {argv})  *nvim__set_restart_on_crash()*
+    WARNING: 本功能是实验性/不稳定的。
+
+
+    参数： ~
+      • {progpath}  (`string`)
+      • {argv}      (`any[]`)
+
 nvim__stats()                                                  *nvim__stats()*
     WARNING: 本功能是实验性/不稳定的。
 
@@ -1763,8 +1841,7 @@ nvim__stats()                                                  *nvim__stats()*
 ==============================================================================
 Vimscript 函数                                                 *api-vimscript*
 
-                                                   *nvim_call_dict_function()*
-nvim_call_dict_function({dict}, {fn}, {args})
+nvim_call_dict_function({dict}, {fn}, {args})      *nvim_call_dict_function()*
     用给定参数调用一个 Vimscript |Dictionary-function|。
 
     执行出错时：以 Vimscript 错误失败，并更新 v:errmsg。
@@ -1836,7 +1913,7 @@ nvim_exec2({src}, {opts})                                       *nvim_exec2()*
 
     参数： ~
       • {src}   (`string`) Vimscript 代码
-      • {opts}  (`vim.api.keyset.exec_opts`) 可选参数。
+      • {opts}  (`vim.api.keyset.exec_opts?`) 可选参数。
                 • output: (boolean，默认 false) 是否捕获并返回所有（非错误的、
                   非 shell 的 |:!|）输出。
 
@@ -1929,7 +2006,7 @@ nvim_clear_autocmds({opts})                            *nvim_clear_autocmds()*
         自： 0.7.0
 
     参数： ~
-      • {opts}  (`vim.api.keyset.clear_autocmds`) 可选参数：
+      • {opts}  (`vim.api.keyset.clear_autocmds?`) 可选参数：
                 • buf: (`integer?`) 选择 |autocmd-buflocal| autocommand。
                   不允许与 {pattern} 同时使用。
                 • event: (`vim.api.keyset.events|vim.api.keyset.events[]?`)
@@ -1943,6 +2020,7 @@ nvim_clear_autocmds({opts})                            *nvim_clear_autocmds()*
                   不允许与 {buf} 同时使用。
                   • 示例：若该 autocmd 的 pattern 是 `*.py`，则必须原样传入
                     `*.py` 才能清除它。`test.py` 不会匹配该 pattern。
+                    `test.py` 将无法匹配该模式。
 
 nvim_create_augroup({name}, {opts})                    *nvim_create_augroup()*
     创建或获取一个 autocommand 组 |autocmd-groups|。
@@ -1958,7 +2036,7 @@ nvim_create_augroup({name}, {opts})                    *nvim_create_augroup()*
 
     参数： ~
       • {name}  (`string`) 组名
-      • {opts}  (`vim.api.keyset.create_augroup`) 可选参数：
+      • {opts}  (`vim.api.keyset.create_augroup?`) 可选参数：
                 • clear (`boolean?`，默认：true) 清空该组中已有的命令
                   |autocmd-groups|。
 
@@ -1993,26 +2071,33 @@ nvim_create_autocmd({event}, {opts})                   *nvim_create_autocmd()*
         pattern = vim.fn.expand('~') .. '/some/path/*.py'
 <
 
-    属性： ~
-        自： 0.7.0
+    属性：~
+        |api-fast|
+        起始版本：0.7.0
 
     参数： ~
       • {event}  (`vim.api.keyset.events|vim.api.keyset.events[]`) 会触发
-                处理器（`callback` 或 `command`）的事件。
-      • {opts}   (`vim.api.keyset.create_autocmd`) 选项字典：
+                 这将触发处理程序（`callback` 或 `command`）：
+                 每个事件名称都会创建一个处理程序。
+      • {opts}   （`vim.api.keyset.create_autocmd?`）选项字典：
                  • buf (`integer?`) 用于 buffer 局部 autocommand 的 Buffer
                    id |autocmd-buflocal|。不允许与 {pattern} 同时使用。
                  • callback (`function|string?`) 事件被触发时调用的 Lua 函数
                    （若为字符串则为 Vimscript 函数名）。Lua 回调可返回
                    |lua-truthy| 以删除该 autocommand。回调接收一个参数，
+                   自动命令。回调接收一个参数，即一个表
                    即一个带有以下键的表：                          *event-args*
-                   • buf: (`number`) <abuf>
-                   • data: (`any`) 从 |nvim_exec_autocmds()| 传入的任意数据
-                                                                  *event-data*
+                   • buf: (`integer`) <abuf>
+                   • data: (`any`) 从...传递的任意数据
+                     |nvim_exec_autocmds()|                       *event-data*
                    • event: (`vim.api.keyset.events`) 被触发事件的名称
                      |autocmd-events|
-                   • file: (`string`) <afile>（不展开为完整路径）
+                   • file: (`string`) <afile>（未展开为完整路径）
+                   • group: (`integer?`) 组 ID（如有）
+                   • id: (`integer`) 自动命令 ID
                    • group: (`number?`) 组 id（若有）
+                   • win: (`integer`) 事件窗口的 ID，请参阅
+                     |window-ID|
                    • id: (`number`) Autocommand id
                    • match: (`string`) <amatch>（展开为完整路径）
                  • command (string?) 事件触发时执行的 Vim 命令。不允许与
@@ -2020,11 +2105,12 @@ nvim_create_autocmd({event}, {opts})                   *nvim_create_autocmd()*
                  • desc (`string?`) 描述（用于文档与故障排查）。
                  • group (`string|integer?`) 要匹配的组名或 id。
                  • nested (`boolean?`，默认：false) 运行嵌套 autocommand
-                   |autocmd-nested|。
+                   |autocmd-nested|.
                  • once (`boolean?`，默认：false) 仅处理该事件一次
-                   |autocmd-once|。
+                   一次 |autocmd-once|。如果 {event} 是一个列表，则每个处理程序
+                   将触发一次。
                  • pattern (`string|array?`) 按字面匹配的模式
-                   |autocmd-pattern|。
+                   |autocmd-pattern|.
 
     返回： ~
         (`integer`) Autocommand id（数字）
@@ -2077,7 +2163,7 @@ nvim_del_autocmd({id})                                    *nvim_del_autocmd()*
               id
 
 nvim_exec_autocmds({event}, {opts})                     *nvim_exec_autocmds()*
-    执行匹配 {opts} 查询的 {event} 处理器。|autocmd-execute|
+    在 {buf}（如果已提供）的上下文中，执行与 {opts} 查询匹配的 {event} 处理程序。|autocmd-execute|
 
     属性： ~
         自： 0.7.0
@@ -2085,15 +2171,15 @@ nvim_exec_autocmds({event}, {opts})                     *nvim_exec_autocmds()*
     参数： ~
       • {event}  (`vim.api.keyset.events|vim.api.keyset.events[]`) 要执行的
                 事件。
-      • {opts}   (`vim.api.keyset.exec_autocmds`) 可选过滤器：
-                 • buf (`integer?`) Buffer id |autocmd-buflocal|。不允许与
-                   {pattern} 同时使用。
+      • {opts}   (`vim.api.keyset.exec_autocmds?`) 可选过滤器：
+                 • buf (`integer?`) 应用事件所在的缓冲区。
+                   |autocmd-buflocal| 不能与 {pattern} 一起使用。
                  • data (`any`)：传给回调的任意数据。见
-                   |nvim_create_autocmd()|。
-                 • group (`string|integer?`) 要匹配的组名或 id。
+                   |nvim_create_autocmd()|.
+                 • desc (`string?`) 描述（用于文档与故障排查）。
                    |autocmd-groups|。
                  • modeline (`boolean?`，默认：true) 在这些 autocommand
-                   之后处理 modeline <nomodeline>。
+                   在自动命令 <nomodeline> 之后。如果提供了 `buf`，则会被忽略。
                  • pattern (`string|array?`，默认：当前文件名)
                    |autocmd-pattern|。不允许与 {buf} 同时使用。
 
@@ -2123,6 +2209,7 @@ nvim_get_autocmds({opts})                                *nvim_get_autocmds()*
         自： 0.7.0
 
     参数： ~
+      • {opts}  (`vim.api.keyset.get_autocmds?`) 至少包含以下一项的字典
       • {opts}  (`vim.api.keyset.get_autocmds`) 至少包含以下键之一的字典：
                 • buf: (`integer[]|integer?`) Buffer id 或 buffer id 列表，
                   用于 buffer 局部 autocommand |autocmd-buflocal|。不允许
@@ -2156,7 +2243,6 @@ nvim_get_autocmds({opts})                                *nvim_get_autocmds()*
 ==============================================================================
 Buffer 函数                                                       *api-buffer*
 
-
 关于 Buffer 的更多信息见 |buffers|。
 
 未加载的 Buffer： ~
@@ -2187,44 +2273,48 @@ nvim_buf_attach({buf}, {send_buffer}, {opts})              *nvim_buf_attach()*
         自： 0.3.0
 
     参数： ~
+      • {buf}  (`integer`) Buffer id，或 0 表示当前 buffer
+      • {send_buffer}  (`boolean`) 如果初始通知应当
+    参数： ~
       • {buf}          (`integer`) Buffer id，或 0 表示当前 buffer
       • {send_buffer}  (`boolean`) 若初始通知应包含整个 buffer 则为 true：
                        首个通知将是 `nvim_buf_lines_event`；否则首个通知将是
-                       `nvim_buf_changedtick_event`。不适用于 Lua 回调。
+      • {opts}         (`vim.api.keyset.buf_attach?`) 可选参数。
       • {opts}         (`vim.api.keyset.buf_attach`) 可选参数。
                        • on_bytes：在细粒度变更时调用（与 on_lines 相对）。
-                         在 buffer 重新加载时（`:checktime`、`:edit` 等）不会
-                         调用，见 `on_reload:`。返回 |lua-truthy| 值以解除
+                         `:edit`, …），请参阅 `on_reload`。返回
+                         |lua-truthy| 会删除回调。参数：
+                         • 字符串 "bytes"
+                         • buffer id
                          附着。参数：
                          • 字符串 "bytes"
                          • buffer id
                          • b:changedtick
                          • 变更文本的起始行（从零开始计数）
                          • 变更文本的起始列
-                         • 变更文本的字节偏移（从 buffer 开头算起）
+                           行号)
                          • 变更文本的旧结束行（相对起始行的偏移）
                          • 变更文本的旧结束列（若旧结束行 = 0，则相对起始列
                            的偏移）
                          • 变更文本的旧结束字节长度
-                         • 变更文本的新结束行（相对起始行的偏移）
+                           行号)
                          • 变更文本的新结束列（若新结束行 = 0，则相对起始列
-                           的偏移）
+                         • 变更文本的旧结束列（若旧结束行 = 0，则相对起始列
                          • 变更文本的新结束字节长度
                        • on_changedtick：在 |changetick| 递增但没有文本变更时
                          调用。参数：
                          • 字符串 "changedtick"
                          • buffer id
-                         • b:changedtick
-                       • on_detach：在解除附着时调用。参数：
+                         附着。参数：
+                       • on_detach: 在分离时，或缓冲区被卸载或删除时调用。当回调返回 |lua-truthy| 以删除自身时，不调用。参数：
                          • 字符串 "detach"
                          • buffer id
                        • on_lines：在整行变更时调用。在 buffer 重新加载时
                          （`:checktime`、`:edit` 等）不会调用，见
-                         `on_reload:`。返回 |lua-truthy| 值以解除附着。
-                         参数：
+                         `on_reload`: 返回 |lua-truthy| 会删除该回调。参数：
                          • 字符串 "lines"
                          • buffer id
-                         • b:changedtick
+                         附着。参数：
                          • 发生变更的首行（从零开始计数）
                          • 被变更的末行
                          • 更新后范围内的末行
@@ -2249,8 +2339,9 @@ nvim_buf_attach({buf}, {send_buffer}, {opts})              *nvim_buf_attach()*
       • |nvim_buf_detach()|
       • |api-buffer-updates-lua|
 
-nvim_buf_call({buf}, {fun})                                  *nvim_buf_call()*
-    以某个 buffer 作为临时当前 buffer 来调用函数。
+nvim_buf_call({buf}, {fn})                                   *nvim_buf_call()*
+    在缓冲区 `buf` 的上下文中调用函数 `fn`，并返回其结果
+    （可能为多个值）。
 
     这会临时把当前 buffer 切换为 `buf`。若当前 window 已经显示 `buf`，则不
     切换 window。若当前 tabpage 之内有 window（包括浮窗）已经显示该 buffer，
@@ -2266,14 +2357,13 @@ nvim_buf_call({buf}, {fun})                                  *nvim_buf_call()*
         自： 0.5.0
 
     参数： ~
-      • {buf}  (`integer`) Buffer id，或 0 表示当前 buffer
-      • {fun}  (`function`) 在该 buffer 内调用的函数（目前仅可调用 Lua
-               函数）
+      • {buf}   (`integer`) Buffer id，或 0 表示当前 buffer。
+      • {fn}   (`function`) 要在缓冲区内调用的 Lua 函数。
 
-    返回： ~
-        (`any`) 函数的返回值。
+    返回：~
+        (`any`) 由 `fn()` 返回的值。
 
-nvim_buf_del_keymap({buf}, {mode}, {lhs})              *nvim_buf_del_keymap()*
+nvim_buf_del_keymap({buf}, {mode}, {lhs}, {opts})      *nvim_buf_del_keymap()*
     解除给定模式下某个 buffer 局部的 |mapping|。
 
     属性： ~
@@ -2281,8 +2371,10 @@ nvim_buf_del_keymap({buf}, {mode}, {lhs})              *nvim_buf_del_keymap()*
 
     参数： ~
       • {buf}   (`integer`) Buffer id，或 0 表示当前 buffer
-      • {mode}  (`string`)
-      • {lhs}   (`string`)
+      • {mode}  (`string`) 模式短名（"n"、"i"、"v" 等）
+      • {lhs}   (`string`) 映射的左侧 |{lhs}|。
+      • {opts}  (`vim.api.keyset.keymap_del?`) 可选参数。
+                • lhs: 当为 true 时，仅匹配 {lhs}，而非 {rhs}。
 
     另见： ~
       • |nvim_del_keymap()|
@@ -2327,12 +2419,12 @@ nvim_buf_delete({buf}, {opts})                             *nvim_buf_delete()*
 <
 
     属性： ~
-        |textlock| 生效时或在 |cmdwin| 中不允许
+        |textlock| 生效时不允许
         自： 0.5.0
 
     参数： ~
       • {buf}   (`integer`) Buffer id，或 0 表示当前 buffer
-      • {opts}  (`vim.api.keyset.buf_delete`) 可选参数。键：
+      • {opts}  (`vim.api.keyset.buf_delete?`) 可选参数。键：
                 • force：强制删除，忽略未保存的改动。
                 • unload：只卸载（|:bunload|），不删除。
 
@@ -2380,8 +2472,7 @@ nvim_buf_get_keymap({buf}, {mode})                     *nvim_buf_get_keymap()*
         (`vim.api.keyset.get_keymap[]`) 类似 |maparg()| 的字典数组，用于描述
         映射。其中 "buf" 键保存相关联的 buffer id。
 
-                                                        *nvim_buf_get_lines()*
-nvim_buf_get_lines({buf}, {start}, {end}, {strict_indexing})
+nvim_buf_get_lines({buf}, {start}, {end}, {strict_indexing})  *nvim_buf_get_lines()*
     从该 buffer 获取一个行区间。
 
     索引从零开始，且结束端不含在内。负索引按 length+1+index 解释：-1 指向
@@ -2398,8 +2489,8 @@ nvim_buf_get_lines({buf}, {start}, {end}, {strict_indexing})
       • {end}              (`integer`) 末行索引，不含在内
       • {strict_indexing}  (`boolean`) 越界是否应当报错。
 
-    返回： ~
-        (`string[]`) 行的数组；对未加载的 buffer 则为空数组。
+    返回：~
+        (`string[]`) 行内容，对于未加载的缓冲区则返回空数组。|api-lines|
 
     另见： ~
       • |nvim_buf_get_text()|
@@ -2426,7 +2517,10 @@ nvim_buf_get_mark({buf}, {name})                         *nvim_buf_get_mark()*
       • |nvim_buf_del_mark()|
 
 nvim_buf_get_name({buf})                                 *nvim_buf_get_name()*
-    获取该 buffer 的完整文件名
+    获取缓冲区的完整/绝对文件路径；对于非文件缓冲区，则获取缓冲区名称。
+
+    如果缓冲区表示一个目录，则其名称以路径分隔符结尾，
+    除非该分隔符已被 |:file| 或 |nvim_buf_set_name()| 更改。
 
     属性： ~
         自： 0.1.0
@@ -2456,10 +2550,9 @@ nvim_buf_get_offset({buf}, {index})                    *nvim_buf_get_offset()*
     返回： ~
         (`integer`) 整数字节偏移；对未加载的 buffer 则为 -1。
 
-                                                         *nvim_buf_get_text()*
-nvim_buf_get_text({buf}, {start_row}, {start_col}, {end_row}, {end_col},
-                  {opts})
-    从该 buffer 获取一个范围（可含部分行，与 |nvim_buf_get_lines()| 不同）。
+nvim_buf_get_text({buf}, {start_row}, {start_col}, {end_row}, {end_col}, {opts})  *nvim_buf_get_text()*
+    从缓冲区获取一个范围（可能包含不完整的行，与
+    |nvim_buf_get_lines()| 不同）。
 
     索引从零开始。行索引的结束端含在内，列索引的结束端不含在内。
 
@@ -2474,10 +2567,12 @@ nvim_buf_get_text({buf}, {start_row}, {start_col}, {end_row}, {end_col},
       • {start_col}  (`integer`) 首行上的起始列（字节偏移）
       • {end_row}    (`integer`) 末行索引，含在内
       • {end_col}    (`integer`) 末行上的结束列（字节偏移），不含在内
-      • {opts}       (`vim.api.keyset.empty`) 可选参数。目前未使用。
+      • {opts}       (`vim.api.keyset.empty?`) 可选参数。当前
+                     未使用。
 
-    返回： ~
-        (`string[]`) 行的数组；对未加载的 buffer 则为空数组。
+    返回：~
+        (`string[]`) 行（|api-lines| 二进制模式），或对于
+        未加载的缓冲区返回空数组。
 
 nvim_buf_get_var({buf}, {name})                           *nvim_buf_get_var()*
     获取一个 buffer 作用域（b:）的变量。
@@ -2533,8 +2628,7 @@ nvim_buf_line_count({buf})                             *nvim_buf_line_count()*
     返回： ~
         (`integer`) 行数；对未加载的 buffer 则为 0。|api-buffer|
 
-                                                       *nvim_buf_set_keymap()*
-nvim_buf_set_keymap({buf}, {mode}, {lhs}, {rhs}, {opts})
+nvim_buf_set_keymap({buf}, {mode}, {lhs}, {rhs}, {opts})  *nvim_buf_set_keymap()*
     为给定模式设置一个 buffer 局部的 |mapping|。
 
     属性： ~
@@ -2545,20 +2639,19 @@ nvim_buf_set_keymap({buf}, {mode}, {lhs}, {rhs}, {opts})
       • {mode}  (`string`)
       • {lhs}   (`string`)
       • {rhs}   (`string`)
-      • {opts}  (`vim.api.keyset.keymap`)
+      • {opts}  (`vim.api.keyset.keymap?`)
 
     另见： ~
       • |nvim_set_keymap()|
 
-                                                        *nvim_buf_set_lines()*
-nvim_buf_set_lines({buf}, {start}, {end}, {strict_indexing}, {replacement})
+nvim_buf_set_lines({buf}, {start}, {end}, {strict_indexing}, {lines})  *nvim_buf_set_lines()*
     设置（替换）该 buffer 中的一个行区间。
 
     索引从零开始，且结束端不含在内。负索引按 length+1+index 解释：-1 指向
     末尾之后的位置。因此要修改或删除最后一行应使用 start=-2、end=-1。
 
-    要在给定索引处插入行，请把 `start` 与 `end` 设为同一索引。要删除一段
-    行，请把 `replacement` 设为空数组。
+若要在指定索引处插入行，请将 `start` 和 `end` 设置为相同的索引。
+若要删除一段行，请将 `lines` 设置为空数组。
 
     越界索引会被收拢到最近的有效值，除非设置了 `strict_indexing`。
 
@@ -2571,17 +2664,18 @@ nvim_buf_set_lines({buf}, {start}, {end}, {strict_indexing}, {replacement})
       • {start}            (`integer`) 首行索引
       • {end}              (`integer`) 末行索引，不含在内
       • {strict_indexing}  (`boolean`) 越界是否应当报错。
-      • {replacement}      (`string[]`) 用作替换的行的数组
+      • {lines}            (`string|string[]`) 行列表 |api-lines|，或一个
+                           多行字符串 |api-string|: `"a\nb\n"` =>
+                           `{ "a", "b" }`。
 
     另见： ~
       • |nvim_buf_set_text()|
 
-                                                         *nvim_buf_set_mark()*
-nvim_buf_set_mark({buf}, {name}, {line}, {col}, {opts})
-    在给定 buffer 中设置一个具名 mark，所有 mark 都允许：文件/大写、可视、
-    上次改动等。见 |mark-motions|。
+nvim_buf_set_mark({buf}, {name}, {line}, {col}, {opts})  *nvim_buf_set_mark()*
+    在指定的缓冲区中设置一个命名标记，所有标记类型均允许，
+    包括文件/大写、可视、上次更改等。请参阅 |mark-motions|。
 
-    Mark 使用 (1,0) 索引。|api-indexing|
+    Mark 以 (1,0) 为索引基准。|api-indexing|
 
     注： ~
       • 传入 0 作为 line 会删除该 mark
@@ -2591,10 +2685,11 @@ nvim_buf_set_mark({buf}, {name}, {line}, {col}, {opts})
 
     参数： ~
       • {buf}   (`integer`) 要在其上设置 mark 的 Buffer
-      • {name}  (`string`) Mark 名
+      • {name}  (`string`) Mark 名称
       • {line}  (`integer`) 行号
       • {col}   (`integer`) 列/行号
-      • {opts}  (`vim.api.keyset.empty`) 可选参数。保留供将来使用。
+      • {opts}  (`vim.api.keyset.empty?`) 可选参数。保留用于
+                未来用途。
 
     返回： ~
         (`boolean`) 若 mark 被设置则为 true，否则为 false。
@@ -2613,9 +2708,7 @@ nvim_buf_set_name({buf}, {name})                         *nvim_buf_set_name()*
       • {buf}   (`integer`) Buffer id，或 0 表示当前 buffer
       • {name}  (`string`) Buffer 名
 
-                                                         *nvim_buf_set_text()*
-nvim_buf_set_text({buf}, {start_row}, {start_col}, {end_row}, {end_col},
-                  {replacement})
+nvim_buf_set_text({buf}, {start_row}, {start_col}, {end_row}, {end_col}, {text})  *nvim_buf_set_text()*
     设置（替换）该 buffer 中的一个范围
 
     当只修改某一行的部分内容时，建议用它而不是 |nvim_buf_set_lines()|，因为
@@ -2623,9 +2716,9 @@ nvim_buf_set_text({buf}, {start_row}, {start_col}, {end_row}, {end_col},
 
     索引从零开始。行索引的结束端含在内，列索引的结束端不含在内。
 
-    要在给定的 `(row, column)` 位置插入文本，请使用
-    `start_row = end_row = row` 与 `start_col = end_col = col`。要删除某个
-    范围内的文本，请使用 `replacement = {}`。
+要在给定的 `(row, column)` 位置插入文本，请使用
+`start_row = end_row = row` 和 `start_col = end_col = col`。要删除某个范围内的
+文本，请使用 `text = {}`。
 
     注： ~
       • 增删整行时（出于性能考虑）优先使用 |nvim_buf_set_lines()|。
@@ -2637,12 +2730,14 @@ nvim_buf_set_text({buf}, {start_row}, {start_col}, {end_row}, {end_col},
         自： 0.5.0
 
     参数： ~
-      • {buf}          (`integer`) Buffer id，或 0 表示当前 buffer
-      • {start_row}    (`integer`) 首行索引
-      • {start_col}    (`integer`) 首行上的起始列（字节偏移）
-      • {end_row}      (`integer`) 末行索引，含在内
-      • {end_col}      (`integer`) 末行上的结束列（字节偏移），不含在内
-      • {replacement}  (`string[]`) 用作替换的行的数组
+      • {buf}        (`integer`) Buffer id，或 0 表示当前 buffer
+      • {start_row}  (`integer`) 首行索引
+      • {start_col}  (`integer`) 首行上的起始列（字节偏移）
+      • {end_row}    (`integer`) 末行索引，含在内
+      • {end_col}    (`integer`) 末行上的结束列（字节偏移），不含在内
+      • {text}       (`string|string[]`) 行列表（|api-lines| 二进制
+                     模式），或一个多行字符串 |api-string|: `"a\nb"` =>
+                     `{ "a", "b" }`, `"a\n"` => `{ "a", "" }`。
 
 nvim_buf_set_var({buf}, {name}, {value})                  *nvim_buf_set_var()*
     设置一个 buffer 作用域（b:）的变量
@@ -2659,8 +2754,7 @@ nvim_buf_set_var({buf}, {name}, {value})                  *nvim_buf_set_var()*
 ==============================================================================
 Command 函数                                                     *api-command*
 
-                                              *nvim_buf_create_user_command()*
-nvim_buf_create_user_command({buf}, {name}, {cmd}, {opts})
+nvim_buf_create_user_command({buf}, {name}, {cmd}, {opts})  *nvim_buf_create_user_command()*
     创建一条 buffer 局部命令 |user-commands|。
 
     属性： ~
@@ -2670,7 +2764,7 @@ nvim_buf_create_user_command({buf}, {name}, {cmd}, {opts})
       • {buf}   (`integer`) Buffer id，或 0 表示当前 buffer。
       • {name}  (`string`)
       • {cmd}   (`any`)
-      • {opts}  (`vim.api.keyset.user_command`)
+      • {opts}  (`vim.api.keyset.user_command?`)
 
     另见： ~
       • nvim_create_user_command
@@ -2696,16 +2790,18 @@ nvim_buf_get_commands({buf}, {opts})                 *nvim_buf_get_commands()*
 
     参数： ~
       • {buf}   (`integer`) Buffer id，或 0 表示当前 buffer
-      • {opts}  (`vim.api.keyset.get_commands`) 可选参数。目前未使用。
+      • {opts}  (`vim.api.keyset.get_commands?`) 可选参数。
+                当前未使用。
 
     返回： ~
-        (`vim.api.keyset.command_info`) 描述各命令的映射的映射。
+        (`table<string,vim.api.keyset.command_info>`) 描述各命令的映射的
+        映射。
 
 nvim_cmd({cmd}, {opts})                                           *nvim_cmd()*
     执行一条 Ex 命令 `cmd`；`cmd` 以 Dict 给出，其结构同
     |nvim_parse_cmd()| 的返回值。
 
-    用 `magic={…=false}` 关闭特殊字符： >lua
+    使用 `magic={…=false}` 禁用特殊字符（另请参阅 |open-file|）： >lua
         vim.api.nvim_cmd({
             cmd = 'edit',
             args = { '%foo"|bar#baz"' },
@@ -2726,7 +2822,7 @@ nvim_cmd({cmd}, {opts})                                           *nvim_cmd()*
       • {cmd}   (`vim.api.keyset.cmd`) 要执行的命令，其 Dict 结构与
                 |nvim_parse_cmd()| 的返回值相同（但 "addr"、"nargs" 与
                 "nextcmd" 会被忽略）。除 "cmd" 之外所有键均为可选。
-      • {opts}  (`vim.api.keyset.cmd_opts`) 可选参数。
+      • {opts}  (`vim.api.keyset.cmd_opts?`) 可选参数。
                 • output：（boolean，默认 false）是否返回命令输出。
 
     返回： ~
@@ -2738,13 +2834,12 @@ nvim_cmd({cmd}, {opts})                                           *nvim_cmd()*
       • |nvim_exec2()|
       • |nvim_parse_cmd()|
 
-                                                  *nvim_create_user_command()*
-nvim_create_user_command({name}, {cmd}, {opts})
+nvim_create_user_command({name}, {cmd}, {opts})   *nvim_create_user_command()*
     创建一条全局 |user-commands| 命令。
 
     Lua 用法见 |lua-guide-commands-create|。
 
-    示例： >vim
+示例： >vim
         :call nvim_create_user_command('SayHello', 'echo "Hello world!"', {'bang': v:true})
         :SayHello
         Hello world!
@@ -2754,6 +2849,8 @@ nvim_create_user_command({name}, {cmd}, {opts})
         自： 0.7.0
 
     参数： ~
+      • {name}  (`string`) 命令名。首字符必须大写。
+      • {cmd}   (`string|fun(args: vim.api.keyset.create_user_command.command_args)`)
       • {name}  (`string`) 命令名。首字符必须大写。
       • {cmd}   (`string|fun(args: vim.api.keyset.create_user_command.command_args)`)
                 命令或 Lua 函数，在命令被调用时执行。
@@ -2768,25 +2865,27 @@ nvim_create_user_command({name}, {cmd}, {opts})
                 • mods: (string) 命令修饰符（非结构化字符串）（若有）。
                   <mods>
                 • name: (string) 命令名。
-                • nargs: (string) 该命令允许的参数个数。|:command-nargs|
+                  |:command-nargs|
                 • range: (number) 命令范围中的项数：0、1 或 2。<range>
                 • reg: (string) Register 名（若有）。<reg>
                 • smods: (table) 命令修饰符（结构化），同
+                • smods：（表）命令修饰符（结构化），与以下相同
                   |nvim_parse_cmd()| 中的 "mods"。
-      • {opts}  (`vim.api.keyset.user_command`) 可选标志：
+      • {opts}  (`vim.api.keyset.user_command?`) 可选标志：
                 • `addr` |:command-addr|
                 • `complete` |:command-complete| 命令或函数
-                  |:command-completion-customlist|。
+                  |:command-completion-customlist|.
                 • `count` |:command-count|
                 • `desc`（string）命令描述。
                 • `force`（boolean，默认 true）覆盖已有的定义（若有）。
-                • `nargs` 该命令允许的参数个数。|:command-nargs|
+                  定义（如有）。
+                • `nargs` 命令允许的参数数量。
+                  |:command-nargs|
                 • `preview`（function）'inccommand' 的预览处理器。
                   |:command-preview|
                 • `range` |:command-range|
-                • |command-attributes| 之类的 boolean 属性，例如
-                  |:command-bang| 或 |:command-bar|（但不含
-                  |:command-buffer|，请改用
+                • 布尔值 |command-attributes|，例如 |:command-bang| 或
+                  |:command-bar|（但不是 |:command-buffer|，请使用
                   |nvim_buf_create_user_command()|）。
 
 nvim_del_user_command({name})                        *nvim_del_user_command()*
@@ -2806,9 +2905,9 @@ nvim_get_commands({opts})                                *nvim_get_commands()*
     属性： ~
         自： 0.3.0
 
-    参数： ~
-      • {opts}  (`vim.api.keyset.get_commands`) 可选参数。目前只支持
-                {"builtin":false}
+    参数：~
+      • {opts}  (`vim.api.keyset.get_commands?`) 可选参数。
+                当前仅支持 {"builtin":false}
 
     返回： ~
         (`table<string,vim.api.keyset.command_info>`) 描述各命令的映射的
@@ -2827,8 +2926,9 @@ nvim_parse_cmd({str}, {opts})                               *nvim_parse_cmd()*
         自： 0.8.0
 
     参数： ~
-      • {str}   (`string`) 要解析的命令行字符串。不能包含 "\n"。
-      • {opts}  (`vim.api.keyset.empty`) 可选参数。保留供将来使用。
+      • {str}   (`string`) 要解析的命令行字符串。不能包含换行符。
+      • {opts}  (`vim.api.keyset.empty?`) 可选参数。保留用于
+                未来用途。
 
     返回： ~
         (`vim.api.keyset.cmd`) 含命令信息的 Dict，其键为：
@@ -2884,9 +2984,8 @@ nvim_parse_cmd({str}, {opts})                               *nvim_parse_cmd()*
 ==============================================================================
 Extmark 函数                                                     *api-extmark*
 
-                                                  *nvim_buf_clear_namespace()*
-nvim_buf_clear_namespace({buf}, {ns_id}, {line_start}, {line_end})
-    从某个区域清除 |namespace| 中的对象（高亮、|extmarks|、virtual text）。
+nvim_buf_clear_namespace({buf}, {ns_id}, {line_start}, {line_end})  *nvim_buf_clear_namespace()*
+    清除指定区域中的 |namespace| 对象（高亮、|extmarks|、虚拟文本）。
 
     行从零开始计数。|api-indexing| 要清除整个 buffer 中的 namespace，请
     指定 line_start=0 与 line_end=-1。
@@ -2910,14 +3009,13 @@ nvim_buf_del_extmark({buf}, {ns_id}, {id})            *nvim_buf_del_extmark()*
 
     参数： ~
       • {buf}    (`integer`) Buffer id，或 0 表示当前 buffer
-      • {ns_id}  (`integer`) 来自 |nvim_create_namespace()| 的 Namespace id
+      • {ns_id}  (`integer`) |namespace| ID
       • {id}     (`integer`) Extmark id
 
     返回： ~
         (`boolean`) 若找到该 extmark 则为 true，否则为 false
 
-                                                *nvim_buf_get_extmark_by_id()*
-nvim_buf_get_extmark_by_id({buf}, {ns_id}, {id}, {opts})
+nvim_buf_get_extmark_by_id({buf}, {ns_id}, {id}, {opts})  *nvim_buf_get_extmark_by_id()*
     获取一个 |extmark| 的位置（从零开始计数）。
 
     属性： ~
@@ -2925,11 +3023,12 @@ nvim_buf_get_extmark_by_id({buf}, {ns_id}, {id}, {opts})
 
     参数： ~
       • {buf}    (`integer`) Buffer id，或 0 表示当前 buffer
-      • {ns_id}  (`integer`) 来自 |nvim_create_namespace()| 的 Namespace id
+      • {ns_id}  (`integer`) |namespace| ID
       • {id}     (`integer`) Extmark id
-      • {opts}   (`vim.api.keyset.get_extmark`) 可选参数。键：
+      • {opts}   (`vim.api.keyset.get_extmark?`) 可选参数。键：
                  • details: 是否包含 details dict
                  • hl_name: 是否包含高亮组名而非 id；省略时为 true
+                 • limit: 最多返回的 mark 数量
 
     返回： ~
         (`[integer, integer, vim.api.keyset.extmark_details?]`) 从零开始的
@@ -2940,41 +3039,37 @@ nvim_buf_get_extmark_by_id({buf}, {ns_id}, {id}, {opts})
         • invalid: boolean，表示该 mark 是否因整段文本区间被删除而隐藏。
           另见 |nvim_buf_set_extmark()| 中的键 `invalidate`。
 
-                                                     *nvim_buf_get_extmarks()*
-nvim_buf_get_extmarks({buf}, {ns_id}, {start}, {end}, {opts})
-    按「遍历顺序」获取由 buffer 位置定义的 |charwise| 区域中的 |extmarks|
-    （含端点，从零开始计数 |api-indexing|）。
+nvim_buf_get_extmarks({buf}, {ns_id}, {start}, {end}, {opts})  *nvim_buf_get_extmarks()*
+从由缓冲区位置（含边界，0 索引 |api-indexing|）定义的 |charwise| 区域中，按“遍历顺序”获取 |extmarks|。
 
     区域可以用 (row,col) 元组给出，或用有效的 extmark id 给出（其位置定义
-    边界）。0 与 -1 分别被理解为 (0,0) 与 (-1,-1)，故下列写法等价： >lua
-        vim.api.nvim_buf_get_extmarks(0, my_ns, 0, -1, {})
-        vim.api.nvim_buf_get_extmarks(0, my_ns, {0,0}, {-1,-1}, {})
+    依次对应，因此以下各项等价： >lua
+        vim.api.nvim_buf_get_extmarks(0, my_ns, 0, -1)
+        vim.api.nvim_buf_get_extmarks(0, my_ns, {0,0}, {-1,-1})
 <
 
     若 `end` 小于 `start`，mark 会以逆序返回。（配合 `limit` 时很有用，
     可取得某个位置之前的首批 mark。）
 
-    注：对反向区间，`limit` 并不实际影响被遍历的区间，只影响返回的 mark
-    数量
+  注意：
+    • 对于反向范围，`limit` 实际上不会影响遍历的范围，只会影响返回的标记数量
+    • 使用扩展标记范围（带有 end_row/end_col 位置的标记）时，`overlap` 选项可能很有用。否则，只会考虑扩展标记的起始位置。
+    • |:marks| 命令可列出 extmark。
+    • 通过 |:sign| 命令放置的传统符号以
+      extmark 形式实现。其 details 数组将包含一个 `sign_name` 字段。
 
-    注：使用 extmark 区间（带 end_row/end_col 位置的 mark）时 `overlap`
-    选项可能有用。否则只会考虑 extmark 的起始位置。
-
-    注：用 |:sign| 命令放置的旧式 sign 是以 extmark 实现的，也会出现在这里。
-    它们的 details 数组会含一个 `sign_name` 字段。
-
-    示例： >lua
+示例： >lua
         local api = vim.api
         local pos = api.nvim_win_get_cursor(0)
         local ns  = api.nvim_create_namespace('my-plugin')
         -- Create new extmark at line 1, column 1.
-        local m1  = api.nvim_buf_set_extmark(0, ns, 0, 0, {})
+        local m1  = api.nvim_buf_set_extmark(0, ns, 0, 0)
         -- Create new extmark at line 3, column 1.
-        local m2  = api.nvim_buf_set_extmark(0, ns, 2, 0, {})
+        local m2  = api.nvim_buf_set_extmark(0, ns, 2, 0)
         -- Get extmarks only from line 3.
-        local ms  = api.nvim_buf_get_extmarks(0, ns, {2,0}, {2,0}, {})
+        local ms  = api.nvim_buf_get_extmarks(0, ns, {2,0}, {2,0})
         -- Get all marks in this buffer + namespace.
-        local all = api.nvim_buf_get_extmarks(0, ns, 0, -1, {})
+        local all = api.nvim_buf_get_extmarks(0, ns, 0, -1)
         vim.print(ms)
 <
 
@@ -2983,13 +3078,13 @@ nvim_buf_get_extmarks({buf}, {ns_id}, {start}, {end}, {opts})
 
     参数： ~
       • {buf}    (`integer`) Buffer id，或 0 表示当前 buffer
-      • {ns_id}  (`integer`) 来自 |nvim_create_namespace()| 的 Namespace id，
-                 或 -1 表示所有 namespace
+      • {ns_id}  (`integer`) |namespace| id，或 -1 表示所有命名空间
       • {start}  (`any`) 区间起点：从零开始的 (row, col)，或有效的
                  extmark id（其位置定义边界）。|api-indexing|
+      • {end}    (`any`) 范围结束（含）：一个 0 索引的 (行, 列) 或
       • {end}    (`any`) 区间终点（含端点）：从零开始的 (row, col)，或
-                 有效的 extmark id（其位置定义边界）。|api-indexing|
-      • {opts}   (`vim.api.keyset.get_extmarks`) 可选参数。键：
+                 |api-indexing|
+      • {opts}   (`vim.api.keyset.get_extmarks?`) 可选参数。键：
                  • details: 是否包含 details dict
                  • hl_name: 是否包含高亮组名而非 id；省略时为 true
                  • limit: 最多返回的 mark 数量
@@ -2997,14 +3092,14 @@ nvim_buf_get_extmarks({buf}, {ns_id}, {start}, {end}, {opts})
                    小于 `start`
                  • type: 按类型过滤 mark："highlight"、"sign"、
                    "virt_text" 与 "virt_lines"
+                   "virt_text" 和 "virt_lines"
 
     返回： ~
         (`vim.api.keyset.get_extmark_item[]`) 按「遍历顺序」排列的
         `[extmark_id, row, col, details?]` 元组列表。关于 `details` 字典，
         见 |nvim_buf_get_extmark_by_id()|。
 
-                                                      *nvim_buf_set_extmark()*
-nvim_buf_set_extmark({buf}, {ns_id}, {line}, {col}, {opts})
+nvim_buf_set_extmark({buf}, {ns_id}, {line}, {col}, {opts})  *nvim_buf_set_extmark()*
     创建或更新一个 |extmark|。
 
     默认情况下，若未传入 id 则会创建一个新 extmark；但也可以传入一个先前
@@ -3024,103 +3119,70 @@ nvim_buf_set_extmark({buf}, {ns_id}, {line}, {col}, {opts})
 
     参数： ~
       • {buf}    (`integer`) Buffer id，或 0 表示当前 buffer
-      • {ns_id}  (`integer`) 来自 |nvim_create_namespace()| 的 Namespace id
+      • {ns_id}  (`integer`) |namespace| ID
       • {line}   (`integer`) 放置该 mark 的行，从 0 开始。
                  |api-indexing|
       • {col}    (`integer`) 放置该 mark 的列，从 0 开始。
                  |api-indexing|
-      • {opts}   (`vim.api.keyset.set_extmark`) 可选参数。
-                 • conceal: 应为空串或单个字符的字符串。启用类似于
-                   |:syn-conceal| 的隐藏。提供字符时它被用作 |:syn-cchar|。
-                   若提供了 "hl_group"，它被用作 cchar 的高亮，否则默认
-                   为 |hl-Conceal|。
-                 • conceal_lines: 应为空串的字符串。提供时该区间内的行完全
-                   不绘制（依 'conceallevel'）；改为绘制下一条未隐藏的行。
-                 • cursorline_hl_group: 当光标与 mark 在同一行且启用了
-                   'cursorline' 时，用于 sign 列文本的高亮组。
-                 • end_col : mark 的结束列，从 0 开始、不含在内；或 -1
-                   表示把区间扩展到行尾（若 strict=false）。
-                 • end_right_gravity : boolean，表示插入新文本时 extmark
-                   结束位置（若存在）的偏移方向（true 向右，false 向左）。
-                   默认为 false。
-                 • end_row : mark 的结束行，从 0 开始、含在内。
-                 • ephemeral : 用于 |nvim_set_decoration_provider()| 回调。
-                   该 mark 只用于当前重绘周期，不会永久存入 buffer。
-                 • hl_eol : 为 true 时，对覆盖某行行尾的多行高亮，把高亮
-                   延续到该屏幕行的其余部分（正如 diff 与 cursorline 高亮
-                   那样）。
-                 • hl_group : 用于该文本区间的高亮组。本项及其以下的高亮组
-                   既可用字符串提供，也可用整数提供，后者可用
-                   |nvim_get_hl_id_by_name()| 取得。可以传数组来叠加多个
-                   高亮组（优先级最高的在最后）。
-                 • hl_mode : 控制高亮如何与文本自身的高亮结合。目前只影响
-                   virt_text 的高亮，但将来版本可能影响 `hl_group`。
-                   • "replace": 只显示 virt_text 的颜色。这是默认值。
-                   • "combine": 与背景文本颜色结合。
-                   • "blend": 与背景文本颜色混合。不适用于 "inline"
-                     virt_text。
-                 • id : 要编辑的 extmark 的 id。
-                 • invalidate : boolean，表示当该 extmark 的整个区间被删除
-                   时是否隐藏它。对隐藏的 mark，会在
-                   |nvim_buf_get_extmarks()| 及其同类函数的 "details" 数组
-                   中加入一个 "invalid" 键。若 "undo_restore" 为 false，
-                   则改为删除该 extmark。
-                 • line_hl_group: 用于整行的高亮组。
-                 • number_hl_group: 用于 number 列的高亮组。
-                 • priority: 高亮组、sign 属性或 virtual text 的优先级值。
-                   对 virtual text，优先级最高的项最后绘制。例如 treesitter
-                   高亮使用 100。
-                 • right_gravity : boolean，表示插入新文本时 extmark 的
-                   偏移方向（true 向右，false 向左）。默认为 true。
-                 • sign_hl_group: 用于 sign 列文本的高亮组。
-                 • sign_text: 长度为 1-2 的字符串，用于在 sign 列显示。
-                 • spell: boolean，表示应在此 extmark 范围内执行拼写检查
-                 • strict: boolean，表示若行或列值分别超出 buffer 末尾或
-                   行尾，则不放置该 extmark。默认为 true。
-                 • ui_watched: boolean，表示该 mark 应由 UI 绘制。设置后
-                   UI 会收到 win_extmark 事件。注：该 mark 的位置由
-                   virt_text 属性决定。可与 virt_text 一起使用。
-                 • undo_restore : 若该 mark 周围的文本被删除、随后被 undo
-                   恢复，则恢复该 mark 的精确位置。默认为 true。
-                 • url: 关联到此 extmark 的 URL。在 TUI 中会用 OSC 8 控制
-                   序列生成指向该 URL 的可点击超链接。
-                 • virt_lines : 要添加到该 mark 旁边的 virtual lines。这应
-                   是一个按行展开的数组，其中每一行又是由 `[text,
-                   highlight]` 元组构成的数组。一般而言，buffer 与 window
-                   选项不影响该文本的显示。特别是 'wrap' 与 'linebreak'
-                   选项不生效，因此额外占用的屏幕行数始终等于该数组的
-                   大小。不过 'tabstop' buffer 选项对硬 Tab 仍然生效。默认
-                   把各行放在含该 mark 的 buffer 行之下。
-                 • virt_lines_above: 改为放在上方。
+• {opts}   (`vim.api.keyset.set_extmark?`) 可选参数：
+• conceal:（布尔值或字符串）隐藏指定范围（“extmark-conceal”），例如 |:syn-conceal|：单个字符的表现方式与 |:syn-cchar| 类似（以 "hl_group" 高亮显示，默认为 |hl-Conceal|）；空字符串或 `true` 表示隐藏时不显示字符；`false` 会显示被较低优先级 conceal 规则隐藏的内容。行 'wrap' 在其（非临时的）
+隐藏内容的宽度（其优先级高于旧版
+|:syn-conceal|、|matchadd()|）。
+• conceal_lines: (字符串) 行级隐藏。当设置为空字符串时（其他值保留用于未来用途），extmark 范围内的行将不会被绘制；下一行未隐藏的文本将取而代之进行绘制。需要 'conceallevel' >= 2；在光标行上受 'concealcursor' 影响。
+                 • cursorline_hl_group: 当光标位于标记所在行且 'cursorline' 已启用时，用于 'signcolumn' 文本的高亮组。
+                 • end_col: 标记的结束列（从 0 开始计数，不包含自身）；若为 -1，则将范围扩展至该行末尾（当 strict=false 时）。
+                 • end_right_gravity: (布尔值，默认：false) 指示当插入新文本时，外部标记的结束位置（如有）将向哪个方向移动（true=向右，false=向左）。
+                 • end_row: 标记的结束行，从 0 开始计数，包含本行。
+• 临时：用于 |nvim_set_decoration_provider()| 回调。该标记仅用于当前的重绘周期，不会存储在缓冲区中。
+• hl_eol: 当为 true 时，对于覆盖某行行末的多行高亮，将继续在屏幕行的其余部分应用该高亮（与 diff 和 cursorline 高亮的行为相同）。
+• hl_group: 用于文本范围的突出显示组。此组及下方的突出显示组可以以字符串或整数的形式指定（|nvim_get_hl_id_by_name()|）。可以通过传递一个数组来堆叠多个突出显示组（优先级最高的放在最后）。
+                 • hl_mode: 控制高亮如何与文本的高亮结合。仅影响 virt_text 高亮，
+                   但将来可能会影响 `hl_group`。
+                   • "replace": 仅显示 virt_text 颜色。这是
+                     默认值。
+                   • "combine"：与背景文本颜色合并。
+                   • "blend"：与背景文本颜色混合。不支持
+                     "inline" virt_text。
+                 • id：更新此高亮标记，而不是创建新的高亮标记。
+• invalidate：（布尔值）表示是否在该整段范围被删除时隐藏外部标记。对于隐藏标记，会在 |nvim_buf_get_extmarks()| 及其相关内容的“details”数组中添加一个“invalid”键。如果 "undo_restore" 为 false，则外部标记会被删除。
+                 • line_hl_group: 用于整行的突出显示组。
+                 • number_hl_group: 用于数字
+                   列的突出显示组。
+• 优先级：高亮组、标记属性或虚拟文本的优先级。对于虚拟文本，优先级最高的项目会最后绘制。例如，Treesitter 高亮使用的值为 100。
+                 • right_gravity: (布尔值，默认值：true) 表示插入新文本时，
+                   外部标记将向哪个方向移动
+                   (true=向右，false=向左)。
+                 • sign_hl_group: 用于 `sign_text` 的高亮组。
+                 • sign_text: (字符串，长度 1-2) 显示在 'signcolumn' 中。
+                 • spell: (布尔值) 表示应在此扩展标记内执行拼写检查。
+• strict：（布尔值，默认：true）表示如果行或列的值分别超出缓冲区末尾或行末尾，则不应放置外部标记。
+• ui_watched:（布尔值）表示该标记应由 UI 绘制；激活 `win_extmark` |ui-multigrid| 事件。注意：该标记的位置由 virt_text 属性决定。可与 virt_text 一起使用。
+• undo_restore:（默认：true）如果标记周围的文本被删除后又通过撤销恢复，则恢复该标记的确切位置。
+• url：存储在此处外部标记上的 URL。在 TUI 中，使用 OSC 8 控制序列生成一个可点击的超链接，指向此 URL。
+• virt_lines: 要放置在标记旁边的虚拟行列表，其中每一行都是一个 `[text_chunk, hl]` 元组的列表。缓冲区和窗口选项不影响文本的显示，但 'tabstop' 会用于硬制表符。'wrap' 和 'linebreak' 选项不会生效，因此
+额外屏幕行数将与列表大小相匹配（但请参见 `virt_lines_overflow`）。默认情况下，这些行会放置在标记行的下方。特殊情况：如果最后一个 `text_chunk` 为空，则相应的 `hl` 将延伸至该行末尾。
+                 • virt_lines_above: 请将虚拟行置于上方。
                  • virt_lines_leftcol: 把 virtual lines 放在 window 的最左
                    列，绕过 sign 列与 number 列。
-                 • virt_lines_overflow: 控制如何处理比 window 更宽的
-                   virtual lines。目前取下列值之一：
-                   • "trunc": 在右侧截断 virtual lines（默认）。
-                   • "scroll": 在 'nowrap' 下 virtual lines 可水平滚动，
-                     否则与 "trunc" 相同。
-                 • virt_text : *virtual-text* 要链接到此 mark。由
-                   `[text, highlight]` 元组组成的列表，每个元组表示一段
-                   带指定高亮的文本块。`highlight` 元素既可以是单个高亮组，
-                   也可以是由多个高亮组构成的数组，它们会被叠加（优先级
-                   最高的在最后）。
-                 • virt_text_hide : 当背景文本被选中，或因 'nowrap' 或
-                   'smoothscroll' 滚动而被隐藏时，隐藏 virtual text。目前
-                   只影响 "overlay" virt_text。
-                 • virt_text_pos : virtual text 的位置。可取的值：
-                   • "eol": 紧接在行尾字符之后（默认）。
-                   • "eol_right_align": 在 window 内右对齐显示，除非
-                     virtual text 比可用空间更长。若 virtual text 过长，
-                     它会被截断以在行尾字符之后装入 window。若该行被折行，
-                     virtual text 显示在行尾之后，而非上一个屏幕行之后。
-                   • "overlay": 覆盖显示在指定列之上，不移动底层文本。
-                   • "right_align": 在 window 内右对齐显示。
-                   • "inline": 显示在指定列处，并按需把 buffer 文本向右
-                     推移。
-                 • virt_text_repeat_linebreak : 在折行处重复 virtual text。
-                 • virt_text_win_col : 把 virtual text 定位在固定的 window
-                   列上（从屏幕行的首个文本列起算），而不使用
-                   "virt_text_pos"。
+                 • virt_lines_overflow: 控制超出视口的虚拟行显示：
+                   • "auto"：由 'wrap' 选项决定。
+                   • "scroll"：使用 'nowrap' 水平滚动，否则
+                     与 "trunc" 相同。
+                   • "trunc"：在右侧截断（默认）。
+                   • "wrap"：始终换行（不受 'wrap' 选项影响）。
+• virt_text: *virtual-text* 由该标记存储和显示。此列表包含多个 `[text, hl]` 元组，每个元组表示一个文本块，并带有一个高亮 `hl`。该高亮可以是一个单独的高亮组，也可以是一个按优先级排序的堆叠高亮组列表（优先级最高的排在最后）。
+                 • virt_text_hide: 当背景文本因使用 'nowrap' 或 'smoothscroll' 滚动而被选中或隐藏时，隐藏虚拟文本。当前仅对 "overlay" virt_text 生效。
+                 • virt_text_pos: 虚拟文本的位置：
+• "eol"：换行后一个单元格处，或该行文本及其显示的
+                     'listchars' 换行符处（默认）。
+• "eol_right_align": 在窗口中右对齐显示，除非虚拟文本的长度超过可用空间。如果虚拟文本过长，则在换行符之后截断以适应窗口。如果该行已换行，则虚拟文本会显示在换行之后。
+                     而是该行末尾，而非上一屏的该行。
+                   • "overlay"：在指定的列上方显示，而不会
+                     移动下方的文本。
+                   • "right_align"：在窗口中右对齐显示。
+                   • "inline"：在指定的列显示，并根据需要向右移动缓冲区文本。
+                 • virt_text_repeat_linebreak: 在换行处重复虚拟文本。
+                 • virt_text_win_col: 将虚拟文本定位到固定的窗口列（从屏幕行的第一个文本列开始），而不是 "virt_text_pos"。
 
     返回： ~
         (`integer`) 已创建/更新的 extmark 的 id
@@ -3152,8 +3214,7 @@ nvim_get_namespaces()                                  *nvim_get_namespaces()*
     返回： ~
         (`table<string,integer>`) 从名字映射到 namespace id 的 dict。
 
-                                              *nvim_set_decoration_provider()*
-nvim_set_decoration_provider({ns_id}, {opts})
+nvim_set_decoration_provider({ns_id}, {opts})  *nvim_set_decoration_provider()*
     为某个 |namespace| 设置或更改 decoration provider
 
     这是一个用途非常宽泛的接口，用于让 Lua 回调在重绘代码运行期间被触发。
@@ -3176,13 +3237,16 @@ nvim_set_decoration_provider({ns_id}, {opts})
 
     注：不允许在 `on_line` 或 `on_range` 回调中移除或更新 extmark。
 
+    注意：回调不会为 |window-hidden| 运行，因为它们不会被重绘。
+
     属性： ~
         Lua |vim.api| only
         自： 0.5.0
 
     参数： ~
-      • {ns_id}  (`integer`) 来自 |nvim_create_namespace()| 的 Namespace id
-      • {opts}   (`vim.api.keyset.set_decoration_provider`) 回调表：
+      • {ns_id}  (`integer`) |namespace| ID
+      • {opts}   (`vim.api.keyset.set_decoration_provider?`) 回调表：
+                 
                  • on_buf: 对每个正在重绘的 buffer 调用（每次编辑一次，
                    在 window 回调之前） >
                     ["buf", bufnr, tick]
@@ -3223,13 +3287,13 @@ nvim__ns_get({ns_id})                                         *nvim__ns_get()*
         |nvim__ns_set()|
 
 nvim__ns_set({ns_id}, {opts})                                 *nvim__ns_set()*
-    警告：本特性是实验性/不稳定的。
+    WARNING: 本功能是实验性/不稳定的。
 
     设置 namespace 的某些属性
 
     参数： ~
       • {ns_id}  (`integer`) Namespace
-      • {opts}   (`vim.api.keyset.ns_opts`) 要设置的可选参数：
+      • {opts}   (`vim.api.keyset.ns_opts?`) 可选设置参数：
                  • wins: 被纳入作用范围的 window 列表
 
 
@@ -3263,7 +3327,7 @@ nvim_get_option_info2({name}, {opts})                *nvim_get_option_info2()*
     • last_set_sid: 最后设置它的脚本 id（若有）
     • last_set_linenr: 设置该选项所在的行号
     • last_set_chan: 设置该选项的 Channel（0 表示局部）
-    • scope: "global"、"win" 或 "buf" 之一
+    • scope：取值之一为 "global"、"win"、"buf" 或 "tab"
     • global_local: win 或 buf 选项是否具有全局值
     • commalist: 逗号分隔值的列表
     • flaglist: 单字符标志的列表
@@ -3277,7 +3341,7 @@ nvim_get_option_info2({name}, {opts})                *nvim_get_option_info2()*
 
     参数： ~
       • {name}  (`string`) 选项名
-      • {opts}  (`vim.api.keyset.option`) 可选参数
+      • {opts}  (`vim.api.keyset.option?`) 可选参数
                 • buf: Buffer 编号。用于获取 buffer 局部选项。
                   隐含 {scope} 为 "local"。
                 • scope: "global" 或 "local" 之一。分别类比于 |:setglobal|
@@ -3297,37 +3361,44 @@ nvim_get_option_value({name}, {opts})                *nvim_get_option_value()*
 
     参数： ~
       • {name}  (`string`) 选项名
-      • {opts}  (`vim.api.keyset.option`) 可选参数
-                • buf: Buffer 编号。用于获取 buffer 局部选项。隐含 {scope}
-                  为 "local"。
+      • {opts}  (`vim.api.keyset.option?`) 可选参数
+                • buf: Buffer 编号。用于获取 buffer 局部选项。
+                  隐含 {scope} 为 "local"。
                 • filetype: |filetype|。用于获取特定 filetype 的默认选项。
                   不能与任何其它选项一起使用。注意：这会触发相应 filetype
                   的 |ftplugin| 以及所有 |FileType| autocommand。
+                  对应文件类型的自动命令。
                 • scope: "global" 或 "local" 之一。分别类比于 |:setglobal|
                   与 |:setlocal|。
+                • tab: |tab-ID| 用于标签页本地选项。当前仅支持
+                  "cmdheight"。Tabpage `0` 表示当前标签页。
                 • win: |window-ID|。用于获取 window 局部选项。
 
     返回： ~
         (`any`) 选项值
 
-                                                     *nvim_set_option_value()*
-nvim_set_option_value({name}, {value}, {opts})
-    设置某个选项的值。此函数的行为与 |:set| 相符：对于 global-local 选项，
-    除非用 {scope} 另行指定，否则既设置全局值也设置局部值。
+nvim_set_option_value({name}, {value}, {opts})       *nvim_set_option_value()*
+    设置选项的值。此函数的行为与 |:set| 一致：除非使用 {scope} 另行指定，否则全局和本地选项的全局值和本地值都将被设置。
 
-    注意选项 {win} 与 {buf} 不能一起使用。
+    注意，`win` 和 `buf` 不能同时使用。
 
     属性： ~
         自： 0.7.0
 
     参数： ~
       • {name}   (`string`) 选项名
-      • {value}  (`any`) 新的选项值
-      • {opts}   (`vim.api.keyset.option`) 可选参数
+      • {value}  (`any`) 新选项值。对于字典/列表选项，该值可以是结构化的，例如 'formatoptions' 接受 `{ 'c', 'r' }`，'listchars' 接受 `{ eol = '~' }`。
+      • {opts}   (`vim.api.keyset.option?`) 可选参数
                  • buf: Buffer 编号。用于设置 buffer 局部选项。
+• dry_run: (`boolean?`, 默认值：false) 如果为 true，则验证选项值，但不设置该值。
+• 操作：(`string?`，默认值：“set”) 可选值包括 “set”、“append”、“prepend” 或 “remove”。分别对应 |:set=|、|:set+=|、|:set^=| 和 |:set-=|。当使用 “remove” 时，结构化 `value` 中的每个项目都会根据其顺序/相邻关系被移除。
                  • scope: "global" 或 "local" 之一。分别类比于 |:setglobal|
                    与 |:setlocal|。
+• tab：|tab-ID| 用于标签页本地选项（当前仅支持 'cmdheight'）。标签页 0 表示当前标签页。如果指定了非当前标签页，则该值将在切换到该标签页时生效。
                  • win: |window-ID|。用于设置 window 局部选项。
+
+    返回： ~
+        (`any`) 选项值
 
 
 ==============================================================================
@@ -3423,8 +3494,7 @@ nvim_tabpage_list_wins({tabpage})                   *nvim_tabpage_list_wins()*
     返回： ~
         (`integer[]`) `tabpage` 中的 window 列表
 
-                                                      *nvim_tabpage_set_var()*
-nvim_tabpage_set_var({tabpage}, {name}, {value})
+nvim_tabpage_set_var({tabpage}, {name}, {value})      *nvim_tabpage_set_var()*
     设置一个 tab 作用域的（t:）变量
 
     属性： ~
@@ -3478,9 +3548,8 @@ nvim_ui_detach()                                            *nvim_ui_detach()*
         |RPC| only
         自： 0.1.0
 
-                                                    *nvim_ui_pum_set_bounds()*
-nvim_ui_pum_set_bounds({width}, {height}, {row}, {col})
-    告知 Nvim popupmenu 的几何尺寸，以便把 float window 与外部弹出菜单对齐。
+nvim_ui_pum_set_bounds({width}, {height}, {row}, {col})  *nvim_ui_pum_set_bounds()*
+    告知 Nvim 弹出菜单的几何尺寸，以便将浮动窗口与外部弹出菜单对齐。
 
     注意此方法不应与 |nvim_ui_pum_set_height()| 混淆：后者设置弹出菜单中
     可见条目的数量，而此函数设置弹出菜单的边界框，其中包括边框、滚动条等
@@ -3518,8 +3587,8 @@ nvim_ui_send({content})                                       *nvim_ui_send()*
     属性： ~
         自： 0.12.0
 
-    参数： ~
-      • {content}  (`string`) 要写入 TTY 的内容
+    参数：~
+      • {content}  (`string`) 要写入 TTY 的内容。|api-string|
 
 nvim_ui_set_focus({gained})                              *nvim_ui_set_focus()*
     告知 nvim server：GUI 获得了焦点还是失去了焦点
@@ -3550,10 +3619,8 @@ nvim_ui_try_resize({width}, {height})                   *nvim_ui_try_resize()*
       • {width}   (`integer`)
       • {height}  (`integer`)
 
-                                                   *nvim_ui_try_resize_grid()*
-nvim_ui_try_resize_grid({grid}, {width}, {height})
-    让 Nvim 调整某个 grid 的尺寸。会触发一个 grid_resize 事件，携带所请求的
-    grid 尺寸；若超出尺寸限制则携带最大尺寸。
+nvim_ui_try_resize_grid({grid}, {width}, {height})  *nvim_ui_try_resize_grid()*
+告诉 Neovim 调整网格的大小。这会触发一个 grid_resize 事件，并附上请求的网格大小，如果该大小超出限制，则附上最大允许大小。
 
     grid 句柄无效时，以错误失败。
 
@@ -3566,9 +3633,8 @@ nvim_ui_try_resize_grid({grid}, {width}, {height})
       • {width}   (`integer`) 新的请求宽度。
       • {height}  (`integer`) 新的请求高度。
 
+
 ==============================================================================
-
-
 Win_config 函数                                               *api-win_config*
 
 nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
@@ -3624,10 +3690,10 @@ nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
                     • "SW" 西南
                     • "SE" 东南
                   • border: (`string|string[]`)（默认为 'winborder' 选项）
-                    Window 边框。字符串形式接受与 'winborder' 选项相同的
-                    取值。数组形式的长度必须为八或八的任一约数，按顺时针
-                    方向从左上角起指定构成边框的字符。例如，双线框样式
-                    可以这样指定： >
+• border: (`string|string[]`, 默认值：'winborder' 选项)
+  窗口边框。字符串形式接受与 'winborder' 选项相同的值。数组形式的长度必须为 8 或 8 的任意因数，用于按顺时针方向指定构成边框的字符，从以下位置开始：
+                    左上角。例如，双框样式可以
+                    指定为： >
                     [ "╔", "═" ,"╗", "║", "╝", "═", "╚", "║" ].
 <
                     若给出的字符少于八个，它们会被重复。ASCII 边框可以这样
@@ -3645,6 +3711,8 @@ nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
                     |hl-WinSeparator|。每个边框侧可以指定一个可选的高亮： >
                     [ ["+", "MyCorner"], ["x", "MyBorder"] ].
 <
+                  • bufpos：根据缓冲区文本定位浮动窗口（仅当
+                    relative="win" 时）。接受一个零索引元组
                   • bufpos: 使 float 相对于 buffer 文本定位（仅当
                     relative="win"）。接受一个零基索引的 `[line, column]`
                     元组。若给出 `row` 与 `col`，则相对于此位置生效；否则
@@ -3657,23 +3725,16 @@ nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
                     不能与此项一起给出其它定位配置。
                   • fixed: 当 anchor 为 NW 或 SW 时若为 true，即使该 window
                     会被截断，float window 也保持固定。
-                  • focusable: 允许用户操作（wincmd、鼠标事件）获得焦点。
-                    默认为 true。不可聚焦的 window 可以通过
-                    |nvim_set_current_win()| 进入，或者当 `mouse` 字段为
-                    true 时通过鼠标事件进入。见 |focusable|。
-                  • footer: （可选）window 边框中的脚注，字符串或列表。列表
+• focusable：（默认：true）启用通过用户操作（wincmds、鼠标事件）聚焦的功能。非|focusable|窗口可通过|nvim_set_current_win()|进入，或在启用时通过鼠标事件进入。
+                    `mouse=true`.
+                  • footer: (`string|string[]?`) 窗口边框中的页脚：
+                    字符串或 `[text, highlight]` 元组的列表。默认值
                     应由 `[text, highlight]` 元组构成。若为字符串，或元组
-                    缺少 highlight，则默认高亮组为 `FloatFooter`。
-                  • footer_pos: 脚注位置。必须与 `footer` 选项一起设置。取值
-                    可以是 "left"、"center" 或 "right" 之一。默认为
+                  • footer_pos: (默认值: "left") 页脚位置。可选值之一：
+                    "left"、"center"、"right"。`footer` 字段也必须设置。
                     `"left"`。
-                  • height: Window 高度（以字符单元格计）。最小为 1。
-                  • hide: 若为 true，则聚焦到该 float window 时，浮动 window
-                    会被隐藏，光标也不可见。
-                  • mouse: 指定此 window 如何与鼠标事件交互。默认为
-                    `focusable` 的取值。
-                    • 若为 false，鼠标事件穿过此 window。
-                    • 若为 true，鼠标事件正常与此 window 交互。
+• 隐藏：隐藏浮动窗口。|window-hidden|
+• 鼠标：（默认值：`focusable` 的值）如果为 true，鼠标事件会正常与窗口交互；如果为 false，鼠标事件会穿透该窗口，传递给其下方的窗口。
                   • noautocmd: 在本次调用期间阻塞所有 autocommand。不能被
                     |nvim_win_set_config()| 更改。
                   • relative: 把 window 布局设为 "floating"，位置放在相对
@@ -3686,7 +3747,7 @@ nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
                     • "tabline" 若存在 tabline，用其位置，否则用第一行。
                     • "win" 由 `win` 字段给出的 window，或当前 window。
                   • row: 以 "屏幕单元格高度" 为单位的行位置，可以是小数。
-                  • split: 分割方向："left"、"right"、"above"、"below"。
+                      （因此像 buffer 文本旁的 tooltip）。
                   • style: （可选）配置 window 的外观：
                     • "" 无特殊样式。
                     • "minimal" Nvim 显示该 window 时会禁用许多 UI 选项。
@@ -3696,28 +3757,26 @@ nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
                       'signcolumn' 改为 `auto`，'colorcolumn' 被清空。
                       'statuscolumn' 改为空。通过把 'fillchars' 的 `eob`
                       标志设为空格字符，并清空 'winhighlight' 中的
+                      'colorcolumn' 已被清除。'statuscolumn' 已更改为
+                      空值。通过将 'fillchars' 的 `eob` 标志设置为空格字符并清除，
+                      缓冲区末尾区域已被隐藏
                       |hl-EndOfBuffer| 区域来隐藏 buffer 末尾区域。
+                  • title:（可选）窗口边框中的标题，字符串或列表。
                   • title: （可选）window 边框中的标题，字符串或列表。列表应
                     由 `[text, highlight]` 元组构成。若为字符串，或元组缺少
                     highlight，则默认高亮组为 `FloatTitle`。
-                  • title_pos: 标题位置。必须与 `title` 选项一起设置。取值
-                    可以是 "left"、"center" 或 "right" 之一。默认为
-                    `"left"`。
+• title_pos: (默认值: "left") 标题位置。可选值之一：
+                    "left"、"center" 或 "right"。同时必须设置 `title` 字段。
                   • vertical: 竖向分割 |:vertical|。
                   • width: Window 宽度（以字符单元格计）。最小为 1。
                   • win: |window-ID| 目标 window。可以在不同的 tabpage 中。
-                    决定在哪个 window 上分割（负值的作用类似 |:topleft|、
-                    |:botright|），决定 `relative="win"` 的 float 的相对
-                    window，或仅作为目标 tabpage
-                    （其它情形下由该 window 推断）。
-                  • zindex: 堆叠顺序。`zindex` 较高的 float 位于索引较低的
-                    float 之上。必须大于零。以下屏幕元素有硬编码的
-                    z-index：
-                    • 100: 插入补全 popupmenu
-                    • 200: 消息回溯
-                    • 250: cmdline 补全 popupmenu（当
-                      wildoptions+=pum 时）float 的默认值为 50。一般建议
-                      使用小于 100 的值，除非有充分的理由要盖过内置元素。
+页。用于确定要分割的窗口（负值的作用与 |:topleft|、|:botright| 类似）、`relative="win"` 浮窗的相对窗口，或对于其他情况仅指定目标标签页（从窗口推断得出）。
+• zindex：（正整数，默认值：50）叠层顺序。
+`zindex` 值较高的浮动窗口会覆盖值较低的浮动窗口。
+建议将值设为 100 以下，除非有充分的理由需要覆盖内置元素。如果未聚焦的浮动窗口位于光标上方，且其 zindex 比当前窗口的 zindex 高出 50，则光标会变暗。这些屏幕元素具有硬编码的 z-index：
+• 100: |ins-completion-menu| 弹出式菜单
+                    • 200: 消息滚动回显 (|pager|)
+                    • 250: |cmdline-completion| 弹出式菜单 (wildoptions=pum)
                   • _cmdline_offset: （实验性）若提供，则把
                     |cmdline-completion| popupmenu 锚定到此 window，偏移量
                     以屏幕单元格宽度计。
@@ -3726,10 +3785,15 @@ nvim_open_win({buf}, {enter}, {config})                      *nvim_open_win()*
         (`integer`) |window-ID|，出错时为 0
 
 nvim_win_get_config({win})                             *nvim_win_get_config()*
-    以字典形式获取 window 配置，该字典可作为 |nvim_open_win()| 的 `config`
-    参数传入。
+    以字典形式获取窗口配置，该字典可作为 |nvim_open_win()| 的
+    `config` 参数传递。
 
-    对于非 float window，`relative` 为空。
+    对于非浮动窗口，`relative` 为空，因此您可以检查该字段
+    来判断窗口是否为浮动窗口： >lua
+        vim.print(vim.api.nvim_win_get_config(0).relative == '' and 'non-float' or 'float')
+        -- Or use win_gettype().
+        vim.print(vim.fn.win_gettype())
+<
 
     属性： ~
         自： 0.4.0
@@ -3769,20 +3833,20 @@ nvim_win_set_config({win}, {config})                   *nvim_win_set_config()*
 ==============================================================================
 Window 函数                                                       *api-window*
 
-nvim_win_call({win}, {fun})                                  *nvim_win_call()*
-    以指定 window 作为临时当前 window 调用一个函数。
+nvim_win_call({win}, {fn})                                   *nvim_win_call()*
+    在窗口 `win` 的上下文中调用函数 `fn`，并返回其结果
+   （可能包含多个值）。
 
     属性： ~
         Lua |vim.api| only
         自： 0.5.0
 
     参数： ~
-      • {win}  (`integer`) |window-ID|，或 0 表示当前 window
-      • {fun}  (`function`) 在该 window 内调用的函数（目前仅可调用 Lua
-               函数）
+      • {win}   (`integer`) |window-ID|，或 0 表示当前 window。
+      • {fn}   (`function`) 在窗口内调用的 Lua 函数。
 
-    返回： ~
-        (`any`) 函数的返回值。
+    返回：~
+        (`any`) 由 `fn()` 返回的值。
 
     另见： ~
       • |win_execute()|
@@ -3913,12 +3977,11 @@ nvim_win_get_width({win})                               *nvim_win_get_width()*
         (`integer`) 以列数计的宽度
 
 nvim_win_hide({win})                                         *nvim_win_hide()*
-    关闭该 window 并隐藏其中所含的 buffer（类似带 |window-ID| 的
-    |:hide|）。
+    关闭窗口并隐藏其包含的缓冲区（类似于带有
+    |window-ID| 的 |:hide|；与 |nvim_open_win()| 的 `hide` 标志
+    以及 |nvim_win_get_config()| 无关）。
 
-    与 |:hide| 一样，除非另有其它 window 正在编辑它，或 'bufhidden' 为
-    `unload`、`delete`、`wipe`，否则该 buffer 变为隐藏；这与 |:close| 或
-    |nvim_win_close()| 相反——后者会关闭该 buffer。
+    比较 |:close| 和 |nvim_win_close()|，它们会关闭缓冲区，而不是隐藏它。
 
     属性： ~
         |textlock| 生效时不允许
@@ -3938,6 +4001,28 @@ nvim_win_is_valid({win})                                 *nvim_win_is_valid()*
 
     返回： ~
         (`boolean`) window 有效时为 true，否则为 false
+
+nvim_win_resize({win}, {width}, {height}, {opts})          *nvim_win_resize()*
+    调整窗口大小，并以指定边缘为锚点。
+
+窗口首先从不固定的侧边获取空间，然后才从固定的侧边获取空间。“锚点”决定了固定的边缘，因此窗口可以向任何方向扩展或收缩。
+
+    可设置高度、宽度（仅适用于垂直拆分）或两者兼设。"anchor"
+    适用于匹配的轴（高度为顶部/底部，宽度为左侧/右侧）；
+    另一轴则使用其默认锚点。
+
+    属性：~
+        起始版本：0.13.0
+
+    参数： ~
+      • {win}     (`integer`) |window-ID|，或 0 表示当前 window
+      • {width}   (`integer`) 新宽度（列数），或 -1 表示“不更改”。
+      • {height}  (`integer`) 新高度（行数），或 -1 表示“不更改”。
+      • {opts}    (`vim.api.keyset.win_resize?`) 可选参数。
+                  • 锚点：在对边移动时保持固定的边；移动侧的相邻边会首先被调整大小。
+                    可选值：
+                    • "top"（默认）或 "bottom"
+                    • "left"（默认）或 "right"
 
 nvim_win_set_buf({win}, {buf})                            *nvim_win_set_buf()*
     设置某个 window 中的当前 buffer。
@@ -3963,16 +4048,6 @@ nvim_win_set_cursor({win}, {pos})                      *nvim_win_set_cursor()*
       • {win}  (`integer`) |window-ID|，或 0 表示当前 window
       • {pos}  (`[integer, integer]`) 表示新位置的 (row, col) 元组
 
-nvim_win_set_height({win}, {height})                   *nvim_win_set_height()*
-    设置 window 的高度。
-
-    属性： ~
-        自： 0.1.0
-
-    参数： ~
-      • {win}     (`integer`) |window-ID|，或 0 表示当前 window
-      • {height}  (`integer`) 以行数计的高度
-
 nvim_win_set_hl_ns({win}, {ns_id})                      *nvim_win_set_hl_ns()*
     为某个 window 设置高亮 namespace。这会使用该 namespace 下由
     |nvim_set_hl()| 定义的高亮，缺失时回退到全局高亮（ns=0）。
@@ -3997,16 +4072,6 @@ nvim_win_set_var({win}, {name}, {value})                  *nvim_win_set_var()*
       • {name}   (`string`) 变量名
       • {value}  (`any`) 变量值
 
-nvim_win_set_width({win}, {width})                      *nvim_win_set_width()*
-    设置 window 的宽度。仅在屏幕被竖向分割时才会成功。
-
-    属性： ~
-        自： 0.1.0
-
-    参数： ~
-      • {win}    (`integer`) |window-ID|，或 0 表示当前 window
-      • {width}  (`integer`) 以列数计的宽度
-
 nvim_win_text_height({win}, {opts})                   *nvim_win_text_height()*
     计算某个给定 window 中一段文本所占的屏幕行数。对屏幕外文本也有效，
     并把折叠计算在内。
@@ -4024,7 +4089,7 @@ nvim_win_text_height({win}, {opts})                   *nvim_win_text_height()*
 
     参数： ~
       • {win}   (`integer`) |window-ID|，或 0 表示当前 window。
-      • {opts}  (`vim.api.keyset.win_text_height`) 可选参数：
+• {opts}  (`vim.api.keyset.win_text_height?`) 可选参数：
                 • end_row: 结束行索引，0 基、含端点。省略时结束于最底部。
                 • end_vcol: "end_row" 上的结束虚拟列索引，0 基、不含端点，
                   向上取整到完整的屏幕行。为 0 时只包含 "end_row" 之上的
@@ -4036,6 +4101,10 @@ nvim_win_text_height({win}, {opts})                   *nvim_win_text_height()*
                 • start_row: 起始行索引，0 基、含端点。省略时从最顶部开始。
                 • start_vcol: "start_row" 上的起始虚拟列索引，0 基、含端点，
                   向下取整到完整的屏幕行。省略时包含整行。
+“end_vcol”）。
+                • start_row: 起始行索引，从 0 开始（含起始行）。如果省略，则从最顶部开始。
+                • start_vcol: 在“start_row”上的起始虚拟列索引，从 0 开始（含起始列），并向下取整为完整的屏幕行数。如果
+                  便于例如把高度限制为 window 高度，避免不必要的工作；也
 
     返回： ~
         (`vim.api.keyset.win_text_height_ret`) 包含文本高度信息的字典，

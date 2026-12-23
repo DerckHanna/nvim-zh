@@ -4,7 +4,8 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
-						*Insert* *Insert-mode*
+==============================================================================
+*Insert* *Insert-mode*
 插入与替换文本						*mode-ins-repl*
 
 本文件大部分内容讲述插入模式与替换模式。末尾是几条以其他方式插入文本的命令。
@@ -29,7 +30,6 @@
 'langmap' 选项，了解如何避免不停地开关该模式。
 
 字符		动作	~
------------------------------------------------------------------------
 						*i_CTRL-[* *i_<Esc>*
 <Esc> 或 CTRL-[	结束插入或替换模式，返回普通模式。结束
 		缩写。
@@ -43,10 +43,10 @@ CTRL-C		退出插入模式，返回普通模式。不检查
 		缩写。不触发 |InsertLeave| 自动命令
 		事件。
 
-						*i_CTRL-@*
+*i_CTRL-@*
 CTRL-@		插入上次插入的文本并停止插入。
 
-						*i_CTRL-A*
+*i_CTRL-A*
 CTRL-A		插入上次插入的文本。
 
 						*i_CTRL-H* *i_<BS>* *i_BS*
@@ -94,6 +94,7 @@ CTRL-K {char1} [char2]
 		<C-K><S-Space>（两个键）来输入。两个字符都不参与
 		映射。
 
+键		操作 ~
 CTRL-N		查找下一个关键字（见 |i_CTRL-N|）。
 CTRL-P		查找上一个关键字（见 |i_CTRL-P|）。
 
@@ -177,21 +178,21 @@ CTRL-R CTRL-P {register}			*i_CTRL-R_CTRL-P*
 		不是 register 中的文本。
 		在 |Replace-mode| 中不会替换字符！
 
-						*i_CTRL-T*
+*i_CTRL-T*
 CTRL-T		在当前行行首插入一个 'shiftwidth' 的
 		缩进。缩进总是按 'shiftwidth' 取整。
 						*i_CTRL-D*
 CTRL-D		在当前行行首删除一个 'shiftwidth' 的
 		缩进。缩进总是按 'shiftwidth' 取整。
 
-						*i_0_CTRL-D*
+*i_0_CTRL-D*
 0 CTRL-D	删除当前行中的所有缩进。
 
-						*i_^_CTRL-D*
+*i_^_CTRL-D*
 ^ CTRL-D	删除当前行中的所有缩进。该缩进会在
 		下一行中恢复。插入标签时这很有用。
 
-						*i_CTRL-V*
+*i_CTRL-V*
 CTRL-V		按字面插入下一个非数字字符。也可以直接输入
 		某个字符的十进制、八进制或十六进制值
 		|i_CTRL-V_digit|。
@@ -203,7 +204,7 @@ CTRL-V		按字面插入下一个非数字字符。也可以直接输入
 		注意：当 CTRL-V 被映射时（例如用于粘贴文本），你
 		常常可以用 CTRL-Q 代替 |i_CTRL-Q|。
 
-						*i_CTRL-Q*
+*i_CTRL-Q*
 CTRL-Q		与 CTRL-V 相同。
 		注意：某些终端连接可能会吞掉 CTRL-Q，那时
 		它不起作用。在 GUI 中它可以正常工作。
@@ -220,14 +221,14 @@ CTRL-X		进入 CTRL-X 模式。这是一个子模式，可以在其中
 		执行命令来补全单词或滚动 window。见
 		|i_CTRL-X| 和 |ins-completion|。
 
-						*i_CTRL-E*
+*i_CTRL-E*
 CTRL-E		插入光标下方的字符。
 						*i_CTRL-Y*
 CTRL-Y		插入光标上方的字符。
 		注意，CTRL-E 和 CTRL-Y 不使用 'textwidth'，以便
 		能从长行中复制字符。
 
-						*i_CTRL-_*
+*i_CTRL-_*
 CTRL-_		通过切换 'revins' 在插入方向之间切换。
 
 				CTRL-_ 把光标移到已输入文本的末尾。
@@ -237,7 +238,7 @@ CTRL-_		通过切换 'revins' 在插入方向之间切换。
 		关于从右到左模式的更多信息，请参阅
 		|rileft.txt|。
 
-						*i_CTRL-^*
+*i_CTRL-^*
 CTRL-^		切换是否使用语言字符输入。
 		当定义了语言 |:lmap| 映射时：
 		- 如果 'iminsert' 为 1（使用 langmap 映射），则变为 0（不
@@ -255,16 +256,16 @@ CTRL-^		切换是否使用语言字符输入。
 		实际产生的字符不同的字符。
 		'keymap' 选项可用于安装成套的映射。
 
-						*i_CTRL-]*
+*i_CTRL-]*
 CTRL-]		触发缩写，而不插入字符。
 
 						*i_<Insert>*
 <Insert>	在插入模式与替换模式之间切换。
 
------------------------------------------------------------------------
+----------------------------------------------------------------------- ~
 						*i_backspacing*
 <BS>、CTRL-W 和 CTRL-U 的效果取决于 'backspace' 选项
-（除非设置了 'revins'）。这是一个以逗号分隔的列表项：
+（除非设置了 'revins'）。这是一个由逗号分隔的项目列表：
 
 项	    动作 ~
 indent	    允许退格越过自动缩进
@@ -314,11 +315,11 @@ CTRL-X 进入一个子模式，其中可以使用若干命令。这些命令
 有两个命令可以在不退出插入模式的情况下，
 把 window 向上或向下滚动：
 
-						*i_CTRL-X_CTRL-E*
+*i_CTRL-X_CTRL-E*
 CTRL-X CTRL-E		把 window 向上滚动一行。
 						做补全时请看这里：|complete_CTRL-E|
 
-						*i_CTRL-X_CTRL-Y*
+*i_CTRL-X_CTRL-Y*
 CTRL-X CTRL-Y		把 window 向下滚动一行。
 						做补全时请看这里：|complete_CTRL-Y|
 
@@ -337,12 +338,11 @@ CTRL-X CTRL-Y		把 window 向下滚动一行。
 这会非常方便，就像那些没有独立普通模式的编辑器一样。如果
 想把某个功能键映射为命令，可以使用 CTRL-O。
 
-这些键之前和之后所做的更改（插入或删除的字符）
-可以分别撤销。只有最后一次更改可以被重做，且其行为
-总是像 "i" 命令。
+*ins-repeat*
+这些键之前的更改（插入或删除的字符）可以分别撤销。相对的光标移动（光标键、<S-Left>、<Home>、CTRL-G j 等）是插入操作的一部分：|.| 会重复整个插入操作，包括光标移动。跳转（鼠标、滚动、<PageUp> 等）之后，只有最后一次更改可以重做，并且其行为类似于“i”命令。|quote.|
+寄存器始终只保存上次光标移动后输入的文字。
 
-字符		动作	~
------------------------------------------------------------------------
+字符		操作					     标签 ~
 <Up>		光标上移一行			     *i_<Up>*
 <Down>		光标下移一行			     *i_<Down>*
 CTRL-G <Up>	光标上移一行，并回到插入起始列	     *i_CTRL-G_<Up>*
@@ -379,8 +379,9 @@ CTRL-\ CTRL-O	类似 CTRL-O，但不移动光标	     *i_CTRL-\_CTRL-O*
 CTRL-G u	结束撤销序列，开始新的更改	     *i_CTRL-G_u*
 CTRL-G U	如果光标停留在同一行内，就不要用接下来的   *i_CTRL-G_U*
 				左/右光标移动开始新的撤销块。
+ 		保持在同一行内
 
------------------------------------------------------------------------
+----------------------------------------------------------------------- ~
 
 CTRL-O 命令有时会有副作用：如果光标原来在
 行尾之后，它会被放到该行的最后一个字符上。在
@@ -438,6 +439,7 @@ source 脚本时。这使那些会短暂切到插入模式的
 
       Lorem ipsum (dolor)
 
+光标键由 |.| (|ins-repeat|) 捕获，因此这些映射仅用于防止光标移动启动一个新的撤销块。
 
 使用 CTRL-O 会拆分撤销：它之前和之后输入的文本会
 分别撤销。如果你想避免这一点（例如在映射中），也许可以
@@ -661,10 +663,11 @@ CTRL-N（下一个）和 CTRL-P（上一个）。
 当弹出菜单显示时，还有几个特殊键，见
 |popupmenu-keys|。
 
-注意：CTRL-X 模式中有效的键不会被映射。这使得
-`:map <C-F> <C-X><C-F>` 可以工作。结束 CTRL-X 模式的键（任何
-不是有效 CTRL-X 模式命令的键）会被映射。此外，用 'complete'
-做补全时，映射照常生效。
+注意：在 CTRL-X 模式下有效的键并未被映射。这样可以让
+`:map <C-F> <C-X><C-F>` 正常工作。用于退出 CTRL-X 模式的键（任何
+不是有效 CTRL-X 模式命令的键）已被映射。此外，当使用
+'complete' 进行补全，或当补全是由
+|complete()| 启动时，映射会像往常一样生效。
 
 								*E565*
 注意：补全处于活动状态时，不能递归使用插入模式，
@@ -687,22 +690,22 @@ register 的内容（或 '=' register 求值的结果）
 
 例如，下面这个映射会把 <Tab> 映射为：如果当前行目前
 只有空白，就真正插入一个 <Tab>；否则就开始/继续一次 CTRL-N
-补全操作： >
+补全操作： >lua
 
-	function! CleverTab()
-	   if strpart( getline('.'), 0, col('.')-1 ) =~ '^\s*$'
-	      return "\<Tab>"
-	   else
-	      return "\<C-N>"
-	   endif
-	endfunction
-	inoremap <Tab> <C-R>=CleverTab()<CR>
+    function _G.clever_tab()
+      if vim.fn.getline('.'):sub(1, vim.fn.col('.') - 1):match('^%s*$') then
+        return vim.keycode('<Tab>')
+      else
+        return vim.keycode('<C-N>')
+      end
+    end
+    vim.keymap.set('i', '<Tab>', '<C-R>=v:lua.clever_tab()<CR>')
 
 
 
 补全整行						*compl-whole-line*
 
-							*i_CTRL-X_CTRL-L*
+*i_CTRL-X_CTRL-L*
 CTRL-X CTRL-L		向后搜索一行，它开头的字符与当前行中
 						光标之前的字符相同。缩进被忽略。匹配的行会
 						被插入到光标之前。
@@ -723,7 +726,7 @@ CTRL-X CTRL-L		向后搜索一行，它开头的字符与当前行中
 
 补全当前文件中的关键字					*compl-current*
 
-							*i_CTRL-X_CTRL-P*
+*i_CTRL-X_CTRL-P*
 							*i_CTRL-X_CTRL-N*
 CTRL-X CTRL-N		向前搜索以光标之前的
 						关键字开头的单词。找到的关键字会被插入
@@ -801,7 +804,7 @@ CTRL-N 开始展开，然后 CTRL-P 取回单个字符
 
 补全 'dictionary' 中的关键字				*compl-dictionary*
 
-							*i_CTRL-X_CTRL-K*
+*i_CTRL-X_CTRL-K*
 CTRL-X CTRL-K		在用 'dictionary' 选项给出的文件中
 						搜索以光标之前的关键字开头的单词。
 						这类似 CTRL-N，但只搜索 dictionary
@@ -824,7 +827,7 @@ CTRL-X CTRL-K		在用 'dictionary' 选项给出的文件中
 
 补全 'thesaurus' 中的单词				*compl-thesaurus*
 
-							*i_CTRL-X_CTRL-T*
+*i_CTRL-X_CTRL-T*
 CTRL-X CTRL-T		作用同 CTRL-X CTRL-K，但方式很特殊。它使用
 						'thesaurus' 选项而不是 'dictionary'。如果
 						在 thesaurus 文件中找到匹配，同一行中
@@ -865,29 +868,29 @@ https://github.com/vim/vim/issues/629#issuecomment-443293282
 关于该函数如何被调用以及它应返回什么，见 |complete-functions|。
 
 下面是一个使用 "aiksaurus" 命令的示例（由 Magnus
-Groß 提供）： >
+Groß 提供）： >lua
 
-    func Thesaur(findstart, base)
-      if a:findstart
-	return searchpos('\<', 'bnW', line('.'))[1] - 1
-      endif
-      let res = []
-      let h = ''
-      for l in systemlist('aiksaurus ' .. shellescape(a:base))
-	if l[:3] == '=== '
-	  let h = '(' .. substitute(l[4:], ' =*$', ')', '')
-	elseif l ==# 'Alphabetically similar known words are: '
-	  let h = "\U0001f52e"
-	elseif l[0] =~ '\a' || (h ==# "\U0001f52e" && l[0] ==# "\t")
-	  call extend(res, map(split(substitute(l, '^\t', '', ''), ', '), {_, val -> {'word': val, 'menu': h}}))
-	endif
-      endfor
+    vim.o.thesaurusfunc = function(findstart, base)
+      if findstart == 1 then
+	return vim.fn.searchpos('\\<', 'bnW', vim.fn.line('.'))[2] - 1
+      end
+      local res = {}
+      local h = ''
+      for _, l in ipairs(vim.fn.systemlist('aiksaurus '
+					   .. vim.fn.shellescape(base))) do
+	if l:sub(1, 4) == '=== ' then
+	  h = ('(%s)'):format((l:sub(5):gsub(' =*$', '')))
+	elseif l == 'Alphabetically similar known words are: ' then
+	  h = '🔮'
+	elseif l:match('^%a') or (h == '🔮' and l:sub(1, 1) == '\t') then
+	  local words = (l:gsub('^\t', ''))
+	  for _, val in ipairs(vim.split(words, ', ', { plain = true })) do
+	    table.insert(res, { word = val, menu = h })
+	  end
+	end
+      end
       return res
-    endfunc
-
-    if exists('+thesaurusfunc')
-      set thesaurusfunc=Thesaur
-    endif
+    end
 
 
 补全当前文件与被包含文件中的关键字			*compl-keyword*
@@ -895,7 +898,7 @@ Groß 提供）： >
 'include' 选项用于指定包含被包含文件名的
 行。'path' 选项用于搜索被包含文件。
 
-							*i_CTRL-X_CTRL-I*
+*i_CTRL-X_CTRL-I*
 CTRL-X CTRL-I		在当前文件与被包含文件中搜索
 						第一个以光标之前相同字符开头的
 						关键字。匹配的关键字会
@@ -939,8 +942,8 @@ CTRL-X CTRL-F		搜索第一个以光标之前相同
 						文件名会被插入到光标之前。
 						字母字符和 'isfname' 中的字符
 						用来决定哪些字符被包含在
-						文件名中。注意：这里（还）不使用
-						'path' 选项。
+文件名。
+当 'completeopt' 包含 "pathopt" 时，也会搜索 'path' 中的目录，就像使用 |gf| 和 |:find| 一样。如果在 'path' 的某个目录中找到匹配项，则会在可能的情况下缩短路径，以便 "gf" 可以再次找到它。以 "/"、"./" 或 "../" 开头的文件名将作为当前目录的绝对路径或相对路径进行补全，而不会参考 'path'。
 		CTRL-F	或
 		CTRL-N		向前搜索下一个匹配的文件名。该
 						文件名会替换上一个匹配的文件名。
@@ -956,7 +959,7 @@ CTRL-X CTRL-F		搜索第一个以光标之前相同
 'include' 选项用于指定包含被包含文件名的
 行。'path' 选项用于搜索被包含文件。
 
-							*i_CTRL-X_CTRL-D*
+*i_CTRL-X_CTRL-D*
 CTRL-X CTRL-D		在当前文件与被包含文件中搜索
 						第一个以光标之前相同字符开头的
 						定义（或宏）名。找到的
@@ -981,7 +984,7 @@ CTRL-X CTRL-D		在当前文件与被包含文件中搜索
 既能补全 Ex 命令，也能补全其参数。这在编写
 Vim 脚本时很有用。
 
-							*i_CTRL-X_CTRL-V*
+*i_CTRL-X_CTRL-V*
 CTRL-X CTRL-V		猜测光标之前是哪一类项，并
 						找到它的第一个匹配。
 						注意：当 CTRL-V 被映射时，你常常可以用 CTRL-Q
@@ -995,7 +998,7 @@ CTRL-X CTRL-V		猜测光标之前是哪一类项，并
 
 		CTRL-X CTRL-V	进一步使用 CTRL-X CTRL-V 的作用与
 						CTRL-V 相同。这允许把某个键映射为执行 Vim 命令
-						补全，例如： >
+			补全，例如： >
 				:imap <Tab> <C-X><C-V>
 
 从 register 补全内容					*compl-register-words*
@@ -1023,7 +1026,7 @@ CTRL-X CTRL-R		从所有 register 猜测光标之前是哪一类项，
 'completefunc' 选项定义。关于该函数如何被调用以及一个
 示例，见下文 |complete-functions|。
 
-							*i_CTRL-X_CTRL-U*
+*i_CTRL-X_CTRL-U*
 CTRL-X CTRL-U		猜测光标之前是哪一类项，并
 						找到它的第一个匹配。
 		CTRL-U	或
@@ -1044,7 +1047,7 @@ Omni 补全					*omnicompletion* *compl-omni*
 还会出现更多补全脚本，请查看 www.vim.org。目前有
 一个针对 C++ 的初版。
 
-							*i_CTRL-X_CTRL-O*
+*i_CTRL-X_CTRL-O*
 CTRL-X CTRL-O		猜测光标之前是哪一类项，并
 						找到它的第一个匹配。
 		CTRL-O	或
@@ -1065,13 +1068,13 @@ CTRL-X CTRL-O		猜测光标之前是哪一类项，并
 注意：在许多 Unix 终端中 CTRL-S 会挂起显示。请改用 's'。输入
 CTRL-Q 可恢复显示。
 
-						*i_CTRL-X_CTRL-S* *i_CTRL-X_s*
-CTRL-X CTRL-S   或
-CTRL-X s		定位光标之前的单词，并找到它的
-						第一个拼写建议。
-		CTRL-S	或
-		CTRL-N		使用下一个建议。它会替换上一个
-						建议。注意，这里不能使用 's'。
+CTRL-X CTRL-S						*i_CTRL-X_CTRL-S*
+CTRL-X s						*i_CTRL-X_s*
+			定位光标前的单词，并查找
+			其第一个拼写建议。
+	CTRL-S	或
+	CTRL-N		使用下一个建议。这会替换上一个
+			建议。请注意，此处不能使用 's'。
 
 		CTRL-P		使用上一个建议。它会替换
 						上一个建议。
@@ -1079,14 +1082,14 @@ CTRL-X s		定位光标之前的单词，并找到它的
 
 从不同来源补全						*compl-generic*
 
-							*i_CTRL-N*
+*i_CTRL-N*
 CTRL-N			为在光标处结束的单词查找下一个匹配，
 						使用的来源由 'complete' 选项指定。
 						所有来源都从关键字补全，函数除外，
 						它可以从非关键字补全。匹配的
 						文本会被插入到光标之前。
 
-							*i_CTRL-P*
+*i_CTRL-P*
 CTRL-P			与 CTRL-N 相同，但查找上一个匹配。
 
 		CTRL-N		在匹配中向前搜索并插入
@@ -1103,7 +1106,7 @@ CTRL-P			与 CTRL-N 相同，但查找上一个匹配。
 
 停止补全						*compl-stop*
 
-							*i_CTRL-X_CTRL-Z*
+*i_CTRL-X_CTRL-Z*
 CTRL-X CTRL-Z		在不改变文本的情况下停止补全。
 
 
@@ -1201,9 +1204,11 @@ List。注意，自第一次调用以后光标可能已经移动，
 保持响应。
 
 						*complete-items*
-每个列表项可以是字符串或 Dictionary。当它是字符串时，
-它就用作补全项。当它是 Dictionary 时，它可以包含以下
+每个列表项可以是字符串或字典。如果是字符串，
+则用作补全内容。如果是字典，则可以包含以下
 项：
+
+	键		描述 ~
 		word		将被插入的文本，必需
 		abbr		"word" 的缩写；非空时在菜单中用它
 						代替 "word"
@@ -1230,14 +1235,20 @@ List。注意，自第一次调用以后光标可能已经移动，
 						|hl-PmenuMatchSel| 和 |hl-PmenuMatch| 高亮
 						属性组合，从而把 cterm 与 gui
 						属性（以更高优先级）如删除线
-						应用到补全项的缩写上
+			到补全项目的缩写。
+			组可以在稍后定义。
 		kind_hlgroup	一个额外的高亮组，专门用于设置
 						补全种类的高亮属性。当
 						该字段存在时，它会覆盖
 						|hl-PmenuKind| 高亮组，从而允许
 						为补全种类自定义 ctermfg 与 guifg
-						属性
+补全类型。
+该分组可稍后定义。
 		match		见 |complete_info()| 中的 "matches"。
+preselect	当值非零时，该项目在弹出菜单中默认被选中。仅当 'completeopt' 包含 "preselect" 时生效。如果多个项目都设置了 "preselect"，则使用第一个。
+	commit_chars	当项目被选中时，输入这些字符会接受补全：匹配项会像使用 |complete_CTRL-Y| 一样被接受，然后该字符会按常规插入。此设置的优先级高于扩展前导字符。
+			仅在弹出菜单显示时有效。控制
+			字符（低于 0x20 的字符）将被忽略。
 
 除 "icase"、"equal"、"dup" 和 "empty" 之外，以上都必须是字符串。如果
 某个条目不满足这些要求，就会给出错误消息，并且
@@ -1252,14 +1263,16 @@ List。注意，自第一次调用以后光标可能已经移动，
 预览 window 中已有的文本。预览 window 的大小是三
 行，但当 'previewheight' 的值为 1 或 2 时使用该值。
 
-"kind" 项用单个字母表示补全的种类。这
-可以用来以不同方式显示补全项（不同颜色或图标）。
-目前可以使用这些类型：
-		v	变量
-		f	函数或方法
-		m	结构体或类的成员
-		t	typedef
-		d	#define 或宏
+"kind" 项使用单个字母表示补全的类型。这
+可用于以不同方式显示补全结果（不同的颜色或图标）。
+当前可使用以下类型：
+
+	类型	含义 ~
+	v	变量
+	f	函数或方法
+	m	结构体或类的成员
+	t	类型定义
+	d	#define 或宏
 
 当查找匹配需要一些时间时，请调用 |complete_add()| 把每个
 匹配加入总列表。这些匹配随后不应出现在返回的
@@ -1270,54 +1283,50 @@ List。注意，自第一次调用以后光标可能已经移动，
 允许该函数移动光标，之后光标会被恢复。
 不允许该函数移到另一个 window 或删除文本。
 
-下面是一个补全月份名称的示例： >
-	fun! CompleteMonths(findstart, base)
-	  if a:findstart
-	    " locate the start of the word
-	    let line = getline('.')
-	    let start = col('.') - 1
-	    while start > 0 && line[start - 1] =~ '\a'
-	      let start -= 1
-	    endwhile
-	    return start
-	  else
-	    " find months matching with "a:base"
-	    let res = []
-	    for m in split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec")
-	      if m =~ '^' .. a:base
-		call add(res, m)
-	      endif
-	    endfor
-	    return res
-	  endif
-	endfun
-	set completefunc=CompleteMonths
+一个用于补全月份名称的示例： >lua
+    vim.o.completefunc = function(findstart, base)
+      if findstart == 1 then -- Locate the start of the word.
+        local line = vim.fn.getline('.')
+        local start = vim.fn.col('.') - 1
+        while start > 0 and line:sub(start, start):match('%a') do
+          start = start - 1
+        end
+        return start
+      else -- Find months matching with "base".
+        local res = {}
+        local months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'
+        for m in months:gmatch('%a+') do
+          if vim.startswith(m, base) then
+            table.insert(res, m)
+          end
+        end
+        return res
+      end
+    end
 <
-同样的例子，但现在假装搜索匹配很慢： >
-	fun! CompleteMonths(findstart, base)
-	  if a:findstart
-	    " locate the start of the word
-	    let line = getline('.')
-	    let start = col('.') - 1
-	    while start > 0 && line[start - 1] =~ '\a'
-	      let start -= 1
-	    endwhile
-	    return start
-	  else
-	    " find months matching with "a:base"
-	    for m in split("Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec")
-	      if m =~ '^' .. a:base
-		call complete_add(m)
-	      endif
-	      sleep 300m	" simulate searching for next match
-	      if complete_check()
-		break
-	      endif
-	    endfor
-	    return []
-	  endif
-	endfun
-	set completefunc=CompleteMonths
+同样的示例，但现在假设匹配搜索速度很慢： >lua
+    vim.o.completefunc = function(findstart, base)
+      if findstart == 1 then -- Locate the start of the word.
+        local line = vim.fn.getline('.')
+        local start = vim.fn.col('.') - 1
+        while start > 0 and line:sub(start, start):match('%a') do
+          start = start - 1
+        end
+        return start
+      else -- Find months matching with "base".
+        local months = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'
+        for m in months:gmatch('%a+') do
+          if vim.startswith(m, base) then
+            vim.fn.complete_add(m)
+          end
+          vim.uv.sleep(300) -- Simulate searching for next match.
+          if vim.fn.complete_check() ~= 0 then
+            break
+          end
+        end
+        return {}
+      end
+    end
 <
 
 插入模式补全弹出菜单					*ins-completion-menu*
@@ -1326,7 +1335,6 @@ Vim 可以把匹配项显示在弹出菜单中。
 
 在以下情况会使用菜单：
 - 'completeopt' 选项含有 "menu" 或 "menuone"。
-- 终端至少支持 8 种颜色。
 - 至少有两个匹配。如果使用 "menuone"，则一个也可以。
 
 'pumheight' 选项可用于设置最大高度。默认是
@@ -1401,14 +1409,16 @@ CTRL-E		  结束补全，回到选择某个匹配之前的状态
 
 
 菜单的颜色可以用这些高亮组来更改：
-Pmenu		普通项  |hl-Pmenu|
-PmenuSel	选中项  |hl-PmenuSel|
+
+组		用于 ~
+Pmenu		普通项目  |hl-Pmenu|
+PmenuSel	选中项目  |hl-PmenuSel|
 PmenuSbar	滚动条  |hl-PmenuSbar|
-PmenuThumb	滚动条的滑块  |hl-PmenuThumb|
+PmenuThumb	滚动条滑块  |hl-PmenuThumb|
 
 弹出菜单可见时没有特殊的映射。不过，
 你可以使用一个检查 |pumvisible()| 函数的插入模式映射来
-做不同的事。示例： >
+执行不同的操作。  示例： >
 	:inoremap <Down> <C-R>=pumvisible() ? "\<lt>C-N>" : "\<lt>Down>"<CR>
 
 你可以在映射中使用 <expr>，让弹出菜单在输入
@@ -1718,10 +1728,10 @@ g:omni_syntax_use_iskeyword 选项设为 0 会强制语法插件在
 vimrc 来控制： >
     let g:omni_syntax_use_iskeyword = 0
 
-对于插件开发者，该插件暴露了一个公共函数 OmniSyntaxList。
-该函数可用于请求一个语法项的 List。在编辑
-SQL 文件（:e syntax.sql）时，你可以使用 ":syntax list" 命令来查看
-各个组和语法项。例如： >
+对于插件开发者而言，该插件提供了一个公共函数
+syntaxcomplete#OmniSyntaxList。此函数可用于请求语法项目的列表。在编辑 SQL 文件时（:e syntax.sql），您可以使用
+“:syntax list”命令查看不同的分组和语法项目。对于
+示例： >
     syntax list
 
 产生的数据类似这样： >
@@ -1734,23 +1744,22 @@ SQL 文件（:e syntax.sql）时，你可以使用 ":syntax list" 命令来查�
                        varbinary binary smallmoney
                        image float integer timestamp real decimal
 
-这里列出了两个语法组：sqlOperator 和 sqlType。要获取
-一个语法项的 List，你可以用多种不同方式调用
-OmniSyntaxList。要获取所有语法项，不管它们属于哪个语法组：  >
-    echo OmniSyntaxList( [] )
+此处列出了两个语法组：sqlOperator 和 sqlType。要获取语法项列表，您可以通过多种方式调用 syntaxcomplete#OmniSyntaxList。
+要获取所有语法项，而不受语法组限制： >
+    echo syntaxcomplete#OmniSyntaxList( [] )
 
 要只获取 sqlOperator 语法组的语法项： >
-    echo OmniSyntaxList( ['sqlOperator'] )
+    echo syntaxcomplete#OmniSyntaxList( ['sqlOperator'] )
 
 要获取 sqlOperator 和 sqlType 两个组的所有语法项： >
-    echo OmniSyntaxList( ['sqlOperator', 'sqlType'] )
+    echo syntaxcomplete#OmniSyntaxList( ['sqlOperator', 'sqlType'] )
 
 也可以使用正则表达式： >
-    echo OmniSyntaxList( ['sql\w\+'] )
+    echo syntaxcomplete#OmniSyntaxList( ['sql\w\+'] )
 
 在插件内部，你通常会把输出赋给一个 List： >
     let myKeywords = []
-    let myKeywords = OmniSyntaxList( ['sqlKeyword'] )
+    let myKeywords = syntaxcomplete#OmniSyntaxList( ['sqlKeyword'] )
 
 
 SQL							*ft-sql-omni*
@@ -1918,29 +1927,30 @@ XMLent 命令： >
 以下命令可用于把新文本插入 buffer。它们
 都可以撤销，并可以用 "." 命令重复。
 
-							*a*
+*a*
 a			在光标之后追加文本 [count] 次。如果
 						光标位于空行的第一列，插入会从那里
 						开始。但设置了 'virtualedit' 时不是这样！
 
-							*A*
+*A*
 A			在行尾追加文本 [count] 次。
 						在可视块模式下使用 "A" 见 |v_b_A|。
 
-<insert>	或				*i* *insert* *<Insert>*
-i			在光标之前插入文本 [count] 次。
-						在插入模式中使用 CTRL-O 时 |i_CTRL-O|，不支持
-						计数。
+<insert>						*<Insert>*
+i							*i* *insert*
+			在光标前插入文本 [count] 次。
+			在插入模式下使用 CTRL-O 时 |i_CTRL-O|，计数
+			不受支持。
 
-							*I*
+*I*
 I			在该行第一个非空白字符之前插入文本
 						[count] 次。
 						在可视块模式下使用 "I" 见 |v_b_I|。
 
-							*gI*
+*gI*
 gI			在第 1 列插入文本 [count] 次。
 
-							*gi*
+*gi*
 gi			在与当前 buffer 中上次停止插入模式的
 						位置相同的地方插入文本。
 						这使用 |'^| 标记。当该标记位于行尾之后时，
@@ -1950,11 +1960,11 @@ gi			在与当前 buffer 中上次停止插入模式的
 						使用 |:keepjumps| 命令修饰符时，|'^|
 						标记不会被改变。
 
-							*o*
+*o*
 o			在光标下方开始新的一行并插入文本，
 						重复 [count] 次。
 
-							*O*
+*O*
 O			在光标上方开始新的一行并插入文本，
 						重复 [count] 次。
 
@@ -1964,11 +1974,11 @@ O			在光标上方开始新的一行并插入文本，
 
 以下 |default-mappings| 会插入文本，但停留在普通模式：
 
-							*]<Space>*
+*]<Space>*
 ]<Space>		在光标下方插入一个空行，而不离开
 						普通模式，重复 [count] 次。
 
-							*[<Space>*
+*[<Space>*
 [<Space>		在光标上方插入一个空行，而不离开
 						普通模式，重复 [count] 次。
 
@@ -1986,26 +1996,34 @@ O			在光标上方开始新的一行并插入文本，
 ==============================================================================
 9. Ex 插入命令						*inserting-ex*
 
-							*:a* *:append*
-:{range}a[ppend][!]	在指定行下方插入若干行
-						文本。如果省略 {range}，文本会被
-						插入到当前行之后。
+:[range]a[ppend][!]					*:a* *:append*
+{text}
+.
+			在指定的行后插入多行文本。
+			仅包含 "." 的行将终止插入的
+			文本。
+			如果未指定 [range]，则文本将插入
+			到当前行之后。
 						添加 [!] 会在执行此命令期间切换
 						'autoindent'。
+			请参阅 |ex-text-input|。
 
-							*:i* *:in* *:insert*
-:{range}i[nsert][!]	在指定行上方插入若干行
-						文本。如果省略 {range}，文本会被
-						插入到当前行之前。
+:[range]i[nsert][!]					*:i* *:in* *:insert*
+{text}
+.
+在指定的行之前插入多行文本。仅包含一个“.”的行将终止所插入的文本。
+如果未指定 [range]，则文本将插入到当前行之前。
 						添加 [!] 会在执行此命令期间切换
 						'autoindent'。
+			请参阅 |ex-text-input|。
 
-这两条命令会不断询问要输入的行，直到你输入一行
-只含 "." 的内容。小心以反斜杠开头的行，见
+							*ex-text-input*
+当在脚本中使用 `:append`、`:change` 和 `:insert` 命令时，
+以反斜杠开头的输入行会与上一行合并，请参阅
 |line-continuation|。
 
 在 "|" 命令分隔符之后输入的文本会首先被使用。因此在 ex 模式下
-执行下列命令： >
+Ex 模式下的命令： >
 	:a|one
 	two
 	.
@@ -2014,11 +2032,11 @@ O			在光标上方开始新的一行并插入文本，
 	one
 	two
 <
-注意：这些命令不能与 |:global| 或 |:vglobal| 一起使用。
-":append" 和 ":insert" 在 ":if" 与
-":endif"、":for" 与 ":endfor"、":while" 与 ":endwhile" 之间无法正常工作。
+注意：这些命令不能与 `:global` 或 `:vglobal` 一起使用。
+注意：`:append`、`:change` 和 `:insert` 在 `:if` 和
+`:endif`、`:for` 和 `:endfor`、`:while` 和 `:endwhile` 之间无法正常工作。
 
-							*:start* *:startinsert*
+*:start* *:startinsert*
 :star[tinsert][!]	在执行此命令之后立即开始插入模式（或在 |terminal|
 						buffer 中开始 |Terminal-mode|）。
 						作用就像在普通模式下输入 "i"。包含 ! 时
@@ -2029,14 +2047,15 @@ O			在光标上方开始新的一行并插入文本，
 						结束之后才开始。
 						此命令不能从 |:normal| 中使用。
 
-							*:stopi* *:stopinsert*
+*:stopi* *:stopinsert*
 :stopi[nsert]		尽快停止插入模式或 |Terminal-mode|。
 						作用就像在插入模式中输入 <Esc>。
-						可以用在自动命令中，示例： >
+			可在自动命令中使用，示例： >
 				:au BufEnter scratch stopinsert
 <
-					*replacing-ex* *:startreplace*
-:startr[eplace][!]	在执行此命令之后立即开始替换模式。
+							*replacing-ex*
+:startr[eplace][!]					*:startr* *:startreplace*
+			执行此命令后立即启动替换模式。
 						作用就像在普通模式下输入 "R"。
 						包含 ! 时，它的作用就像输入了 "$R"
 						（即在行尾开始替换模式）。否则
@@ -2045,14 +2064,14 @@ O			在光标上方开始新的一行并插入文本，
 						替换只会在该函数或脚本
 						结束之后才开始。
 
-							*:startgreplace*
-:startg[replace][!]	类似 |:startreplace|，但使用虚拟替换
-						模式，如同 |gR|。
+:startg[replace][!]					*:startg* *:startgreplace*
+			与 |:startreplace| 类似，但使用虚拟替换
+			模式，与 |gR| 的用法相同。
 
 ==============================================================================
 10. 插入文件						*inserting-file*
 
-							*:r* *:re* *:read*
+*:r* *:re* *:read*
 :r[ead] [++opt] [name]
 						在光标下方插入文件 [name]（默认：当前文件）。
 						[++opt] 的可能取值见 |++opt|。
@@ -2061,7 +2080,7 @@ O			在光标上方开始新的一行并插入文本，
 						在指定行下方插入文件 [name]（默认：当前文件）。
 						[++opt] 的可能取值见 |++opt|。
 
-							*:r!* *:read!*
+*:r!* *:read!*
 :[range]r[ead] [++opt] !{cmd}
 						执行 {cmd} 并把它的标准输出插入到
 						光标或指定行下方。会用一个临时文件
@@ -2095,11 +2114,12 @@ buffer、就像在编辑该文件一样时，这很有用。请在空 buffer 中
 你可能想把它删掉。
 
 							*file-read*
-'fileformat' 选项设置文件的 <EOL> 风格：
-'fileformat'    字符		   名称				~
-    "dos"	<CR><NL> 或 <NL>   DOS 格式
-    "unix"	<NL>		   Unix 格式
-    "mac"	<CR>               Mac 格式
+'fileformat' 选项用于为文件设置 <EOL> 风格：
+
+'fileformat'	字符		名称 ~
+  "dos"		<CR><NL> 或 <NL>	DOS 格式
+  "unix"	<NL>			Unix 格式
+  "mac"		<CR>			Mac 格式
 
 如果 'fileformat' 是 "dos"，<NL> 前面的 <CR> 会被忽略，文件末尾的
 CTRL-Z 也会被忽略。
@@ -2120,7 +2140,7 @@ CTRL-Z 也会被忽略。
 在非 Macintosh 系统上，如果文件以 Mac 格式读入，
 会显示消息 "[mac format]"。
 
-下面是一个如何使用 ":r !" 的示例： >
+一个关于如何使用 ":r !" 的示例： >
 	:r !uuencode binfile binfile
 这条命令读取 "binfile"，对它做 uuencode，然后把它读入当前
 buffer。当你编辑电子邮件并想包含一个二进制文件时，

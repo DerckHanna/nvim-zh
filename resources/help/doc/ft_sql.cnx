@@ -1,5 +1,8 @@
 *ft_sql.txt*	Nvim
 
+==============================================================================
+SQL 文件类型插件
+
 作者：David Fishburn
 
 这是一个用于处理 SQL 文件的 filetype 插件。
@@ -397,10 +400,10 @@ dbext-tutorial 了解额外的配置与用法。dbext 插件让 SQL 补全插件
 			     |init.vim| 中选择 >
                                 let g:ftplugin_sql_omni_key_right = '<Right>'
                                 let g:ftplugin_sql_omni_key_left  = '<Left>'
-
+<
 SQL 补全插件会缓存弹出列表中显示的各种清单。这使得重新显示这些清单非常
 快。如果向数据库中添加了新的表或列，可能有必要清空插件的缓存。默认的
-映射是： >
+有必要清除插件缓存。其默认映射为： >
     imap <buffer> <C-C>R <C-\><C-O>:call sqlcomplete#Map('ResetCache')<CR><C-X><C-O>
 
 

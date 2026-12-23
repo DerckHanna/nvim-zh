@@ -31,7 +31,7 @@ def window_prompt(ui, enabled):
     ui.command('split')
     ui.command('lua local id = require("dapui.util").select_win(); '
                'print(vim.api.nvim_win_is_valid(id) and "DAP_UI_WINDOW_SELECTED")')
-    ui.expect('选择 Window：' if enabled else 'Select window:')
+    ui.expect('选择窗口：' if enabled else 'Select window:')
     ui.send('a')
     ui.expect('DAP_UI_WINDOW_SELECTED')
 

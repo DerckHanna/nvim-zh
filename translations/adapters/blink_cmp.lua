@@ -16,6 +16,8 @@ local state = {
   build_records = {},
   health_generation = nil,
   health_records = {},
+  menu_generation = nil,
+  menu_records = {},
 }
 
 local function translate(context, text)
@@ -170,12 +172,85 @@ local function release_source()
   end
 end
 
+local function sync_menu()
+  local current = package.loaded['blink.cmp.config.completion.menu']
+  local live_cfg = package.loaded['blink.cmp.config']
+  local live_comps = type(live_cfg) == 'table'
+    and vim.tbl_get(live_cfg, 'completion', 'menu', 'draw', 'components') or nil
+  if current ~= state.menu_generation then
+    if state.menu_generation ~= nil then
+      local kr = state.menu_records.kind_text
+      if kr and type(live_comps) == 'table' and type(live_comps.kind) == 'table'
+          and live_comps.kind.text == kr.wrapper then
+        live_comps.kind.text = kr.original
+      end
+      local sr = state.menu_records.source_name_text
+      if sr and type(live_comps) == 'table' and type(live_comps.source_name) == 'table'
+          and live_comps.source_name.text == sr.wrapper then
+        live_comps.source_name.text = sr.original
+      end
+      common.unwrap(state.menu_records, 'kind_text')
+      common.unwrap(state.menu_records, 'source_name_text')
+    end
+    state.menu_records = {}
+    state.menu_generation = current
+  end
+  if type(current) ~= 'table' or type(current.default) ~= 'table' then return end
+  local comps = vim.tbl_get(current, 'default', 'draw', 'components')
+  if type(comps) ~= 'table' then return end
+  if type(comps.kind) == 'table' and type(comps.kind.text) == 'function' then
+    common.wrap(state.menu_records, 'kind_text', function()
+      return comps.kind.text
+    end, function(value)
+      comps.kind.text = value
+    end, function(original)
+      return function(ctx, ...)
+        local text = original(ctx, ...)
+        if notify_enabled(current, 'blink.cmp.config.completion.menu')
+            and common.active(state.menu_records, 'kind_text')
+            and type(text) == 'string' then
+          return translate('kind', text)
+        end
+        return text
+      end
+    end)
+    local kr = state.menu_records.kind_text
+    if kr and type(live_comps) == 'table' and type(live_comps.kind) == 'table'
+        and live_comps.kind.text == kr.original then
+      live_comps.kind.text = kr.wrapper
+    end
+  end
+  if type(comps.source_name) == 'table' and type(comps.source_name.text) == 'function' then
+    common.wrap(state.menu_records, 'source_name_text', function()
+      return comps.source_name.text
+    end, function(value)
+      comps.source_name.text = value
+    end, function(original)
+      return function(ctx, ...)
+        local text = original(ctx, ...)
+        if notify_enabled(current, 'blink.cmp.config.completion.menu')
+            and common.active(state.menu_records, 'source_name_text')
+            and type(text) == 'string' then
+          return translate('source', text)
+        end
+        return text
+      end
+    end)
+    local sr = state.menu_records.source_name_text
+    if sr and type(live_comps) == 'table' and type(live_comps.source_name) == 'table'
+        and live_comps.source_name.text == sr.original then
+      live_comps.source_name.text = sr.wrapper
+    end
+  end
+end
+
 function M.attach(ctx)
   state.ctx = ctx
   state.enabled = true
   ensure_source(ctx)
   sync_utils()
   sync_build()
+  sync_menu()
   sync_health()
 end
 
@@ -189,6 +264,23 @@ function M.detach()
   common.unwrap(state.build_records, 'build_log')
   state.build_records = {}
   state.build_generation = nil
+  local live_cfg = package.loaded['blink.cmp.config']
+  local live_comps = type(live_cfg) == 'table'
+    and vim.tbl_get(live_cfg, 'completion', 'menu', 'draw', 'components') or nil
+  local kr = state.menu_records.kind_text
+  if kr and type(live_comps) == 'table' and type(live_comps.kind) == 'table'
+      and live_comps.kind.text == kr.wrapper then
+    live_comps.kind.text = kr.original
+  end
+  local sr = state.menu_records.source_name_text
+  if sr and type(live_comps) == 'table' and type(live_comps.source_name) == 'table'
+      and live_comps.source_name.text == sr.wrapper then
+    live_comps.source_name.text = sr.original
+  end
+  common.unwrap(state.menu_records, 'kind_text')
+  common.unwrap(state.menu_records, 'source_name_text')
+  state.menu_records = {}
+  state.menu_generation = nil
   common.unwrap(state.health_records, 'check')
   state.health_records = {}
   state.health_generation = nil
@@ -197,6 +289,7 @@ end
 function M.signature()
   local utils = package.loaded['blink.cmp.lib.utils']
   local build = package.loaded['blink.cmp.fuzzy.build']
+  local menu = package.loaded['blink.cmp.config.completion.menu']
   local health = package.loaded['blink.cmp.health']
   return table.concat({
     tostring(package.loaded['blink.cmp']),
@@ -204,6 +297,7 @@ function M.signature()
     type(utils) == 'table' and tostring(utils.notify) or '',
     tostring(build),
     type(build) == 'table' and tostring(build.build_log) or '',
+    tostring(menu),
     tostring(health),
     type(health) == 'table' and tostring(health.check) or '',
   }, ':')

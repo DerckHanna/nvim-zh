@@ -192,6 +192,24 @@
         "lua/dap/ui/widgets.lua": "3b7eb7d86186d618bfb73c008d72a6dccaa1aadde2858367a60e19d06f98ad7e",
         "lua/dap/utils.lua": "8126189ccdcceaec17616f0e50e32ff73f9fe80f7d84651872e6637fc51b898f"
       }
+    },
+    "nvim_0_13": {
+      "commit": "844fb68fb8716fb85e68e133668f4f195ac7aa5f",
+      "dependencies": [],
+      "neovim": "0.13.0",
+      "sources": {
+        "doc/dap.txt": "96acf99ec2b4dabe62993b54504df77bc783b149c6e06c99e09f9b4a3bee7b15",
+        "lua/dap.lua": "64b278643f19f44d474531356881ff9d2c922c57a28dd1e63ae6524ab972b285",
+        "lua/dap/breakpoints.lua": "2ed707bfb9b87dc4107033133cbe00e1569d8c1f3bfbeba211bf131b90f6e621",
+        "lua/dap/entity.lua": "ee56d3ed625e4949ab839f3e34d02440bee7d80d4dede2530de0356c0639a6b4",
+        "lua/dap/ext/vscode.lua": "6bd49ffe7a055de8885fcbd44a7e94745a93739cae822db5aaa45c4614cd3bee",
+        "lua/dap/health.lua": "5b12cab31a580577c4e19b581b252577959c0da40d74dfb5810f1aebe6393da8",
+        "lua/dap/repl.lua": "22088588e0d55e36ffd0e94276189320bba3bf16381b7bf063bff82d540b0406",
+        "lua/dap/session.lua": "2c0b59c6383b6899eac2d281f8ddb01ae960f8b667856a674b939fa3aa04a121",
+        "lua/dap/ui.lua": "68fafc5e37e19ed714fdd01707bd97e7dc5bc40ca123cbf641b47d714e2aa932",
+        "lua/dap/ui/widgets.lua": "3b7eb7d86186d618bfb73c008d72a6dccaa1aadde2858367a60e19d06f98ad7e",
+        "lua/dap/utils.lua": "8126189ccdcceaec17616f0e50e32ff73f9fe80f7d84651872e6637fc51b898f"
+      }
     }
   },
   "upstream": {

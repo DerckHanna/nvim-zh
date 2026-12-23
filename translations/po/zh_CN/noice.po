@@ -1,0 +1,128 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nvim-zh\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: noice\n"
+
+#: lua/noice/health.lua:62
+msgctxt "health"
+msgid "Noice requires Neovim >= 0.9.0"
+msgstr "Noice 需要 Neovim >= 0.9.0"
+
+#: lua/noice/health.lua:68
+msgctxt "health"
+msgid "*Neovim* >= 0.9.0"
+msgstr "*Neovim* >= 0.9.0（满足要求）"
+
+#: lua/noice/health.lua:70
+msgctxt "health"
+msgid "*Neovim* >= 0.11 is highly recommended, since it fixes some issues related to `vim.ui_attach`"
+msgstr "强烈建议使用 *Neovim* >= 0.11，因为它修复了与 `vim.ui_attach` 相关的若干问题"
+
+#: lua/noice/health.lua:80
+msgctxt "health"
+msgid "You're using a GUI that uses %s. Noice can't work when the GUI has %s enabled."
+msgstr "当前图形界面启用了 %s。当图形界面启用 %s 时，Noice 无法正常工作。"
+
+#: lua/noice/health.lua:87
+msgctxt "health"
+msgid "You're not using a GUI"
+msgstr "当前未使用图形界面"
+
+#: lua/noice/health.lua:89
+msgctxt "health"
+msgid "You're using a GUI that should work ok"
+msgstr "当前图形界面应可正常工作"
+
+#: lua/noice/health.lua:101
+msgctxt "health"
+msgid "*vim.go.lazyredraw* is not enabled"
+msgstr "*vim.go.lazyredraw* 未启用"
+
+#: lua/noice/health.lua:112
+msgctxt "health"
+msgid "`%s` is installed"
+msgstr "`%s` 已安装"
+
+#: lua/noice/health.lua:118
+msgctxt "health"
+msgid "Noice needs `snacks.nvim` or `nvim-notify` for routes using the `notify` view"
+msgstr "对于使用 `notify` 视图的路由，Noice 需要 `snacks.nvim` 或 `nvim-notify`"
+
+#: lua/noice/health.lua:122
+msgctxt "health"
+msgid "You added `S` to `vim.opt.shortmess`. Search count messages will not be handled by Noice. So no virtual text for search count."
+msgstr "已将 `S` 添加到 `vim.opt.shortmess`，搜索计数消息不会由 Noice 处理，也不会显示搜索计数虚拟文本。"
+
+#: lua/noice/health.lua:129
+msgctxt "health"
+msgid "{TreeSitter} `vim` parser is installed"
+msgstr "{TreeSitter} `vim` 解析器已安装"
+
+#: lua/noice/health.lua:129
+msgctxt "health"
+msgid "{TreeSitter} `regex` parser is installed"
+msgstr "{TreeSitter} `regex` 解析器已安装"
+
+#: lua/noice/health.lua:129
+msgctxt "health"
+msgid "{TreeSitter} `lua` parser is installed"
+msgstr "{TreeSitter} `lua` 解析器已安装"
+
+#: lua/noice/health.lua:129
+msgctxt "health"
+msgid "{TreeSitter} `bash` parser is installed"
+msgstr "{TreeSitter} `bash` 解析器已安装"
+
+#: lua/noice/health.lua:129
+msgctxt "health"
+msgid "{TreeSitter} `markdown` parser is installed"
+msgstr "{TreeSitter} `markdown` 解析器已安装"
+
+#: lua/noice/health.lua:129
+msgctxt "health"
+msgid "{TreeSitter} `markdown_inline` parser is installed"
+msgstr "{TreeSitter} `markdown_inline` 解析器已安装"
+
+#: lua/noice/health.lua:131
+msgctxt "health"
+msgid "{TreeSitter} `vim` parser is not installed. Highlighting of the cmdline for `vim` might be broken"
+msgstr "{TreeSitter} `vim` 解析器未安装，`vim` 命令行高亮可能异常"
+
+#: lua/noice/health.lua:131
+msgctxt "health"
+msgid "{TreeSitter} `regex` parser is not installed. Highlighting of the cmdline for `regex` might be broken"
+msgstr "{TreeSitter} `regex` 解析器未安装，`regex` 命令行高亮可能异常"
+
+#: lua/noice/health.lua:131
+msgctxt "health"
+msgid "{TreeSitter} `lua` parser is not installed. Highlighting of the cmdline for `lua` might be broken"
+msgstr "{TreeSitter} `lua` 解析器未安装，`lua` 命令行高亮可能异常"
+
+#: lua/noice/health.lua:131
+msgctxt "health"
+msgid "{TreeSitter} `bash` parser is not installed. Highlighting of the cmdline for `bash` might be broken"
+msgstr "{TreeSitter} `bash` 解析器未安装，`bash` 命令行高亮可能异常"
+
+#: lua/noice/health.lua:131
+msgctxt "health"
+msgid "{TreeSitter} `markdown` parser is not installed. Highlighting of the cmdline for `markdown` might be broken"
+msgstr "{TreeSitter} `markdown` 解析器未安装，`markdown` 命令行高亮可能异常"
+
+#: lua/noice/health.lua:131
+msgctxt "health"
+msgid "{TreeSitter} `markdown_inline` parser is not installed. Highlighting of the cmdline for `markdown_inline` might be broken"
+msgstr "{TreeSitter} `markdown_inline` 解析器未安装，`markdown_inline` 命令行高亮可能异常"
+
+#: lua/noice/health.lua:226
+msgctxt "health"
+msgid "`%s` is set to **Noice**"
+msgstr "`%s` 已设置为 **Noice**"
+
+#: lua/noice/health.lua:229
+msgctxt "health"
+msgid "`%s` is not configured to be handled by **Noice**"
+msgstr "`%s` 未配置为由 **Noice** 处理"

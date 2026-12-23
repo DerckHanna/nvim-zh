@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.gitsigns')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/gitsigns.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'gitsigns PO contains forbidden term: ' .. forbidden)
 end
 
@@ -92,7 +92,7 @@ equal(notified[1], 'foo_act 不是有效的函数或动作', 'message.error tran
 actions_mod.stage_hunk()
 actions_mod.reset_buffer()
 equal(echoed[1], '没有可暂存的变更块', 'stage_hunk echo translated')
-equal(echoed[2], '当前 Buffer 中没有可重置的未暂存更改', 'reset_buffer echo translated')
+equal(echoed[2], '缓冲区中没有未暂存的更改可供重置', 'reset_buffer echo translated')
 
 adapter.detach()
 popup_mod.create(raw_spec)

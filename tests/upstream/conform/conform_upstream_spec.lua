@@ -48,7 +48,7 @@ local buf = vim.api.nvim_get_current_buf()
 equal(vim.bo[buf].filetype, 'conform-info', 'ConformInfo window opened')
 local text = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n')
 check(text:find('日志文件：', 1, true) ~= nil, 'ConformInfo log file translated')
-check(text:find('当前 Buffer 的格式化器：', 1, true) ~= nil, 'ConformInfo buffer header translated')
+check(text:find('此缓冲区的格式化工具：', 1, true) ~= nil, 'ConformInfo buffer header translated')
 check(text:find('其他格式化器：', 1, true) ~= nil, 'ConformInfo other header translated')
 check(text:find("nonexistent_test_formatter 不可用：未找到命令 'nonexistent_test_formatter_bin_xyz'", 1, true) ~= nil,
   'ConformInfo unavailable formatter line translated')

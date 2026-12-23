@@ -325,7 +325,7 @@ _G.print = print_spy
 vim.api.nvim_input('a')
 local selected_window = util.select_win()
 check(selected_window and vim.api.nvim_win_is_valid(selected_window), 'real select_win did not select window A')
-equal(printed[1][1], '选择 Window： ', 'real select window prompt')
+equal(printed[1][1], '选择窗口： ', 'real select window prompt')
 check(_G.print == print_spy, 'real select_win did not restore print')
 _G.print = global_print
 if vim.api.nvim_win_is_valid(extra_window) then vim.api.nvim_win_close(extra_window, true) end

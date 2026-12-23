@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.blink_cmp')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/blink-cmp.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'blink-cmp PO contains forbidden term: ' .. forbidden)
 end
 
@@ -58,10 +58,49 @@ local health_mod = {
   end,
 }
 
+local default_kind_text = function(ctx_item) return ctx_item.kind end
+local default_source_text = function(ctx_item) return ctx_item.source_name end
+local user_source_text = function(ctx_item) return '[' .. ctx_item.source_name .. ']' end
+
+local menu_mod = {
+  default = {
+    draw = {
+      components = {
+        kind = { text = default_kind_text },
+        source_name = { text = default_source_text },
+      },
+    },
+  },
+}
+-- Simulate blink.cmp.setup() having already deep-copied default components
+-- before VimEnter, with kind using default and source_name overridden by user.
+local live_cfg = {
+  completion = {
+    menu = {
+      draw = {
+        components = {
+          kind = { text = default_kind_text },
+          source_name = { text = user_source_text },
+        },
+      },
+    },
+  },
+}
+
 package.loaded['blink.cmp.lib.utils'] = utils_mod
 package.loaded['blink.cmp.health'] = health_mod
+package.loaded['blink.cmp.config.completion.menu'] = menu_mod
+package.loaded['blink.cmp.config'] = live_cfg
 adapter.attach(ctx)
 check(adapter.info(ctx).active, 'blink-cmp adapter should be active')
+
+equal(menu_mod.default.draw.components.kind.text({ kind = 'Function' }), '函数', 'default kind.text translated')
+equal(menu_mod.default.draw.components.source_name.text({ source_name = 'Buffer' }), '缓冲区',
+  'default source_name.text translated')
+equal(live_cfg.completion.menu.draw.components.kind.text({ kind = 'Function' }), '函数',
+  'post-setup live kind.text patched and translated')
+equal(live_cfg.completion.menu.draw.components.source_name.text({ source_name = 'Buffer' }), '[Buffer]',
+  'user-overridden live source_name.text preserved')
 
 local raw_msg = { { 'No build log available' } }
 utils_mod.notify(raw_msg)
@@ -78,4 +117,8 @@ equal(health_logs[5], 'start:默认补全源', 'health Default sources translate
 adapter.detach()
 utils_mod.notify(raw_msg)
 equal(last_chunks[1][1], 'No build log available', 'detach restored utils.notify')
+equal(menu_mod.default.draw.components.kind.text, default_kind_text, 'detach restored default kind.text')
+equal(live_cfg.completion.menu.draw.components.kind.text, default_kind_text, 'detach restored live kind.text')
+equal(live_cfg.completion.menu.draw.components.source_name.text, user_source_text,
+  'detach kept user-overridden live source_name.text')
 print('BLINK_CMP_CONTRACT_SPEC=PASS')

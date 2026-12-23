@@ -1,0 +1,106 @@
+{
+  "contracts": [
+    "tests/upstream/noice/noice_upstream_spec.lua"
+  ],
+  "domain": "noice",
+  "entry": "nvim-zh.adapters.noice",
+  "id": "noice",
+  "lazy_names": [
+    "noice.nvim"
+  ],
+  "modules": [
+    "noice",
+    "noice.source.notify",
+    "noice.lsp.hover",
+    "noice.lsp.message",
+    "noice.health"
+  ],
+  "notes": {
+    "domain": "noice",
+    "excluded": "user notification payloads, arbitrary command output, LSP markdown documentation body and third-party messages",
+    "limitations": "preserves vim.notify == noice.source.notify.notify and vim.lsp.handlers['window/showMessage'] identity for noice health checks",
+    "public_path": "noice.source.notify bridge for vim.notify/nvim-ui and plugin sources; clangd hover heading and LSP showMessage display; checkhealth noice",
+    "seam": "noice.source.notify.notify; noice.lsp.hover.on_hover; noice.lsp.message.on_message; noice.health.check",
+    "status": "implemented",
+    "writes": "notify_hover_message_and_health_display_only"
+  },
+  "scenarios": {
+    "notify_and_health": {
+      "surfaces": [
+        "notify",
+        "lsp_hover",
+        "health"
+      ],
+      "tui": "tests/upstream/noice/tui.py"
+    }
+  },
+  "schema": 1,
+  "status": "implemented",
+  "surfaces": {
+    "health": {
+      "kind": "versioned",
+      "modules": {
+        "noice.health": "lua/noice/health.lua",
+        "vim.health": "lua/vim/health.lua"
+      }
+    },
+    "lsp_hover": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "noice.lsp.hover": "lua/noice/lsp/hover.lua",
+        "noice.lsp.message": "lua/noice/lsp/message.lua"
+      }
+    },
+    "notify": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "noice": "lua/noice/init.lua",
+        "noice.source.notify": "lua/noice/source/notify.lua"
+      }
+    }
+  },
+  "targets": {
+    "baseline": {
+      "commit": "7bfd942445fb63089b59f97ca487d605e715f155",
+      "dependencies": [
+        "nui"
+      ],
+      "neovim": "0.12.6",
+      "sources": {
+        "lua/noice/health.lua": "3e922d7169b9acc79dd44b2fb0bfddc53a7769a7f227e1e63f6e27f1d657d033",
+        "lua/noice/init.lua": "9dba8e06bfc72ceaf5e0196389850eaa51613b5c61ceaf41f9638e0d33113b19",
+        "lua/noice/lsp/hover.lua": "8b0b3660600d9bf22ec63a647ebce742f6f9ae3918d8f584695838db9fdcecf6",
+        "lua/noice/lsp/init.lua": "c9405efb1655bcca6de37e7d954daac6d7157be00519d75ae5763f50e52dd3a5",
+        "lua/noice/lsp/message.lua": "322f935c9b00069ff28b7fe4aae17858214af8f1bac5bdaf9f884e10d090a9c5",
+        "lua/noice/lsp/signature.lua": "541f184b4f5e0d8564f43726f429c68eaa7c4cf5836b98ae84e2a2e37855fb69",
+        "lua/noice/source/notify.lua": "ce358a98f963eb07cf4798004eec1d5f21ec0516c8b3431b8e71f2f0c7ce59d8",
+        "lua/vim/health.lua": "c664ab88afbac7e20dbe3d000bb0775a630ca2da1a73cb7d17a8d53d4ab537c6"
+      }
+    },
+    "nvim_0_13": {
+      "commit": "7bfd942445fb63089b59f97ca487d605e715f155",
+      "dependencies": [
+        "nui"
+      ],
+      "neovim": "0.13.0",
+      "sources": {
+        "lua/noice/health.lua": "3e922d7169b9acc79dd44b2fb0bfddc53a7769a7f227e1e63f6e27f1d657d033",
+        "lua/noice/init.lua": "9dba8e06bfc72ceaf5e0196389850eaa51613b5c61ceaf41f9638e0d33113b19",
+        "lua/noice/lsp/hover.lua": "8b0b3660600d9bf22ec63a647ebce742f6f9ae3918d8f584695838db9fdcecf6",
+        "lua/noice/lsp/init.lua": "c9405efb1655bcca6de37e7d954daac6d7157be00519d75ae5763f50e52dd3a5",
+        "lua/noice/lsp/message.lua": "322f935c9b00069ff28b7fe4aae17858214af8f1bac5bdaf9f884e10d090a9c5",
+        "lua/noice/lsp/signature.lua": "541f184b4f5e0d8564f43726f429c68eaa7c4cf5836b98ae84e2a2e37855fb69",
+        "lua/noice/source/notify.lua": "ce358a98f963eb07cf4798004eec1d5f21ec0516c8b3431b8e71f2f0c7ce59d8",
+        "lua/vim/health.lua": "4c4a4cfb07081b88633a264abbe4aa560254910f22836bc526786c156e4751b6"
+      }
+    }
+  },
+  "upstream": {
+    "follow": {
+      "kind": "default_branch"
+    },
+    "repository": "https://github.com/folke/noice.nvim"
+  }
+}

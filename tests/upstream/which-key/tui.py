@@ -51,7 +51,7 @@ def footer(ui, enabled):
     ui.expect(close)
     close_popup(ui, toggle)
     # A nested group adds the back hint.
-    split = '垂直拆分 Window' if enabled else 'Split window vertically'
+    split = '垂直拆分窗口' if enabled else 'Split window vertically'
     open_popup(ui, '<c-w>', split)
     frame = ui.expect(back, close)
     assert ('返回' in frame) == enabled

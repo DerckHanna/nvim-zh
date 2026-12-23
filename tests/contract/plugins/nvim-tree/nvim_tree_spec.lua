@@ -1,7 +1,7 @@
 local h = dofile(vim.env.NVIM_ZH_ROOT .. '/tests/support/plugin_helpers.lua')
 local check, equal = h.check, h.equal
 local po = table.concat(vim.fn.readfile(vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/nvim-tree.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po:find(forbidden, 1, true), 'nvim-tree PO contains forbidden terminology: ' .. forbidden)
 end
 local zh = require('nvim-zh')

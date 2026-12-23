@@ -33,7 +33,7 @@ msgstr "在水平分屏中跳转到符号"
 #: lua/aerial/actions.lua:33
 msgctxt "action"
 msgid "Scroll to the symbol (stay in aerial buffer)"
-msgstr "滚动到符号处（停留在 Aerial Buffer）"
+msgstr "滚动至符号（停留在 aerial 缓冲区）"
 
 #: lua/aerial/actions.lua:40
 msgctxt "action"
@@ -68,7 +68,7 @@ msgstr "在文件中向下跳转到上层树节点"
 #: lua/aerial/actions.lua:80
 msgctxt "action"
 msgid "Close the aerial window"
-msgstr "关闭 Aerial Window"
+msgstr "关闭 aerial 窗口"
 
 #: lua/aerial/actions.lua:91
 msgctxt "action"
@@ -138,7 +138,7 @@ msgstr "导航到子符号"
 #: lua/aerial/nav_actions.lua:69
 msgctxt "action"
 msgid "Close the nav windows"
-msgstr "关闭导航 Window"
+msgstr "关闭导航窗口"
 
 #: lua/aerial/render.lua:86
 msgctxt "outline"
@@ -168,7 +168,7 @@ msgstr "文件类型：%s"
 #: lua/aerial/command.lua:102
 msgctxt "info"
 msgid "Aerial ignores this window: %s. See the 'ignore' config in :help aerial-options"
-msgstr "Aerial 已忽略此 Window：%s。请参阅 :help aerial-options 中的 'ignore' 配置"
+msgstr "Aerial 忽略此窗口：%s。请参阅 :help aerial-options 中的 'ignore' 配置"
 
 #: lua/aerial/command.lua:107
 msgctxt "info"
@@ -205,7 +205,7 @@ msgstr "显示符号：%s"
 #: lua/aerial/backends/init.lua:24
 msgctxt "status"
 msgid "Buffer is invalid"
-msgstr "Buffer 无效"
+msgstr "缓冲区无效"
 
 #: lua/aerial/backends/init.lua:28
 msgctxt "status"
@@ -255,12 +255,12 @@ msgstr "文件类型不是 man"
 #: lua/aerial/util.lua:242
 msgctxt "status"
 msgid "Buffer is not valid"
-msgstr "Buffer 无效"
+msgstr "缓冲区不合法"
 
 #: lua/aerial/util.lua:251
 msgctxt "status"
 msgid "Buffer is not listed"
-msgstr "Buffer 未列入列表"
+msgstr "缓冲区未列出"
 
 #: lua/aerial/util.lua:258
 msgctxt "status"
@@ -317,7 +317,7 @@ msgstr "请求文档符号时出错"
 #: lua/aerial/backends/lsp/init.lua:56
 msgctxt "notification"
 msgid "No LSP client found that supports symbols in buffer %d"
-msgstr "在 Buffer %d 中未找到支持符号的 LSP 客户端"
+msgstr "未找到支持缓冲区 %d 中符号的 LSP 客户端"
 
 #: lua/aerial/backends/lsp/init.lua:81
 msgctxt "notification"

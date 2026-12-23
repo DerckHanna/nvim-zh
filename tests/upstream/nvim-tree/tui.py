@@ -154,9 +154,9 @@ def window_picker(ui, enabled):
     # nvim-tree's default on_attach (keymap.lua:65), so it must not be used here.
     ui.send(b'\x16')
     if enabled:
-        ui.expect('选择 Window：', reject=('Pick window:',))
+        ui.expect('选择窗口：', reject=('Pick window:',))
     else:
-        ui.expect('Pick window:', reject=('选择 Window：',))
+        ui.expect('Pick window:', reject=('选择窗口：',))
     # An unmapped identifier cancels the picker and leaves the tree intact.
     ui.send('z')
     ui.expect('tree-fixture.txt')

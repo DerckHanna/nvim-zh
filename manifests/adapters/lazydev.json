@@ -1,0 +1,64 @@
+{
+  "contracts": [
+    "tests/upstream/lazydev/lazydev_upstream_spec.lua"
+  ],
+  "domain": "lazydev",
+  "entry": "nvim-zh.adapters.lazydev",
+  "id": "lazydev",
+  "lazy_names": [
+    "lazydev.nvim"
+  ],
+  "modules": [
+    "lazydev",
+    "lazydev.util"
+  ],
+  "notes": {
+    "domain": "lazydev",
+    "excluded": "workspace paths, LuaLS settings payloads and plugin library paths",
+    "limitations": "only fixed command and workspace notifications are projected",
+    "public_path": "lazydev.util.notify and vim.notify:title=lazydev.nvim",
+    "seam": "lazydev.util.notify; vim.notify:title=lazydev.nvim",
+    "status": "implemented",
+    "writes": "notification_display_only"
+  },
+  "scenarios": {
+    "notify_display": {
+      "surfaces": [
+        "notifications"
+      ],
+      "tui": "tests/upstream/lazydev/tui.py"
+    }
+  },
+  "schema": 1,
+  "status": "implemented",
+  "surfaces": {
+    "notifications": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "lazydev.util": "lua/lazydev/util.lua"
+      },
+      "source": [
+        "lua/lazydev/util.lua"
+      ]
+    }
+  },
+  "targets": {
+    "baseline": {
+      "commit": "ff2cbcba459b637ec3fd165a2be59b7bbaeedf0d",
+      "dependencies": [],
+      "neovim": "0.13.0",
+      "sources": {
+        "lua/lazydev/cmd.lua": "0462e9c99c170be31ead4c06c601a3b1e4992afdf70ed8407cd5da72d46d10eb",
+        "lua/lazydev/util.lua": "77c5eb0f9f3813e3c9b0b6cd8183fddbef7593f481ab96f19b99cc97f6badac2",
+        "lua/lazydev/workspace.lua": "532a0840244c6f9b9e9e538e428e9cf8145af31efd741ca23365396c52167738"
+      }
+    }
+  },
+  "upstream": {
+    "follow": {
+      "kind": "default_branch"
+    },
+    "repository": "https://github.com/folke/lazydev.nvim"
+  }
+}

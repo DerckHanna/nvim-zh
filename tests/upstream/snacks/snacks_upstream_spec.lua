@@ -51,7 +51,7 @@ local picker = Snacks.picker.pick({
   items = { { text = 'demo.lua' } },
   show_empty = true,
 })
-equal(picker.title, 'Buffer 列表', 'real picker title translated')
+equal(picker.title, '缓冲区列表', 'real picker title translated')
 picker:close()
 
 -- Snacks.notify translation

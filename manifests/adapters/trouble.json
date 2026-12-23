@@ -1,0 +1,74 @@
+{
+  "contracts": [
+    "tests/upstream/trouble/trouble_upstream_spec.lua"
+  ],
+  "domain": "trouble",
+  "entry": "nvim-zh.adapters.trouble",
+  "id": "trouble",
+  "lazy_names": [
+    "trouble.nvim"
+  ],
+  "modules": [
+    "trouble",
+    "trouble.format",
+    "trouble.util"
+  ],
+  "notes": {
+    "domain": "trouble",
+    "excluded": "raw vim.Diagnostic entries, custom user formatters, file paths and symbol names",
+    "limitations": "user-defined custom formatters (e.g. zh_message) are left untouched",
+    "public_path": "trouble.format.field display projection and trouble.util.notify",
+    "seam": "trouble.format.field (diagnostics message & severity); trouble.util.notify",
+    "status": "implemented",
+    "writes": "formatted_display_chunks_and_notification_display_only"
+  },
+  "scenarios": {
+    "format_and_notify": {
+      "surfaces": [
+        "format",
+        "notifications"
+      ],
+      "tui": "tests/upstream/trouble/tui.py"
+    }
+  },
+  "schema": 1,
+  "status": "implemented",
+  "surfaces": {
+    "format": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "trouble.format": "lua/trouble/format.lua"
+      }
+    },
+    "notifications": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "trouble.util": "lua/trouble/util.lua"
+      },
+      "source": [
+        "lua/trouble/util.lua"
+      ]
+    }
+  },
+  "targets": {
+    "baseline": {
+      "commit": "2013559c707ee997a205b29fb21cdde058bb9ad7",
+      "dependencies": [],
+      "neovim": "0.13.0",
+      "sources": {
+        "lua/trouble/format.lua": "f90242ea4326d3252e31ba02cc46584292d4d77ddd2f00b1eff2ff4962b24842",
+        "lua/trouble/sources/diagnostics.lua": "134342fffc520a42d0c53fa098d7cfaeabe0a75b973883bf24b0ea09c105e81e",
+        "lua/trouble/util.lua": "9c9847a3bb5b56abb6726bfdd4135df461a885b61ded0f8b3cad12fb2b083a8f",
+        "lua/trouble/view/render.lua": "8cfdc371f8f1df3518101a1d99f4226aede1326c00bdfbd48a8a9e71b37dcc0f"
+      }
+    }
+  },
+  "upstream": {
+    "follow": {
+      "kind": "default_branch"
+    },
+    "repository": "https://github.com/folke/trouble.nvim"
+  }
+}

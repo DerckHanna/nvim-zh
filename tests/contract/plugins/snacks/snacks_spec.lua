@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.snacks')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/snacks.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'snacks PO contains forbidden term: ' .. forbidden)
 end
 
@@ -119,7 +119,7 @@ equal(util_mod.title('lsp_symbols'), 'LSP 文档符号', 'picker title lsp_symbo
 notify_mod.notify('No results found for `files`')
 notify_mod.notify('Only open buffers can be deleted')
 equal(notified[1], '未找到 `files` 的结果', 'picker No results notification translated')
-equal(notified[2], '仅可删除已打开的 Buffer', 'picker buffers notification translated')
+equal(notified[2], '只有已打开的缓冲区才能被删除', 'picker buffers notification translated')
 
 health_mod.check()
 equal(health_logs[1], 'ok:已调用 setup', 'health setup called translated')

@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.cmake_tools')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/cmake-tools.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'cmake-tools PO contains forbidden term: ' .. forbidden)
 end
 
@@ -60,7 +60,7 @@ check(adapter.info(ctx).active, 'cmake-tools adapter should be active')
 cmake_mod.select_build_type()
 equal(last_prompt, '选择构建类型', 'select_build_type prompt translated')
 cmake_mod.select_build_target()
-equal(last_prompt, '选择构建 Target', 'select_build_target prompt translated')
+equal(last_prompt, '选择构建目标', 'select_build_target prompt translated')
 
 log_mod.notify('Cannot find CMakeLists.txt at cwd (/tmp/proj).', vim.log.levels.ERROR)
 log_mod.notify('You need to configure it first', vim.log.levels.WARN)

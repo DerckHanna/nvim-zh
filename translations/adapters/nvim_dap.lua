@@ -48,6 +48,7 @@ local slots = {
   repl_toggle = { module = 'dap.repl', method = 'toggle', records = {} },
   repl_frames = { module = 'dap.repl', method = 'print_stackframes', records = {} },
   quickfix = { module = 'dap.breakpoints', method = 'to_qf_list', records = {} },
+  progress_status = { module = 'dap.progress', method = 'status', records = {} },
   health = { module = 'dap.health', method = 'check', records = {} },
   exception_input = { module = 'dap.session', method = 'set_exception_breakpoints', records = {} },
   variable_actions = {
@@ -383,6 +384,16 @@ factories.variable_actions = function(original, generation)
     end
     returns[1] = projected
     return unpack(returns, 1, returns.n)
+  end
+end
+
+factories.progress_status = function(original, generation)
+  return function(...)
+    local text = original(...)
+    if not enabled(slots.progress_status, generation) or type(text) ~= 'string' or text == '' then
+      return text
+    end
+    return translate('status', text)
   end
 end
 

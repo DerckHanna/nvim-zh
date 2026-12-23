@@ -25,7 +25,7 @@ def dashboard(ui, enabled):
 
 def picker_and_ui(ui, enabled):
     ui.command("lua Snacks.picker.pick({ source = 'buffers', items = { { text = 'demo.lua' } }, show_empty = true })")
-    ui.expect('Buffer 列表' if enabled else 'Buffers')
+    ui.expect('缓冲区列表' if enabled else 'Buffers')
     ui.send('\x1b')
 
 

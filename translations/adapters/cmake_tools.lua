@@ -9,6 +9,7 @@ local state = {
   enabled = false,
   ctx = nil,
   release_source = nil,
+  release_prompt_source = nil,
   source_error = nil,
   cmake_generation = nil,
   cmake_records = {},
@@ -246,17 +247,31 @@ local function sync_notification()
 end
 
 local function ensure_source(ctx)
-  if state.release_source or type(ctx.register_source) ~= 'function' then return end
-  local ok, release = pcall(ctx.register_source, {
-    title = 'CMakeTools',
-    domain = DOMAIN,
-    context = 'notification',
-  })
-  if ok then
-    state.release_source = release
-    state.source_error = nil
-  else
-    state.source_error = tostring(release)
+  if not state.release_source and type(ctx.register_source) == 'function' then
+    local ok, release = pcall(ctx.register_source, {
+      title = 'CMakeTools',
+      domain = DOMAIN,
+      context = 'notification',
+    })
+    if ok then
+      state.release_source = release
+      state.source_error = nil
+    else
+      state.source_error = tostring(release)
+    end
+  end
+  if not state.release_prompt_source and type(ctx.register_prompt_source) == 'function' then
+    local ok, release = pcall(ctx.register_prompt_source, {
+      id = DOMAIN,
+      domain = DOMAIN,
+      context = 'prompt',
+      surface = 'prompts',
+      paths = {
+        'lua/cmake-tools/init.lua',
+        'lua/cmake-tools/quickstart/init.lua',
+      },
+    })
+    if ok then state.release_prompt_source = release end
   end
 end
 
@@ -264,6 +279,10 @@ local function release_source()
   if state.release_source then
     pcall(state.release_source)
     state.release_source = nil
+  end
+  if state.release_prompt_source then
+    pcall(state.release_prompt_source)
+    state.release_prompt_source = nil
   end
 end
 

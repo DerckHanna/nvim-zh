@@ -347,7 +347,7 @@ msgstr "内部单词"
 #: lua/which-key/plugins/presets.lua:103
 msgctxt "desc"
 msgid "window"
-msgstr "Window"
+msgstr "窗口"
 
 #: lua/which-key/plugins/presets.lua:104
 msgctxt "desc"
@@ -387,52 +387,52 @@ msgstr "最大化高度"
 #: lua/which-key/plugins/presets.lua:111
 msgctxt "desc"
 msgid "Go to the left window"
-msgstr "转到左侧 Window"
+msgstr "前往左侧窗口"
 
 #: lua/which-key/plugins/presets.lua:112
 msgctxt "desc"
 msgid "Go to the down window"
-msgstr "转到下方 Window"
+msgstr "前往下方窗口"
 
 #: lua/which-key/plugins/presets.lua:113
 msgctxt "desc"
 msgid "Go to the up window"
-msgstr "转到上方 Window"
+msgstr "前往上方窗口"
 
 #: lua/which-key/plugins/presets.lua:114
 msgctxt "desc"
 msgid "Go to the right window"
-msgstr "转到右侧 Window"
+msgstr "前往右侧窗口"
 
 #: lua/which-key/plugins/presets.lua:115
 msgctxt "desc"
 msgid "Close all other windows"
-msgstr "关闭其他所有 Window"
+msgstr "关闭所有其他窗口"
 
 #: lua/which-key/plugins/presets.lua:116
 msgctxt "desc"
 msgid "Quit a window"
-msgstr "退出 Window"
+msgstr "退出窗口"
 
 #: lua/which-key/plugins/presets.lua:117
 msgctxt "desc"
 msgid "Split window"
-msgstr "水平拆分 Window"
+msgstr "拆分窗口"
 
 #: lua/which-key/plugins/presets.lua:118
 msgctxt "desc"
 msgid "Split window vertically"
-msgstr "垂直拆分 Window"
+msgstr "垂直拆分窗口"
 
 #: lua/which-key/plugins/presets.lua:119
 msgctxt "desc"
 msgid "Switch windows"
-msgstr "切换 Window"
+msgstr "切换窗口"
 
 #: lua/which-key/plugins/presets.lua:120
 msgctxt "desc"
 msgid "Swap current with next"
-msgstr "与下一个 Window 交换"
+msgstr "交换当前窗口与下一个窗口"
 
 #: lua/which-key/plugins/presets.lua:121
 msgctxt "desc"
@@ -442,22 +442,22 @@ msgstr "最大化宽度"
 #: lua/which-key/plugins/presets.lua:122
 msgctxt "desc"
 msgid "Move window to far left"
-msgstr "将 Window 移到最左侧"
+msgstr "将窗口移至最左侧"
 
 #: lua/which-key/plugins/presets.lua:123
 msgctxt "desc"
 msgid "Move window to far bottom"
-msgstr "将 Window 移到最底部"
+msgstr "将窗口移至最底部"
 
 #: lua/which-key/plugins/presets.lua:124
 msgctxt "desc"
 msgid "Move window to far top"
-msgstr "将 Window 移到最顶部"
+msgstr "将窗口移至最顶部"
 
 #: lua/which-key/plugins/presets.lua:125
 msgctxt "desc"
 msgid "Move window to far right"
-msgstr "将 Window 移到最右侧"
+msgstr "将窗口移至最右侧"
 
 #: lua/which-key/plugins/presets.lua:130
 msgctxt "desc"
@@ -592,17 +592,17 @@ msgstr "将当前行居中"
 #: lua/which-key/plugins/presets.lua:161
 msgctxt "desc"
 msgid "Home line of window (top)"
-msgstr "Window 首行（顶部）"
+msgstr "窗口首行（顶部）"
 
 #: lua/which-key/plugins/presets.lua:162
 msgctxt "desc"
 msgid "Last line of window"
-msgstr "Window 末行"
+msgstr "窗口最后一行"
 
 #: lua/which-key/plugins/presets.lua:163
 msgctxt "desc"
 msgid "Middle line of window"
-msgstr "Window 中间行"
+msgstr "窗口中间行"
 
 #: lua/which-key/plugins/presets.lua:164
 msgctxt "desc"
@@ -742,12 +742,12 @@ msgstr "插入模式下光标最后位置"
 #: lua/which-key/plugins/marks.lua:18
 msgctxt "desc"
 msgid "Last change in current buffer"
-msgstr "当前 Buffer 最后一次修改的位置"
+msgstr "当前缓冲区最后一次修改的位置"
 
 #: lua/which-key/plugins/marks.lua:19
 msgctxt "desc"
 msgid "Last exited current buffer"
-msgstr "最后退出当前 Buffer 的位置"
+msgstr "上次退出的当前缓冲区"
 
 #: lua/which-key/plugins/marks.lua:20
 msgctxt "desc"
@@ -757,12 +757,12 @@ msgstr "在上次编辑的文件中"
 #: lua/which-key/plugins/marks.lua:21
 msgctxt "desc"
 msgid "Back to line in current buffer where jumped from"
-msgstr "返回当前 Buffer 跳转前的行"
+msgstr "返回当前缓冲区中跳转前的行"
 
 #: lua/which-key/plugins/marks.lua:22
 msgctxt "desc"
 msgid "Back to position in current buffer where jumped from"
-msgstr "返回当前 Buffer 跳转前的位置"
+msgstr "返回当前缓冲区中跳转前的位置"
 
 #: lua/which-key/plugins/marks.lua:23
 msgctxt "desc"
@@ -787,7 +787,7 @@ msgstr "到上次可视选择的结尾"
 #: lua/which-key/plugins/registers.lua:7
 msgctxt "desc"
 msgid "registers"
-msgstr "Register"
+msgstr "寄存器"
 
 #: lua/which-key/plugins/registers.lua:19
 msgctxt "desc"
@@ -822,7 +822,7 @@ msgstr "最近执行的命令"
 #: lua/which-key/plugins/registers.lua:25
 msgctxt "desc"
 msgid "alternate buffer"
-msgstr "备用 Buffer"
+msgstr "备用缓冲区"
 
 #: lua/which-key/plugins/registers.lua:26
 msgctxt "desc"
@@ -889,11 +889,6 @@ msgctxt "notification"
 msgid "Recursion detected.\nAre you manually loading which-key in a keymap?\nUse `opts.triggers` instead.\nPlease check the docs."
 msgstr "检测到递归。\n是否在键映射中手动加载了 which-key？\n请改用 `opts.triggers`。\n请查阅文档。"
 
-# Neovim 0.12.6 自身默认映射的描述（runtime/lua/vim/_core/defaults.lua，固定
-# commit 779c3696）。这些描述经 which-key 的 replace.desc 公开显示接缝呈现，
-# 与内置 preset 描述走同一路径；只译显示文本，原始映射 lhs/rhs/回调不变。
-# 命令描述（:Inspect 等）与 autocmd 描述不经 which-key 显示，不在本目录。
-
 #: ../../../neovim/runtime/lua/vim/_core/defaults.lua:443
 msgctxt "desc"
 msgid "Add empty line above cursor"
@@ -927,22 +922,22 @@ msgstr "使用系统处理程序打开光标下的文件路径或 URI（文件�
 #: ../../../neovim/runtime/lua/vim/_core/defaults.lua:265
 msgctxt "desc"
 msgid "Jump to the next diagnostic in the current buffer"
-msgstr "跳转到当前 Buffer 的下一个诊断"
+msgstr "跳转至当前缓冲区中的下一个诊断"
 
 #: ../../../neovim/runtime/lua/vim/_core/defaults.lua:269
 msgctxt "desc"
 msgid "Jump to the previous diagnostic in the current buffer"
-msgstr "跳转到当前 Buffer 的上一个诊断"
+msgstr "跳转至当前缓冲区中的上一个诊断"
 
 #: ../../../neovim/runtime/lua/vim/_core/defaults.lua:273
 msgctxt "desc"
 msgid "Jump to the last diagnostic in the current buffer"
-msgstr "跳转到当前 Buffer 的最后一个诊断"
+msgstr "跳转至当前缓冲区中的最后一个诊断"
 
 #: ../../../neovim/runtime/lua/vim/_core/defaults.lua:277
 msgctxt "desc"
 msgid "Jump to the first diagnostic in the current buffer"
-msgstr "跳转到当前 Buffer 的第一个诊断"
+msgstr "跳转至当前缓冲区中的第一个诊断"
 
 #: ../../../neovim/runtime/lua/vim/_core/defaults.lua:281
 msgctxt "desc"
@@ -989,8 +984,6 @@ msgctxt "desc"
 msgid "Jump [count] shell prompts forward"
 msgstr "向前跳转 [count] 个 shell 提示符"
 
-# 弹窗底部私有 footer 的固定操作提示（view.lua:442/445/448）。它们经
-# Text:render 显示投影翻译，按键本身（<esc>/<bs>/<c-d>/<c-u>）原样保留。
 #: lua/which-key/view.lua:442
 msgctxt "footer"
 msgid "close"
@@ -1006,31 +999,20 @@ msgctxt "footer"
 msgid "scroll"
 msgstr "滚动"
 
-# marks 插件的文件标记描述前缀（marks.lua:54）。路径载荷原样保留。
 #: lua/which-key/plugins/marks.lua:54
 msgctxt "mark_file"
 msgid "file: %s"
 msgstr "文件：%s"
 
-# registers 插件在 OSC 52 剪贴板下的固定说明（registers.lua:50）。
-# Register 内容本身是用户数据，不翻译。
 #: lua/which-key/plugins/registers.lua:50
 msgctxt "register_notice"
 msgid "OSC 52 detected, register not checked to maintain compatibility"
-msgstr "检测到 OSC 52，为保持兼容未检查该 Register"
+msgstr "检测到 OSC 52，未检查寄存器以保持兼容"
 
-# 健康报告固定文本（health.lua）。动态部分（provider 名、模式、按键、
-# spec 内容）以 %s 模板保留；|DON'T| 等帮助链接与代码片段原样保留。
 #: lua/which-key/health.lua:24
 msgctxt "health"
-msgid ""
-"Most of these checks are for informational purposes only.\n"
-"WARNINGS should be treated as a warning, and don't necessarily indicate a problem with your config.\n"
-"Please |DON'T| report these warnings as an issue."
-msgstr ""
-"这些检查大多仅供参考。\n"
-"WARNINGS 应视为警告，不一定表示配置存在问题。\n"
-"请勿（|DON'T|）将这些警告作为 issue 上报。"
+msgid "Most of these checks are for informational purposes only.\nWARNINGS should be treated as a warning, and don't necessarily indicate a problem with your config.\nPlease |DON'T| report these warnings as an issue."
+msgstr "这些检查大多仅供参考。\nWARNINGS 应视为警告，不一定表示配置存在问题。\n请勿（|DON'T|）将这些警告作为 issue 上报。"
 
 #: lua/which-key/health.lua:29
 msgctxt "health"
@@ -1084,12 +1066,8 @@ msgstr "在模式 `%s` 中，<%s> 与 %s 重叠：\n%s"
 
 #: lua/which-key/health.lua:140
 msgctxt "health"
-msgid ""
-"Overlapping keymaps are only reported for informational purposes.\n"
-"This doesn't necessarily mean there is a problem with your config."
-msgstr ""
-"重叠的键映射仅供参考。\n"
-"这不一定表示配置存在问题。"
+msgid "Overlapping keymaps are only reported for informational purposes.\nThis doesn't necessarily mean there is a problem with your config."
+msgstr "重叠的键映射仅供参考。\n这不一定表示配置存在问题。"
 
 #: lua/which-key/health.lua:144
 msgctxt "health"
@@ -1113,9 +1091,5 @@ msgstr "<%s> 在模式 `%s` 中的重复项：\n%s"
 
 #: lua/which-key/health.lua:177
 msgctxt "health"
-msgid ""
-"Duplicate mappings are only reported for informational purposes.\n"
-"This doesn't necessarily mean there is a problem with your config."
-msgstr ""
-"重复映射仅供参考。\n"
-"这不一定表示配置存在问题。"
+msgid "Duplicate mappings are only reported for informational purposes.\nThis doesn't necessarily mean there is a problem with your config."
+msgstr "重复映射仅供参考。\n这不一定表示配置存在问题。"

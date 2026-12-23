@@ -105,7 +105,7 @@ msgstr "%s 就绪（%s）%s"
 #: lua/conform/health.lua:146
 msgctxt "info"
 msgid "Formatters for this buffer:"
-msgstr "当前 Buffer 的格式化器："
+msgstr "此缓冲区的格式化工具："
 
 #: lua/conform/health.lua:161
 msgctxt "info"
@@ -192,7 +192,7 @@ msgstr "%s 文件没有可用的格式化器"
 #: lua/conform/init.lua:553
 msgctxt "notification"
 msgid "No formatters available for buffer"
-msgstr "当前 Buffer 没有可用的格式化器"
+msgstr "缓冲区没有可用的格式化工具"
 
 #: lua/conform/log.lua:78
 msgctxt "notification"
@@ -219,7 +219,7 @@ msgstr "格式化器 '%s' 在 vim.system 中出错：%s"
 #: lua/conform/runner.lua:571
 msgctxt "notification"
 msgid "Async formatter discarding changes for %d: concurrent modification"
-msgstr "异步格式化器已丢弃 Buffer %d 的更改：发生并发修改"
+msgstr "异步格式化工具因并发修改而丢弃对 %d 的更改"
 
 #: lua/conform/runner.lua:684
 #: lua/conform/runner.lua:720

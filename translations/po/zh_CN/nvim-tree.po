@@ -107,7 +107,7 @@ msgstr "移动书签节点"
 #: lua/nvim-tree/keymap.lua:79
 msgctxt "mapping"
 msgid "Toggle Filter: No Buffer"
-msgstr "切换过滤器：无 Buffer"
+msgstr "切换筛选器：无缓冲区"
 
 #: lua/nvim-tree/keymap.lua:80
 msgctxt "mapping"
@@ -217,7 +217,7 @@ msgstr "切换书签"
 #: lua/nvim-tree/keymap.lua:103
 msgctxt "mapping"
 msgid "Open: No Window Picker"
-msgstr "打开：不使用 Window 选择器"
+msgstr "打开：不使用窗口选择器"
 
 #: lua/nvim-tree/keymap.lua:104
 msgctxt "mapping"
@@ -347,7 +347,7 @@ msgstr "%d 个 Git 任务在 git.timeout %d ms 后超时，正在禁用 Git 集�
 #: lua/nvim-tree/actions/node/open-file.lua:70
 msgctxt "notification"
 msgid "More windows (%d) than actions.open_file.window_picker.chars (%d)."
-msgstr "Window 数量（%d）超过 actions.open_file.window_picker.chars（%d）。"
+msgstr "窗口数量（%d）超过 actions.open_file.window_picker.chars（%d）。"
 
 #: lua/nvim-tree/lib.lua:100
 msgctxt "notification"
@@ -472,12 +472,12 @@ msgstr "无法识别的 Git 状态 '%s'"
 #: lua/nvim-tree/actions/node/buffer.lua:40
 msgctxt "notification"
 msgid "No loaded buffer coincides with %s"
-msgstr "没有与 %s 对应的已加载 Buffer"
+msgstr "没有已加载的缓冲区与 %s 匹配"
 
 #: lua/nvim-tree/actions/node/buffer.lua:48
 msgctxt "notification"
 msgid "Buffer for file %s is modified"
-msgstr "文件 %s 的 Buffer 已修改"
+msgstr "文件 %s 的缓冲区已被修改"
 
 #: lua/nvim-tree.lua:22
 msgctxt "notification"
@@ -493,10 +493,6 @@ msgstr "传给 setup 的配置类型 \"%s\" 无效，将使用默认配置"
 msgctxt "notification"
 msgid "Modifier %s is not in allowed list : %s"
 msgstr "修饰符 %s 不在允许列表中：%s"
-
-# 以下固定通知补齐盘点发现的未登记条目。全部经 nvim-tree/notify.lua:38-41
-# 以 title=NvimTree 发出（无 title 支持时保留 [NvimTree] 前缀）。动态段保留
-# %s/%d/%q，路径、URL、`:help` 引用、配置字段名与 OS 错误原文不译。
 
 #: lua/nvim-tree/actions/fs/clipboard.lua:22
 msgctxt "notification"
@@ -536,7 +532,7 @@ msgstr "已将 %s 复制到 %s 剪贴板！"
 #: lua/nvim-tree/actions/fs/clipboard.lua:561
 msgctxt "notification"
 msgid "%s %s copied to register"
-msgstr "%s %s 已复制到 Register"
+msgstr "%s %s 已复制到寄存器"
 
 #: lua/nvim-tree/actions/fs/clipboard.lua:561
 msgctxt "notification"
@@ -631,13 +627,7 @@ msgstr "事件 %s 的处理程序出错。%s"
 #: lua/nvim-tree/view.lua:174
 msgctxt "notification"
 msgid "Failed to close window: %s"
-msgstr "关闭 Window 失败：%s"
-
-# Confirmation prompts dispatched by lib.prompt (lib.lua:73-95). Only the
-# prompt_select / prompt_input display copy is projected; the dynamic segments
-# (node name, destination path, counts) and the items_short protocol codes
-# ("y"/"n"/"") stay byte-identical. Count forms live in their own context so a
-# "%s" node template can never capture a "%d selected" prompt.
+msgstr "关闭窗口失败：%s"
 
 #: lua/nvim-tree/actions/fs/remove-file.lua:150
 msgctxt "prompt"
@@ -739,9 +729,6 @@ msgctxt "prompt_count"
 msgid "%d file(s) already exist. R(ename suffix)/y/n: "
 msgstr "%d 个文件已存在。R(ename suffix)/y/n: "
 
-# items_long labels rendered by lib.prompt's format_item. Display only: the
-# callback still receives the original items_short code.
-
 #: lua/nvim-tree/utils.lua:505
 msgctxt "select_item"
 msgid "Yes"
@@ -772,9 +759,6 @@ msgctxt "select_item"
 msgid "Skip all"
 msgstr "全部跳过"
 
-# Help buffer header computed by help.lua:90-92 inside the local compute(). The
-# `q`/`s` key tokens are behaviour and stay verbatim.
-
 #: lua/nvim-tree/help.lua:90
 msgctxt "help_buffer"
 msgid "nvim-tree mappings"
@@ -800,15 +784,10 @@ msgctxt "help_buffer"
 msgid "keymap"
 msgstr "按键"
 
-# Window picker prompt printed when cmdheight is non-zero.
-
 #: lua/nvim-tree/actions/node/open-file.lua:139
 msgctxt "window_picker"
 msgid "Pick window: "
-msgstr "选择 Window："
-
-# File info popup. Every translated label keeps the upstream 11 display columns
-# so the value column stays aligned; `size:     ` keeps its padding.
+msgstr "选择窗口： "
 
 #: lua/nvim-tree/actions/node/file-popup.lua:13
 msgctxt "popup"
@@ -840,9 +819,6 @@ msgctxt "popup"
 msgid " size:     "
 msgstr " 大小：    "
 
-# Renderer hidden-count labels produced by utils.default_format_hidden_count
-# (utils.lua:141); the count and the reason list are data.
-
 #: lua/nvim-tree/utils.lua:141
 msgctxt "tree_window"
 msgid "(%d hidden)"
@@ -871,7 +847,7 @@ msgstr "书签"
 #: lua/nvim-tree/_meta/config/renderer.lua:381
 msgctxt "hidden_reason"
 msgid "buf"
-msgstr "Buffer"
+msgstr "缓冲区"
 
 #: lua/nvim-tree/_meta/config/renderer.lua:382
 msgctxt "hidden_reason"

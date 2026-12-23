@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.mini')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/mini.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'mini PO contains forbidden term: ' .. forbidden)
 end
 

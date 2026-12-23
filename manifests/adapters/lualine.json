@@ -1,0 +1,61 @@
+{
+  "contracts": [
+    "tests/upstream/lualine/lualine_upstream_spec.lua"
+  ],
+  "domain": "lualine",
+  "entry": "nvim-zh.adapters.lualine",
+  "id": "lualine",
+  "lazy_names": [
+    "lualine.nvim"
+  ],
+  "modules": [
+    "lualine",
+    "lualine.utils.mode",
+    "lualine.components.mode"
+  ],
+  "notes": {
+    "domain": "lualine",
+    "excluded": "user custom mode components, filenames, branch names, LSP client names",
+    "limitations": "custom user statusline functions bypass default mode component and stay untouched",
+    "public_path": "lualine.utils.mode.get_mode default mode display label",
+    "seam": "lualine.utils.mode.get_mode",
+    "status": "implemented",
+    "writes": "mode_display_return_value_only"
+  },
+  "scenarios": {
+    "mode_display": {
+      "surfaces": [
+        "mode"
+      ],
+      "tui": "tests/upstream/lualine/tui.py"
+    }
+  },
+  "schema": 1,
+  "status": "implemented",
+  "surfaces": {
+    "mode": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "lualine.utils.mode": "lua/lualine/utils/mode.lua"
+      }
+    }
+  },
+  "targets": {
+    "baseline": {
+      "commit": "221ce6b2d999187044529f49da6554a92f740a96",
+      "dependencies": [],
+      "neovim": "0.13.0",
+      "sources": {
+        "lua/lualine/components/mode.lua": "5678aad48c8d59456d22f79282604de20651d5884a154549990db9e58640fceb",
+        "lua/lualine/utils/mode.lua": "630bfb938ba65039cd9326cfa54ea44df099734ed9986259100d53b33ef22f8b"
+      }
+    }
+  },
+  "upstream": {
+    "follow": {
+      "kind": "default_branch"
+    },
+    "repository": "https://github.com/nvim-lualine/lualine.nvim"
+  }
+}

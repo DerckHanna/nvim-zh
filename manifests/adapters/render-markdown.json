@@ -1,0 +1,60 @@
+{
+  "contracts": [
+    "tests/upstream/render-markdown/render_markdown_upstream_spec.lua"
+  ],
+  "domain": "render-markdown",
+  "entry": "nvim-zh.adapters.render_markdown",
+  "id": "render-markdown",
+  "lazy_names": [
+    "render-markdown.nvim"
+  ],
+  "modules": [
+    "render-markdown",
+    "render-markdown.health"
+  ],
+  "notes": {
+    "domain": "render-markdown",
+    "excluded": "markdown buffer contents, parser names, highlight file paths and Lua code advice",
+    "limitations": "buffer rendering uses symbols/highlights rather than natural-language prose",
+    "public_path": "render-markdown.health.check health report entries",
+    "seam": "render-markdown.health.check",
+    "status": "implemented",
+    "writes": "health_report_display_only"
+  },
+  "scenarios": {
+    "health_check": {
+      "surfaces": [
+        "health"
+      ],
+      "tui": "tests/upstream/render-markdown/tui.py"
+    }
+  },
+  "schema": 1,
+  "status": "implemented",
+  "surfaces": {
+    "health": {
+      "independent": true,
+      "kind": "versioned",
+      "modules": {
+        "render-markdown.health": "lua/render-markdown/health.lua"
+      }
+    }
+  },
+  "targets": {
+    "baseline": {
+      "commit": "d0eec75532054052517b493f70d9e804fb40a35c",
+      "dependencies": [],
+      "neovim": "0.13.0",
+      "sources": {
+        "lua/render-markdown/health.lua": "31d97396937425858c9e340ee20897327b39b993ed1e4d1bc547dbbc8c2aa074",
+        "lua/vim/health.lua": "4c4a4cfb07081b88633a264abbe4aa560254910f22836bc526786c156e4751b6"
+      }
+    }
+  },
+  "upstream": {
+    "follow": {
+      "kind": "default_branch"
+    },
+    "repository": "https://github.com/MeanderingProgrammer/render-markdown.nvim"
+  }
+}

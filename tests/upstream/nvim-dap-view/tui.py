@@ -201,9 +201,9 @@ def choose(ui, enabled, *, select, name):
     ui.send(b'\x17\r')
     new_tab = tr(enabled, '新建标签页', 'newtab')
     screen = capture(ui, name, tr(enabled, '选择跳转方式：', 'Specify jump behavior:'), new_tab,
-                     tr(enabled, '使用上一个 Window', 'uselast'),
-                     tr(enabled, '使用当前标签页已打开的 Window', 'useopen'),
-                     tr(enabled, '在所有标签页查找已打开的 Window', 'usetab'),
+                     tr(enabled, '使用上一个窗口', 'uselast'),
+                     tr(enabled, '使用打开的窗口', 'useopen'),
+                     tr(enabled, '使用标签页', 'usetab'),
                      tr(enabled, '自定义', 'custom'))
     if select:
         number = re.search(r'(\d+): ' + new_tab, screen)[1]
@@ -368,11 +368,11 @@ def diagnostics(ui, enabled):
     notice('show-unconfigured', 'vim.cmd.DapViewShow("absent")',
            '无法显示未配置的视图：absent', "Can't show unconfigured view: absent")
     notice('jump-closed', 'vim.cmd.DapViewJump("scopes")',
-           '无法跳转到视图：未找到 Window', "Can't jump to view: couldn't find the window")
+           '无法跳转至视图：找不到窗口', "Can't jump to view: couldn't find the window")
     notice('show-closed', 'vim.cmd.DapViewShow("scopes")',
-           '无法显示视图：未找到 Window', "Can't show view: couldn't find the window")
+           '无法显示视图：找不到窗口', "Can't show view: couldn't find the window")
     notice('navigate-closed', 'vim.cmd.DapViewNavigate("1")',
-           '无法在视图间导航：未找到 Window', "Can't navigate within views: couldn't find the window")
+           '无法在视图内导航：找不到窗口', "Can't navigate within views: couldn't find the window")
     notice('navigate-sessions', 'require("dap-view").navigate({count=1,type="sessions",wrap=true})',
            '无法在会话间导航：当前没有正在运行的会话', "Can't navigate within sessions: no session running")
     notice('guard-no-session', 'require("dap-view.guard").expect_stopped()', *NO_ACTIVE)
@@ -402,7 +402,7 @@ def diagnostics(ui, enabled):
     lua(ui, 'DvSetup({winbar={sections={"scopes","broken"}, custom_sections={broken={'
             'label="broken", keymap="M", buffer=function() return -1 end, action=function() DvCustom=true end}}}})')
     ui.command('DapViewJump broken')
-    capture(ui, 'bad-custom-buffer', tr(enabled, '无法设置 broken 视图的 Buffer', "Couldn't set the buffer for broken view"))
+    capture(ui, 'bad-custom-buffer', tr(enabled, '无法为 broken 视图设置缓冲区', "Couldn't set the buffer for broken view"))
     dismiss_error(ui)
     probe(ui, 'DvNotices[#DvNotices].level == vim.log.levels.ERROR')
     lua(ui, 'DvSetup(); vim.cmd.DapViewOpen()')
@@ -546,11 +546,11 @@ def diagnostics(ui, enabled):
 
     upstream_error('assert-view-window',
                    'local ok,err=pcall(require("dap-view.views").cleanup_view,true,"foreign")',
-                   '应有 nvim-dap-view Window', 'has nvim-dap-view window', 'views/init.lua:12')
+                   '拥有 nvim-dap-view 窗口', 'has nvim-dap-view window', 'views/init.lua:12')
     upstream_error('assert-view-buffer',
                    'local s=require("dap-view.state"); s.winnr=vim.api.nvim_get_current_win(); '
                    'local ok,err=pcall(require("dap-view.views").cleanup_view,true,"foreign"); s.winnr=nil',
-                   '应有 nvim-dap-view Buffer', 'has nvim-dap-view buffer', 'views/init.lua:13')
+                   '拥有 nvim-dap-view 缓冲区', 'has nvim-dap-view buffer', 'views/init.lua:13')
     upstream_error('assert-hover-session',
                    'local ok,err=pcall(require("dap-view.hover.eval").evaluate_expression,"Local")',
                    '应有活动调试会话', 'has active session', 'hover/eval.lua:13')
@@ -561,11 +561,14 @@ def diagnostics(ui, enabled):
                    'local s=require("dap-view.state"); s.hover="Local"; '
                    'local ok,err=pcall(require("dap-view.hover.view").show,0); s.hover=nil',
                    '应有悬浮求值状态', 'has hover state', 'hover/view.lua:106')
-    for method, label, line in (('nvim_create_buf', 'Buffer', 77), ('nvim_open_win', 'Window', 154)):
+    for method, label, zh_label, line in (
+        ('nvim_create_buf', 'Buffer', '缓冲区', 77),
+        ('nvim_open_win', 'Window', '窗口', 154),
+    ):
         upstream_error('assert-create-' + label.lower(),
                        f'local api=vim.api; local old=api.{method}; api.{method}=function() return 0 end; '
                        f'local ok,err=pcall(require("dap-view").open); api.{method}=old',
-                       '无法创建 nvim-dap-view ' + label,
+                       '无法创建 nvim-dap-view ' + zh_label,
                        'Failed to create nvim-dap-view ' + label.lower(), f'actions.lua:{line}')
         ui.command('DapViewClose')
 

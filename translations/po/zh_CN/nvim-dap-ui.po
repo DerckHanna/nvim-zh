@@ -10,10 +10,7 @@ msgstr ""
 "Language: zh_CN\n"
 "X-Generator: nvim-zh catalog_tool\n"
 
-# Notifications routed by the exact public title "nvim-dap-ui".
-
 #: lua/dapui/init.lua:139
-#. Runtime template reconstructed from "No such element: " .. elem_name.
 msgctxt "notification"
 msgid "No such element: %s"
 msgstr "不存在元素：%s"
@@ -36,54 +33,44 @@ msgid "No source available for frame"
 msgstr "当前栈帧没有可用源码"
 
 #: lua/dapui/client/lib.lua:73
-#. Runtime template reconstructed from a fixed prefix and a variable/expression name.
 msgctxt "notification"
 msgid "Debug server doesn't support setting %s"
 msgstr "调试服务器不支持设置 %s"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed expand action.
 msgctxt "notification"
 msgid "No expand action for current line"
 msgstr "当前行没有展开操作"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed open action.
 msgctxt "notification"
 msgid "No open action for current line"
 msgstr "当前行没有打开操作"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed remove action.
 msgctxt "notification"
 msgid "No remove action for current line"
 msgstr "当前行没有移除操作"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed edit action.
 msgctxt "notification"
 msgid "No edit action for current line"
 msgstr "当前行没有编辑操作"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed repl action.
 msgctxt "notification"
 msgid "No repl action for current line"
 msgstr "当前行没有 REPL 操作"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed toggle action.
 msgctxt "notification"
 msgid "No toggle action for current line"
 msgstr "当前行没有切换操作"
 
 #: lua/dapui/render/canvas.lua:142
-#. Exact runtime string for the fixed watch action.
 msgctxt "notification"
 msgid "No watch action for current line"
 msgstr "当前行没有监视操作"
-
-# Fixed render/display strings. Dynamic debugger data is deliberately absent.
 
 #: lua/dapui/components/watches.lua:94
 msgctxt "runtime"
@@ -120,8 +107,6 @@ msgctxt "source"
 msgid "<unknown>"
 msgstr "<未知>"
 
-# Element picker prompt and labels. The original IDs are returned unchanged.
-
 #: lua/dapui/init.lua:67
 msgctxt "select"
 msgid "Select an element:"
@@ -130,7 +115,7 @@ msgstr "选择元素："
 #: lua/dapui/util.lua:141
 msgctxt "select_window"
 msgid "Select window: "
-msgstr "选择 Window： "
+msgstr "选择窗口： "
 
 #: lua/dapui/init.lua:69
 #: lua/dapui/config/init.lua:102
@@ -167,8 +152,6 @@ msgstr "REPL"
 msgctxt "select_item"
 msgid "Console"
 msgstr "控制台"
-
-# Default floating-window titles; the internal element IDs remain lowercase.
 
 #: lua/dapui/init.lua:157
 #: lua/dapui/config/init.lua:102
@@ -211,9 +194,6 @@ msgstr "控制台"
 msgctxt "element_title"
 msgid "hover"
 msgstr "悬停"
-
-# Buffer-local mapping descriptions. These msgids are action IDs at the
-# behavior layer and are translated only at util.apply_mapping's desc sink.
 
 #: lua/dapui/render/canvas.lua:19
 #: lua/dapui/util.lua:206

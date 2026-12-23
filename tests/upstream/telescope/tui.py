@@ -24,9 +24,9 @@ def find_files(ui, enabled):
 
 def notification(ui, enabled):
     ui.command('Telescope quickfix')
-    ui.expect('没有 Quickfix 条目' if enabled else 'No quickfix items')
+    ui.expect('没有快速修复项目' if enabled else 'No quickfix items')
     ui.command('lua vim.notify("[telescope.builtin.quickfix]: No quickfix items", nil, {title="telescope.nvim"})')
-    ui.expect('No quickfix items', reject=('没有 Quickfix 条目',))
+    ui.expect('No quickfix items', reject=('没有快速修复项目',))
 
 
 def notification_matrix(ui, enabled):

@@ -17,6 +17,7 @@
     "snacks.notifier",
     "snacks.notify",
     "snacks.picker",
+    "snacks.picker.format",
     "snacks.picker.select",
     "snacks.picker.util"
   ],
@@ -77,6 +78,7 @@
         "snacks.notify": "lua/snacks/notify.lua",
         "snacks.picker": "lua/snacks/picker/init.lua",
         "snacks.picker.core.picker": "lua/snacks/picker/core/picker.lua",
+        "snacks.picker.format": "lua/snacks/picker/format.lua",
         "snacks.picker.select": "lua/snacks/picker/select.lua",
         "snacks.picker.util": "lua/snacks/picker/util/init.lua"
       }
@@ -103,6 +105,7 @@
         "lua/snacks/picker/config/sources.lua": "10f0086960d91c479bc5ae718c7aabec91b71084c55b2e7a036c749f0f69d4bb",
         "lua/snacks/picker/core/_health.lua": "4496fab64f2348c455b0e9d57aa813e3dea40c28aa68f10c97f45aa93f3bfb43",
         "lua/snacks/picker/core/picker.lua": "d381d943bfab0753a757f54555c311310cc6acf320e47564f77b7b83022760a3",
+        "lua/snacks/picker/format.lua": "2d6351c79caf66c1956a1c22709353ede0224a0e66d3412d2e08c748725c7c36",
         "lua/snacks/picker/init.lua": "8013a944a0344244fdec16d12368d02a742d3d37e697314e820213c8e15b0761",
         "lua/snacks/picker/select.lua": "5dffec4d956c17334ef7b0bfa47782813cec427cb83e891a39c9709979c8b80f",
         "lua/snacks/picker/util/init.lua": "2c028e3da756e7d021f4c7f18a63e5deaf5e8d264da349cf2ea58e1229daf278",
@@ -110,6 +113,36 @@
         "lua/snacks/win.lua": "e16bb9ea4d6d00ca188b3e06c02e1ccca2f8e09419afa261f41998bb19b7dec9",
         "lua/snacks/words.lua": "ccf1d52c3a54a3da26b869a36e0ecab2440038f3c1c50f6e8c20b9d232b9f990",
         "lua/vim/health.lua": "c664ab88afbac7e20dbe3d000bb0775a630ca2da1a73cb7d17a8d53d4ab537c6"
+      }
+    },
+    "nvim_0_13": {
+      "commit": "c3c86b1f7bd0b5da81f04d6a36b137ae50f2f44e",
+      "dependencies": [],
+      "neovim": "0.13.0",
+      "sources": {
+        "lua/snacks/bufdelete.lua": "6d65f7d7382e8f1cf9aece00c85a0d44b6020577f1347b1a933b3ea3528fcff9",
+        "lua/snacks/dashboard.lua": "df72d2d5f058925a6d54f4abb064ef8942751b64dc638ebeedfbb634f8c55eee",
+        "lua/snacks/health.lua": "5b35293807e1d97da7a1c1baa471813873f5d55318672167e090feeeebab47a2",
+        "lua/snacks/indent.lua": "bb5b5604e8b7717c5270c535d72e638d8aa460c2257396655684dd95f4a27931",
+        "lua/snacks/init.lua": "e709bb7479f1eb328b5bcbe322eb5aef34f9389e80282c260bce689735ec7216",
+        "lua/snacks/input.lua": "344b8bd7040f9120beef12630a1a70a4e655ea288d4cf6dff6afc6cf21dad49f",
+        "lua/snacks/lazygit.lua": "35e75ea44f8bf4c5868172b4d951c8736a89ffd2f78dac8d7bef3b1329ec71f4",
+        "lua/snacks/notifier.lua": "54984636d8530cd0ed0cf0bf81140b6f52678308d8b312a2d6979ee98ea9e7a9",
+        "lua/snacks/notify.lua": "daa2ee4db8dcc491feda619d068ebe25837ab5f00bc11aeef3153e005af6aff4",
+        "lua/snacks/picker/actions.lua": "c648231ca169b32527d4736556311987d6247ad7c330a24dbfef9b89a90c123b",
+        "lua/snacks/picker/config/defaults.lua": "62ae47a4e9f3a649dbd206faa36218e9faae0f5b369b254057e41836b1ea8598",
+        "lua/snacks/picker/config/init.lua": "02a1a4441a1dd18faae68b28cdc5ad0c10bc8e2b4c47b278b661481a77f2febe",
+        "lua/snacks/picker/config/sources.lua": "10f0086960d91c479bc5ae718c7aabec91b71084c55b2e7a036c749f0f69d4bb",
+        "lua/snacks/picker/core/_health.lua": "4496fab64f2348c455b0e9d57aa813e3dea40c28aa68f10c97f45aa93f3bfb43",
+        "lua/snacks/picker/core/picker.lua": "d381d943bfab0753a757f54555c311310cc6acf320e47564f77b7b83022760a3",
+        "lua/snacks/picker/format.lua": "2d6351c79caf66c1956a1c22709353ede0224a0e66d3412d2e08c748725c7c36",
+        "lua/snacks/picker/init.lua": "8013a944a0344244fdec16d12368d02a742d3d37e697314e820213c8e15b0761",
+        "lua/snacks/picker/select.lua": "5dffec4d956c17334ef7b0bfa47782813cec427cb83e891a39c9709979c8b80f",
+        "lua/snacks/picker/util/init.lua": "f5f102e07dae2ab99dacaa07f008a82cfaf004585edcfda1e1d7a1113788e57c",
+        "lua/snacks/terminal.lua": "b92b790567b719c14e03aa499bcf6a47d78f41e1b3da46f11d68d9c2b4ab3994",
+        "lua/snacks/win.lua": "e16bb9ea4d6d00ca188b3e06c02e1ccca2f8e09419afa261f41998bb19b7dec9",
+        "lua/snacks/words.lua": "ccf1d52c3a54a3da26b869a36e0ecab2440038f3c1c50f6e8c20b9d232b9f990",
+        "lua/vim/health.lua": "4c4a4cfb07081b88633a264abbe4aa560254910f22836bc526786c156e4751b6"
       }
     }
   },

@@ -1,0 +1,68 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nvim-zh\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: trouble\n"
+
+#: lua/trouble/format.lua:80
+msgctxt "severity"
+msgid "ERROR"
+msgstr "错误"
+
+#: lua/trouble/format.lua:80
+msgctxt "severity"
+msgid "WARN"
+msgstr "警告"
+
+#: lua/trouble/format.lua:80
+msgctxt "severity"
+msgid "INFO"
+msgstr "信息"
+
+#: lua/trouble/format.lua:80
+msgctxt "severity"
+msgid "HINT"
+msgstr "提示"
+
+#: lua/trouble/format.lua:80
+msgctxt "severity"
+msgid "OTHER"
+msgstr "其他"
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "Diagnostics"
+msgstr "诊断"
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "Quickfix"
+msgstr "快速修复列表"
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "Location List"
+msgstr "位置列表"
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "Symbols"
+msgstr "符号"
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "LSP Definitions / references / ..."
+msgstr "LSP 定义 / 引用 / ..."
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "No items found"
+msgstr "未找到任何项目"
+
+#: lua/trouble/sources/diagnostics.lua
+msgctxt "ui"
+msgid "No trouble window open"
+msgstr "未打开 Trouble 窗口"

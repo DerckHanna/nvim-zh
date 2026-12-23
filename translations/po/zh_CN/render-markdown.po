@@ -1,0 +1,143 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: nvim-zh\n"
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: render-markdown\n"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "render-markdown.nvim [versions]"
+msgstr "render-markdown.nvim [版本]"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "render-markdown.nvim [configuration]"
+msgstr "render-markdown.nvim [配置]"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "render-markdown.nvim [icons]"
+msgstr "render-markdown.nvim [图标]"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "render-markdown.nvim [latex]"
+msgstr "render-markdown.nvim [LaTeX]"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "render-markdown.nvim [conflicts]"
+msgstr "render-markdown.nvim [冲突]"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "render-markdown.nvim [tree-sitter %s]"
+msgstr "render-markdown.nvim [Tree-sitter %s]"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "tree-sitter ABI: %s"
+msgstr "Tree-sitter ABI：%s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "plugin: %s"
+msgstr "插件：%s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "valid"
+msgstr "有效"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "using: %s"
+msgstr "正在使用：%s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "none installed"
+msgstr "未安装"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "none installed: %s"
+msgstr "未安装：%s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "neovim < %s"
+msgstr "Neovim 版本低于 %s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "neovim < %s some features will not work"
+msgstr "Neovim 版本低于 %s，部分功能将无法使用"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "neovim >= %s"
+msgstr "Neovim 版本不低于 %s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "parser: installed"
+msgstr "解析器：已安装"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "parser: not installed"
+msgstr "解析器：未安装"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "ABI: %s"
+msgstr "ABI：%s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "ABI: unknown"
+msgstr "ABI：未知"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "highlights: %s"
+msgstr "高亮：%s"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "highlights: unknown"
+msgstr "高亮：未知"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "highlighter: enabled"
+msgstr "高亮器：已启用"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "highlighter: not enabled"
+msgstr "高亮器：未启用"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "call vim.treesitter.start() on %s buffers"
+msgstr "在 %s 缓冲区上调用 vim.treesitter.start()"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "%s: not installed"
+msgstr "%s：未安装"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "%s: installed"
+msgstr "%s：已安装"
+
+#: lua/render-markdown/health.lua
+msgctxt "health"
+msgid "%s: installed but should not conflict"
+msgstr "%s：已安装，但不应冲突"

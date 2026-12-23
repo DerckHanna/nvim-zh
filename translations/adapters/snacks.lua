@@ -18,6 +18,8 @@ local state = {
   picker_util_records = {},
   picker_select_generation = nil,
   picker_select_records = {},
+  picker_format_generation = nil,
+  picker_format_records = {},
   input_generation = nil,
   input_records = {},
   notify_generation = nil,
@@ -28,6 +30,9 @@ local state = {
   bufdelete_records = {},
   health_generation = nil,
   health_records = {},
+  release_notify_bridge = nil,
+  release_select_bridge = nil,
+  release_input_bridge = nil,
 }
 
 local function translate(context, text)
@@ -87,6 +92,7 @@ local function sync_snacks()
       if package.loaded['snacks.picker'] == nil then pcall(require, 'snacks.picker') end
       if package.loaded['snacks.picker.util'] == nil then pcall(require, 'snacks.picker.util') end
       if package.loaded['snacks.picker.select'] == nil then pcall(require, 'snacks.picker.select') end
+      if package.loaded['snacks.picker.format'] == nil then pcall(require, 'snacks.picker.format') end
     end
     if type(cfg.input) == 'table' and cfg.input.enabled and package.loaded['snacks.input'] == nil then
       pcall(require, 'snacks.input')
@@ -249,20 +255,34 @@ local function sync_picker_select()
   local current = package.loaded['snacks.picker.select']
   if current ~= state.picker_select_generation then
     if state.picker_select_generation ~= nil then
+      local rec = state.picker_select_records.select
+      if rec and vim.ui.select == rec.wrapper then
+        vim.ui.select = rec.original
+      end
       common.unwrap(state.picker_select_records, 'select')
     end
     state.picker_select_records = {}
     state.picker_select_generation = current
   end
   if type(current) ~= 'table' or type(current.select) ~= 'function' then return end
+  local prev_fn = current.select
+  local was_ui_select = vim.ui.select == prev_fn
   common.wrap(state.picker_select_records, 'select', function()
     return current.select
   end, function(value)
     current.select = value
+    -- Preserve `vim.ui.select == Snacks.picker.select` identity for :checkhealth snacks.
+    if was_ui_select then
+      vim.ui.select = value
+    end
   end, function(original)
     return function(items, opts, on_choice, ...)
       if surface_enabled('picker_and_ui', 'snacks.picker.select', current)
           and common.active(state.picker_select_records, 'select') then
+        local ui = require('nvim-zh.ui')
+        if type(opts) == 'table' then
+          opts = ui.project_select(opts)
+        end
         if type(opts) ~= 'table' or opts.prompt == nil or opts.prompt == 'Select' then
           local copy = type(opts) == 'table' and common.copy(opts) or {}
           copy.prompt = translate('prompt', 'Select')
@@ -270,6 +290,52 @@ local function sync_picker_select()
         end
       end
       return original(items, opts, on_choice, ...)
+    end
+  end)
+  if not state.release_select_bridge then
+    local ok, release = pcall(require('nvim-zh.ui').register_bridge, 'select', 'snacks', function(fn)
+      local rec = state.picker_select_records.select
+      local picker = package.loaded['snacks.picker']
+      local matches_fn = (rec ~= nil and fn == rec.wrapper)
+        or (type(picker) == 'table' and fn == picker.select and common.active(state.picker_select_records, 'select'))
+      return state.enabled and matches_fn
+        and surface_enabled('picker_and_ui', 'snacks.picker.select', state.picker_select_generation)
+    end)
+    if ok then state.release_select_bridge = release end
+  end
+end
+
+local function sync_picker_format()
+  local current = package.loaded['snacks.picker.format']
+  if current ~= state.picker_format_generation then
+    if state.picker_format_generation ~= nil then
+      common.unwrap(state.picker_format_records, 'diagnostic')
+    end
+    state.picker_format_records = {}
+    state.picker_format_generation = current
+  end
+  if type(current) ~= 'table' or type(current.diagnostic) ~= 'function' then return end
+  common.wrap(state.picker_format_records, 'diagnostic', function()
+    return current.diagnostic
+  end, function(value)
+    current.diagnostic = value
+  end, function(original)
+    return function(item, picker, ...)
+      if surface_enabled('picker_and_ui', 'snacks.picker.format', current)
+          and common.active(state.picker_format_records, 'diagnostic')
+          and type(item) == 'table' and type(item.item) == 'table'
+          and type(item.item.message) == 'string' then
+        local diag = item.item
+        local translated = require('nvim-zh.diagnostics').format_diagnostic(diag)
+        if type(translated) == 'string' and translated ~= diag.message then
+          local diag_copy = common.copy(diag)
+          diag_copy.message = translated
+          local item_copy = common.copy(item)
+          item_copy.item = diag_copy
+          item = item_copy
+        end
+      end
+      return original(item, picker, ...)
     end
   end)
 end
@@ -302,6 +368,10 @@ local function sync_input()
     return function(opts, on_confirm, ...)
       if surface_enabled('picker_and_ui', 'snacks.input', current)
           and common.active(state.input_records, 'input') then
+        local ui = require('nvim-zh.ui')
+        if type(opts) == 'table' then
+          opts = ui.project_input(opts)
+        end
         if type(opts) ~= 'table' or opts.prompt == nil or opts.prompt == 'Input' then
           local copy = type(opts) == 'table' and common.copy(opts) or {}
           copy.prompt = translate('prompt', 'Input')
@@ -311,6 +381,14 @@ local function sync_input()
       return original(opts, on_confirm, ...)
     end
   end)
+  if not state.release_input_bridge then
+    local ok, release = pcall(require('nvim-zh.ui').register_bridge, 'input', 'snacks', function(fn)
+      local rec = state.input_records.input
+      return state.enabled and rec ~= nil and fn == rec.wrapper
+        and surface_enabled('picker_and_ui', 'snacks.input', state.input_generation)
+    end)
+    if ok then state.release_input_bridge = release end
+  end
 end
 
 local function sync_notify()
@@ -349,12 +427,47 @@ local function sync_notifier()
   local current = package.loaded['snacks.notifier']
   if current ~= state.notifier_generation then
     if state.notifier_generation ~= nil then
+      local nrec = state.notifier_records.notify
+      if nrec and vim.notify == nrec.wrapper then
+        vim.notify = nrec.original
+      end
+      common.unwrap(state.notifier_records, 'notify')
       common.unwrap(state.notifier_records, 'show_history')
     end
     state.notifier_records = {}
     state.notifier_generation = current
   end
-  if type(current) ~= 'table' or type(current.show_history) ~= 'function' then return end
+  if type(current) ~= 'table' then return end
+  if type(current.notify) == 'function' then
+    local prev_fn = current.notify
+    local was_vim_notify = vim.notify == prev_fn
+    common.wrap(state.notifier_records, 'notify', function()
+      return current.notify
+    end, function(value)
+      current.notify = value
+      if was_vim_notify then
+        vim.notify = value
+      end
+    end, function(original)
+      return function(msg, level, opts, ...)
+        if surface_enabled('picker_and_ui', 'snacks.notifier', current)
+            and common.active(state.notifier_records, 'notify')
+            and type(msg) == 'string' and msg ~= '' then
+          msg = require('nvim-zh.ui').translate_notification(msg, opts)
+        end
+        return original(msg, level, opts, ...)
+      end
+    end)
+    if not state.release_notify_bridge then
+      local ok, release = pcall(require('nvim-zh.ui').register_bridge, 'notify', 'snacks', function(fn)
+        local rec = state.notifier_records.notify
+        return state.enabled and rec ~= nil and fn == rec.wrapper
+          and surface_enabled('picker_and_ui', 'snacks.notifier', state.notifier_generation)
+      end)
+      if ok then state.release_notify_bridge = release end
+    end
+  end
+  if type(current.show_history) ~= 'function' then return end
   common.wrap(state.notifier_records, 'show_history', function()
     return current.show_history
   end, function(value)
@@ -464,6 +577,7 @@ sync_all = function()
   sync_picker()
   sync_picker_util()
   sync_picker_select()
+  sync_picker_format()
   sync_input()
   sync_notify()
   sync_notifier()
@@ -479,6 +593,9 @@ end
 
 function M.detach()
   state.enabled = false
+  if state.release_notify_bridge then pcall(state.release_notify_bridge); state.release_notify_bridge = nil end
+  if state.release_select_bridge then pcall(state.release_select_bridge); state.release_select_bridge = nil end
+  if state.release_input_bridge then pcall(state.release_input_bridge); state.release_input_bridge = nil end
   common.unwrap(state.snacks_records, 'setup')
   state.snacks_records = {}
   state.snacks_generation = nil
@@ -493,9 +610,16 @@ function M.detach()
   common.unwrap(state.picker_util_records, 'title')
   state.picker_util_records = {}
   state.picker_util_generation = nil
+  local select_rec = state.picker_select_records.select
+  if select_rec and vim.ui.select == select_rec.wrapper then
+    vim.ui.select = select_rec.original
+  end
   common.unwrap(state.picker_select_records, 'select')
   state.picker_select_records = {}
   state.picker_select_generation = nil
+  common.unwrap(state.picker_format_records, 'diagnostic')
+  state.picker_format_records = {}
+  state.picker_format_generation = nil
   local input_rec = state.input_records.input
   if input_rec and vim.ui.input == input_rec.wrapper then
     vim.ui.input = input_rec.original
@@ -506,6 +630,11 @@ function M.detach()
   common.unwrap(state.notify_records, 'notify')
   state.notify_records = {}
   state.notify_generation = nil
+  local notifier_rec = state.notifier_records.notify
+  if notifier_rec and vim.notify == notifier_rec.wrapper then
+    vim.notify = notifier_rec.original
+  end
+  common.unwrap(state.notifier_records, 'notify')
   common.unwrap(state.notifier_records, 'show_history')
   state.notifier_records = {}
   state.notifier_generation = nil
@@ -523,6 +652,7 @@ function M.signature()
   local pk = package.loaded['snacks.picker']
   local pu = package.loaded['snacks.picker.util']
   local ps = package.loaded['snacks.picker.select']
+  local pf = package.loaded['snacks.picker.format']
   local inp = package.loaded['snacks.input']
   local nt = package.loaded['snacks.notify']
   local ntr = package.loaded['snacks.notifier']
@@ -534,6 +664,7 @@ function M.signature()
     tostring(pk),
     tostring(pu),
     tostring(ps),
+    tostring(pf),
     tostring(inp),
     tostring(nt),
     tostring(ntr),

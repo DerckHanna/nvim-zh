@@ -47,7 +47,7 @@ keymap_util.show_help('aerial.actions', config.keymaps)
 local help_buf = vim.api.nvim_get_current_buf()
 local help_text = table.concat(vim.api.nvim_buf_get_lines(help_buf, 0, -1, false), '\n')
 check(help_text:find('显示默认键映射', 1, true) ~= nil, 'real aerial help float translated')
-check(help_text:find('关闭 Aerial Window', 1, true) ~= nil, 'real aerial help close action translated')
+check(help_text:find('关闭 aerial 窗口', 1, true) ~= nil, 'real aerial help close action translated')
 vim.cmd.close()
 aerial.close()
 

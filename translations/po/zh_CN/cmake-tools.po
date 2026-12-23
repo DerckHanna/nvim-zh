@@ -10,12 +10,12 @@ msgstr ""
 #: lua/cmake-tools/init.lua:453
 msgctxt "prompt"
 msgid "Select target to build"
-msgstr "选择要构建的 Target"
+msgstr "选择要构建的目标"
 
 #: lua/cmake-tools/init.lua:691
 msgctxt "prompt"
 msgid "Select target to run"
-msgstr "选择要运行的 Target"
+msgstr "选择要运行的目标"
 
 #: lua/cmake-tools/init.lua:752
 msgctxt "prompt"
@@ -46,14 +46,14 @@ msgstr "选择 CMake 构建预设"
 #: lua/cmake-tools/init.lua:1397
 msgctxt "prompt"
 msgid "Select build target"
-msgstr "选择构建 Target"
+msgstr "选择构建目标"
 
 #: lua/cmake-tools/init.lua:1081
 #: lua/cmake-tools/init.lua:1365
 #: lua/cmake-tools/init.lua:2013
 msgctxt "prompt"
 msgid "Select launch target"
-msgstr "选择启动 Target"
+msgstr "选择启动目标"
 
 #: lua/cmake-tools/init.lua:1166
 msgctxt "prompt"
@@ -83,12 +83,12 @@ msgstr "构建文件所在目录：\n"
 #: lua/cmake-tools/init.lua:1982
 msgctxt "prompt"
 msgid "Select target to debug"
-msgstr "选择要调试的 Target"
+msgstr "选择要调试的目标"
 
 #: lua/cmake-tools/init.lua:2087
 msgctxt "prompt"
 msgid "Select target to inspect"
-msgstr "选择要检查的 Target"
+msgstr "选择要检查的目标"
 
 #: lua/cmake-tools/quickstart/init.lua:74
 msgctxt "prompt"
@@ -109,7 +109,7 @@ msgstr "输入项目名称"
 #: lua/cmake-tools/file_picker.lua:122
 msgctxt "notification"
 msgid "Target not found in CodeModel"
-msgstr "在 CodeModel 中未找到 Target"
+msgstr "在 CodeModel 中未找到目标"
 
 #: lua/cmake-tools/init.lua:526
 msgctxt "notification"
@@ -135,22 +135,22 @@ msgstr "在根目录（%s）下未找到 CMake[User]Presets.json！！"
 #: lua/cmake-tools/init.lua:1201
 msgctxt "notification"
 msgid "No launch target selected!"
-msgstr "未选择启动 Target！"
+msgstr "未选择启动目标！"
 
 #: lua/cmake-tools/init.lua:1218
 msgctxt "notification"
 msgid "Target has not been configured!"
-msgstr "Target 尚未配置！"
+msgstr "目标尚未配置！"
 
 #: lua/cmake-tools/init.lua:1354
 msgctxt "notification"
 msgid "Current file is not belong to any executable."
-msgstr "当前文件不属于任何可执行 Target。"
+msgstr "当前文件不属于任何可执行文件。"
 
 #: lua/cmake-tools/init.lua:1390
 msgctxt "notification"
 msgid "Current file is not belong to any library."
-msgstr "当前文件不属于任何库 Target。"
+msgstr "当前文件不属于任何库。"
 
 #: lua/cmake-tools/init.lua:1849
 msgctxt "notification"
@@ -195,28 +195,28 @@ msgstr "请先执行 CMake 配置"
 #: lua/cmake-tools/config.lua:284
 msgctxt "notification"
 msgid "You need to select launch target first"
-msgstr "请先选择启动 Target"
+msgstr "您需要先选择启动目标"
 
 #: lua/cmake-tools/config.lua:299
 msgctxt "notification"
 msgid "You need to select a executable target"
-msgstr "请先选择一个可执行 Target"
+msgstr "您需要选择一个可执行目标"
 
 #: lua/cmake-tools/config.lua:305
 #: lua/cmake-tools/config.lua:381
 msgctxt "notification"
 msgid "Unable to find the following target: %s"
-msgstr "未找到以下 Target：%s"
+msgstr "无法找到以下目标：%s"
 
 #: lua/cmake-tools/config.lua:328
 msgctxt "notification"
 msgid "Selected target is not built: %s"
-msgstr "所选 Target 尚未构建：%s"
+msgstr "所选目标尚未构建：%s"
 
 #: lua/cmake-tools/config.lua:361
 msgctxt "notification"
 msgid "You need to select Build target first"
-msgstr "请先选择构建 Target"
+msgstr "您需要先选择构建目标"
 
 #: lua/cmake-tools/terminal.lua:37
 #: lua/cmake-tools/terminal.lua:773
@@ -254,3 +254,14 @@ msgstr "无法将 %s 链接到 %s：%s"
 msgctxt "notification"
 msgid "Exited with code %d"
 msgstr "已退出，退出码为 %d"
+
+#: lua/cmake-tools/quickfix.lua:91
+#: lua/cmake-tools/toggleterm.lua:106
+msgctxt "notification"
+msgid "A CMake task is already running: %s Stop it before trying to run a new CMake task."
+msgstr "已有 CMake 任务正在运行：%s 尝试运行新的 CMake 任务前请先停止当前任务。"
+
+#: lua/cmake-tools/init.lua:65
+msgctxt "notification"
+msgid "Another CMake job already running"
+msgstr "已有另一个 CMake 作业正在运行"

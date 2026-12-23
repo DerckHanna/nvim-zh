@@ -16,7 +16,7 @@ def outline_window(ui, enabled):
     ui.expect('lsp（不支持）' if enabled else 'lsp (not supported)')
     ui.send('g?')
     ui.expect('显示默认键映射' if enabled else 'Show default keymaps')
-    ui.expect('关闭 Aerial Window' if enabled else 'Close the aerial window')
+    ui.expect('关闭 aerial 窗口' if enabled else 'Close the aerial window')
     ui.send('q')
     ui.command('AerialClose')
 

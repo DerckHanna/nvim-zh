@@ -199,3 +199,153 @@ msgstr "当前系统不支持 "
 msgctxt "notification"
 msgid " pre-built binaries "
 msgstr " 预编译二进制文件 "
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Text"
+msgstr "文本"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Method"
+msgstr "方法"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Function"
+msgstr "函数"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Constructor"
+msgstr "构造函数"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Field"
+msgstr "字段"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Variable"
+msgstr "变量"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Class"
+msgstr "类"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Interface"
+msgstr "接口"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Module"
+msgstr "模块"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Property"
+msgstr "属性"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Unit"
+msgstr "单位"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Value"
+msgstr "值"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Enum"
+msgstr "枚举"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Keyword"
+msgstr "关键字"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Snippet"
+msgstr "代码片段"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Color"
+msgstr "颜色"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "File"
+msgstr "文件"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Reference"
+msgstr "引用"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Folder"
+msgstr "文件夹"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "EnumMember"
+msgstr "枚举成员"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Constant"
+msgstr "常量"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Struct"
+msgstr "结构体"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Event"
+msgstr "事件"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "Operator"
+msgstr "运算符"
+
+#: lua/blink/cmp/types.lua:20
+msgctxt "kind"
+msgid "TypeParameter"
+msgstr "类型参数"
+
+#: lua/blink/cmp/config/sources.lua
+msgctxt "source"
+msgid "Path"
+msgstr "路径"
+
+#: lua/blink/cmp/config/sources.lua
+msgctxt "source"
+msgid "Buffer"
+msgstr "缓冲区"
+
+#: lua/blink/cmp/config/sources.lua
+msgctxt "source"
+msgid "Snippets"
+msgstr "代码片段"
+
+#: lua/blink/cmp/config/sources.lua
+msgctxt "source"
+msgid "Cmdline"
+msgstr "命令行"
+
+#: lua/blink/cmp/config/sources.lua
+msgctxt "source"
+msgid "Omni"
+msgstr "全能补全"

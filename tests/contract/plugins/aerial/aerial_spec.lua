@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.aerial')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/aerial.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'aerial PO contains forbidden term: ' .. forbidden)
 end
 
@@ -87,7 +87,7 @@ equal(rendered_lines[2], 'treesitter（不支持）[未找到 lua 的 Treesitter
 keymap_util_mod.show_help()
 local help_lines = vim.api.nvim_buf_get_lines(help_buf, 0, -1, false)
 equal(help_lines[1], ' g?   显示默认键映射', 'help line 1 translated')
-equal(help_lines[2], ' q    关闭 Aerial Window', 'help line 2 translated')
+equal(help_lines[2], ' q    关闭 aerial 窗口', 'help line 2 translated')
 vim.api.nvim_buf_delete(help_buf, { force = true })
 
 local orig_print = _G.print

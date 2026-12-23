@@ -4,7 +4,7 @@ local adapter = require('nvim-zh.adapters.conform')
 
 local po_text = table.concat(vim.fn.readfile(
   vim.env.NVIM_ZH_ROOT .. '/translations/po/zh_CN/conform.po'), '\n')
-for _, forbidden in ipairs({ '窗口', '缓冲区', '寄存器' }) do
+for _, forbidden in ipairs({ '视窗', '缓存区', '暂存器' }) do
   check(not po_text:find(forbidden, 1, true), 'conform PO contains forbidden term: ' .. forbidden)
 end
 
@@ -107,7 +107,7 @@ equal(health_logs[4], 'ok:prettier 就绪（javascript）', 'health ok translate
 health.show_window()
 local lines = vim.api.nvim_buf_get_lines(info_buf, 0, -1, false)
 equal(lines[1], '日志文件：/tmp/conform.log', 'info window log line')
-equal(lines[3], '当前 Buffer 的格式化器：', 'info window buffer header')
+equal(lines[3], '此缓冲区的格式化工具：', 'info window buffer header')
 equal(lines[4], '<无>', 'info window none placeholder')
 equal(lines[6], '其他格式化器：', 'info window other header')
 equal(lines[7], "stylua 不可用：未找到命令 'stylua'", 'info window unavailable line')

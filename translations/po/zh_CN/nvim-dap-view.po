@@ -223,17 +223,17 @@ msgstr "新建标签页"
 #: lua/dap-view/views/windows/switchbuf.lua:18
 msgctxt "jump_option"
 msgid "useopen"
-msgstr "使用当前标签页已打开的 Window"
+msgstr "使用打开的窗口"
 
 #: lua/dap-view/views/windows/switchbuf.lua:34
 msgctxt "jump_option"
 msgid "usetab"
-msgstr "在所有标签页查找已打开的 Window"
+msgstr "使用标签页"
 
 #: lua/dap-view/views/windows/switchbuf.lua:55
 msgctxt "jump_option"
 msgid "uselast"
-msgstr "使用上一个 Window"
+msgstr "使用上一个窗口"
 
 #: lua/dap-view/views/windows/init.lua:44
 msgctxt "jump_option"
@@ -644,12 +644,12 @@ msgstr "  `q`  关闭"
 #: lua/dap-view/actions.lua:77
 msgctxt "assertion"
 msgid "Failed to create nvim-dap-view buffer"
-msgstr "无法创建 nvim-dap-view Buffer"
+msgstr "无法创建 nvim-dap-view 缓冲区"
 
 #: lua/dap-view/actions.lua:154
 msgctxt "assertion"
 msgid "Failed to create nvim-dap-view window"
-msgstr "无法创建 nvim-dap-view Window"
+msgstr "无法创建 nvim-dap-view 窗口"
 
 #: lua/dap-view/actions.lua:253
 msgctxt "notification"
@@ -664,7 +664,7 @@ msgstr "无法跳转到已禁用的视图：%s"
 #: lua/dap-view/actions.lua:260
 msgctxt "notification"
 msgid "Can't jump to view: couldn't find the window"
-msgstr "无法跳转到视图：未找到 Window"
+msgstr "无法跳转至视图：找不到窗口"
 
 #: lua/dap-view/actions.lua:267
 msgctxt "notification"
@@ -679,12 +679,12 @@ msgstr "无法显示已禁用的视图：%s"
 #: lua/dap-view/actions.lua:275
 msgctxt "notification"
 msgid "Can't show view: couldn't find the window"
-msgstr "无法显示视图：未找到 Window"
+msgstr "无法显示视图：找不到窗口"
 
 #: lua/dap-view/actions.lua:295
 msgctxt "notification"
 msgid "Can't navigate within views: couldn't find the window"
-msgstr "无法在视图间导航：未找到 Window"
+msgstr "无法在视图内导航：找不到窗口"
 
 #: lua/dap-view/actions.lua:302
 msgctxt "notification"
@@ -768,7 +768,7 @@ msgstr "应有悬浮求值状态"
 #: lua/dap-view/options/winbar/init.lua:27
 msgctxt "notification"
 msgid "Couldn't set the buffer for %s view"
-msgstr "无法设置 %s 视图的 Buffer"
+msgstr "无法为 %s 视图设置缓冲区"
 
 #: lua/dap-view/options/winbar/init.lua:56
 msgctxt "notification"
@@ -814,12 +814,12 @@ msgstr "只能排除栈帧"
 #: lua/dap-view/views/init.lua:12
 msgctxt "assertion"
 msgid "has nvim-dap-view window"
-msgstr "应有 nvim-dap-view Window"
+msgstr "拥有 nvim-dap-view 窗口"
 
 #: lua/dap-view/views/init.lua:13
 msgctxt "assertion"
 msgid "has nvim-dap-view buffer"
-msgstr "应有 nvim-dap-view Buffer"
+msgstr "拥有 nvim-dap-view 缓冲区"
 
 #: lua/dap-view/views/set.lua:20
 msgctxt "notification"

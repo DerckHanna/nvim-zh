@@ -18,7 +18,7 @@ require('conform').setup({
 def info_window(ui, enabled):
     ui.command('ConformInfo')
     ui.expect('日志文件：' if enabled else 'Log file:')
-    ui.expect('当前 Buffer 的格式化器：' if enabled else 'Formatters for this buffer:')
+    ui.expect('此缓冲区的格式化工具：' if enabled else 'Formatters for this buffer:')
     ui.expect('其他格式化器：' if enabled else 'Other formatters:')
     ui.expect("missing_fmt 不可用：未找到命令 'missing_fmt_bin_xyz'" if enabled
               else "missing_fmt unavailable: Command 'missing_fmt_bin_xyz' not found")

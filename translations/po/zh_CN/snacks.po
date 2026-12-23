@@ -70,7 +70,7 @@ msgstr "全局搜索"
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
 msgid "Grep Buffers"
-msgstr "搜索已打开 Buffer"
+msgstr "搜索已打开缓冲区"
 
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
@@ -80,7 +80,7 @@ msgstr "搜索光标词"
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
 msgid "Buffers"
-msgstr "Buffer 列表"
+msgstr "缓冲区列表"
 
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
@@ -145,7 +145,7 @@ msgstr "诊断列表"
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
 msgid "Diagnostics Buffer"
-msgstr "当前 Buffer 诊断"
+msgstr "当前缓冲区诊断"
 
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
@@ -200,7 +200,7 @@ msgstr "位置列表"
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
 msgid "Qflist"
-msgstr "Quickfix 列表"
+msgstr "快速修复列表"
 
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
@@ -230,7 +230,7 @@ msgstr "项目列表"
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
 msgid "Registers"
-msgstr "Register 列表"
+msgstr "寄存器列表"
 
 #: lua/snacks/picker/core/picker.lua:129
 msgctxt "title"
@@ -339,14 +339,8 @@ msgstr "保存对 %s 的更改？"
 
 #: lua/snacks/bufdelete.lua:55
 msgctxt "prompt"
-msgid ""
-"&Yes\n"
-"&No\n"
-"&Cancel"
-msgstr ""
-"是(&Y)\n"
-"否(&N)\n"
-"取消(&C)"
+msgid "&Yes\n&No\n&Cancel"
+msgstr "是(&Y)\n否(&N)\n取消(&C)"
 
 #: lua/snacks/dashboard.lua:773
 msgctxt "notification"
@@ -366,7 +360,7 @@ msgstr "未找到 `%s` 的结果"
 #: lua/snacks/picker/actions.lua:349
 msgctxt "notification"
 msgid "Only open buffers can be deleted"
-msgstr "仅可删除已打开的 Buffer"
+msgstr "只有已打开的缓冲区才能被删除"
 
 #: lua/snacks/picker/actions.lua:372
 #: lua/snacks/picker/actions.lua:386
@@ -438,12 +432,8 @@ msgstr "光标下没有文件"
 
 #: lua/snacks/terminal.lua:141
 msgctxt "notification"
-msgid ""
-"Terminal exited with code %d.\n"
-"Check for any errors."
-msgstr ""
-"终端已退出，退出码为 %d。\n"
-"请检查是否存在错误。"
+msgid "Terminal exited with code %d.\nCheck for any errors."
+msgstr "终端已退出，退出码为 %d。\n请检查是否存在错误。"
 
 #: lua/snacks/indent.lua:419
 msgctxt "notification"
@@ -507,21 +497,13 @@ msgstr "未找到以下任何工具：%s"
 
 #: lua/snacks/health.lua:143
 msgctxt "health"
-msgid ""
-"Available Treesitter languages:\n"
-"  %s"
-msgstr ""
-"可用的 Treesitter 语言：\n"
-"  %s"
+msgid "Available Treesitter languages:\n  %s"
+msgstr "可用的 Treesitter 语言：\n  %s"
 
 #: lua/snacks/health.lua:146
 msgctxt "health"
-msgid ""
-"Missing Treesitter languages:\n"
-"  %s"
-msgstr ""
-"缺失的 Treesitter 语言：\n"
-"  %s"
+msgid "Missing Treesitter languages:\n  %s"
+msgstr "缺失的 Treesitter 语言：\n  %s"
 
 #: lua/snacks/dashboard.lua:1228
 msgctxt "health"

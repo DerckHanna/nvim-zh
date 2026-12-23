@@ -165,15 +165,30 @@ def match_all(rows, catalogs, nvim):
 
 def verify_evidence(nvim, compiler, clangd, tui, comparison, baseline, protocol):
     issues = []
+    neovim_hashes = {baseline["baseline"]["sha256"]} | {
+        row["sha256"] for row in baseline.get("verified_neovim_baselines", []) if row.get("sha256")
+    }
     with Path(shutil.which(nvim) or nvim).open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != baseline["baseline"]["sha256"]:
+        if hashlib.file_digest(stream, "sha256").hexdigest() not in neovim_hashes:
             issues.append("neovim_binary_unverified")
     cli_binaries = {Path(path).name: value["sha256"] for path, value in compiler["binaries"].items()}
-    for name in ("clang", "clang++", "clang-tidy"):
-        if cli_binaries.get(name) != baseline["binaries"][name]["sha256"]:
-            issues.append(f"cli_binary_unverified:{name}")
-    if clangd["clangd"].get("sha256") != baseline["binaries"]["clangd"]["sha256"]:
-        issues.append("clangd_binary_unverified")
+    binary_sets = [baseline["binaries"]] + [
+        row["binaries"] for row in baseline.get("verified_baselines", []) if row.get("binaries")
+    ]
+    matched_set = None
+    for candidate in binary_sets:
+        if all(cli_binaries.get(name) == candidate[name]["sha256"] for name in ("clang", "clang++", "clang-tidy")) and (
+            clangd["clangd"].get("sha256") == candidate["clangd"]["sha256"]
+        ):
+            matched_set = candidate
+            break
+    if matched_set is None:
+        ref = baseline["binaries"]
+        for name in ("clang", "clang++", "clang-tidy"):
+            if cli_binaries.get(name) != ref[name]["sha256"]:
+                issues.append(f"cli_binary_unverified:{name}")
+        if clangd["clangd"].get("sha256") != ref["clangd"]["sha256"]:
+            issues.append("clangd_binary_unverified")
     if not clangd["push"] or not clangd["pull"]:
         issues.append("clangd_smoke_missing")
     if not tui or tui.get("language") != "on" or not comparison:

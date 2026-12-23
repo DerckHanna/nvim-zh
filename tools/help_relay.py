@@ -56,7 +56,25 @@ import help_parity as parity  # noqa: E402
 RUNTIME_DOC: Path | None = None
 PLACEHOLDER = '@@BLOCK@@'
 FENCE = re.compile(r'(^| )>[a-z0-9]*$')
-FORBIDDEN = ('\u7a97\u53e3', '\u7f13\u51b2\u533a', '\u5bc4\u5b58\u5668')
+
+
+def _load_forbidden() -> tuple[str, ...]:
+    import tomllib
+    glossary = ROOT / 'translations/glossary/zh_CN.toml'
+    if not glossary.is_file():
+        return ()
+    data = tomllib.loads(glossary.read_text(encoding='utf-8'))
+    words: list[str] = []
+    for term in data.get('term', []):
+        if term.get('domain') is not None:
+            continue
+        for w in term.get('forbidden', []):
+            if w and w not in words:
+                words.append(w)
+    return tuple(words)
+
+
+FORBIDDEN = _load_forbidden()
 WINDOW = 150  # search radius (in lines) for a safe cut point
 
 

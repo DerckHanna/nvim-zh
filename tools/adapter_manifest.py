@@ -226,7 +226,8 @@ def target_lock(adapters, shared, id, target, candidate=None):
         spec = adapters[name]
         combo = spec['targets'][choice]
         for dep in combo['dependencies']:
-            add(dep, 'baseline', (*chain, name))
+            dep_choice = choice if (dep in adapters and choice in adapters[dep]['targets']) else 'baseline'
+            add(dep, dep_choice, (*chain, name))
         combos[name] = dict(repository=spec['upstream']['repository'],
                             commit=candidate if name == id and candidate else combo['commit'],
                             sources={} if name == id and candidate else combo['sources'])

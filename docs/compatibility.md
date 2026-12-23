@@ -4,7 +4,7 @@
 
 | 项目 | 支持口径 |
 |---|---|
-| Neovim | 0.12+；完整翻译和 Help 基线固定为 0.12.6 |
+| Neovim | 0.12+；固定已验证组合包括 `0.12.6` 与 `0.13.0` |
 | 安装/更新 | 内置 `vim.pack`；其他管理器不作为本项目的正式安装/更新路径 |
 | 自动原生 gettext | Linux/glibc + LuaJIT；必须通过真实 MO 哨兵查询才算生效 |
 | 中文 Help / Lua UI | 不依赖原生 FFI 能力；原生部分失败时独立降级 |
@@ -14,6 +14,7 @@
 | 环境 | 固定接入与回退 |
 | --- | --- |
 | Linux/glibc · 官方 0.12.6 | 固定源码、原生中文消息、中文 Help、Lua 界面与 SDK 2。 |
+| Linux/glibc · Arch Linux 0.13.0 | 固定源码、原生中文消息（含 0.13 增补 227 条）、中文 Help、Lua 界面、17 个插件适配器与 LLVM 23.1.7 SDK 2。 |
 | macOS arm64 · 官方 0.12.6 | 中文 Help、Lua 界面与 SDK 2。自动 gettext 保留系统行为。 |
 | Windows · 官方 0.12.6 | 中文 Help、Lua 界面与 SDK 2 的上一可用平台基线见历史验证记录。 |
 | Alpine/musl · 0.12.2 | 中文 Help、Lua 界面与 SDK 2 的上一可用平台基线见历史验证记录。 |
@@ -55,8 +56,13 @@
 | aerial.nvim | `28fe6e822ae344544c379d60fcb13c9519a1f08a` | 大纲空状态/加载提示、帮助浮窗、映射描述、`:AerialInfo` 与通知 |
 | gitsigns.nvim | `af9d944f1975414b5642cc189fb80af65f04d547` | Hunk/Blame/Diff 浮窗标题与帮助、Stage/Reset/Nav 提示及通知 |
 | conform.nvim | `016802de402556da54c36bd7359b441266b01cdd` | `:ConformInfo` 信息窗口、格式化失败/超时/不可用通知与健康检查 |
-| mini.nvim | `b8a0af521530f8ee68c738657429eab59de6a2ae` | `mini.statusline` 长模式标签、`mini.surround` 与 `mini.ai` 交互提示与反馈 |
-| nvim-treesitter | `37e52c733ada9d8d544d53a763140ef1ba404353` | `main` 分支解析器安装/编译/更新/卸载日志、报错与健康检查 |
+| mini.nvim | `b8a0af521530f8ee68c738657429eab59de6a2ae` / `0ba9b9911720...` | `mini.statusline` 长模式标签、`mini.surround` 与 `mini.ai` 交互提示与反馈 |
+| nvim-treesitter | `37e52c733ada9d8d544d53a763140ef1ba404353` / `adb5e8f64e96...` | `main` 分支解析器安装/编译/更新/卸载日志、报错与健康检查 |
+| noice.nvim | `7bfd942445fb...` | `vim.notify`、`vim.lsp.buf.hover` 桥接路由、`window/showMessage` 空槽恢复与健康检查 |
+| trouble.nvim | `2013559c707e...` | 诊断列表文本投影与通知展示（保留原始 `vim.Diagnostic`） |
+| lualine.nvim | `221ce6b2d999...` | 默认模式组件显示标签（保留 `Mode.map` 与自定义组件） |
+| render-markdown.nvim | `d0eec7553205...` | `:checkhealth render-markdown` 健康检查界面文案 |
+| lazydev.nvim | `ff2cbcba459b...` | 加载/配置通知文案（不改动 LuaLS 补全与类型库） |
 
 固定组合和实际检查的源码 SHA-256 见 `manifests/adapters/`。正式显示 API 与固定源码接缝的证据各自记录。详细范围和加载方法见[第三方插件适配](adapters.md)。
 
@@ -64,13 +70,13 @@
 
 ## 诊断、LSP 与外部工具
 
-诊断与 LSP 适配按客户端、方法、诊断代码和显示文本匹配译文。诊断列表在 Neovim 0.12.6 的固定实现中使用列表专属 quickfixtextfunc 投影。原生补全候选字段沿用上游值，头文件来源只在能核对客户端与 include 编辑时投影文档浮窗。固定样例和真实服务器测试只统计实际验证的文本。原始 LSP 诊断、日志和外部编译器的 stdout/stderr 使用上游文本。
+诊断与 LSP 适配按客户端、方法、诊断代码和显示文本匹配译文。诊断列表在 Neovim 0.12.6 / 0.13.0 的固定实现中使用列表专属 quickfixtextfunc 投影。原生补全候选字段沿用上游值，头文件来源只在能核对客户端与 include 编辑时投影文档浮窗。固定样例和真实服务器测试只统计实际验证的文本。原始 LSP 诊断、日志和外部编译器的 stdout/stderr 使用上游文本。
 
 真实 clangd pull 的支持取决于服务器能力；不支持的方法要报告真实错误，不能把它写成成功。测试必须同时保留成功 pull 反例，避免用 `and/or` 之类表达式让已知消息断言失效。
 
-声明工具目标的 clangd 汉化包使用 LSP `serverInfo` 与协议方法确认来源。固定身份为 `clangd version 23.1.5 linux x86_64-pc-linux-gnu`。其他版本、身份缺失和方法未验证时沿用上游原文。包面板根据当前 Buffer 的证据推荐版本，也支持显式选择、离线导入和本地回滚。
+声明工具目标的 clangd 汉化包使用 LSP `serverInfo` 与协议方法确认来源。固定身份包括 `clangd version 23.1.5 linux x86_64-pc-linux-gnu` 与 `clangd version 23.1.7 linux x86_64-pc-linux-gnu`。其他版本、身份缺失和方法未验证时沿用上游原文。包面板根据当前缓冲区的证据推荐版本，也支持显式选择、离线导入和本地回滚。
 
-Clang 与 clang-tidy 的命令行显示在 Neovim 0.12.6 的 `:make`、`:lmake` 和列表回调上验证。固定二进制为 Arch Linux `clang 23.1.5-1` 软件包的 Linux x86_64 构建。编译器和独立 clang-tidy 同时校验版本与二进制摘要。clangd 按连接的服务器 `serverInfo` 和已验证方法选择显示规则。Windows、macOS、其余 LLVM 版本和 Neovim nightly 的编译器显示未验证。相同自报版本的其他 CLI 二进制也需要摘要验证。逐工具范围、边界与实测结论见[覆盖清单](toolchain-coverage.md)。
+Clang 与 clang-tidy 的命令行显示在 Neovim 0.12.6 与 0.13.0 的 `:make`、`:lmake` 和列表回调上验证。固定二进制涵盖 Arch Linux `clang 23.1.5-1` 与 `clang 23.1.7` 的 Linux x86_64 构建。编译器和独立 clang-tidy 同时校验版本与二进制摘要。clangd 按连接的服务器 `serverInfo` 和已验证方法选择显示规则。同时提供 CTest、CMake、ASan/UBSan/TSan 与 GCC 诊断前缀的只读快速修复列表投影（不改动原始 `getqflist()` 与跳转位置）。Windows、macOS、其余 LLVM 版本和 Neovim nightly 的编译器显示未验证。相同自报版本的其他 CLI 二进制也需要摘要验证。逐工具范围、边界与实测结论见[覆盖清单](toolchain-coverage.md)。
 
 编译器列表依赖标准文本诊断和可核对的源码片段。自定义诊断格式、关闭 caret 诊断以及无法确认的重映射位置会使用原文。GNU ld 和 GNU as 的实际命令及身份由 Clang 的 `-v` 输出和二进制摘要确认，子工具的文本独立于编译器词库。
 

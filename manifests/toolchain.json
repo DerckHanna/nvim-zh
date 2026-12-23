@@ -31,6 +31,59 @@
    "source_sha256": "fbb6d33357fd4bf2e2b0877db7c3fc0443b5c354428a59a90eb0ef964b03c935"
   }
  },
+ "verified_baselines": [
+  {
+   "llvm": {
+    "repository": "https://github.com/llvm/llvm-project",
+    "version": "llvmorg-23.1.7",
+    "commit": "6532c21545b74e8dbc62183785d397da73e2442e",
+    "cache_hint": "research checkout outside the repository; pass --source-root"
+   },
+   "generation": {
+    "tblgen": {
+     "version": "23.1.7",
+     "sha256": "cce8ab5ed7d1ee4db4c09fe528a62dd19f34d0b9f3e1edc339f701cbdb36c0de"
+    },
+    "source_files": 1202,
+    "source_sha256": "f8db541ffca30ab2f99b192862d2b9c83cfedcb7033515a9a5896c7b2b996d68"
+   },
+   "binaries": {
+    "clang": {
+     "path": "/usr/bin/clang",
+     "realpath": "/usr/bin/clang-23",
+     "version": "clang version 23.1.7",
+     "platform": "Linux x86_64-pc-linux-gnu",
+     "package": "Arch Linux extra/clang 23.1.7",
+     "sha256": "6d942149e604a21ab7175ae5dc07a0460fd66f3ee0e98438ff59850c0f410eb8"
+    },
+    "clang++": {
+     "path": "/usr/bin/clang++",
+     "realpath": "/usr/bin/clang-23",
+     "version": "clang version 23.1.7",
+     "platform": "Linux x86_64-pc-linux-gnu",
+     "package": "Arch Linux extra/clang 23.1.7",
+     "sha256": "6d942149e604a21ab7175ae5dc07a0460fd66f3ee0e98438ff59850c0f410eb8"
+    },
+    "clangd": {
+     "path": "/usr/bin/clangd",
+     "realpath": "/usr/bin/clangd",
+     "version": "clangd version 23.1.7",
+     "server_info": "clangd version 23.1.7 linux x86_64-pc-linux-gnu",
+     "platform": "Linux x86_64-pc-linux-gnu",
+     "package": "Arch Linux extra/clang 23.1.7",
+     "sha256": "7d870471f19cb4673064b3f2732cde13f7890f272303de4dda4d84bdd3bf76d1"
+    },
+    "clang-tidy": {
+     "path": "/usr/bin/clang-tidy",
+     "realpath": "/usr/bin/clang-tidy",
+     "version": "LLVM version 23.1.7",
+     "platform": "Linux x86_64-pc-linux-gnu",
+     "package": "Arch Linux extra/clang 23.1.7",
+     "sha256": "f398f6b90047a38340a486f756157fe1f253ef65672f77167489ac06946bec33"
+    }
+   }
+  }
+ ],
  "tools": {
   "clang": {
    "protocol": "cli",
@@ -38,6 +91,10 @@
    "name": "Clang 编译器诊断",
    "versions": {
     "23.1.5": [
+     "compile",
+     "quickfix"
+    ],
+    "23.1.7": [
      "compile",
      "quickfix"
     ]
@@ -48,10 +105,12 @@
    },
    "binaries": {
     "clang": [
-     "ff89ab5fa1c49c203cd4eb4fd61acab7672fd34cd8d33762542c1e1218b4f298"
+     "ff89ab5fa1c49c203cd4eb4fd61acab7672fd34cd8d33762542c1e1218b4f298",
+     "6d942149e604a21ab7175ae5dc07a0460fd66f3ee0e98438ff59850c0f410eb8"
     ],
     "clang++": [
-     "ff89ab5fa1c49c203cd4eb4fd61acab7672fd34cd8d33762542c1e1218b4f298"
+     "ff89ab5fa1c49c203cd4eb4fd61acab7672fd34cd8d33762542c1e1218b4f298",
+     "6d942149e604a21ab7175ae5dc07a0460fd66f3ee0e98438ff59850c0f410eb8"
     ]
    }
   },
@@ -63,6 +122,10 @@
     "23.1.5": [
      "checks",
      "quickfix"
+    ],
+    "23.1.7": [
+     "checks",
+     "quickfix"
     ]
    },
    "interfaces": {
@@ -71,11 +134,15 @@
    },
    "binaries": {
     "clang-tidy": [
-     "61929b0d85e67b01a50c04015a66144d098636f9419ccfd9a7e1b4b5f407eeaa"
+     "61929b0d85e67b01a50c04015a66144d098636f9419ccfd9a7e1b4b5f407eeaa",
+     "f398f6b90047a38340a486f756157fe1f253ef65672f77167489ac06946bec33"
     ]
    },
    "forwarded": {
     "clangd version 23.1.5 linux x86_64-pc-linux-gnu": [
+     "forwarded_diagnostics"
+    ],
+    "clangd version 23.1.7 linux x86_64-pc-linux-gnu": [
      "forwarded_diagnostics"
     ]
    }
@@ -125,6 +192,16 @@
   "archive_sha256": "474430d53e6264f6d6dd18db42d6dc9df3a1b56ca9e88a325bbf860e1a811d87",
   "sha256": "2e150e924a93930295deff9ca3c02c8828590ce3d04ce7b3ef49c8804adde973"
  },
+ "verified_neovim_baselines": [
+  {
+   "neovim": "0.13.0",
+   "package": "Arch Linux extra/neovim 0.13.0",
+   "lua": "LuaJIT 2.1.1795877850",
+   "platform": "Linux x86_64 (Arch Linux)",
+   "commit": "16d7f0183c8213197910de9c444f7e918d30cf30",
+   "sha256": "8d6c0b11b6c11478c46de2704d41f1cfe857c6a8c61be597417831afbbeaa34d"
+  }
+ ],
  "packages": {
   "clang": {
    "filename": "clang-23.1.5-1-x86_64.pkg.tar.zst",

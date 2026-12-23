@@ -1,6 +1,7 @@
 local M = {}
 local match_message = require('nvim-zh.tool_message').match_message
 local catalog = require('nvim-zh.catalog')
+local engine = require('nvim-zh.engine')
 local packs = require('nvim-zh.packs')
 local lists = require('nvim-zh.list_display')
 local config = {}
@@ -14,10 +15,10 @@ local free_codes = {
   ['-Wapinotes'] = true, ['-Wsource-mgr'] = true, ['-Winline-asm'] = true,
 }
 local domains = { clang = 'clang', ['clang++'] = 'clang', ['clang-tidy'] = 'clang-tidy' }
+local workflow_bins = { ctest = 'ctest', cmake = 'cmake', gcc = 'gcc', ['g++'] = 'gcc' }
+local workflow_compilers = { ['nvim-zh-ctest'] = 'ctest', ['nvim-zh-sanitizer'] = 'sanitizer' }
 
--- Only recognize direct invocations with simple shell arguments. Do not infer
--- which tool produced a recipe's output from a buffer-local compiler setting.
-local function direct_command(command)
+local function parse_simple_argv(command)
   if command:find('[;&|$<>`\r\n\\]') then return end
   local args = {}
   while command ~= '' do
@@ -30,8 +31,172 @@ local function direct_command(command)
   end
   local executable = args[1]
   if not executable or executable == '' then return end
-  local name = vim.fs.basename(executable)
-  if domains[name] then return domains[name], executable, name, args end
+  return executable, vim.fs.basename(executable), args
+end
+
+-- Only recognize direct invocations with simple shell arguments. Do not infer
+-- which tool produced a recipe's output from a buffer-local compiler setting.
+local function direct_command(command)
+  local executable, name, args = parse_simple_argv(command)
+  if name and domains[name] then return domains[name], executable, name, args end
+end
+
+local function workflow_tool(command, current_compiler)
+  if type(current_compiler) == 'string' and workflow_compilers[current_compiler] then
+    return workflow_compilers[current_compiler]
+  end
+  local _, name = parse_simple_argv(command)
+  if name and workflow_bins[name] then return workflow_bins[name] end
+end
+
+local function tr_exact(ctx, msgid)
+  local text, status = engine.translate({ domain = 'nvim-ui', context = ctx, msgid = msgid, formatted = false, observe = false })
+  if status == 'translated' then return text end
+end
+
+local function tr_formatted(ctx, text)
+  local out, status = engine.translate({ domain = 'nvim-ui', context = ctx, msgid = text, formatted = true, observe = false })
+  if status == 'translated' then return out end
+end
+
+local SANITIZER_CATEGORIES = {
+  'AddressSanitizer: heap-buffer-overflow',
+  'AddressSanitizer: stack-buffer-overflow',
+  'AddressSanitizer: heap-use-after-free',
+  'AddressSanitizer: global-buffer-overflow',
+  'AddressSanitizer: SEGV on unknown address',
+  'LeakSanitizer: detected memory leaks',
+  'ThreadSanitizer: data race',
+  'ThreadSanitizer: lock-order-inversion',
+  'ThreadSanitizer: thread leak',
+}
+
+local UBSAN_CATEGORIES = {
+  { full = 'runtime error: signed integer overflow', short = 'signed integer overflow' },
+  { full = 'runtime error: division by zero', short = 'division by zero' },
+  { full = 'runtime error: member access within null pointer', short = 'member access within null pointer' },
+}
+
+local function project_sanitizer(text)
+  local trimmed = vim.trim(text)
+  for _, cat in ipairs(SANITIZER_CATEGORIES) do
+    local s, e = text:find(cat, 1, true)
+    if s then
+      local zh = tr_exact('sanitizer', cat)
+      if zh then
+        local out = text:sub(1, s - 1) .. zh .. text:sub(e + 1)
+        out = out:gsub('^SUMMARY: ', function()
+          local pref = tr_formatted('sanitizer', 'SUMMARY: ' .. cat)
+          return pref and (pref:match('^(.-)' .. vim.pesc(zh)) or '摘要：') or 'SUMMARY: '
+        end)
+        return out
+      end
+    end
+  end
+  for _, cat in ipairs(UBSAN_CATEGORIES) do
+    local s, e = text:find(cat.full, 1, true)
+    if not s then
+      local trimmed_start = text:find(cat.short, 1, true)
+      if trimmed_start == 1 or (trimmed_start and text:sub(1, trimmed_start - 1):match('^%s*$')) then
+        s, e = trimmed_start, trimmed_start + #cat.short - 1
+      end
+    end
+    if s then
+      local zh = tr_exact('sanitizer', cat.full)
+      if zh then return text:sub(1, s - 1) .. zh .. text:sub(e + 1) end
+    end
+  end
+  local idx_val, rest = text:match('runtime error: index ([^ ]+) out of bounds(.*)$')
+  local idx_needle = 'runtime error: index '
+  if not idx_val then
+    idx_val, rest = text:match('^%s*index ([^ ]+) out of bounds(.*)$')
+    idx_needle = 'index '
+  end
+  if idx_val then
+    local zh = tr_exact('sanitizer', 'runtime error: index out of bounds')
+    if zh then
+      local s = text:find(idx_needle, 1, true)
+      return text:sub(1, s - 1) .. zh .. '（索引 ' .. idx_val .. '）' .. rest
+    end
+  end
+  if vim.startswith(trimmed, 'SUMMARY: ') then
+    local translated = tr_formatted('sanitizer', trimmed)
+    if translated then return translated end
+  end
+end
+
+local function project_ctest(text)
+  local trimmed = vim.trim(text)
+  local direct = tr_exact('ctest', trimmed) or tr_formatted('ctest', trimmed)
+  if direct then return direct end
+  local pre, status, post = text:match('^(%s*%d+/%d+%s+Test #%d+: .-%s+%.+%s+)(Passed)(%s+[%d.]+ sec)$')
+  if pre then
+    local zh = tr_exact('ctest', status)
+    if zh then return pre .. zh .. post end
+  end
+  local fpre, fstatus, fpost = text:match('^(%s*%d+/%d+%s+Test #%d+: .-%s+%.+%*%*%*)(Failed)(%s+[%d.]+ sec)$')
+  if not fpre then fpre, fstatus, fpost = text:match('^(%s*%d+/%d+%s+Test #%d+: .-%s+%.+%*%*%*)(Timeout)(%s+[%d.]+ sec)$') end
+  if not fpre then fpre, fstatus, fpost = text:match('^(%s*%d+/%d+%s+Test #%d+: .-%s+%.+%*%*%*)(Skipped)(%s+[%d.]+ sec)$') end
+  if not fpre then fpre, fstatus, fpost = text:match('^(%s*%d+/%d+%s+Test #%d+: .-%s+%.+%*%*%*)(Not Run)(%s+[%d.]+ sec)$') end
+  if fpre then
+    local zh = tr_exact('ctest', fstatus)
+    if zh then return fpre .. zh .. fpost end
+  end
+  local lpre, lstatus, lpost = text:match('^(%s*%d+%s+%-%s+.+%s+%()(Failed)(%))$')
+  if not lpre then lpre, lstatus, lpost = text:match('^(%s*%d+%s+%-%s+.+%s+%()(Timeout)(%))$') end
+  if not lpre then lpre, lstatus, lpost = text:match('^(%s*%d+%s+%-%s+.+%s+%()(Skipped)(%))$') end
+  if not lpre then lpre, lstatus, lpost = text:match('^(%s*%d+%s+%-%s+.+%s+%()(Not Run)(%))$') end
+  if lpre then
+    local zh = tr_exact('ctest', lstatus)
+    if zh then return lpre .. zh .. lpost end
+  end
+  return project_sanitizer(text)
+end
+
+local function project_cmake(text)
+  local trimmed = vim.trim(text)
+  local dash, body = trimmed:match('^(%-%- )(.+)$')
+  local target = body or trimmed
+  local prefix_out = dash or ''
+  local direct = tr_exact('cmake', target) or tr_formatted('cmake', target)
+  if direct then return prefix_out .. direct end
+  for _, prefix in ipairs({ 'Configuring done', 'Generating done' }) do
+    if vim.startswith(target, prefix .. ' (') then
+      local zh = tr_exact('cmake', prefix)
+      if zh then return prefix_out .. zh .. target:sub(#prefix + 1) end
+    end
+  end
+end
+
+local function project_gcc(text)
+  local trimmed = vim.trim(text)
+  for _, prefix in ipairs({ 'fatal error:', 'error:', 'warning:', 'note:' }) do
+    if vim.startswith(trimmed, prefix .. ' ') then
+      local zh = tr_exact('compiler', prefix)
+      if zh then return zh .. ' ' .. trimmed:sub(#prefix + 2) end
+    end
+  end
+end
+
+local function project_workflow_text(tool, text)
+  if type(text) ~= 'string' or text == '' then return nil end
+  if tool == 'ctest' then return project_ctest(text) end
+  if tool == 'cmake' then return project_cmake(text) end
+  if tool == 'sanitizer' then return project_sanitizer(text) end
+  if tool == 'gcc' then return project_gcc(text) end
+end
+
+local function inspect_workflow_items(items, tool)
+  local result = {}
+  for index, item in ipairs(items) do
+    local projected = project_workflow_text(tool, item.text)
+    if projected and projected ~= item.text then
+      result[index] = { raw_text = item.text, text = projected, tool = tool, reason = 'translated' }
+    else
+      result[index] = { raw_text = item.text, text = item.text, tool = tool, reason = 'unclassified_output' }
+    end
+  end
+  return result
 end
 
 local function fingerprint(path)
@@ -271,6 +436,7 @@ local function capture(event)
   pending[win] = {
     method = event.match, cwd = vim.uv.cwd(), path = vim.env.PATH, override = vim.env.CCC_OVERRIDE_OPTIONS,
     bufnr = vim.api.nvim_get_current_buf(),
+    compiler = vim.b.current_compiler,
     list_id = lists.get(event.match == 'lmake' and lists.owner(win) or nil, { id = 0 }).id,
   }
 end
@@ -284,13 +450,35 @@ local function act(event, build)
   if not build or build.method ~= event.match or list.id == build.list_id then return end
   local command = vim.trim((list.title or ''):sub(2))
   local domain, executable, name, args = direct_command(command)
-  local observation = { list = loc and 'loclist' or 'quickfix', tool = domain, reason = 'unknown_source' }
+  local wf_tool = not domain and workflow_tool(command, build.compiler) or nil
+  local observation = { list = loc and 'loclist' or 'quickfix', tool = domain or wf_tool, reason = 'unknown_source' }
   local record = { cwd = build.cwd, id = list.id, observation = observation }
   builds[origin] = record
+  if wf_tool then
+    if not require('nvim-zh.adapters.evidence').verified_neovim({ ['0.12.6'] = true, ['0.13.0'] = true }) then
+      observation.reason = 'unverified_interface'; return
+    end
+    if not lists.available(win, list, 'compiler') then observation.reason = 'external_override'; return end
+    list.items = lists.get(win, { id = list.id, items = 1 }).items
+    local records = lists.install(win, list, 'compiler', function(items)
+      return inspect_workflow_items(items, wf_tool)
+    end, function()
+      if not config.enabled or not (loc and config.loclist or not loc and config.quickfix) then return end
+      return catalog.revision('nvim-ui')
+    end)
+    if not records then observation.reason = 'projection_failed'; return end
+    local counts = {}
+    for _, row in ipairs(records) do counts[row.reason] = (counts[row.reason] or 0) + 1 end
+    observation.reason, observation.results = 'verified', counts
+    require('nvim-zh.runtime').changed('adapters')
+    return
+  end
   if not domain then return end
   if build.cwd ~= vim.uv.cwd() or build.path ~= vim.env.PATH or build.override ~= vim.env.CCC_OVERRIDE_OPTIONS
     or build.bufnr ~= vim.api.nvim_get_current_buf() then observation.reason = 'unverified_context'; return end
-  if not vim.version.eq(vim.version(), '0.12.6') then observation.reason = 'unverified_interface'; return end
+  if not require('nvim-zh.adapters.evidence').verified_neovim({ ['0.12.6'] = true, ['0.13.0'] = true }) then
+    observation.reason = 'unverified_interface'; return
+  end
   if not lists.available(win, list, 'compiler') then observation.reason = 'external_override'; return end
   if not packs.has_tool(domain) then observation.reason = packs.tool_reason(domain); return end
   -- These options can change diagnostic ownership, location or output schema.
@@ -405,6 +593,32 @@ function M.raw_text()
   if row.code then fields[#fields + 1] = '代码：' .. row.code end
   if row.tool then fields[#fields + 1] = '来源：' .. row.tool .. ' ' .. (row.version or '') end
   return table.concat(fields, ' · ')
+end
+
+function M.quickfix_formatter(tool)
+  if type(tool) ~= 'string' or not vim.tbl_contains({ 'ctest', 'cmake', 'sanitizer', 'gcc' }, tool) then
+    return nil
+  end
+  if vim.o.quickfixtextfunc ~= '' then return nil end
+  return function(info)
+    if vim.o.quickfixtextfunc ~= '' or not config.enabled then return {} end
+    local win = info.quickfix == 0 and lists.owner(info.winid) or nil
+    local items = lists.get(win, { id = info.id, items = 1 }).items or {}
+    local out = {}
+    for i = info.start_idx, info.end_idx do
+      local item = items[i]
+      local projected = item and project_workflow_text(tool, item.text) or nil
+      if projected and projected ~= item.text then
+        local name = item.module ~= '' and item.module or (item.bufnr ~= 0 and vim.fn.bufname(item.bufnr) or '')
+        local loc = item.lnum > 0 and tostring(item.lnum) or ''
+        if item.col > 0 then loc = loc .. ' col ' .. item.col end
+        out[#out + 1] = name .. '|' .. loc .. '| ' .. projected:gsub('\n', ' ')
+      else
+        out[#out + 1] = ''
+      end
+    end
+    return out
+  end
 end
 
 function M.info(win)

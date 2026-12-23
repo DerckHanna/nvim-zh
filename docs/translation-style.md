@@ -28,10 +28,11 @@
 
 | 概念 | 项目写法 | 示例 |
 | --- | --- | --- |
-| Neovim `Buffer`、`Window`、`Register` | 遵循现有 `preserve` 规则和对应文件的大小写约束。首次介绍时可以用中文解释对象的用途 | 「Buffer 保存当前编辑的文本。」 |
-| 调试器的 CPU registers | 按调试器语义使用「寄存器」，沿用术语表中 CodeLLDB 的限定范围 | 「查看 CPU 寄存器」 |
-| `diagnostic`、`code action`、`workspace` | 在语言服务的用户界面中用「诊断」「代码动作」「工作区」 | 「显示光标下的诊断」 |
-| `breakpoint`、`stack frame`、`continue` | 在调试界面用「断点」「栈帧」「继续执行」 | 「删除断点」 |
+| 普通界面与帮助正文中的 `Buffer`、`Window`、`Register`、`Tab page` | 采用「缓冲区」「窗口」「寄存器」「标签页」；`Register` 作动词时按上下文译为「注册」或「登记」 | 「关闭缓冲区」「切换窗口」「查看寄存器」「新建标签页」 |
+| 命令、事件、API 与寄存器名 | `:buffer`、`BufEnter`、`nvim_win_get_buf`、`"+`、`textDocument/hover` 等受保护语境原样保留 | 「运行 `:buffer` 切换缓冲区，监听 `BufEnter` 事件。」 |
+| `Quickfix`、`Location List`、`Hover`、`Code Action`、`Inlay Hint` | 统一使用「快速修复列表」「位置列表」「悬浮提示」「代码操作」「行内提示」 | 「打开快速修复列表」「显示光标下的悬浮提示」「应用代码操作」 |
+| 诊断、调试与构建 | 区分「错误、警告、信息、提示」「断点、调用栈、栈帧、作用域、监视」「配置、生成、构建、测试」 | 「删除断点」「查看调用栈与作用域」「配置并构建项目」 |
+| 工具名、协议名与可检索标识 | 保留 `Neovim`、`C++`、`LSP`、`DAP`、`Git`、`CMake`、`CTest`、`Ninja`、`GCC`、`clangd`、`clang-tidy`、`CodeLLDB`、`E492`、`-Wunused-variable`、`std::future`、`nullptr`、`<C-w>` 等原值 | 「使用 `clangd` 查看诊断，或按 `<C-w>` 切换窗口。」 |
 
 命令、选项、键位、API、Help tag、配置键、代码、路径、URI、错误码和协议标识按原文写入译文。项目文件名、用户输入、日志和工具协议数据直接取自原始数据。译词只用于能够确认来源和用途的显示文字。文档中的英文技术名也可以作为检索入口。
 

@@ -46,6 +46,10 @@ class PackAndTuiTests(TempNeovimCase):
     def test_real_tui_readonly_resize_lifecycle(self):
         result = self.base / 'ui-result.json'
         self.env['NVIM_ZH_UI_RESULT'] = str(result)
+        expected_help_docs = json.loads(
+            (ROOT / 'manifests/help_inventory.json').read_text(encoding='utf-8')
+        )['totals']['complete']
+        self.env['NVIM_ZH_EXPECTED_HELP_DOCS'] = str(expected_help_docs)
         self.script(r'''
 local ok, err = xpcall(function()
   vim.opt.runtimepath:prepend(vim.env.NVIM_ZH_ROOT)
@@ -74,7 +78,7 @@ local ok, err = xpcall(function()
   end
   assert(pages[1]:find('插件运行版本',1,true))
   assert(pages[2]:find('联网刷新目录',1,true))
-  assert(pages[3]:find('133',1,true))
+  assert(pages[3]:find(vim.env.NVIM_ZH_EXPECTED_HELP_DOCS,1,true))
   assert(pages[4]:find('没有观察到缺失',1,true))
   vim.o.columns, vim.o.lines = 28, 10
   vim.api.nvim_exec_autocmds('VimResized', {})

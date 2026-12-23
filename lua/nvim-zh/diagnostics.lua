@@ -15,6 +15,15 @@ local CONTEXTS = { 'redefinition', 'previous_definition', 'undeclared_identifier
 local runtime = { observed = 0, translated = 0 }
 local match_cache, cache_size, cache_version = {}, 0, nil
 local origin_revision = 0
+local DIAGNOSTIC_SOURCES = {
+  ['0.12.6'] = 'b5c25c369f9adf553d905f18618995f5c2e1410efd545dff0566d76d4cfe2fc7',
+  ['0.13.0'] = {
+    sha256 = 'edd4ab961d826b21ca04b637f1403b0fe790ecf626694cf2e0f50898a6798fe0',
+    extra = {
+      ['diagnostic/_float.lua'] = '1be28ff859acd58f9b93821e35b41a717ecdf2e9f77bfe9eb56c4aa1cfabca2f',
+    },
+  },
+}
 local diagnostic_source
 local batch_group
 local raw_codes = {
@@ -198,6 +207,17 @@ local function translate_diagnostic(diagnostic, text, code, note)
   return result or text
 end
 
+-- Public composable display helper for custom renderers (e.g. Trouble/Snacks).
+-- Keeps the original vim.Diagnostic table intact and falls back to raw message
+-- when diagnostics localization is disabled or the source is unverified.
+function M.format_diagnostic(diagnostic)
+  if type(diagnostic) ~= 'table' or type(diagnostic.message) ~= 'string' then
+    return type(diagnostic) == 'table' and diagnostic.message or ''
+  end
+  if not config.enabled then return diagnostic.message end
+  return translate_diagnostic(diagnostic, diagnostic.message, diagnostic.code)
+end
+
 local function make_formatter(user_format, display)
   return function(diagnostic)
     local text
@@ -354,6 +374,19 @@ local function setup_float()
     if user_format == nil and type(global_float) == 'table' then user_format = global_float.format end
     if user_format ~= nil and type(user_format) ~= 'function' then return original(opts, ...) end
     copy.format = make_formatter(user_format, 'float')
+    if user_format == nil and copy.header == nil
+      and (type(global_float) ~= 'table' or global_float.header == nil)
+      and require('nvim-zh.ui').info().enabled.prompts then
+      local ok_hdr, translated_hdr = pcall(engine.translate, {
+        domain = 'nvim-ui',
+        context = 'title',
+        msgid = 'Diagnostics:',
+        observe = false,
+      })
+      if ok_hdr and type(translated_hdr) == 'string' and translated_hdr ~= 'Diagnostics:' then
+        copy.header = translated_hdr
+      end
+    end
     if vim.fn.has('nvim-0.12') == 1 then
       local suffix = copy.suffix
       if suffix == nil and type(global_float) == 'table' then suffix = global_float.suffix end
@@ -448,8 +481,7 @@ end
 
 local function setup_lists()
   if config.enabled and config.lists and pinned_lists == nil then
-    pinned_lists = require('nvim-zh.adapters.evidence').runtime_source('diagnostic.lua',
-      'b5c25c369f9adf553d905f18618995f5c2e1410efd545dff0566d76d4cfe2fc7') or false
+    pinned_lists = require('nvim-zh.adapters.evidence').runtime_source('diagnostic.lua', DIAGNOSTIC_SOURCES) or false
   end
   list_generation = list_generation + 1
   for _, name in ipairs({ 'setqflist', 'setloclist' }) do
@@ -486,8 +518,7 @@ end
 function M.setup(next_config)
   config = vim.deepcopy(next_config or config)
   if config.enabled and diagnostic_source == nil then
-    diagnostic_source = require('nvim-zh.adapters.evidence').runtime_source('diagnostic.lua',
-      'b5c25c369f9adf553d905f18618995f5c2e1410efd545dff0566d76d4cfe2fc7') or false
+    diagnostic_source = require('nvim-zh.adapters.evidence').runtime_source('diagnostic.lua', DIAGNOSTIC_SOURCES) or false
   end
   if config.enabled and not batch_group then
     batch_group = vim.api.nvim_create_augroup('NvimZhDiagnosticBatch', { clear = true })
@@ -547,19 +578,45 @@ function M.refresh_clients(domain)
 end
 
 function M.info()
+  local function display_status(name, state)
+    local enabled = config.enabled and config[name] == true
+    local active = state.active == true
+    local reason = state.reason or 'not_initialized'
+    if state.formatter then
+      local current = vim.diagnostic.config()[name]
+      if type(current) == 'table' and current.format == state.formatter then
+        active = enabled
+        reason = enabled and 'active' or 'disabled'
+      elseif current == false then
+        active = false
+        reason = 'display_disabled'
+      else
+        active = false
+        reason = 'external_override'
+      end
+    end
+    return { enabled = enabled, active = active, reason = active and 'active' or reason }
+  end
+  local float_enabled = config.enabled and config.float == true
+  local float_active = float_state.active == true
+  local float_reason = float_state.reason or 'not_initialized'
+  if float_state.wrapper then
+    if vim.diagnostic.open_float == float_state.wrapper then
+      float_active = float_enabled and diagnostic_source ~= false and diagnostic_source ~= nil
+      float_reason = float_active and 'active' or (not float_enabled and 'disabled' or 'unsupported_api')
+    else
+      float_active = false
+      float_reason = 'external_override'
+    end
+  end
   local result = {
     enabled = config.enabled,
-    virtual_text = {
-      enabled = config.enabled and config.virtual_text == true,
-      active = states.virtual_text.active == true, reason = states.virtual_text.reason or 'not_initialized',
-    },
-    virtual_lines = {
-      enabled = config.enabled and config.virtual_lines == true,
-      active = states.virtual_lines.active == true, reason = states.virtual_lines.reason or 'not_initialized',
-    },
+    virtual_text = display_status('virtual_text', states.virtual_text),
+    virtual_lines = display_status('virtual_lines', states.virtual_lines),
     float = {
-      enabled = config.enabled and config.float == true,
-      active = float_state.active == true, reason = float_state.reason or 'not_initialized',
+      enabled = float_enabled,
+      active = float_active,
+      reason = float_reason,
     },
     domain = 'clangd',
     runtime_observed = runtime.observed, runtime_translated = runtime.translated,

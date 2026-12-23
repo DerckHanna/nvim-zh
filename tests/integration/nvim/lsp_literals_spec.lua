@@ -68,13 +68,16 @@ vim.ui.select = function(items, opts, callback) select_opts = opts end
 
 h.setup({ notify = true, prompts = true, select_items = false, echo = false })
 
--- (msgid, upstream file, expected translation)
+-- (msgid, upstream file, expected translation, optional upstream literal pattern)
 local messages = {
   { 'No information available', 'vim/lsp/buf.lua', '没有可用信息' },
-  { 'Empty hover response', 'vim/lsp/buf.lua', '悬停响应为空' },
-  { 'No locations found', 'vim/lsp/buf.lua', '未找到位置' },
-  { 'No references found', 'vim/lsp/buf.lua', '未找到引用' },
-  { 'No code actions available', 'vim/lsp/buf.lua', '没有可用的代码动作' },
+  { 'Empty hover response', 'vim/lsp/buf.lua', '悬浮提示响应为空' },
+  { 'No definition found', 'vim/lsp/buf.lua', '未找到定义', 'No %s found' },
+  { 'No declaration found', 'vim/lsp/buf.lua', '未找到声明', 'No %s found' },
+  { 'No type definition found', 'vim/lsp/buf.lua', '未找到类型定义', 'No %s found' },
+  { 'No implementation found', 'vim/lsp/buf.lua', '未找到实现', 'No %s found' },
+  { 'No references found', 'vim/lsp/buf.lua', '未找到引用', 'No %s found' },
+  { 'No code actions available', 'vim/lsp/buf.lua', '没有可用的代码操作' },
   { 'No signature help available', 'vim/lsp/buf.lua', '没有可用的签名帮助' },
   { 'No codelens at current line', 'vim/lsp/codelens.lua', '当前行没有代码透镜' },
   -- Strings a user hits while formatting, renaming, or walking hierarchy and
@@ -98,14 +101,9 @@ local messages = {
   {
     'documentColor is not enabled for this buffer.',
     'vim/lsp/document_color.lua',
-    '当前 Buffer 未启用 documentColor。',
+    '当前缓冲区未启用 documentColor。',
   },
   { 'No color information under cursor.', 'vim/lsp/document_color.lua', '光标下没有颜色信息。' },
-  {
-    '[LSP] Server does not support linked editing ranges',
-    'vim/lsp/linked_editing_range.lua',
-    '[LSP] 服务器不支持关联编辑范围',
-  },
   {
     'Invalid server TextDocumentSyncKind for textDocumentSync',
     'vim/lsp/protocol.lua',
@@ -113,12 +111,23 @@ local messages = {
   },
 }
 for _, row in ipairs(messages) do
-  local msgid, file, expected = row[1], row[2], row[3]
-  assert_present(msgid, file)
+  local msgid, file, expected, source_needle = row[1], row[2], row[3], row[4] or row[1]
+  assert_present(source_needle, file)
   local before = #notify_calls
   vim.notify(msgid)
   equal(#notify_calls, before + 1, 'notify was not forwarded for ' .. msgid)
   equal(notify_calls[#notify_calls].msg, expected, 'notify translation: ' .. msgid)
+end
+
+-- Legacy Neovim 0.12.6 literals retained in nvim-ui.po for backward compatibility.
+for _, row in ipairs({
+  { 'No locations found', '未找到位置' },
+  { '[LSP] Server does not support linked editing ranges', '[LSP] 服务器不支持关联编辑范围' },
+}) do
+  local before = #notify_calls
+  vim.notify(row[1])
+  equal(#notify_calls, before + 1, 'legacy notify was not forwarded for ' .. row[1])
+  equal(notify_calls[#notify_calls].msg, row[2], 'legacy notify translation: ' .. row[1])
 end
 
 -- Level and opts must still reach the original implementation untouched.
@@ -136,7 +145,7 @@ equal(input_opts.scope, 'cursor', 'rename prompt changed unrelated opts')
 
 assert_present('Code actions:', 'vim/lsp/buf.lua')
 vim.ui.select({ 'a' }, { prompt = 'Code actions:', kind = 'code_action' }, function() end)
-equal(select_opts.prompt, '代码动作：', 'code action prompt translation')
+equal(select_opts.prompt, '代码操作：', 'code action prompt translation')
 equal(select_opts.kind, 'code_action', 'code action prompt changed unrelated opts')
 
 assert_present('Code lenses: ', 'vim/lsp/codelens.lua')

@@ -99,6 +99,10 @@ msgstr "\n--- 语法同步项目 (Syntax sync items) ---"
 msgid "\nCompiled "
 msgstr "\n编译"
 
+#: src/nvim/memline.c:869
+msgid "\nMaybe no changes were made or Nvim did not update the swap file."
+msgstr "\n可能未进行任何更改，或 Nvim 未更新交换文件。"
+
 #: ../memline.c:807
 msgid "\nMaybe no changes were made or Vim did not update the swap file."
 msgstr "\n可能你没做过任何修改或是 Vim 还来不及更新交换文件。"
@@ -106,6 +110,10 @@ msgstr "\n可能你没做过任何修改或是 Vim 还来不及更新交换文�
 #: ../main.c:2071
 msgid "\nMore info with \""
 msgstr "\n更多信息请用 \""
+
+#: src/nvim/memline.c:1272
+msgid "\nNote: process STILL RUNNING: "
+msgstr "\n注意：进程仍在运行： "
 
 #: ../main.c:2098
 msgid "\nOptions:\n"
@@ -124,6 +132,10 @@ msgstr "\n类型 名称 内容"
 #: ../fileio.c:3584
 msgid "\nWARNING: Original file may be lost or damaged\n"
 msgstr "\n警告: 原始文件可能已丢失或损坏\n"
+
+#: src/nvim/memline.c:1268
+msgid "\nYou may want to delete the .swp file now."
+msgstr "\n您可能需要现在删除 .swp 文件。"
 
 #: ../memline.c:1141
 msgid "\nYou may want to delete the .swp file now.\n\n"
@@ -164,6 +176,10 @@ msgstr "         [无法打开]"
 #: ../memline.c:1492
 msgid "         [cannot be read]"
 msgstr "         [无法读取]"
+
+#: src/nvim/memline.c:1562
+msgid "         [does not look like a Nvim swap file]"
+msgstr "         [看起来不是 Nvim 交换文件]"
 
 #: ../memline.c:1450
 msgid "         [does not look like a Vim swap file]"
@@ -303,6 +319,10 @@ msgstr "  -M                    文本不可修改\n"
 msgid "  -O[N]                 Open N vertical windows (default: one per file)\n"
 msgstr "  -O[N]                 打开 N 个垂直窗口（默认：每个文件一个）\n"
 
+#: src/nvim/main.c:2362
+msgid "  -R                    Read-only (view) mode\n"
+msgstr "  -R                    只读（查看）模式\n"
+
 #: ../main.c:2118
 msgid "  -R                    Read-only mode\n"
 msgstr "  -R                    只读模式\n"
@@ -338,6 +358,10 @@ msgstr "  -h, --help            打印此帮助信息\n"
 #: ../main.c:2109
 msgid "  -i <shada>            Use this shada file\n"
 msgstr "  -i <shada>            使用这个 shada 文件\n"
+
+#: src/nvim/main.c:2349
+msgid "  -l <script> [args...] Execute Lua <script> (with optional args)\n"
+msgstr "  -l <script> [args...] 执行 Lua <script>（可选带参数）\n"
 
 #: ../main.c:2110
 msgid "  -m                    Modifications (writing files) not allowed\n"
@@ -448,6 +472,10 @@ msgstr " (替换)"
 msgid " (replace) Scroll (^E/^Y)"
 msgstr " (替换) Scroll (^E/^Y)"
 
+#: src/nvim/eval.c:6468
+msgid " (run Nvim with -V1 for more details)"
+msgstr "（使用 -V1 运行 Nvim 以查看更多详情）"
+
 #: ../screen.c:534
 msgid " (terminal)"
 msgstr " (终端)"
@@ -528,6 +556,10 @@ msgstr " 替换"
 msgid " REVERSE"
 msgstr " 反向"
 
+#: src/nvim/insexpand.c:138
+msgid " Register completion (^N^P)"
+msgstr "寄存器补全 (^N^P)"
+
 #: ../screen.c:573
 msgid " SELECT"
 msgstr " 选择"
@@ -597,6 +629,10 @@ msgstr " [a]"
 msgid " [w]"
 msgstr " [w]"
 
+#: src/nvim/insexpand.c:120
+msgid " ^X mode (^]^D^E^F^I^K^L^N^O^P^Rs^U^V^Y)"
+msgstr " ^X 模式 (^]^D^E^F^I^K^L^N^O^P^Rs^U^V^Y)"
+
 #. CTRL_X_NORMAL, ^P/^N compl.
 #: ../insexpand.c:100
 msgid " ^X mode (^]^D^E^F^I^K^L^N^O^Ps^U^V^Y)"
@@ -609,6 +645,10 @@ msgstr " 已追加"
 #: ../memline.c:829
 msgid " cannot be used on this computer.\n"
 msgstr " 不能在这台电脑上使用。\n"
+
+#: src/nvim/memline.c:878
+msgid " cannot be used with this version of Nvim.\n"
+msgstr "无法与此版本的 Nvim 一起使用。\n"
 
 #: ../memline.c:816
 msgid " cannot be used with this version of Vim.\n"
@@ -1108,6 +1148,10 @@ msgstr "--cmd 参数"
 msgid "--embed conflicts with -es/-Es"
 msgstr "--embed 与 -es/-Es 冲突"
 
+#: src/nvim/main.c:1562
+msgid "--embed conflicts with -es/-Es/-l"
+msgstr "--embed 与 -es/-Es/-l 冲突"
+
 #: ../runtime.c:2214
 msgid "-c argument"
 msgstr "-c 参数"
@@ -1389,6 +1433,10 @@ msgstr "无法打开并输出脚本: \""
 msgid "Cannot source a directory: \"%s\""
 msgstr "不能执行目录: \"%s\""
 
+#: src/nvim/option.c:4141
+msgid "Cannot unset global option value"
+msgstr "无法取消设置全局选项值"
+
 #: ../undo.c:1169
 msgid "Cannot write undo file in any directory in 'undodir'"
 msgstr "不能写入撤销文件到 'undodir' 中的任何文件夹"
@@ -1419,6 +1467,10 @@ msgstr "第 %s/%s 列; 第 %<PRId64>/%<PRId64> 行; 第 %<PRId64>/%<PRId64> 个�
 #, c-format
 msgid "Compressed %s of %ld nodes; %ld (%ld%%) remaining"
 msgstr "压缩了 %s / %ld 个节点；剩余 %ld (%ld%%)"
+
+#: src/nvim/spellfile.c:4223
+msgid "Compressed %s: %d of %d nodes; %d (%ld%%) remaining"
+msgstr "已压缩 %s：%d 个 %d 节点；剩余 %d 个（%ld%%）"
 
 #: ../spellfile.c:333
 msgid "Compressing word tree..."
@@ -1475,6 +1527,10 @@ msgstr "在 PFX 项之后定义 COMPOUNDFORBIDFLAG （%s 第 %d 行）可能会�
 #, c-format
 msgid "Defining COMPOUNDPERMITFLAG after PFX item may give wrong results in %s line %d"
 msgstr "在 PFX 项之后定义 COMPOUNDPERMITFLAG （%s 第 %d 行）可能会给出错误的结果"
+
+#: src/nvim/ex_docmd.c:5896
+msgid "Detached %d non-current UIs"
+msgstr "已分离非当前 UI 的 %d"
 
 #: ../shada.c:3132
 #, c-format
@@ -1565,6 +1621,10 @@ msgstr "E103: 缓冲区 \"%s\" 不处于差异模式"
 msgid "E104: Escape not allowed in digraph"
 msgstr "E104: 二合字符中不能使用 Escape"
 
+#: src/nvim/eval/userfunc.c:89
+msgid "E1058: Function nesting too deep"
+msgstr "E1058: 函数嵌套过深"
+
 #: ../eval/userfunc.c:2363
 msgid "E1058: function nesting too deep"
 msgstr "E1058: 函数嵌套层数过深"
@@ -1582,6 +1642,10 @@ msgstr "E1068: '%s' 前不允许有空白：%s"
 #, c-format
 msgid "E107: Missing parentheses: %s"
 msgstr "E107: 缺少括号：%s"
+
+#: src/nvim/errors.h:163
+msgid "E1085: Not a callable type: %s"
+msgstr "E1085: 不是可调用类型：%s"
 
 #: ../eval/vars.c:1015
 #, c-format
@@ -1615,6 +1679,10 @@ msgstr "E1109: 列表项 %d 不是列表"
 msgid "E110: Missing ')'"
 msgstr "E110: 缺少 ')'"
 
+#: src/nvim/errors.h:134
+msgid "E110: Missing ')': %s"
+msgstr "E110: 缺少 ')': %s"
+
 #: ../viml/parser/expressions.c:2993
 #, c-format
 msgid "E110: Missing closing parenthesis for nested expression: %.*s"
@@ -1644,6 +1712,10 @@ msgstr "E1113: 重叠范围为 0x%lx"
 msgid "E1114: Only values of 0x100 and higher supported"
 msgstr "E1114: 只支持 0x100 或更高的值"
 
+#: src/nvim/mbyte.c:93
+msgid "E1114: Only values of 0x80 and higher supported"
+msgstr "E1114: 仅支持 0x80 及以上值"
+
 #. upstream msgid: E1115: assert_fails() fourth argument must be a number
 #. evidence: 固定 src/nvim/testing.c 定义 e_assert_fails_fourth_argument = N_("E1115: \"assert_fails()\" fourth argument must be a number")，运行时键带双引号；上游 po 抽取丢失引号。
 #: ../testing.c
@@ -1670,6 +1742,10 @@ msgstr "E1116: assert_fails() 的第五个参数必须是字符串"
 msgid "E111: Missing ']'"
 msgstr "E111: 缺少 ']'"
 
+#: src/nvim/eval/vars.c:3012
+msgid "E1122: Variable is locked: %.*s"
+msgstr "E1122: 变量已锁定：%.*s"
+
 #: ../viml/parser/expressions.c:519
 #, c-format
 msgid "E112: Option name missing: %.*s"
@@ -1679,6 +1755,10 @@ msgstr "E112: 缺少选项名称：%.*s"
 #, c-format
 msgid "E112: Option name missing: %s"
 msgstr "E112: 缺少选项名称：%s"
+
+#: src/nvim/eval/funcs.c:167
+msgid "E1132: Missing function argument"
+msgstr "E1132: 缺少函数参数"
 
 #. upstream gap: "E5521: <Cmd> mapping must end with <CR> before second <Cmd>"
 #: ../getchar.c:170
@@ -1693,6 +1773,10 @@ msgstr "E113: 未知的选项：%s"
 #: ../testing.c:44
 msgid "E1142: Calling test_garbagecollect_now() while v:testing is not set"
 msgstr "E1142: 调用 test_garbagecollect_now()，但 v:testing 未设置"
+
+#: src/nvim/eval/userfunc.c:93
+msgid "E1145: Missing heredoc end marker: %s"
+msgstr "E1145: 缺少 heredoc 结束标记：%s"
 
 #: ../viml/parser/expressions.c:2911
 #, c-format
@@ -1761,6 +1845,10 @@ msgstr "E117: 未知的函数：%s"
 msgid "E118: Too many arguments for function: %s"
 msgstr "E118: 函数 %s 的参数过多"
 
+#: src/nvim/errors.h:190
+msgid "E1192: Empty function name"
+msgstr "E1192: 函数名为空"
+
 #: ../eval/userfunc.c:1453
 #, c-format
 msgid "E119: Not enough arguments for function: %s"
@@ -1780,6 +1868,10 @@ msgstr "E1203: 点只能用于字典：%s"
 msgid "E1204: No Number allowed after .: '\\%%%c'"
 msgstr "E1204: . 后不能加整数: '\\%%%c'"
 
+#: src/nvim/eval/typval.c:91
+msgid "E1206: Dictionary required for argument %d"
+msgstr "E1206: 参数 %d 需要字典"
+
 #: ../usercmd.c:46
 msgid "E1208: -complete used without allowing arguments"
 msgstr "E1208: 用了 -complete 却不允许使用参数"
@@ -1793,6 +1885,14 @@ msgstr "E120: <SID> 不能在 script 上下文外使用：%s"
 #, c-format
 msgid "E1210: Number required for argument %d"
 msgstr "E1210: 参数 %d 需要整数"
+
+#: src/nvim/eval/typval.c:95
+msgid "E1211: List required for argument %d"
+msgstr "E1211: 参数 %d 需要列表"
+
+#: src/nvim/eval/typval.c:97
+msgid "E1212: Bool required for argument %d"
+msgstr "E1212: 参数 %d 需要布尔值"
 
 #: ../digraph.c:50
 #, c-format
@@ -1808,16 +1908,32 @@ msgstr "E1215: 二合字符必须是一个字符：%s"
 msgid "E1216: digraph_setlist() argument must be a list of lists with two items"
 msgstr "E1216: digraph_setlist() 参数必须是包含两项的列表的列表"
 
+#: src/nvim/eval/typval.c:99
+msgid "E1219: Float or Number required for argument %d"
+msgstr "E1219: 参数 %d 需要浮点数或数字"
+
 #: ../eval.c:1327
 #: ../eval/vars.c:1112
 #, c-format
 msgid "E121: Undefined variable: %.*s"
 msgstr "E121: 变量未定义: %.*s"
 
+#: src/nvim/eval/typval.c:101
+msgid "E1220: String or Number required for argument %d"
+msgstr "E1220: 参数 %d 需要字符串或数字"
+
 #: ../eval/typval.c:50
 #, c-format
 msgid "E1222: String or List required for argument %d"
 msgstr "E1222: 参数 %d 需要字符串或列表"
+
+#: src/nvim/eval/typval.c:105
+msgid "E1225: List, Dictionary, Blob or String required for argument %d"
+msgstr "E1225: 参数 %d 需要列表、字典、Blob 或字符串"
+
+#: src/nvim/eval/typval.c:107
+msgid "E1226: List or Blob required for argument %d"
+msgstr "E1226: 参数 %d 需要列表或 Blob"
 
 #: ../eval/userfunc.c:67
 #, c-format
@@ -1828,6 +1944,10 @@ msgstr "E122: 函数 %s 已存在，请加 ! 强制替换"
 #, c-format
 msgid "E1237: No such user-defined command in current buffer: %s"
 msgstr "E1237: 当前缓冲区中无此用户定义命令：%s"
+
+#: src/nvim/eval/typval.c:109
+msgid "E1238: Blob required for argument %d"
+msgstr "E1238: 参数 %d 需要 Blob"
 
 #: ../eval/userfunc.c:2125
 #, c-format
@@ -1851,10 +1971,30 @@ msgstr "E1249: 高亮组名称过长"
 msgid "E124: Missing '(': %s"
 msgstr "E124: 缺少 '('：%s"
 
+#: src/nvim/eval/list.c:28
+msgid "E1250: Argument of %s must be a List, String, Dictionary or Blob"
+msgstr "E1250: 参数 %s 的类型必须是列表、字符串、字典或 Blob"
+
+#: src/nvim/eval/typval.c:111
+msgid "E1252: String, List or Blob required for argument %d"
+msgstr "E1252: 参数 %d 需要字符串、列表或 Blob"
+
+#: src/nvim/input.c:194
+msgid "E1255: <Cmd> mapping must end with <CR>"
+msgstr "E1255: <Cmd> 映射必须以 <CR> 结尾"
+
+#: src/nvim/eval/typval.c:113
+msgid "E1256: String or function required for argument %d"
+msgstr "E1256: 参数 %d 需要字符串或函数"
+
 #: ../eval/userfunc.c:124
 #, c-format
 msgid "E125: Illegal argument: %s"
 msgstr "E125: 参数无效: %s"
+
+#: src/nvim/eval.c:112
+msgid "E1265: Cannot use a partial here"
+msgstr "E1265: 此处不能使用部分值"
 
 #: ../eval/userfunc.c:2272
 msgid "E126: Missing :endfunction"
@@ -1868,6 +2008,18 @@ msgstr "E1273: (NFA 正则) '\\%%%c' 中缺少值"
 #: ../ex_docmd.c:98
 msgid "E1274: No script file name to substitute for \"<script>\""
 msgstr "E1274: 没有脚本文件名可用于替换 \"<script>\""
+
+#: src/nvim/mapping.c:136
+msgid "E1276: Illegal map mode string: '%s'"
+msgstr "E1276: 非法的映射模式字符串：'%s'"
+
+#: src/nvim/errors.h:209
+msgid "E1278: Stray '}' without a matching '{': %s"
+msgstr "E1278: 孤立的 '}' 没有匹配的 '{': %s"
+
+#: src/nvim/errors.h:211
+msgid "E1279: Missing '}': %s"
+msgstr "E1279: 缺少 '}': %s"
 
 #: ../eval/userfunc.c:2488
 #, c-format
@@ -1892,6 +2044,14 @@ msgstr "E128: 函数名必须以大写字母或 \"s:\" 开头：%s"
 msgid "E1290: substitute nesting too deep"
 msgstr "E1290: 替换嵌套层数过深"
 
+#: src/nvim/normal.c:137
+msgid "E1292: Command-line window is already open"
+msgstr "E1292: 命令行窗口已打开"
+
+#: src/nvim/eval/typval.c:115
+msgid "E1297: Non-NULL Dictionary required for argument %d"
+msgstr "E1297: 参数 %d 需要非空字典"
+
 #: ../tag.c:124
 msgid "E1299: Window unexpectedly closed while searching for tags"
 msgstr "E1299: 搜索 tag 时窗口意外关闭"
@@ -1904,6 +2064,14 @@ msgstr "E129: 需要函数名"
 msgid "E12: Command not allowed from exrc/vimrc in current dir or tag search"
 msgstr "E12: 当前目录中的 exrc/vimrc 或 tag 查找中不允许此命令"
 
+#: src/nvim/errors.h:17
+msgid "E12: Command not allowed in secure mode in current dir or tag search"
+msgstr "E12: 在当前目录或标签搜索期间，安全模式下不允许执行此命令"
+
+#: src/nvim/eval/userfunc.c:95
+msgid "E1300: Cannot use a partial with dictionary for :defer"
+msgstr "E1300: 无法为 :defer 使用包含字典的部分"
+
 #: ../eval/funcs.c:153
 msgid "E1308: Cannot resize a window in another tab page"
 msgstr "E1308: 不能修改其他标签页中窗口的大小"
@@ -1912,6 +2080,14 @@ msgstr "E1308: 不能修改其他标签页中窗口的大小"
 #, c-format
 msgid "E130: Unknown function: %s"
 msgstr "E130: 函数未知: %s"
+
+#: src/nvim/errors.h:213
+msgid "E1310: Cannot change menus while listing"
+msgstr "E1310: 列表期间无法更改菜单"
+
+#: src/nvim/errors.h:215
+msgid "E1312: Not allowed to change the window layout in this autocmd"
+msgstr "E1312: 在此自动命令中不允许更改窗口布局"
 
 #: ../eval/userfunc.c:2778
 #, c-format
@@ -1933,6 +2109,10 @@ msgstr "E134: 不能把一系列行移动到自身当中"
 #: ../ex_cmds.c:1458
 msgid "E135: *Filter* Autocommands must not change current buffer"
 msgstr "E135: *Filter* 自动命令不可以改变当前缓冲区"
+
+#: src/nvim/memline.c:278
+msgid "E1364: Warning: Pointer block corrupted"
+msgstr "E1364: 警告：指针块已损坏"
 
 #. runtime-prefixed key: 编译产物中同时存在带前缀的字面量 E136: …（audit binary_sha256=d308f10e416aec90…）；上游 po 只记录无前缀 msgid，调用点在运行时按带前缀的键查询，故需补一条同前缀条目才能生效。
 #: ../shada.c:3124
@@ -1996,6 +2176,10 @@ msgstr "E142: 文件未写入: 写入被 'write' 选项禁用"
 msgid "E143: Autocommands unexpectedly deleted new buffer %s"
 msgstr "E143: 自动命令意外地删除了新缓冲区 %s"
 
+#: src/nvim/ex_cmds.c:142
+msgid "E144: Non-numeric argument to :z"
+msgstr "E144: 传递给 :z 的参数非数值"
+
 #: ../ex_cmds.c:3118
 msgid "E144: non-numeric argument to :z"
 msgstr "E144: :z 不接受非数字的参数"
@@ -2025,10 +2209,46 @@ msgstr "E149: 没有 %s 的说明"
 msgid "E1502: Lua failed to grow stack to %i"
 msgstr "E1502: Lua 无法将栈扩展到 %i"
 
+#: src/nvim/os/fs.c:68
+msgid "E1506: Buffer too small to copy xattr value or key"
+msgstr "E1506: 缓冲区太小，无法复制 xattr 值或键"
+
+#: src/nvim/os/fs.c:70
+msgid "E1508: Size of the extended attribute value is larger than the maximum size allowed"
+msgstr "E1508: 扩展属性值的尺寸大于允许的最大尺寸"
+
+#: src/nvim/os/fs.c:72
+msgid "E1509: Error occurred when reading or writing extended attribute"
+msgstr "E1509: 读取或写入扩展属性时发生错误"
+
 #: ../help.c:1185
 #, c-format
 msgid "E150: Not a directory: %s"
 msgstr "E150: 不是目录: %s"
+
+#: src/nvim/errors.h:218
+msgid "E1510: Value too large: %.*s"
+msgstr "E1510: 值过大：%.*s"
+
+#: src/nvim/errors.h:217
+msgid "E1510: Value too large: %s"
+msgstr "E1510: 值过大：%s"
+
+#: src/nvim/optionstr.c:84
+msgid "E1511: Wrong number of characters for field \"%s\""
+msgstr "E1511: 字段 \"%s\" 的字符数不正确"
+
+#: src/nvim/optionstr.c:86
+msgid "E1512: Wrong character width for field \"%s\""
+msgstr "E1512: 字段 \"%s\" 的字符宽度不正确"
+
+#: src/nvim/errors.h:224
+msgid "E1513: Cannot switch buffer. 'winfixbuf' is enabled"
+msgstr "E1513: 无法切换缓冲区。'winfixbuf' 已启用"
+
+#: src/nvim/errors.h:225
+msgid "E1514: 'findfunc' did not return a List type"
+msgstr "E1514: 'findfunc' 未返回 List 类型"
 
 #: ../help.c:900
 #: ../help.c:1094
@@ -2046,10 +2266,34 @@ msgstr "E152: 无法打开并写入 %s"
 msgid "E153: Unable to open %s for reading"
 msgstr "E153: 无法打开并读取 %s"
 
+#: src/nvim/regexp.c:370
+msgid "E1541: Value too large, max Unicode codepoint is U+10FFFF"
+msgstr "E1541: 值过大，最大 Unicode 码位为 U+10FFFF"
+
+#: src/nvim/option.c:136
+msgid "E1542: Cannot have a negative or zero number of quickfix/location lists"
+msgstr "E1542: 快速修复/位置列表的数量不能为负数或零"
+
+#: src/nvim/option.c:138
+msgid "E1543: Cannot have more than a hundred quickfix/location lists"
+msgstr "E1543: 快速修复/位置列表的数量不能超过一百个"
+
+#: src/nvim/errors.h:226
+msgid "E1546: Cannot switch to a closing buffer"
+msgstr "E1546: 无法切换到正在关闭的缓冲区"
+
+#: src/nvim/errors.h:227
+msgid "E1549: Cannot have more than %d diff anchors"
+msgstr "E1549: 差异锚点数量不能超过 %d 个"
+
 #: ../help.c:1026
 #, c-format
 msgid "E154: Duplicate tag \"%s\" in file %s/%s"
 msgstr "E154: Tag \"%s\" 在文件 %s/%s 中重复出现"
+
+#: src/nvim/errors.h:228
+msgid "E1550: Failed to find all diff anchors"
+msgstr "E1550: 未能找到所有差异锚点"
 
 #: ../sign.c:1036
 #: ../sign.c:1053
@@ -2058,14 +2302,34 @@ msgstr "E154: Tag \"%s\" 在文件 %s/%s 中重复出现"
 msgid "E155: Unknown sign: %s"
 msgstr "E155: 未知的 sign: %s"
 
+#: src/nvim/errors.h:229
+msgid "E1562: Diff anchors cannot be used with hidden diff windows"
+msgstr "E1562: 差异锚点不能与隐藏的差异窗口一起使用"
+
 #: ../sign.c:1489
 msgid "E156: Missing sign name"
 msgstr "E156: 缺少 sign 名称"
+
+#: src/nvim/errors.h:230
+msgid "E1572: 'listchars' field \"leadtab\" requires \"tab\" to be specified"
+msgstr "E1572: 'listchars' 字段的 \"leadtab\" 要求指定 \"tab\""
+
+#: src/nvim/errors.h:231
+msgid "E1577: Invalid format string, only one \"%s\" is allowed"
+msgstr "E1577: 格式字符串无效，只允许出现一个 \"%s\""
+
+#: src/nvim/errors.h:232
+msgid "E1578: Too many postponed prefixes and/or compound flags"
+msgstr "E1578: 延后前缀和/或组合标志过多"
 
 #: ../sign.c:1171
 #, c-format
 msgid "E157: Invalid sign ID: %<PRId64>"
 msgstr "E157: 无效的 sign ID: %<PRId64>"
+
+#: src/nvim/sign.c:596
+msgid "E157: Invalid sign ID: %d"
+msgstr "E157: 无效的标志 ID：%d"
 
 #: ../eval/funcs.c:679
 #: ../sign.c:1451
@@ -2348,6 +2612,10 @@ msgstr "E177: 不能指定两次计数"
 msgid "E178: Invalid default value for count"
 msgstr "E178: 无效的计数默认值"
 
+#: src/nvim/usercmd.c:45
+msgid "E179: Argument required for %s"
+msgstr "E179: %s 需要参数"
+
 #: ../usercmd.c:774
 msgid "E179: argument required for -addr"
 msgstr "E179: -addr 需要参数"
@@ -2427,6 +2695,10 @@ msgstr "E191: 参数必须是一个字母或者正/反引号"
 msgid "E192: Recursive use of :normal too deep"
 msgstr "E192: :normal 递归层数过深"
 
+#: src/nvim/errors.h:143
+msgid "E193: %s not inside a function"
+msgstr "E193: %s 不在函数内"
+
 #: ../ex_eval.c:1984
 msgid "E193: :endfunction not inside a function"
 msgstr "E193: :endfunction 不在函数内"
@@ -2472,6 +2744,10 @@ msgstr "E204: 自动命令意外地改变了行数"
 #: ../fileio.c:3496
 msgid "E205: Patchmode: can't save original file"
 msgstr "E205: Patchmode: 无法保存原始文件"
+
+#: src/nvim/bufwrite.c:59
+msgid "E206: Patchmode: can't touch empty original file"
+msgstr "E206: 补丁模式：无法修改空的原始文件"
 
 #: ../fileio.c:3515
 msgid "E206: patchmode: can't touch empty original file"
@@ -2538,6 +2814,10 @@ msgstr "E216: 无此组或事件: %s"
 msgid "E217: Can't execute autocommands for ALL events"
 msgstr "E217: 不能对所有事件执行自动命令"
 
+#: src/nvim/autocmd.c:71
+msgid "E218: Autocommand nesting too deep"
+msgstr "E218: 自动命令嵌套过深"
+
 #: ../autocmd.c:1693
 msgid "E218: autocommand nesting too deep"
 msgstr "E218: 自动命令嵌套层数过深"
@@ -2563,24 +2843,44 @@ msgstr "E221: 标记不能以小写字母开头"
 msgid "E222: Add to read buffer"
 msgstr "E222: 添加到已读缓冲区中"
 
+#: src/nvim/input.c:192
+msgid "E223: Recursive mapping"
+msgstr "E223: 递归映射"
+
 #: ../getchar.c:2172
 msgid "E223: recursive mapping"
 msgstr "E223: 递归映射"
+
+#: src/nvim/mapping.c:126
+msgid "E224: Global abbreviation already exists for %s"
+msgstr "E224: 已存在针对 %s 的全局缩写"
 
 #: ../mapping.c:645
 #, c-format
 msgid "E224: global abbreviation already exists for %s"
 msgstr "E224: 全局缩写 %s 已存在"
 
+#: src/nvim/mapping.c:128
+msgid "E225: Global mapping already exists for %s"
+msgstr "E225: 已存在用于 %s 的全局映射"
+
 #: ../mapping.c:648
 #, c-format
 msgid "E225: global mapping already exists for %s"
 msgstr "E225: 全局映射 %s 已存在"
 
+#: src/nvim/mapping.c:130
+msgid "E226: Abbreviation already exists for %s"
+msgstr "E226: 已存在用于 %s 的缩写"
+
 #: ../mapping.c:762
 #, c-format
 msgid "E226: abbreviation already exists for %s"
 msgstr "E226: 缩写 %s 已存在"
+
+#: src/nvim/mapping.c:132
+msgid "E227: Mapping already exists for %s"
+msgstr "E227: 已存在用于 %s 的映射"
 
 #: ../mapping.c:764
 #, c-format
@@ -2611,6 +2911,10 @@ msgstr "E242: 在关闭窗口时不能分割另一个窗口"
 #: ../fileio.c:4859
 msgid "E246: FileChangedShell autocommand deleted buffer"
 msgstr "E246: FileChangedShell 自动命令删除了缓冲区"
+
+#: src/nvim/arglist.c:71
+msgid "E249: Window layout changed unexpectedly"
+msgstr "E249: 窗口布局意外更改"
 
 #: ../arglist.c:980
 msgid "E249: window layout changed unexpectedly"
@@ -2655,6 +2959,10 @@ msgstr "E283: 没有匹配 \"%s\" 的标记"
 #, c-format
 msgid "E28: No such highlight group name: %s"
 msgstr "E28: 没有这个高亮群组名: %s"
+
+#: src/nvim/memfile.c:72
+msgid "E293: Block was not locked"
+msgstr "E293: 区块未被锁定"
 
 #: ../memfile.c:334
 msgid "E293: block was not locked"
@@ -2736,6 +3044,10 @@ msgstr "E305: 找不到 %s 的交换文件"
 msgid "E306: Cannot open %s"
 msgstr "E306: 无法打开 %s"
 
+#: src/nvim/memline.c:884
+msgid "E307: %s does not look like a Nvim swap file"
+msgstr "E307: %s 看起来不像 Nvim 交换文件"
+
 #: ../memline.c:823
 #, c-format
 msgid "E307: %s does not look like a Vim swap file"
@@ -2784,6 +3096,22 @@ msgstr "E315: ml_get: 无效的 lnum: %<PRId64>"
 #, c-format
 msgid "E316: ml_get: cannot find line %<PRId64> in buffer %d %s"
 msgstr "E316: ml_get: 找不到第 %<PRId64> 行（缓冲区 %d %s）"
+
+#: src/nvim/memline.c:266
+msgid "E317: Pointer block id wrong"
+msgstr "E317: 指针区块 ID 错误"
+
+#: src/nvim/memline.c:268
+msgid "E317: Pointer block id wrong 2"
+msgstr "E317: 指针区块 ID 错误 2"
+
+#: src/nvim/memline.c:270
+msgid "E317: Pointer block id wrong 3"
+msgstr "E317: 指针块 ID 错误 3"
+
+#: src/nvim/memline.c:272
+msgid "E317: Pointer block id wrong 4"
+msgstr "E317: 指针块 ID 错误 4"
 
 #: ../memline.c:2795
 msgid "E317: pointer block id wrong"
@@ -2898,6 +3226,10 @@ msgstr "E336: 菜单路径必须指向子菜单"
 msgid "E337: Menu not found - check menu names"
 msgstr "E337: 找不到菜单 - 请检查菜单名称"
 
+#: src/nvim/regexp.c:5666
+msgid "E339: Pattern too long"
+msgstr "E339: 模式过长"
+
 #: ../globals.h:916
 msgid "E33: No previous substitute regular expression"
 msgstr "E33: 没有前一个替换正则表达式"
@@ -3001,6 +3333,10 @@ msgstr "E35: 没有前一个正则表达式"
 msgid "E362: Using a boolean value as a Float"
 msgstr "E362: 将布尔值当作浮点数使用"
 
+#: src/nvim/regexp.c:345
+msgid "E363: Pattern uses more memory than 'maxmempattern'"
+msgstr "E363: 模式占用的内存超过 'maxmempattern'"
+
 #: ../globals.h:977
 msgid "E363: pattern uses more memory than 'maxmempattern'"
 msgstr "E363: 表达式的内存使用超出 'maxmempattern'"
@@ -3010,11 +3346,23 @@ msgstr "E363: 表达式的内存使用超出 'maxmempattern'"
 msgid "E364: Library call failed for \"%s()\""
 msgstr "E364: 调用函数库 \"%s()\" 失败"
 
+#: src/nvim/autocmd.c:432
+msgid "E367: No such group id: %d"
+msgstr "E367: 无此组 ID：%d"
+
+#: src/nvim/autocmd.c:458
+msgid "E367: No such group id: %d \"%s\""
+msgstr "E367: 无此组 ID：%d \"%s\""
+
 #. the group doesn't exist
 #: ../autocmd.c:501
 #, c-format
 msgid "E367: No such group: \"%s\""
 msgstr "E367: 无此组: \"%s\""
+
+#: src/nvim/regexp.c:347
+msgid "E369: Invalid item in %s%%[]"
+msgstr "E369: %s%%[] 中的项目无效"
 
 #: ../regexp.c:103
 #, c-format
@@ -3089,10 +3437,18 @@ msgstr "E382: 无法写入，已设定选项 'buftype'"
 msgid "E383: Invalid search string: %s"
 msgstr "E383: 无效的查找字符串: %s"
 
+#: src/nvim/search.c:69
+msgid "E384: Search hit TOP without match for: %s"
+msgstr "E384: 搜索已到达顶部，但未找到匹配项：%s"
+
 #: ../search.c:928
 #, c-format
 msgid "E384: search hit TOP without match for: %s"
 msgstr "E384: 已查找到文件开头仍找不到 %s"
+
+#: src/nvim/search.c:71
+msgid "E385: Search hit BOTTOM without match for: %s"
+msgstr "E385: 搜索到末尾仍无匹配项：%s"
 
 #: ../search.c:931
 #, c-format
@@ -3142,6 +3498,10 @@ msgstr "E393: 使用了不正确的参数"
 #, c-format
 msgid "E394: Didn't find region item for %s"
 msgstr "E394: 找不到 %s 的 region item"
+
+#: src/nvim/syntax.c:66
+msgid "E395: Contains argument not accepted here"
+msgstr "E395: 包含此处不接受的参数"
 
 #: ../syntax.c:3875
 msgid "E395: contains argument not accepted here"
@@ -3224,6 +3584,10 @@ msgstr "E40: 无法打开错误文件 %s"
 msgid "E410: Invalid :syntax subcommand: %s"
 msgstr "E410: 不正确的 :syntax 子命令: %s"
 
+#: src/nvim/highlight_group.c:131
+msgid "E411: Highlight group not found: %s"
+msgstr "E411: 未找到高亮组：%s"
+
 #: ../highlight_group.c:910
 #, c-format
 msgid "E411: highlight group not found: %s"
@@ -3239,19 +3603,35 @@ msgstr "E412: 参数太少: \":highlight link %s\""
 msgid "E413: Too many arguments: \":highlight link %s\""
 msgstr "E413: 参数过多: \":highlight link %s\""
 
+#: src/nvim/highlight_group.c:133
+msgid "E414: Group has settings, highlight link ignored"
+msgstr "E414: 该组有设置，高亮链接被忽略"
+
 #: ../highlight_group.c:966
 msgid "E414: group has settings, highlight link ignored"
 msgstr "E414: 已设定组, 忽略 highlight link"
+
+#: src/nvim/highlight_group.c:135
+msgid "E415: Unexpected equal sign: %s"
+msgstr "E415: 出现意外的等号：%s"
 
 #: ../highlight_group.c:1039
 #, c-format
 msgid "E415: unexpected equal sign: %s"
 msgstr "E415: 不该有的等号: %s"
 
+#: src/nvim/highlight_group.c:137
+msgid "E416: Missing equal sign: %s"
+msgstr "E416: 缺少等号：%s"
+
 #: ../highlight_group.c:1072
 #, c-format
 msgid "E416: missing equal sign: %s"
 msgstr "E416: 缺少等号: %s"
+
+#: src/nvim/highlight_group.c:139
+msgid "E417: Missing argument: %s"
+msgstr "E417: 缺少参数：%s"
 
 #: ../highlight_group.c:1093
 #, c-format
@@ -3297,6 +3677,10 @@ msgstr "E424: 使用了太多不同的高亮度属性"
 #: ../tag.c:427
 msgid "E425: Cannot go before first matching tag"
 msgstr "E425: 已到第一个匹配的 tag"
+
+#: src/nvim/tag.c:209
+msgid "E426: Tag not found: %s"
+msgstr "E426: 未找到标签：%s"
 
 #: ../tag.c:568
 #, c-format
@@ -3347,6 +3731,10 @@ msgstr "E435: 找不到 tag，试着猜！"
 msgid "E438: u_undo: line numbers wrong"
 msgstr "E438: u_undo：行号错误"
 
+#: src/nvim/undo.c:150
+msgid "E439: Undo list corrupt"
+msgstr "E439: 撤销列表已损坏"
+
 #: ../undo.c:2807
 msgid "E439: undo list corrupt"
 msgstr "E439: 撤销列表损坏"
@@ -3354,6 +3742,10 @@ msgstr "E439: 撤销列表损坏"
 #: ../globals.h:936
 msgid "E43: Damaged match string"
 msgstr "E43: 已损坏的匹配字符串"
+
+#: src/nvim/undo.c:152
+msgid "E440: Undo line missing"
+msgstr "E440: 缺少撤销行"
 
 #: ../undo.c:2830
 msgid "E440: undo line missing"
@@ -3392,9 +3784,17 @@ msgstr "E447: 在路径中找不到文件 \"%s\""
 msgid "E44: Corrupted regexp program"
 msgstr "E44: 已损坏的正则表达式程序"
 
+#: src/nvim/eval/userfunc.c:353
+msgid "E451: Expected }: %s"
+msgstr "E451: 缺少 }：%s"
+
 #: ../eval/vars.c:391
 msgid "E452: Double ; in list of variables"
 msgstr "E452: 变量列表中有两个 ;"
+
+#: src/nvim/eval/userfunc.c:85
+msgid "E454: Function list was modified"
+msgstr "E454: 函数列表已被修改"
 
 #: ../eval/userfunc.c:1972
 msgid "E454: function list was modified"
@@ -3407,6 +3807,10 @@ msgstr "E459: 无法回到前一个目录"
 #: ../globals.h:938
 msgid "E45: 'readonly' option is set (add ! to override)"
 msgstr "E45: 已设定选项 'readonly' (请加 ! 强制执行)"
+
+#: src/nvim/mapping.c:134
+msgid "E460: Entries missing in mapset() dict argument"
+msgstr "E460: mapset() 字典参数中缺少条目"
 
 #: ../mapping.c:2181
 msgid "E460: entries missing in mapset() dict argument"
@@ -3461,6 +3865,34 @@ msgstr "E472: 命令执行失败"
 #: ../globals.h:877
 msgid "E473: Internal error"
 msgstr "E473: 内部错误"
+
+#: src/nvim/errors.h:40
+msgid "E473: Internal error in regexp"
+msgstr "E473: 正则表达式内部错误"
+
+#: src/nvim/optionstr.c:2228
+msgid "E474: '%s' does not take a value"
+msgstr "E474: '%s' 不接受值"
+
+#: src/nvim/optionstr.c:2258
+msgid "E474: '%s' must be one of:"
+msgstr "E474: '%s' 必须是以下选项之一："
+
+#: src/nvim/optionstr.c:2246
+msgid "E474: '%s' number is out of range"
+msgstr "E474:“%s”数值超出范围"
+
+#: src/nvim/optionstr.c:2240
+msgid "E474: '%s' requires a number"
+msgstr "E474:“%s”需要一个数值"
+
+#: src/nvim/optionstr.c:2262
+msgid "E474: '%s' requires a value"
+msgstr "E474:“%s”需要一个值"
+
+#: src/nvim/optionstr.c:2265
+msgid "E474: '%s' value is too long"
+msgstr "E474:“%s”值过长"
 
 #: ../eval/decode.c:382
 #, c-format
@@ -3592,6 +4024,10 @@ msgstr "E474: 无效的参数"
 msgid "E474: Invalid key in special dictionary"
 msgstr "E474: 特殊字典中的键无效"
 
+#: src/nvim/optionstr.c:2165
+msgid "E474: Invalid value '%s', expected one of:"
+msgstr "E474:无效值“%s”，期望值之一为："
+
 #: ../eval/decode.c:740
 #, c-format
 msgid "E474: Leading comma: %.*s"
@@ -3703,6 +4139,10 @@ msgstr "E474: 无法识别的字节：%.*s"
 #, c-format
 msgid "E474: Unknown escape sequence: %.*s"
 msgstr "E474: 未知的转义序列：%.*s"
+
+#: src/nvim/optionstr.c:2223
+msgid "E474: Unknown item '%s'"
+msgstr "E474:未知项“%s”"
 
 #: ../eval/decode.c:753
 #, c-format
@@ -3825,6 +4265,10 @@ msgstr "E488: 多余的尾部字符"
 msgid "E488: Trailing characters: %s"
 msgstr "E488: 多余的尾部字符：%s"
 
+#: src/nvim/ex_docmd.c:130
+msgid "E489: No call stack to substitute for \"<stack>\""
+msgstr "E489:没有可替换“<stack>”的调用栈"
+
 #: ../ex_docmd.c:96
 msgid "E489: no call stack to substitute for \"<stack>\""
 msgstr "E489: 没有用于替换 \"<stack>\" 的调用栈"
@@ -3851,17 +4295,33 @@ msgstr "E493: 使用了逆向的范围"
 msgid "E494: Use w or w>>"
 msgstr "E494: 请使用 w 或 w>>"
 
+#: src/nvim/ex_docmd.c:134
+msgid "E495: No autocommand file name to substitute for \"<afile>\""
+msgstr "E495:没有可替换“<afile>”的自动命令文件名"
+
 #: ../ex_docmd.c:6834
 msgid "E495: no autocommand file name to substitute for \"<afile>\""
 msgstr "E495: 没有用于替换 \"<afile>\" 的自动命令文件名"
+
+#: src/nvim/ex_docmd.c:136
+msgid "E496: No autocommand buffer number to substitute for \"<abuf>\""
+msgstr "E496: 没有用于替换 \"<abuf>\" 的自动命令缓冲区编号"
 
 #: ../ex_docmd.c:6842
 msgid "E496: no autocommand buffer number to substitute for \"<abuf>\""
 msgstr "E496: 没有用于替换 \"<abuf>\" 的自动命令缓冲区号"
 
+#: src/nvim/ex_docmd.c:138
+msgid "E497: No autocommand match name to substitute for \"<amatch>\""
+msgstr "E497: 没有用于替换 \"<amatch>\" 的自动命令匹配名称"
+
 #: ../ex_docmd.c:6852
 msgid "E497: no autocommand match name to substitute for \"<amatch>\""
 msgstr "E497: 没有用于替换 \"<amatch>\" 的自动命令匹配名"
+
+#: src/nvim/ex_docmd.c:140
+msgid "E498: No :source file name to substitute for \"<sfile>\""
+msgstr "E498: 没有用于替换 \"<sfile>\" 的 :source 文件名"
 
 #: ../ex_docmd.c:94
 msgid "E498: no :source file name to substitute for \"<sfile>\""
@@ -3880,6 +4340,10 @@ msgstr "E49: 滚动大小无效"
 #: ../eval/funcs.c:3891
 msgid "E5000: Cannot find tab number."
 msgstr "E5000: 找不到标签页号。"
+
+#: src/nvim/eval/fs.c:691
+msgid "E5001: Argument cannot be -1 if preceding argument is >= 0."
+msgstr "E5001: 如果前一个参数 >= 0，则参数不能为 -1。"
 
 #: ../eval/funcs.c:2885
 #: ../eval/funcs.c:3899
@@ -3905,6 +4369,14 @@ msgstr "E5004: dump %s, %s 时出错：试图 dump 函数引用"
 #, c-format
 msgid "E5005: Unable to dump %s: container references itself in %s"
 msgstr "E5005: 无法 dump %s：容器在 %s 中引用了自己"
+
+#: src/nvim/eval/fs.c:727
+msgid "E5006: Window and tab scope must be -1 when using buffer scope"
+msgstr "E5006: 使用缓冲区作用域时，窗口和标签页作用域必须为 -1"
+
+#: src/nvim/eval/fs.c:734
+msgid "E5007: Cannot find buffer number."
+msgstr "E5007: 无法找到缓冲区编号。"
 
 #: ../eval.c:8690
 msgid "E5009: $VIMRUNTIME is empty or unset"
@@ -3981,6 +4453,10 @@ msgstr "E5071: 字符数不能大于 INT_MAX (%i)"
 msgid "E509: Cannot create backup file (add ! to override)"
 msgstr "E509: 无法创建备份文件 (请加 ! 强制执行)"
 
+#: src/nvim/regexp.c:5502
+msgid "E50: Too many \\z("
+msgstr "E50: \\z 过多"
+
 #. upstream gap: "E5100: Cannot convert given lua table: table should either have a sequence of positive integer keys or contain only string keys"
 #: ../lua/converter.c:360
 msgid "E5100: Cannot convert given Lua table: table should contain either only integer keys or only string keys"
@@ -4011,6 +4487,10 @@ msgstr "E5102: Lua 无法将栈扩展到 %i"
 msgid "E5107: Error loading lua %.*s"
 msgstr "E5107: 加载 Lua %.*s 时出错"
 
+#: src/nvim/lua/executor.c:1653
+msgid "E5107: Lua: %.*s"
+msgstr "E5107: Lua：%.*s"
+
 #: ../lua/executor.c:1370
 #, c-format
 msgid "E5108: Error executing Lua function: %.*s"
@@ -4021,10 +4501,22 @@ msgstr "E5108: 执行 Lua 函数时出错：%.*s"
 msgid "E5108: Error executing lua %.*s"
 msgstr "E5108: 执行 Lua %.*s 时出错"
 
+#: src/nvim/lua/executor.c:1627
+msgid "E5108: Lua function: %.*s"
+msgstr "E5108: Lua 函数：%.*s"
+
+#: src/nvim/lua/executor.c:1662
+msgid "E5108: Lua: %.*s"
+msgstr "E5108: Lua：%.*s"
+
 #: ../lua/executor.c:1631
 #, c-format
 msgid "E5109: Error loading lua: %.*s"
 msgstr "E5109: 加载 Lua 时出错：%.*s"
+
+#: src/nvim/lua/executor.c:2010
+msgid "E5109: Lua: %.*s"
+msgstr "E5109: Lua：%.*s"
 
 #: ../fileio.c:2912
 msgid "E510: Can't make backup file (add ! to override)"
@@ -4035,11 +4527,20 @@ msgstr "E510: 无法生成备份文件 (请加 ! 强制执行)"
 msgid "E5110: Error executing lua: %.*s"
 msgstr "E5110: 执行 Lua 时出错：%.*s"
 
+#: src/nvim/lua/executor.c:2020
+msgid "E5110: Lua: %.*s"
+msgstr "E5110: Lua：%.*s"
+
 #: ../lua/executor.c:1653
 #: ../lua/executor.c:1705
 #, c-format
 msgid "E5111: Error calling lua: %.*s"
 msgstr "E5111: 调用 Lua 时出错：%.*s"
+
+#: src/nvim/lua/executor.c:2039
+#: src/nvim/lua/executor.c:2132
+msgid "E5111: Lua: %.*s"
+msgstr "E5111: Lua：%.*s"
 
 #. 1
 #: ../lua/executor.c:1715
@@ -4047,10 +4548,18 @@ msgstr "E5111: 调用 Lua 时出错：%.*s"
 msgid "E5112: Error while creating lua chunk: %.*s"
 msgstr "E5112: 创建 Lua chunk 时出错：%.*s"
 
+#: src/nvim/lua/executor.c:2142
+msgid "E5112: Lua chunk: %.*s"
+msgstr "E5112: Lua 代码块：%.*s"
+
 #: ../lua/executor.c:1726
 #, c-format
 msgid "E5113: Error while calling lua chunk: %.*s"
 msgstr "E5113: 调用 Lua chunk 时出错：%.*s"
+
+#: src/nvim/lua/executor.c:2153
+msgid "E5113: Lua chunk: %.*s"
+msgstr "E5113: Lua 代码块：%.*s"
 
 #. upstream gap: "E5114: Error while converting print argument #%i: %.*s"
 #: ../lua/executor.c:1078
@@ -4068,15 +4577,31 @@ msgstr "E5114: 转换 print 的第 %i 个参数时出错：%.*s"
 msgid "E5115: Error while loading debug string: %.*s"
 msgstr "E5115: 加载调试字符串时出错：%.*s"
 
+#: src/nvim/lua/executor.c:1286
+msgid "E5115: Loading Lua debug string: %.*s"
+msgstr "E5115: 正在加载 Lua 调试字符串：%.*s"
+
+#: src/nvim/lua/executor.c:1288
+msgid "E5116: Calling Lua debug string: %.*s"
+msgstr "E5116: 调用 Lua 调试字符串：%.*s"
+
 #: ../lua/executor.c:1068
 #, c-format
 msgid "E5116: Error while calling debug string: %.*s"
 msgstr "E5116: 调用调试字符串时出错：%.*s"
 
+#: src/nvim/input.c:197
+msgid "E5117: Lua mapping no longer exists"
+msgstr "E5117: Lua 映射已不存在"
+
 #: ../fileio.c:3324
 #, c-format
 msgid "E512: Close failed: %s"
 msgstr "E512: 关闭失败：%s"
+
+#: src/nvim/bufwrite.c:61
+msgid "E513: Write error, conversion failed (make 'fenc' empty to override)"
+msgstr "E513: 写入错误，转换失败（将 'fenc' 留空以覆盖）"
 
 #. upstream gap: "E513: write error, conversion failed in line %"
 #: ../bufwrite.c:61
@@ -4108,6 +4633,10 @@ msgstr "E5143: 无法写入文件 %s：%s"
 msgid "E5144: Failed to close file %s: %s"
 msgstr "E5144: 无法关闭文件 %s：%s"
 
+#: src/nvim/bufwrite.c:66
+msgid "E514: Write error (file system full?)"
+msgstr "E514: 写入错误（文件系统已满？）"
+
 #: ../fileio.c:3376
 msgid "E514: write error (file system full?)"
 msgstr "E514: 写入错误 (文件系统已满？)"
@@ -4131,6 +4660,14 @@ msgstr "E518: 未知的选项"
 #: ../globals.h:990
 msgid "E519: Option not supported"
 msgstr "E519: 不支持该选项"
+
+#: src/nvim/regexp.c:5510
+msgid "E51: Too many %s("
+msgstr "E51: 太多 %s"
+
+#: src/nvim/errors.h:241
+msgid "E5201: Restart failed: +cmd did not quit server: %s"
+msgstr "E5201: 重启失败：+cmd 未退出服务器：%s"
 
 #: ../option.c:109
 msgid "E520: Not allowed in a modeline"
@@ -4186,6 +4723,10 @@ msgstr "E528: 必须指定一个 ' 值"
 msgid "E5299: Expected a Number or a String, Boolean found"
 msgstr "E5299: 需要整数或字符串，但是提供了布尔值"
 
+#: src/nvim/regexp.c:353
+msgid "E52: Unmatched \\z("
+msgstr "E52: 未匹配的 \\z("
+
 #: ../eval/typval.c:3610
 msgid "E5300: Expected a Number or a String"
 msgstr "E5300: 需要整数或字符串"
@@ -4194,6 +4735,10 @@ msgstr "E5300: 需要整数或字符串"
 #, c-format
 msgid "E535: Illegal character after <%c>"
 msgstr "E535: <%c> 后面有无效的字符"
+
+#: src/nvim/optionstr.c:74
+msgid "E536: Comma required"
+msgstr "E536: 需要逗号"
 
 #: ../optionstr.c:1351
 msgid "E536: comma required"
@@ -4301,6 +4846,10 @@ msgstr "E5421: 无法打开标准输入：%s"
 msgid "E5422: Conflicting configs: \"%s\" \"%s\""
 msgstr "E5422: 配置冲突：\"%s\" \"%s\""
 
+#: src/nvim/optionstr.c:78
+msgid "E542: Unbalanced groups"
+msgstr "E542: 分组不平衡"
+
 #: ../optionstr.c:64
 msgid "E542: unbalanced groups"
 msgstr "E542: 错乱的组"
@@ -4317,6 +4866,10 @@ msgstr "E545: 缺少冒号"
 #: ../cursor_shape.c:164
 msgid "E546: Illegal mode"
 msgstr "E546: 无效的模式"
+
+#: src/nvim/cursor_shape.c:23
+msgid "E548: Digit expected"
+msgstr "E548: 期望数字"
 
 #: ../cursor_shape.c:197
 #: ../optionstr.c:510
@@ -4359,18 +4912,34 @@ msgstr "E554: %s{...} 中语法错误"
 msgid "E5555: API call: %s"
 msgstr "E5555: API 调用：%s"
 
+#: src/nvim/tag.c:211
+msgid "E555: At bottom of tag stack"
+msgstr "E555: 位于标签栈底部"
+
 #: ../tag.c:117
 msgid "E555: at bottom of tag stack"
 msgstr "E555: 已在 tag 堆栈底部"
+
+#: src/nvim/errors.h:168
+msgid "E5560: %s must not be called in a fast event context"
+msgstr "E5560: 不得在快速事件上下文中调用 %s"
 
 #: ../globals.h:1002
 #, c-format
 msgid "E5560: %s must not be called in a lua loop callback"
 msgstr "E5560: Lua 循环回调中不能调用 %s"
 
+#: src/nvim/tag.c:213
+msgid "E556: At top of tag stack"
+msgstr "E556: 位于标签栈顶部"
+
 #: ../tag.c:118
 msgid "E556: at top of tag stack"
 msgstr "E556: 已在 tag 堆栈顶部"
+
+#: src/nvim/errors.h:234
+msgid "E5570: Cannot update trust file: %s"
+msgstr "E5570: 无法更新信任文件：%s"
 
 #: ../regexp.c:112
 #, c-format
@@ -4433,6 +5002,10 @@ msgstr "E575: 读取 ShaDa 文件时出错：位置 %<PRIu64> 处的 buffer 列�
 #: ../globals.h:1018
 msgid "E5767: Cannot use :undo! to redo or move to a different undo branch"
 msgstr "E5767: 无法使用 :undo! 重做或切换到其他撤销分支"
+
+#: src/nvim/errors.h:169
+msgid "E5768: No UI attached"
+msgstr "E5768: 未附加 UI"
 
 #. runtime-prefixed key: 编译产物中同时存在带前缀的字面量 E576: …（audit binary_sha256=d308f10e416aec90…）；上游 po 只记录无前缀 msgid，调用点在运行时按带前缀的键查询，故需补一条同前缀条目才能生效。
 #: ../shada.c:3335
@@ -4499,6 +5072,10 @@ msgstr "E581: :else 缺少对应的 :if"
 msgid "E582: :elseif without :if"
 msgstr "E582: :elseif 缺少对应的 :if"
 
+#: src/nvim/ex_eval.c:39
+msgid "E583: Multiple :else"
+msgstr "E583: 存在多个 :else"
+
 #: ../ex_eval.c:881
 msgid "E583: multiple :else"
 msgstr "E583: 多个 :else"
@@ -4557,6 +5134,10 @@ msgstr "E594: 至少需要 %d 列"
 msgid "E595: 'showbreak' contains unprintable or wide character"
 msgstr "E595: 'showbreak' 包含不可显示字符或宽字符"
 
+#: src/nvim/regexp.c:341
+msgid "E59: Invalid character after %s@"
+msgstr "E59: %s@ 后存在无效字符"
+
 #: ../eval/typval.c:2198
 msgid "E6000: Argument is not a function or function name"
 msgstr "E6000: 参数不是函数或函数名"
@@ -4592,6 +5173,10 @@ msgstr "E605: 异常没有被捕获: %s"
 msgid "E606: :finally without :try"
 msgstr "E606: :finally 缺少对应的 :try"
 
+#: src/nvim/ex_eval.c:40
+msgid "E607: Multiple :finally"
+msgstr "E607: 存在多个 :finally"
+
 #. Give up for a multiple ":finally" and ignore it.
 #: ../ex_eval.c:1445
 msgid "E607: multiple :finally"
@@ -4601,10 +5186,18 @@ msgstr "E607: 多个 :finally"
 msgid "E608: Cannot :throw exceptions with 'Vim' prefix"
 msgstr "E608: 不能 :throw 前缀为 'Vim' 的异常"
 
+#: src/nvim/regexp.c:5337
+msgid "E60: Too many complex %s{...}s"
+msgstr "E60: 复杂 %s{...} 过多"
+
 #: ../eval/funcs.c:8328
 #, c-format
 msgid "E6100: \"%s\" is not a valid stdpath"
 msgstr "E6100: \"%s\" 不是有效的 stdpath"
+
+#: src/nvim/ex_docmd.c:5974
+msgid "E6102: Cannot connect to %s: %s"
+msgstr "E6102: 无法连接到 %s: %s"
 
 #: ../arglist.c:782
 msgid "E610: No argument to delete"
@@ -4614,6 +5207,26 @@ msgstr "E610: 没有可删除的参数"
 msgid "E612: Too many signs defined"
 msgstr "E612: Signs 定义过多"
 
+#: src/nvim/regexp.c:5354
+msgid "E61: Nested %s*"
+msgstr "E61: 嵌套的 %s*"
+
+#: src/nvim/regexp.c:5356
+msgid "E62: Nested %s%c"
+msgstr "E62: 嵌套的 %s%c"
+
+#: src/nvim/regexp.c:343
+msgid "E63: Invalid use of \\_"
+msgstr "E63: \\_ 使用无效"
+
+#: src/nvim/regexp.c:4551
+msgid "E64: %s%c follows nothing"
+msgstr "E64: %s%c 后无内容"
+
+#: src/nvim/regexp.c:349
+msgid "E654: Missing delimiter after search pattern: %s"
+msgstr "E654: 搜索模式后缺少分隔符：%s"
+
 #: ../regexp.c:498
 #, c-format
 msgid "E654: missing delimiter after search pattern: %s"
@@ -4622,6 +5235,10 @@ msgstr "E654: 搜索模式后缺少分割符：%s"
 #: ../eval/funcs.c:6447
 msgid "E655: Too many symbolic links (cycle?)"
 msgstr "E655: 符号连接过多(循环？)"
+
+#: src/nvim/regexp.c:4400
+msgid "E65: Illegal back reference"
+msgstr "E65: 非法反向引用"
 
 #: ../help.c:120
 #, c-format
@@ -4636,9 +5253,17 @@ msgstr "E662: 已在改变列表的开始处"
 msgid "E663: At end of changelist"
 msgstr "E663: 已在改变列表的末尾处"
 
+#: src/nvim/normal.c:135
+msgid "E664: Changelist is empty"
+msgstr "E664: 更改列表为空"
+
 #: ../normal.c:4915
 msgid "E664: changelist is empty"
 msgstr "E664: 改变列表为空"
+
+#: src/nvim/ex_cmds2.c:58
+msgid "E666: Compiler not supported: %s"
+msgstr "E666: 不支持的编译器：%s"
 
 #: ../ex_cmds2.c:735
 #, c-format
@@ -4668,9 +5293,18 @@ msgstr "E670: 在一种语言中混合了多种帮助文件编码: %s"
 msgid "E676: No matching autocommands for buftype=%s buffer"
 msgstr "E676: 没有与 buftype=%s 的 buffer 匹配的自动命令"
 
+#: src/nvim/regexp.c:4776
+#: src/nvim/regexp.c:10421
+msgid "E678: Invalid character after %s%%[dxouU]"
+msgstr "E678: %s%%[dxouU] 后存在无效字符"
+
 #: ../regexp.c:114
 msgid "E67: \\z1 - \\z9 not allowed here"
 msgstr "E67: 此处不允许 \\z1 - \\z9"
+
+#: src/nvim/errors.h:20
+msgid "E680: <buffer=%d>: invalid buffer number"
+msgstr "E680: <buffer=%d>：无效的缓冲区编号"
 
 #: ../autocmd.c:1106
 #, c-format
@@ -4698,6 +5332,10 @@ msgstr "E684: List 索引超出范围: %<PRId64>"
 #, c-format
 msgid "E685: Internal error: %s"
 msgstr "E685: 内部错误: %s"
+
+#: src/nvim/hashtab.c:206
+msgid "E685: Internal error: hash_add(): duplicate key \"%s\""
+msgstr "E685: 内部错误：hash_add()：键 \"%s\" 重复"
 
 #: ../eval/decode.c:602
 #, c-format
@@ -4729,6 +5367,10 @@ msgstr "E688: 目标比 List 项数多"
 #: ../eval.c:1358
 msgid "E689: Can only index a List, Dictionary or Blob"
 msgstr "E689: 只能索引列表、字典或 Blob"
+
+#: src/nvim/regexp.c:4644
+msgid "E68: Invalid character after \\z"
+msgstr "E68: \\z 后存在无效字符"
 
 #: ../eval.c:1866
 msgid "E690: Missing \"in\" after :for"
@@ -4764,6 +5406,10 @@ msgstr "E697: List 缺少结束符 ']': %.*s"
 #, c-format
 msgid "E697: Missing end of List ']': %s"
 msgstr "E697: 列表缺少结束符 ']'：%s"
+
+#: src/nvim/eval.c:104
+msgid "E698: Variable nested too deep for making a copy"
+msgstr "E698: 变量嵌套过深，无法创建副本"
 
 #: ../eval.c:7603
 msgid "E698: variable nested too deep for making a copy"
@@ -4804,6 +5450,10 @@ msgstr "E704: Funcref 变量名必须以大写字母开头: %s"
 #, c-format
 msgid "E705: Variable name conflicts with existing function: %s"
 msgstr "E705: 变量名与已有函数名冲突: %s"
+
+#: src/nvim/eval/list.c:26
+msgid "E706: Argument of %s must be a List, String or Dictionary"
+msgstr "E706: %s 的参数必须是列表、字符串或字典"
 
 #: ../eval/userfunc.c:2472
 #, c-format
@@ -4848,6 +5498,10 @@ msgstr "E714: 需要列表"
 msgid "E715: Dictionary required"
 msgstr "E715: 需要字典"
 
+#: src/nvim/errors.h:104
+msgid "E716: Key not present in Dictionary: \"%.*s\""
+msgstr "E716: 字典中不存在键：\"%.*s\""
+
 #: ../globals.h:948
 #, c-format
 msgid "E716: Key not present in Dictionary: \"%s\""
@@ -4861,9 +5515,17 @@ msgstr "E717: 字典项已存在"
 msgid "E718: Funcref required"
 msgstr "E718: 需要 Funcref"
 
+#: src/nvim/eval.c:96
+msgid "E719: Cannot slice a Dictionary"
+msgstr "E719: 无法对字典进行切片"
+
 #: ../eval.c:93
 msgid "E719: Cannot use [:] with a Dictionary"
 msgstr "E719: 不能对 Dictionary 使用 [:]"
+
+#: src/nvim/regexp.c:4865
+msgid "E71: Invalid character after %s%%"
+msgstr "E71: %s%% 后存在无效字符"
 
 #: ../eval.c:4687
 #, c-format
@@ -4922,9 +5584,17 @@ msgstr "E728: 将字典当作整数使用"
 msgid "E72: Close error on swap file"
 msgstr "E72: 交换文件关闭错误"
 
+#: src/nvim/eval/typval.c:4235
+msgid "E730: Using a List as a String"
+msgstr "E730: 将列表用作字符串"
+
 #: ../eval/typval.c:3670
 msgid "E730: using List as a String"
 msgstr "E730: 将列表当作字符串使用"
+
+#: src/nvim/eval/typval.c:4236
+msgid "E731: Using a Dictionary as a String"
+msgstr "E731: 将字典用作字符串"
 
 #: ../eval/typval.c:3671
 msgid "E731: using Dictionary as a String"
@@ -4966,6 +5636,10 @@ msgstr "E738: 无法列出 %s 的变量"
 msgid "E739: Cannot create directory %s: %s"
 msgstr "E739: 无法创建目录 %s：%s"
 
+#: src/nvim/tag.c:207
+msgid "E73: Tag stack empty"
+msgstr "E73: 标签栈为空"
+
 #: ../globals.h:962
 msgid "E73: tag stack empty"
 msgstr "E73: tag 堆栈为空"
@@ -4975,15 +5649,27 @@ msgstr "E73: tag 堆栈为空"
 msgid "E740: Too many arguments for function %s"
 msgstr "E740: 函数 %s 的参数过多"
 
+#: src/nvim/errors.h:179
+msgid "E741: Value is locked"
+msgstr "E741: 值已锁定"
+
 #: ../eval/typval.c:3455
 #, c-format
 msgid "E741: Value is locked: %.*s"
 msgstr "E741: 值已锁定：%.*s"
 
+#: src/nvim/errors.h:181
+msgid "E742: Cannot change value"
+msgstr "E742: 无法更改值"
+
 #: ../eval/typval.c:3458
 #, c-format
 msgid "E742: Cannot change value of %.*s"
 msgstr "E742: 无法改变 %.*s 的值"
+
+#: src/nvim/eval/typval.c:83
+msgid "E743: Variable nested too deep for (un)lock"
+msgstr "E743: 变量嵌套过深，无法（反）锁定"
 
 #: ../eval/typval.c:3315
 msgid "E743: variable nested too deep for (un)lock"
@@ -5005,6 +5691,10 @@ msgstr "E746: 函数名与脚本文件名不匹配: %s"
 #: ../ops.c:1088
 msgid "E748: No previously used register"
 msgstr "E748: 没有前一个使用的寄存器"
+
+#: src/nvim/errors.h:135
+msgid "E749: Empty buffer"
+msgstr "E749: 缓冲区为空"
 
 #: ../globals.h:978
 msgid "E749: empty buffer"
@@ -5086,6 +5776,10 @@ msgstr "E764: 没有设定选项 '%s'"
 msgid "E765: 'spellfile' does not have %<PRId64> entries"
 msgstr "E765: 'spellfile' 没有 %<PRId64> 项"
 
+#: src/nvim/spellfile.c:5551
+msgid "E765: 'spellfile' does not have %d entries"
+msgstr "E765: 'spellfile' 没有 %d 条目"
+
 #: ../strings.c:496
 msgid "E766: Insufficient arguments for printf()"
 msgstr "E766: printf() 的参数不足"
@@ -5151,6 +5845,10 @@ msgstr "E779: 旧的.sug 文件，需要更新: %s"
 msgid "E77: Too many file names"
 msgstr "E77: 文件名过多"
 
+#: src/nvim/errors.h:122
+msgid "E77: Too many file names (glob not allowed)"
+msgstr "E77: 文件名过多（不允许使用 glob）"
+
 #: ../spellfile.c:945
 #, c-format
 msgid "E780: .sug file is for newer version of Vim: %s"
@@ -5161,10 +5859,18 @@ msgstr "E780: .sug 文件适用于较新的vim 版本: %s"
 msgid "E781: .sug file doesn't match .spl file: %s"
 msgstr "E781: .sug 文件不能匹配 .spl 文件: %s"
 
+#: src/nvim/spellfile.c:339
+msgid "E782: Error while reading .sug file: %s"
+msgstr "E782: 读取 .sug 文件时出错：%s"
+
 #: ../spellfile.c:964
 #, c-format
 msgid "E782: error while reading .sug file: %s"
 msgstr "E782: 读取 .sug 文件时出错：%s"
+
+#: src/nvim/spellfile.c:341
+msgid "E783: Duplicate char in MAP entry"
+msgstr "E783: MAP 条目中存在重复字符"
 
 #. This should have been checked when generating the .spl
 #. file.
@@ -5237,10 +5943,18 @@ msgstr "E797: SpellFileMissing 自动命令删除了缓冲区"
 msgid "E798: ID is reserved for \":match\": %<PRId64>"
 msgstr "E798: ID 为 \":match\" 保留：%<PRId64>"
 
+#: src/nvim/match.c:1070
+msgid "E798: ID is reserved for \":match\": %d"
+msgstr "E798: ID 已保留用于 \":match\": %d"
+
 #: ../match.c:1144
 #, c-format
 msgid "E798: ID is reserved for \"match\": %<PRId64>"
 msgstr "E798: ID 为 \"match\" 保留：%<PRId64>"
+
+#: src/nvim/match.c:1121
+msgid "E798: ID is reserved for \"match\": %d"
+msgstr "E798: ID 已保留用于 \"match\": %d"
 
 #: ../match.c:73
 #, c-format
@@ -5277,6 +5991,10 @@ msgstr "E805: 需要整数或字符串，但是提供了浮点数"
 #: ../eval/typval.c:3627
 msgid "E805: Using a Float as a Number"
 msgstr "E805: 将浮点数当作整数使用"
+
+#: src/nvim/errors.h:160
+msgid "E806: Using a Float as a String"
+msgstr "E806: 将浮点数用作字符串"
 
 #: ../globals.h:992
 msgid "E806: using Float as a String"
@@ -5357,6 +6075,10 @@ msgstr "E825: 已损坏的撤销文件 (%s): %s"
 msgid "E828: Cannot open undo file for writing: %s"
 msgstr "E828: 无法打开并写入撤销文件：%s"
 
+#: src/nvim/undo.c:154
+msgid "E829: Write error in undo file: %s"
+msgstr "E829: 回滚文件写入错误: %s"
+
 #: ../undo.c:1340
 #, c-format
 msgid "E829: write error in undo file: %s"
@@ -5391,9 +6113,17 @@ msgstr "E840: 补全函数删除了文本"
 msgid "E841: Reserved name, cannot be used for user defined command"
 msgstr "E841: 名称已被保留，不能用于用户自定义命令"
 
+#: src/nvim/ex_docmd.c:142
+msgid "E842: No line number to use for \"<slnum>\""
+msgstr "E842: 没有可用于 \"<slnum>\" 的行号"
+
 #: ../ex_docmd.c:6884
 msgid "E842: no line number to use for \"<slnum>\""
 msgstr "E842: 没有行号可用于替换 \"<slnum>\""
+
+#: src/nvim/syntax.c:68
+msgid "E844: Invalid cchar value"
+msgstr "E844: 无效的 cchar 值"
 
 #: ../syntax.c:3894
 msgid "E844: invalid cchar value"
@@ -5427,6 +6157,10 @@ msgstr "E850: 寄存器名无效"
 #, c-format
 msgid "E853: Duplicate argument name: %s"
 msgstr "E853: 参数名重复：%s"
+
+#: src/nvim/file_search.c:193
+msgid "E854: Path too long for completion"
+msgstr "E854: 路径过长，无法完成"
 
 #: ../file_search.c:185
 msgid "E854: path too long for completion"
@@ -5463,10 +6197,62 @@ msgstr "E862: 此处不能使用 g:"
 msgid "E864: \\%#= can only be followed by 0, 1, or 2. The automatic engine will be used "
 msgstr "E864: \\%#= 后面只能是0，1，或者2。自动引擎将会被使用"
 
+#: src/nvim/regexp.c:8731
+msgid "E865: (NFA) Regexp end encountered prematurely"
+msgstr "E865: (NFA) 正则表达式结尾提前遇到"
+
+#: src/nvim/regexp.c:8732
+msgid "E866: (NFA regexp) Misplaced %c"
+msgstr "E866: (NFA 正则表达式) %c 放置错误"
+
+#: src/nvim/regexp.c:10567
+msgid "E867: (NFA) Unknown operator '\\%%%c'"
+msgstr "E867: (NFA) 未知操作符 '\\%%%c'"
+
+#: src/nvim/regexp.c:10380
+msgid "E867: (NFA) Unknown operator '\\z%c'"
+msgstr "E867: (NFA) 未知操作符 '\\z%c'"
+
+#: src/nvim/regexp.c:11028
+msgid "E869: (NFA) Unknown operator '\\@%c'"
+msgstr "E869: (NFA) 未知操作符 '\\@%c'"
+
 #: ../globals.h:979
 #, c-format
 msgid "E86: Buffer %<PRId64> does not exist"
 msgstr "E86: 缓冲区 %<PRId64> 不存在"
+
+#: src/nvim/regexp.c:11057
+msgid "E870: (NFA regexp) Error reading repetition limits"
+msgstr "E870: (NFA 正则表达式) 读取重复限制时出错"
+
+#: src/nvim/regexp.c:11141
+msgid "E871: (NFA regexp) Can't have a multi follow a multi"
+msgstr "E871: (NFA 正则表达式) 多字符操作符后不能再接多字符操作符"
+
+#: src/nvim/regexp.c:11285
+msgid "E872: (NFA regexp) Too many '('"
+msgstr "E872: (NFA 正则表达式) '(' 过多"
+
+#: src/nvim/regexp.c:11325
+msgid "E873: (NFA regexp) proper termination error"
+msgstr "E873: (NFA 正则表达式) 正常终止错误"
+
+#: src/nvim/regexp.c:11960
+msgid "E874: (NFA) Could not pop the stack!"
+msgstr "E874: (NFA) 无法弹出栈！"
+
+#: src/nvim/regexp.c:12691
+msgid "E875: (NFA regexp) (While converting from postfix to NFA),too many states left on stack"
+msgstr "E875: (NFA 正则表达式) （从后缀形式转换为 NFA 时），栈中剩余状态过多"
+
+#: src/nvim/regexp.c:12696
+msgid "E876: (NFA regexp) Not enough space to store the whole NFA "
+msgstr "E876: (NFA 正则表达式) 空间不足，无法存储整个 NFA"
+
+#: src/nvim/regexp.c:11291
+msgid "E879: (NFA regexp) Too many \\z("
+msgstr "E879: (NFA 正则表达式) \\z 过多"
 
 #: ../buffer.c:1237
 msgid "E87: Cannot go beyond last buffer"
@@ -5481,6 +6267,10 @@ msgstr "E881: 行数意外地改变了"
 #: ../eval/typval.c:1265
 msgid "E882: Uniq compare function failed"
 msgstr "E882: Uniq 比较函数失败"
+
+#: src/nvim/register.c:62
+msgid "E883: Register '%c' cannot contain multiple lines"
+msgstr "E883: 寄存器 '%c' 不能包含多行"
 
 #: ../ops.c:5034
 msgid "E883: search pattern and expression register may not contain two or more lines"
@@ -5559,6 +6349,10 @@ msgstr "E888: (NFA regexp) 不能重复 %s"
 msgid "E88: Cannot go before first buffer"
 msgstr "E88: 无法切换，已是第一个缓冲区"
 
+#: src/nvim/syntax.c:70
+msgid "E890: Trailing char after ']': %s]%s"
+msgstr "E890: ']': %s]%s 后有尾随字符"
+
 #: ../syntax.c:4112
 #, c-format
 msgid "E890: trailing char after ']': %s]%s"
@@ -5603,6 +6397,10 @@ msgstr "E89: \"%s\" 会被结束 (请加 ! 强制执行)"
 #, c-format
 msgid "E89: No write since last change for buffer %<PRId64> (add ! to override)"
 msgstr "E89: 缓冲区 %<PRId64> 已修改但尚未保存 (请加 ! 强制执行)"
+
+#: src/nvim/errors.h:140
+msgid "E89: No write since last change for buffer %d (add ! to override)"
+msgstr "E89: 缓冲区 %d 自上次更改后未写入（添加 ! 可覆盖）"
 
 #: ../globals.h:890
 msgid "E900: Invalid channel id"
@@ -5653,6 +6451,10 @@ msgstr "E906: stream 对 rpc channel 无效，请使用 'rpc'"
 #: ../eval/typval.c:3830
 msgid "E907: Using a special value as a Float"
 msgstr "E907: 将特殊值当作浮点数使用"
+
+#: src/nvim/eval/typval.c:85
+msgid "E908: Using an invalid value as a String"
+msgstr "E908: 正在将无效值用作字符串"
 
 #: ../eval/typval.c:3674
 msgid "E908: using an invalid value as a String"
@@ -5715,6 +6517,11 @@ msgstr "E928: 需要字符串"
 msgid "E92: Buffer %<PRId64> not found"
 msgstr "E92: 找不到缓冲区 %<PRId64>"
 
+#: src/nvim/errors.h:141
+#: src/nvim/quickfix.c:6685
+msgid "E92: Buffer %d not found"
+msgstr "E92: 未找到缓冲区 %d"
+
 #: ../eval/userfunc.c:2197
 #, c-format
 msgid "E932: Closure function should not be at top level: %s"
@@ -5728,6 +6535,10 @@ msgstr "E933: 函数已被删除：%s"
 #: ../sign.c:1182
 msgid "E934: Cannot jump to a buffer that does not have a name"
 msgstr "E934: 无法跳转到没有名字的缓冲区"
+
+#: src/nvim/eval/funcs.c:163
+msgid "E935: Invalid submatch number: %d"
+msgstr "E935: 无效的子匹配编号：%d"
 
 #: ../eval/funcs.c:8774
 #, c-format
@@ -5787,6 +6598,10 @@ msgstr "E948: 任务仍在运行（添加 ! 来结束此任务）"
 msgid "E94: No matching buffer for %s"
 msgstr "E94: 没有匹配的缓冲区 %s"
 
+#: src/nvim/regexp.c:8734
+msgid "E951: \\% value too large"
+msgstr "E951: \\% 值过大"
+
 #: ../globals.h:986
 msgid "E952: Autocommand caused recursive behavior"
 msgstr "E952: 自动命令导致了递归行为"
@@ -5808,6 +6623,10 @@ msgstr "E95: 已有缓冲区使用该名称"
 msgid "E960: Problem creating the internal diff"
 msgstr "E960: 创建内部 diff 时遇到问题"
 
+#: src/nvim/ex_docmd.c:144
+msgid "E961: No line number to use for \"<sflnum>\""
+msgstr "E961: 没有可用于 \"<sflnum>\" 的行号"
+
 #: ../ex_docmd.c:6893
 msgid "E961: no line number to use for \"<sflnum>\""
 msgstr "E961: 没有用于替换 \"<sflnum>\" 的行号"
@@ -5817,15 +6636,39 @@ msgstr "E961: 没有用于替换 \"<sflnum>\" 的行号"
 msgid "E962: Invalid action: '%s'"
 msgstr "E962: 动作无效：'%s'"
 
+#: src/nvim/eval/vars.c:68
+msgid "E963: Setting v:%s to value with wrong type"
+msgstr "E963: 将 v:%s 设置为类型错误的值"
+
 #: ../eval/vars.c:1331
 #, c-format
 msgid "E963: setting %s to value with wrong type"
 msgstr "E963: 将 %s 设置为类型错误的值"
 
+#: src/nvim/errors.h:202
+msgid "E964: Invalid column number: %ld"
+msgstr "E964: 无效的列号：%ld"
+
+#: src/nvim/errors.h:203
+msgid "E966: Invalid line number: %ld"
+msgstr "E966: 无效的行号：%ld"
+
 #: ../diff.c:206
 #, c-format
 msgid "E96: Cannot diff more than %<PRId64> buffers"
 msgstr "E96: 不能比较 %<PRId64> 个以上的缓冲区"
+
+#: src/nvim/diff.c:280
+msgid "E96: Cannot diff more than %d buffers"
+msgstr "E96: 无法对超过 %d 个缓冲区执行差异比较"
+
+#: src/nvim/lua/executor.c:1011
+msgid "E970: Failed to initialize Lua interpreter\n"
+msgstr "E970: 无法初始化 Lua 解释器\n"
+
+#: src/nvim/lua/executor.c:1016
+msgid "E970: Failed to initialize builtin Lua modules\n"
+msgstr "E970: 无法初始化内置 Lua 模块\n"
 
 #: ../lua/executor.c:787
 msgid "E970: Failed to initialize builtin lua modules\n"
@@ -5855,6 +6698,10 @@ msgstr "E974: 将 Blob 当作整数使用"
 msgid "E975: Using a Blob as a Float"
 msgstr "E975: 将 Blob 当作浮点数使用"
 
+#: src/nvim/eval/typval.c:4237
+msgid "E976: Using a Blob as a String"
+msgstr "E976: 将 Blob 用作字符串"
+
 #: ../eval/typval.c:3673
 msgid "E976: using Blob as a String"
 msgstr "E976: 将 Blob 当作字符串使用"
@@ -5881,9 +6728,17 @@ msgstr "E97: 无法创建 diff"
 msgid "E983: Duplicate argument: %s"
 msgstr "E983: 重复的参数：%s"
 
+#: src/nvim/tag.c:215
+msgid "E986: Cannot modify the tag stack within tagfunc"
+msgstr "E986: 无法在 tagfunc 内修改标签栈"
+
 #: ../tag.c:120
 msgid "E986: cannot modify the tag stack within tagfunc"
 msgstr "E986: 在 tagfunc 中不能修改 tag 堆栈"
+
+#: src/nvim/tag.c:217
+msgid "E987: Invalid return value from tagfunc"
+msgstr "E987: tagfunc 的返回值无效"
 
 #: ../tag.c:122
 msgid "E987: invalid return value from tagfunc"
@@ -5901,6 +6756,10 @@ msgstr "E98: 无法读取 diff 的输出"
 #, c-format
 msgid "E990: Missing end marker '%s'"
 msgstr "E990: 缺少结束标记 '%s'"
+
+#: src/nvim/eval/vars.c:70
+msgid "E991: Cannot use =<< here"
+msgstr "E991: 此处无法使用 =<<"
 
 #: ../eval/vars.c:77
 msgid "E991: cannot use =<< here"
@@ -5989,6 +6848,10 @@ msgstr "处理 %s 时发生错误:"
 msgid "Error executing  vim.on_key Lua callback: %.*s"
 msgstr "执行 vim.on_key Lua 回调时出错：%.*s"
 
+#: src/nvim/lua/executor.c:629
+msgid "Error executing Ex-mode line getter: %.*s"
+msgstr "执行 Ex 模式行获取器时出错：%.*s"
+
 #: ../lua/executor.c:2149
 #, c-format
 msgid "Error executing Lua callback: %.*s"
@@ -6008,6 +6871,10 @@ msgstr "执行 vim._expand_pat 时出错：%.*s"
 #, c-format
 msgid "Error executing vim.schedule lua callback: %.*s"
 msgstr "执行 vim.schedule lua 回调时出错：%.*s"
+
+#: src/nvim/message.c:703
+msgid "Error in %s:"
+msgstr "%s 中的错误："
 
 #: ../shada.c:3955
 #, c-format
@@ -6296,6 +7163,10 @@ msgstr "%s 第 %ld 行，区域号无效：%s"
 msgid "Invalid value for FLAG in %s line %d: %s"
 msgstr "%s 第 %d 行，FLAG 的值无效: %s"
 
+#: src/nvim/option.c:4155
+msgid "Invalid value for option '%s': expected %s, got %s %s"
+msgstr "选项“%s”的值无效：期望“%s”，但得到“%s %s”"
+
 #: ../digraph.c:1817
 msgid "Katakana"
 msgstr "日文片假名"
@@ -6375,6 +7246,10 @@ msgstr "没有匹配的自动命令：%s"
 msgid "No old files"
 msgstr "没有旧文件"
 
+#: src/nvim/ex_docmd.c:5894
+msgid "No other UIs are attached"
+msgstr "未附加其他 UI"
+
 #: ../spellsuggest.c:530
 msgid "No suggestions"
 msgstr "没有建议"
@@ -6413,6 +7288,14 @@ msgstr "soundfolding 后的单词数: %<PRId64>"
 #: ../version.c:2805
 msgid "Nvim is open source and freely distributable"
 msgstr "Nvim 是可自由分发的开放源代码软件"
+
+#: src/nvim/ex_docmd.c:5881
+msgid "Nvim will continue running if the UI disconnects"
+msgstr "如果 UI 断开连接，Nvim 将继续运行"
+
+#: src/nvim/memory.c:218
+msgid "Nvim: Data too large to fit into virtual memory space\n"
+msgstr "Nvim：数据过大，无法装入虚拟内存空间\n"
 
 # do not translate
 #: ../debugger.c:109
@@ -6562,6 +7445,10 @@ msgstr "正在查找 \"%s\"，在 \"%s\" 中"
 msgid "Searching for \"%s\" in runtime path"
 msgstr "正在查找 \"%s\"，在 runtime path 中"
 
+#: src/nvim/runtime.c:444
+msgid "Searching for \"%s\" under \"%s\" in \"%s\""
+msgstr "正在搜索 \"%s\"（位于 \"%s\" 下，在 \"%s\" 中）"
+
 #: ../search.c:3669
 #, c-format
 msgid "Searching included file %s"
@@ -6698,6 +7585,10 @@ msgstr "Tab 页 %d"
 #: ../digraph.c:1808
 msgid "Technical"
 msgstr "技术符号"
+
+#: src/nvim/eval/funcs.c:3418
+msgid "Terminal already connected to buffer %d"
+msgstr "终端已连接到缓冲区 %d"
 
 #: ../memline.c:831
 msgid "The file was created on "
@@ -7646,6 +8537,10 @@ msgstr "当 'foldmethod' 为 \"expr\" 时使用的表达式"
 msgid "extend() argument"
 msgstr "extend() 参数"
 
+#: src/nvim/eval/list.c:736
+msgid "extendnew() argument"
+msgstr "extendnew() 参数"
+
 #: ../event/socket.c:231
 msgid "failed to lookup host or port"
 msgstr "无法查找主机或端口"
@@ -7710,6 +8605,10 @@ msgstr "等级比这个数字高的折叠将被关闭"
 #: ../../../runtime/optwin.vim:999
 msgid "forcibly sync the file to disk after writing it"
 msgstr "文件写入后强制同步到磁盘"
+
+#: src/nvim/eval/list.c:352
+msgid "foreach() argument"
+msgstr "foreach() 参数"
 
 #: ../debugger.c:354
 #, c-format
@@ -7862,6 +8761,10 @@ msgstr "只读 (请加 ! 强制执行)"
 msgid "itself"
 msgstr "其自身"
 
+#: src/nvim/eval/funcs.c:3412
+msgid "jobstart(...,{term=true}) requires unmodified buffer"
+msgstr "jobstart(...,{term=true}) 需要未修改的缓冲区"
+
 #: ../../../runtime/optwin.vim:977
 msgid "keep a backup after overwriting a file"
 msgstr "覆盖文件后保留备份"
@@ -7948,6 +8851,10 @@ msgstr "在行号 %"
 #, c-format
 msgid "line %4ld:"
 msgstr "第 %4ld 行:"
+
+#: src/nvim/spellfile.c:3196
+msgid "line %6d, word %6d - %s"
+msgstr "第 %6d 行，单词 %6d - %s"
 
 #: ../spellfile.c:3214
 #, c-format
@@ -8155,6 +9062,10 @@ msgstr "许多跳转命令将光标移动到第一个非空的位置行中的字
 #: ../eval.c:4854
 msgid "map() argument"
 msgstr "map() 参数"
+
+#: src/nvim/eval/list.c:349
+msgid "mapnew() argument"
+msgstr "mapnew() 参数"
 
 #: ../../../runtime/optwin.vim:932
 msgid "mapping"

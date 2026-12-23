@@ -21,9 +21,17 @@ return {
     {
       context = "",
       msgid = "Empty hover response",
-      msgstr = "悬停响应为空",
+      msgstr = "悬浮提示响应为空",
       references = {
         "lua/vim/lsp/buf.lua:129",
+      },
+    },
+    {
+      context = "",
+      msgid = "Invalid path: %s",
+      msgstr = "无效路径：%s",
+      references = {
+        "lua/vim/lsp/util.lua:495",
       },
     },
     {
@@ -45,7 +53,7 @@ return {
     {
       context = "",
       msgid = "No code actions available",
-      msgstr = "没有可用的代码动作",
+      msgstr = "没有可用的代码操作",
       references = {
         "lua/vim/lsp/buf.lua:1251",
       },
@@ -64,6 +72,54 @@ return {
       msgstr = "光标下没有颜色信息。",
       references = {
         "lua/vim/lsp/document_color.lua:324",
+      },
+    },
+    {
+      context = "",
+      msgid = "No declaration found",
+      msgstr = "未找到声明",
+      references = {
+        "lua/vim/lsp/buf.lua:273",
+      },
+    },
+    {
+      context = "",
+      msgid = "No declarations found",
+      msgstr = "未找到声明",
+      references = {
+        "lua/vim/lsp/handlers.lua:289",
+      },
+    },
+    {
+      context = "",
+      msgid = "No definition found",
+      msgstr = "未找到定义",
+      references = {
+        "lua/vim/lsp/buf.lua:273",
+      },
+    },
+    {
+      context = "",
+      msgid = "No definitions found",
+      msgstr = "未找到定义",
+      references = {
+        "lua/vim/lsp/handlers.lua:289",
+      },
+    },
+    {
+      context = "",
+      msgid = "No implementation found",
+      msgstr = "未找到实现",
+      references = {
+        "lua/vim/lsp/buf.lua:273",
+      },
+    },
+    {
+      context = "",
+      msgid = "No implementations found",
+      msgstr = "未找到实现",
+      references = {
+        "lua/vim/lsp/handlers.lua:289",
       },
     },
     {
@@ -108,6 +164,30 @@ return {
     },
     {
       context = "",
+      msgid = "No symbols found",
+      msgstr = "未找到符号",
+      references = {
+        "lua/vim/lsp/handlers.lua:289",
+      },
+    },
+    {
+      context = "",
+      msgid = "No type definition found",
+      msgstr = "未找到类型定义",
+      references = {
+        "lua/vim/lsp/buf.lua:273",
+      },
+    },
+    {
+      context = "",
+      msgid = "No type definitions found",
+      msgstr = "未找到类型定义",
+      references = {
+        "lua/vim/lsp/handlers.lua:289",
+      },
+    },
+    {
+      context = "",
       msgid = "[LSP] Format request failed, no matching language servers.",
       msgstr = "[LSP] 格式化请求失败，没有匹配的语言服务器。",
       references = {
@@ -133,9 +213,265 @@ return {
     {
       context = "",
       msgid = "documentColor is not enabled for this buffer.",
-      msgstr = "当前 Buffer 未启用 documentColor。",
+      msgstr = "当前缓冲区未启用 documentColor。",
       references = {
         "lua/vim/lsp/document_color.lua:318",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: No `git` executable",
+      msgstr = "vim.pack: 没有 `git` 可执行文件",
+      references = {
+        "lua/vim/pack.lua:351",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Nothing to update",
+      msgstr = "vim.pack: 无需更新",
+      references = {
+        "lua/vim/pack.lua:1554",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Plugin `%s` is not installed",
+      msgstr = "vim.pack: 插件 `%s` 未安装",
+      references = {
+        "lua/vim/pack.lua:1723",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Removed corrupted lock data for plugins: %s",
+      msgstr = "vim.pack: 已删除插件的损坏锁定数据：%s",
+      references = {
+        "lua/vim/pack.lua:1145",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Removed plugin: %s",
+      msgstr = "vim.pack: 已删除插件：%s",
+      references = {
+        "lua/vim/pack.lua:1617",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Removed plugins: %s",
+      msgstr = "vim.pack: 已删除插件：%s",
+      references = {
+        "lua/vim/pack.lua:1617",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Repaired corrupted lock data for plugins: %s",
+      msgstr = "vim.pack: 已修复插件的损坏锁定数据：%s",
+      references = {
+        "lua/vim/pack.lua:1135",
+      },
+    },
+    {
+      context = "",
+      msgid = "vim.pack: Some plugins are active and were not deleted: %s.",
+      msgstr = "vim.pack: 部分插件仍处于活动状态，未被删除：%s。",
+      references = {
+        "lua/vim/pack.lua:1626",
+      },
+    },
+    {
+      context = "cmake",
+      msgid = "CMake Error at %s:",
+      msgstr = "CMake 错误（位于 %s）：",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "cmake",
+      msgid = "CMake Warning at %s:",
+      msgstr = "CMake 警告（位于 %s）：",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "cmake",
+      msgid = "Configuring done",
+      msgstr = "配置完成",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "cmake",
+      msgid = "Configuring incomplete, errors occurred!",
+      msgstr = "配置未完成，发生错误！",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "cmake",
+      msgid = "Generating done",
+      msgstr = "生成完成",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "compiler",
+      msgid = "error:",
+      msgstr = "错误：",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "compiler",
+      msgid = "fatal error:",
+      msgstr = "致命错误：",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "compiler",
+      msgid = "note:",
+      msgstr = "说明：",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "compiler",
+      msgid = "warning:",
+      msgstr = "警告：",
+      references = {
+        "lua/nvim-zh/compiler.lua",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "%d%% tests passed out of %d",
+      msgstr = "通过率 %d%%（共 %d 项测试）",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "%d%% tests passed, %d tests failed out of %d",
+      msgstr = "通过率 %d%%，%d 项测试失败（共 %d 项）",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Errors while running CTest",
+      msgstr = "运行 CTest 时出错",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Failed",
+      msgstr = "失败",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "No tests were found!!!",
+      msgstr = "未找到任何测试！！！",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Not Run",
+      msgstr = "未运行",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Passed",
+      msgstr = "通过",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Skipped",
+      msgstr = "已跳过",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Start %d: %s",
+      msgstr = "开始 %d：%s",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Test project %s",
+      msgstr = "测试项目 %s",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "The following tests FAILED:",
+      msgstr = "以下测试失败：",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "The following tests did not run:",
+      msgstr = "以下测试未运行：",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Timeout",
+      msgstr = "超时",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "ctest",
+      msgid = "Total Test time (real) = %s sec",
+      msgstr = "总测试时间（实际）= %s 秒",
+      references = {
+        "compiler/nvim-zh-ctest.vim",
+      },
+    },
+    {
+      context = "input",
+      msgid = "Enter value for shiftwidth: ",
+      msgstr = "输入 shiftwidth 值：",
+      references = {
+        "lua/vim/ui.lua:114",
       },
     },
     {
@@ -148,11 +484,139 @@ return {
       },
     },
     {
+      context = "sanitizer",
+      msgid = "AddressSanitizer: SEGV on unknown address",
+      msgstr = "AddressSanitizer：未知地址发生段错误",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "AddressSanitizer: global-buffer-overflow",
+      msgstr = "AddressSanitizer：全局缓冲区溢出",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "AddressSanitizer: heap-buffer-overflow",
+      msgstr = "AddressSanitizer：堆缓冲区溢出",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "AddressSanitizer: heap-use-after-free",
+      msgstr = "AddressSanitizer：堆内存释放后使用",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "AddressSanitizer: stack-buffer-overflow",
+      msgstr = "AddressSanitizer：栈缓冲区溢出",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "LeakSanitizer: detected memory leaks",
+      msgstr = "LeakSanitizer：检测到内存泄漏",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "SUMMARY: %s",
+      msgstr = "摘要：%s",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "ThreadSanitizer: data race",
+      msgstr = "ThreadSanitizer：数据竞争",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "ThreadSanitizer: lock-order-inversion",
+      msgstr = "ThreadSanitizer：锁顺序反转",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "ThreadSanitizer: thread leak",
+      msgstr = "ThreadSanitizer：线程泄漏",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "runtime error: division by zero",
+      msgstr = "运行时错误：除以零",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "runtime error: index out of bounds",
+      msgstr = "运行时错误：索引越界",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "runtime error: member access within null pointer",
+      msgstr = "运行时错误：空指针成员访问",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
+      context = "sanitizer",
+      msgid = "runtime error: signed integer overflow",
+      msgstr = "运行时错误：有符号整数溢出",
+      references = {
+        "compiler/nvim-zh-sanitizer.vim",
+      },
+    },
+    {
       context = "select",
-      msgid = "Code actions:",
-      msgstr = "代码动作：",
+      msgid = "Code actions",
+      msgstr = "代码操作",
       references = {
         "lua/vim/lsp/buf.lua:1346",
+      },
+    },
+    {
+      context = "select",
+      msgid = "Code actions:",
+      msgstr = "代码操作：",
+      references = {
+        "lua/vim/lsp/buf.lua:1346",
+      },
+    },
+    {
+      context = "select",
+      msgid = "Code lenses",
+      msgstr = "代码透镜",
+      references = {
+        "lua/vim/lsp/codelens.lua:420",
       },
     },
     {
@@ -161,6 +625,30 @@ return {
       msgstr = "代码透镜：",
       references = {
         "lua/vim/lsp/codelens.lua:420",
+      },
+    },
+    {
+      context = "select",
+      msgid = "Select a %s hierarchy item:",
+      msgstr = "选择一个 %s 层级项：",
+      references = {
+        "lua/vim/lsp/buf.lua:1016",
+      },
+    },
+    {
+      context = "select",
+      msgid = "Select tabs or spaces:",
+      msgstr = "选择制表符或空格：",
+      references = {
+        "lua/vim/ui.lua:41",
+      },
+    },
+    {
+      context = "title",
+      msgid = "Diagnostics:",
+      msgstr = "诊断：",
+      references = {
+        "lua/vim/diagnostic/_float.lua:120",
       },
     },
   },

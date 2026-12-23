@@ -51,8 +51,10 @@ local function match_notification(paths, opts)
     end
     return false
   end
-  if type(opts.on_open) == 'function' and matches(debug.getinfo(opts.on_open, 'S')) then return true end
-  for level = 3, 12 do
+  if type(opts) == 'table' and type(opts.on_open) == 'function' and matches(debug.getinfo(opts.on_open, 'S')) then
+    return true
+  end
+  for level = 2, 16 do
     local info = debug.getinfo(level, 'S')
     if not info then return false end
     if matches(info) then return true end
@@ -80,6 +82,32 @@ local function context(id)
         end })
       end
       return require('nvim-zh.ui').register_source(spec)
+    end,
+    register_prompt_source = function(spec)
+      local surface_name = spec.surface or 'prompts'
+      local rule = owner.surfaces[surface_name]
+      local paths = spec.paths
+      if not paths and rule then
+        if rule.source then
+          paths = rule.source
+        elseif type(rule.modules) == 'table' then
+          paths = vim.tbl_values(rule.modules)
+        end
+      end
+      local custom_matches = spec.matches
+      return require('nvim-zh.ui').register_prompt_source({
+        id = spec.id or id,
+        domain = spec.domain or owner.domain,
+        context = spec.context or 'prompt',
+        matches = function(opts)
+          if specs[id] ~= owner or not enabled(id) then return false end
+          if rule and rule.kind == 'versioned' and evidence.verify(id, owner, rule) == nil then
+            return false
+          end
+          if custom_matches and not custom_matches(opts) then return false end
+          return paths ~= nil and match_notification(paths, opts)
+        end,
+      })
     end,
   }
 end
@@ -253,11 +281,12 @@ function M.info()
     local ctx = context(id)
     local info = adapter and adapter.info(ctx) or {}
     info.enabled = ctx.enabled()
+    info.active = info.active == true
     info.reason = failures[id] and 'attach_failed' or spec.status == 'inventory_only' and 'inventory_only'
-      or not info.enabled and 'disabled' or info.reason or 'not_loaded'
+      or not info.enabled and 'disabled' or info.active and (info.reason or 'active')
+      or info.reason or 'not_loaded'
     info.error = failures[id]
     info.seam = info.seam or 'none'
-    info.active = info.active == true
     info.installed = vim.deepcopy(installed[id])
     info.targets = {}
     info.surfaces = {}

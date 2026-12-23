@@ -35,6 +35,14 @@ function M.raw_text()
   return require('nvim-zh.compiler').raw_text()
 end
 
+function M.format_diagnostic(diagnostic)
+  return require('nvim-zh.diagnostics').format_diagnostic(diagnostic)
+end
+
+function M.quickfix_formatter(tool)
+  return require('nvim-zh.compiler').quickfix_formatter(tool)
+end
+
 function M.stats()
   return require('nvim-zh.engine').stats()
 end

@@ -9,14 +9,51 @@ local nvim_version = not version.prerelease and ('%d.%d.%d'):format(version.majo
 local verified = setmetatable({}, { __mode = 'k' })
 
 local runtime_digests = {}
-function M.runtime_source(relative, expected)
-  if nvim_version ~= '0.12.6' then return end
+
+function M.nvim_version()
+  return nvim_version
+end
+
+function M.verified_neovim(versions)
+  return nvim_version ~= false and type(versions) == 'table' and versions[nvim_version] == true
+end
+
+local function runtime_digest(relative)
   local path = vim.env.VIMRUNTIME .. '/lua/vim/' .. relative
   if runtime_digests[path] == nil then
     local ok, bytes = pcall(fs.read, path, 1024 * 1024)
     runtime_digests[path] = ok and vim.fn.sha256(bytes) or false
   end
-  if runtime_digests[path] == expected then return '@' .. path end
+  return runtime_digests[path], path
+end
+
+function M.runtime_source(relative, expected)
+  if not nvim_version then return end
+  local rule
+  if type(expected) == 'string' then
+    if nvim_version ~= '0.12.6' then return end
+    rule = { sha256 = expected }
+  elseif type(expected) == 'table' then
+    local entry = expected[nvim_version]
+    if type(entry) == 'string' then
+      rule = { sha256 = entry }
+    elseif type(entry) == 'table' then
+      rule = entry
+    else
+      return
+    end
+  else
+    return
+  end
+  local digest, path = runtime_digest(relative)
+  if digest ~= rule.sha256 then return end
+  if type(rule.extra) == 'table' then
+    for extra_rel, extra_sha in pairs(rule.extra) do
+      local extra_digest = runtime_digest(extra_rel)
+      if extra_digest ~= extra_sha then return end
+    end
+  end
+  return '@' .. path
 end
 
 local function index(id, spec)

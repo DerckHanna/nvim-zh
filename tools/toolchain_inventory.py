@@ -680,11 +680,13 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     toolchain = load_toolchain()
     if args.baseline and args.baseline != toolchain["llvm"]["version"]:
-        toolchain = toolchain["adjacent_baseline"]
-        if args.baseline != toolchain["llvm"]["version"]:
+        candidates = [toolchain["adjacent_baseline"], *toolchain.get("verified_baselines", [])]
+        matched = next((c for c in candidates if c and c["llvm"]["version"] == args.baseline), None)
+        if not matched:
             parser.error(f"unknown pinned LLVM baseline: {args.baseline}")
+        toolchain = matched
         if not args.output:
-            parser.error("--output is required for the adjacent baseline")
+            parser.error("--output is required for a non-primary baseline")
     output = args.output or COMPILER_OUT.parent
     try:
         diag.verify_checkout(args.source_root, toolchain["llvm"]["commit"])

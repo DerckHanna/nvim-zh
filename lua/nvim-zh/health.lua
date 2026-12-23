@@ -16,6 +16,28 @@ local function cancel(current, reason)
   end
 end
 
+local REASON_HINTS = {
+  external_override = '当前接口已被外部组件接管；请安装对应插件汉化包或检查加载顺序',
+  unsupported_version = '当前工具版本尚未验证；请在 :NvimZhPacks 更新或导入对应版本的工具汉化包',
+  unsupported_revision = '目标插件或 Neovim 版本与已验证组合不一致；请更新汉化包或在 :NvimZhPacks 查看兼容版本',
+  unsupported_api = '当前 Neovim 运行时接口未在已验证组合中；升级或核对 Neovim 版本',
+  unsupported_interface = '当前接口或语言服务能力未启用；可保留原文或检查服务端能力',
+  pack_missing = '尚未安装对应汉化包；可在 :NvimZhPacks 中安装或离线导入',
+  paused = '对应汉化包已暂停；可在 :NvimZhPacks 中恢复启用',
+  not_loaded = '目标插件尚未加载；打开对应功能后会自动接入',
+  unknown_version = '缺少加载期源码证据；请在加载目标插件前调用 require("nvim-zh").setup()',
+  stale_generation = '目标插件在运行期被更新或重载；请重启 Neovim 以重新取证',
+  display_disabled = '该诊断显示面已在 vim.diagnostic.config() 中关闭',
+}
+
+local function format_reason(code, extra)
+  local hint = REASON_HINTS[code]
+  local parts = { tostring(code) }
+  if extra and extra ~= '' then parts[#parts + 1] = extra end
+  if hint then parts[#parts + 1] = hint end
+  return table.concat(parts, '；')
+end
+
 local function collect()
   local snapshot = require('nvim-zh.status').get()
   local config = snapshot.config
@@ -39,11 +61,19 @@ local function collect()
   for _, name in ipairs({ 'notify', 'notify_once', 'input', 'select', 'select_items', 'echo' }) do
     local adapter = ui[name]
     local status = adapter.active and 'ok' or adapter.enabled and 'warn' or 'info'
+    local detail
+    if adapter.active then
+      detail = adapter.bridged_by and ('已启用（由 ' .. adapter.bridged_by .. ' 适配桥接）') or '已启用'
+    elseif adapter.enabled then
+      local owner = adapter.handler and adapter.handler ~= 'nvim-zh' and ('当前接管者=' .. adapter.handler) or nil
+      detail = '已降级：' .. format_reason(adapter.reason, owner)
+    else
+      detail = '已禁用'
+    end
     table.insert(results, {
       name = 'ui.' .. name,
       status = status,
-      message = adapter.active and '已启用' or adapter.enabled
-        and ('已降级：' .. tostring(adapter.reason)) or '已禁用',
+      message = detail,
     })
   end
   local plugins = snapshot.adapters
@@ -87,7 +117,7 @@ local function collect()
       name = 'diagnostics.' .. name,
       status = status,
       message = adapter.active and '已启用：clangd 显示层'
-        or adapter.enabled and ('已降级：' .. tostring(adapter.reason)) or '已禁用',
+        or adapter.enabled and ('已降级：' .. format_reason(adapter.reason)) or '已禁用',
     })
   end
   local lsp = snapshot.lsp
@@ -97,7 +127,10 @@ local function collect()
     table.insert(expected, 'window/showMessageRequest')
   end
   if lsp.progress then table.insert(expected, '$/progress') end
-  if lsp.hints then table.insert(expected, 'open_floating_preview') end
+  if lsp.hints then
+    table.insert(expected, 'open_floating_preview')
+    table.insert(expected, 'convert_input_to_markdown_lines')
+  end
   local degraded = {}
   for _, method in ipairs(expected) do
     local adapter = lsp[method]
@@ -113,6 +146,17 @@ local function collect()
     message = ('messages=%s progress=%s hints=%s window/logMessage=原文%s'):format(
       tostring(lsp.messages), tostring(lsp.progress), tostring(lsp.hints), detail),
   })
+  for _, client in ipairs(lsp.clangd_clients or {}) do
+    local ok_client = client.reason == 'verified'
+    table.insert(results, {
+      name = ('lsp.clangd.client_%d'):format(client.id),
+      status = ok_client and 'ok' or 'warn',
+      message = ('%s · %s'):format(
+        tostring(client.version or 'clangd'),
+        ok_client and '诊断接口已验证' or format_reason(client.reason)
+      ),
+    })
+  end
   return results
 end
 

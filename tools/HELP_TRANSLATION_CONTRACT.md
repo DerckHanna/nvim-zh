@@ -56,10 +56,13 @@
 7. **保留原文**：命令、选项名（`'xxx'`）、变量、函数与 API 名、事件名、快捷键
    （`<...>`）、寄存器名、URI/URL、路径、占位符、代码标识符、highlight 组名、
    颜色名、错误号（`E325` 等）、数值。
-8. **术语硬约束**（`translations/glossary/zh_CN.toml`，由
-   `tests/contract/help/test_terminology.py` 强制）：Buffer / Window / Register 保留
-   英文原词，译文正文**绝对不得出现**「缓冲区」「窗口」「寄存器」。
-   - 沿用上游大小写：上游写 `window` 就写 `window`，`VIM::Buffer` 这类标识符原样保留。
+8. **术语与代码保护约束**（`translations/glossary/zh_CN.toml`，由
+   `tests/contract/help/test_terminology.py` 强制）：
+   - 普通帮助正文使用「缓冲区」「窗口」「寄存器」「标签页」「快速修复列表」「位置列表」
+     「悬浮提示」「代码操作」「行内提示」，不得使用术语表禁止的错译（如「缓存区」「视窗」
+     「暂存器」）。
+   - 命令（`:buffer`）、事件（`BufEnter`）、API（`nvim_win_get_buf`）、选项名、工具名
+     （`Neovim`、`CMake`、`clangd`、`nullptr` 等）与示例代码必须原样保留。
 9. **输出编码**：UTF-8 无 BOM、纯 LF、以换行结尾、权限 644。
 10. **modeline 与文件头**：首行 `*<name>.txt*` 头与末行 `vim:tw=78:...` modeline
     逐字节照抄上游，不要凭记忆改写（不同文件 `et`/`noet` 不同），末行之后不得再多出

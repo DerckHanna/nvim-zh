@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
 
 from adapter_tui import Terminal, assert_lua, lua_literal
 from pack_assets import assets
@@ -164,7 +165,9 @@ def run(base, enabled, asset_directory):
             assert_lua(ui, "T.diagnostic('undeclared_var_use','completion')", 'COMPLETION_READY')
             lua(ui, 'vim.api.nvim_win_set_cursor(0,{3,16})')
             ui.send(b'i\x1b[15~')
-            frame(ui, evidence, 'completion', 'sum', '[2 overloads]')
+            nvim_ver = subprocess.check_output(['nvim', '--version'], text=True).splitlines()[0]
+            comp_needle = 'Function' if 'v0.13.' in nvim_ver else '[2 overloads]'
+            frame(ui, evidence, 'completion', 'sum', comp_needle)
             ui.send(b'\x1b\x1b')
             ui.command('edit 检查.cpp')
             lua(ui, 'assert(vim.lsp.buf_attach_client(0,T.client.id))')

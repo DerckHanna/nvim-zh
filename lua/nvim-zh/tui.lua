@@ -50,7 +50,7 @@ local function lines()
     if runtime.config_file.error then add('配置说明：' .. explanation(runtime.config_file.error)) end
     add('')
     local installed, pending = 0, 0
-    for _, row in ipairs(require('nvim-zh.packs').rows(source)) do
+    for _, row in ipairs(require('nvim-zh.packs').rows(origin and vim.api.nvim_win_get_buf(origin), origin)) do
       if row.installed then installed = installed + 1 end
       if (row.installed and row.update) or (row.state and row.state.restart) then pending = pending + 1 end
     end
@@ -102,7 +102,8 @@ local function lines()
       table.sort(plugins)
       for _, name in ipairs(plugins) do
         local adapter = info.adapters[name]
-        add(('插件 %s：%s（%s）'):format(name, adapter.active and '已适配' or '未适配', adapter.reason or '正常'))
+        local state_desc = adapter.active and '正常' or (adapter.reason or '未加载')
+        add(('插件 %s：%s（%s）'):format(name, adapter.active and '已适配' or '未适配', state_desc))
       end
     else
       local missing = require('nvim-zh.missing').list()

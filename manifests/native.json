@@ -1277,5 +1277,14 @@
         "evidence": "src/nvim/shada.c::dump_additional_data and src/nvim/msgpack_rpc/unpacker.c::unpack_keydict handle extra fields; no matching gettext key in v0.12.6 source or official binary."
       }
     ]
+  },
+  "neovim_013": {
+    "po": "translations/native/neovim_013.po",
+    "entries": 227,
+    "source": {
+      "version": "0.13.0",
+      "commit": "16d7f0183c8213197910de9c444f7e918d30cf30",
+      "binary_sha256": "8d6c0b11b6c11478c46de2704d41f1cfe857c6a8c61be597417831afbbeaa34d"
+    }
   }
 }

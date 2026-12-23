@@ -194,7 +194,7 @@ def check_help_excerpt(id, name, original, translated, tags):
     expect(not blocks - upstream, f'{id}/{name}: changed upstream Help example')
 
 
-def check_references(root, spec, upstream=None, runtime=None):
+def check_references(root, spec, upstream=None, runtime=None, neovim_version=None):
     domain = spec.get('domain')
     if not domain:
         return
@@ -212,7 +212,8 @@ def check_references(root, spec, upstream=None, runtime=None):
                 if path in external:
                     source = external[path]
                     data = manifest.owned(runtime, source['path'], '').read_bytes()
-                    expect(hashlib.sha256(data).hexdigest() == source['sha256'], f'{path}: Neovim source hash changed')
+                    expected_sha = source.get('sha256_by_neovim', {}).get(neovim_version, source['sha256'])
+                    expect(hashlib.sha256(data).hexdigest() == expected_sha, f'{path}: Neovim source hash changed')
                 elif path.startswith('lua/vim/'):
                     data = manifest.owned(runtime, path, '').read_bytes()
                 else:
@@ -269,22 +270,33 @@ def run_tests(args, adapters, shared):
             combos = [('offline', {}, tests, None)]
         else:
             combos = []
-            for target in ([args.target] if args.target else spec['targets']):
+            with tempfile.TemporaryDirectory(prefix='nvim-zh-adapter-version-') as temp:
+                env = env_for(root, Path(temp), {}, binary)
+                version = subprocess.check_output([binary, '--version'], env=env, text=True, timeout=10)
+                runtime = subprocess.check_output([binary, '--headless', '-u', 'NONE', '-i', 'NONE',
+                            '-c', 'lua io.write(vim.env.VIMRUNTIME)', '-c', 'qa'], env=env, text=True, timeout=10)
+            running_neovim = version.splitlines()[0].removeprefix('NVIM v')
+            runtime = Path(runtime.strip()).resolve()
+            if args.target:
+                selected_targets = [args.target]
+            else:
+                selected_targets = [name for name, item in spec['targets'].items()
+                                    if item['neovim'] == running_neovim]
+                if not selected_targets:
+                    if args.id == 'all':
+                        continue
+                    expected_versions = ', '.join(sorted({item['neovim'] for item in spec['targets'].values()}))
+                    expect(False, f'{id}: running Neovim {running_neovim}, expected one of {expected_versions}')
+            for target in selected_targets:
                 lock = manifest.target_lock(adapters, shared, id, target)
                 expect(args.source_root is not None, '--upstream requires --source-root')
                 dirs = {name: manifest.checked_source(args.source_root, name, source)
                         for name, source in lock['sources'].items()}
-                with tempfile.TemporaryDirectory(prefix='nvim-zh-adapter-version-') as temp:
-                    env = env_for(root, Path(temp), {}, binary)
-                    version = subprocess.check_output([binary, '--version'], env=env, text=True, timeout=10)
-                    runtime = subprocess.check_output([binary, '--headless', '-u', 'NONE', '-i', 'NONE',
-                                '-c', 'lua io.write(vim.env.VIMRUNTIME)', '-c', 'qa'], env=env, text=True, timeout=10)
-                expect(version.splitlines()[0].removeprefix('NVIM v') == lock['neovim'],
+                expect(running_neovim == lock['neovim'],
                        f'{id}/{target}: expected Neovim {lock["neovim"]}')
-                runtime = Path(runtime.strip()).resolve()
                 for source in lock['sources'].values():
                     check_runtime_pins(runtime, source['sources'])
-                check_references(root, spec, dirs[id], runtime)
+                check_references(root, spec, dirs[id], runtime, lock['neovim'])
                 if spec['status'] == 'implemented':
                     expect(spec['scenarios'], f'{id}: missing required TUI scenarios')
                 tests = [(test, ()) for test in spec['contracts']]

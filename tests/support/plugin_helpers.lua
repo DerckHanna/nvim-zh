@@ -44,6 +44,7 @@ function M.empty_catalogs()
   for _, domain in ipairs({
     'nvim-zh', 'nvim-ui', 'which-key', 'telescope', 'nvim-tree', 'nvim-dap', 'nvim-dap-ui', 'nvim-dap-view',
     'clangd', 'snacks', 'blink-cmp', 'cmake-tools', 'aerial', 'gitsigns', 'conform', 'mini', 'nvim-treesitter',
+    'noice', 'trouble', 'lualine', 'render-markdown', 'lazydev',
   }) do
     sources[domain] = { schema = 1, domain = domain, locale = 'zh_CN', entries = {} }
   end

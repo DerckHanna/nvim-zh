@@ -1,32 +1,106 @@
 # 术语约束只供离线检查；运行时不会执行全局替换。
+# scope = "display"   表示自然语言界面与帮助正文中的通行简体中文译名；
+# scope = "protected" 表示命令、协议、工具名与标识符等受保护语境，必须保持原文。
+
 [[term]]
 source = "Buffer"
-policy = "preserve"
-forbidden = ["缓冲区"]
+policy = "translate"
+scope = "display"
+preferred = "缓冲区"
+forbidden = ["缓存区"]
 
 [[term]]
 source = "Window"
-policy = "preserve"
-forbidden = ["窗口"]
+policy = "translate"
+scope = "display"
+preferred = "窗口"
+forbidden = ["视窗"]
 
 [[term]]
 source = "Register"
-policy = "preserve"
-forbidden = ["寄存器"]
-# CodeLLDB exposes CPU registers, and clangd capitalizes C/CPU/HLSL register diagnostics.
-exclude = [
-  { domain = "nvim-dap-view", contexts = ["codelldb_scope", "codelldb_register"] },
-  { domain = "clangd", contexts = ["diagnostic", "related_diagnostic"] },
-]
+policy = "translate"
+scope = "display"
+preferred = "寄存器"
+forbidden = ["暂存器"]
+
+[[term]]
+source = "Tab page"
+policy = "translate"
+scope = "display"
+preferred = "标签页"
+forbidden = ["标签卡"]
+
+[[term]]
+source = "Quickfix"
+policy = "translate"
+scope = "display"
+preferred = "快速修复列表"
+forbidden = ["快修列表"]
+
+[[term]]
+source = "Location List"
+policy = "translate"
+scope = "display"
+preferred = "位置列表"
+forbidden = ["定位列表"]
+
+[[term]]
+source = "Hover"
+policy = "translate"
+scope = "display"
+preferred = "悬浮提示"
+forbidden = ["悬停说明框"]
+
+[[term]]
+source = "Code Action"
+policy = "translate"
+scope = "display"
+preferred = "代码操作"
+forbidden = ["代码行为"]
+
+[[term]]
+source = "Inlay Hint"
+policy = "translate"
+scope = "display"
+preferred = "行内提示"
+forbidden = ["内嵌提示"]
 
 [[term]]
 source = "target triple"
 domain = "clang"
 policy = "translate"
+scope = "display"
+preferred = "目标三元组"
 forbidden = ["目标三元数组"]
 
 [[term]]
 source = "null pointer"
 domain = "clang-tidy"
 policy = "translate"
+scope = "display"
+preferred = "空指针"
 forbidden = ["零指针"]
+
+[[term]]
+source = "Neovim"
+policy = "preserve"
+scope = "protected"
+forbidden = ["新维姆"]
+
+[[term]]
+source = "CMake"
+policy = "preserve"
+scope = "protected"
+forbidden = ["西梅克"]
+
+[[term]]
+source = "clangd"
+policy = "preserve"
+scope = "protected"
+forbidden = ["克兰格守护进程"]
+
+[[term]]
+source = "nullptr"
+policy = "preserve"
+scope = "protected"
+forbidden = ["空指针关键字"]

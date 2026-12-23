@@ -100,6 +100,14 @@ end, { source = 'my-plugin/l10n' })
 
 `raw()` 返回当前 quickfix 或 location list 条目的副本。诊断及编译器列表的中文译文在渲染时生成，列表查询与跳转沿用上游条目。可取得时包含原文本 `raw_text`、工具代码 `code`、来源 `tool` 与匹配原因 `reason`，以及原条目 `item`。无条目时返回 `nil`。`raw_text()` 返回供 `:NvimZhRaw` 使用的文本。当前光标所在行的 LSP 原文可用 `:NvimZhDiagnosticRaw` 或 `vim.diagnostic.get()` 查看。
 
+## `format_diagnostic(diagnostic)`
+
+面向自定义诊断渲染器（如用户自定义 `virtual_text.format`、Trouble 或 Snacks 格式化函数）的可组合只读显示函数。仅在 `modules.diagnostics.enabled` 为真且来源与版本均已验证时返回中文显示文本；不修改传入的 `vim.Diagnostic` 表，其余情况原样返回 `diagnostic.message`。
+
+## `quickfix_formatter(tool)`
+
+面向自定义 `vim.fn.setqflist()` 工作流的可组合只读 `quickfixtextfunc` 构造器，支持 `'ctest'`、`'cmake'`、`'sanitizer'` 与 `'gcc'`。仅对固定工具摘要与分类文案进行中文显示投影，保留 `getqflist()` 原始条目、测试名、地址与跳转位置；当全局 `&quickfixtextfunc` 已被外部占用时返回 `nil`。
+
 ## `stats()`
 
 ```lua

@@ -232,7 +232,7 @@ function M.actions(panel, row)
   if row.display_active then description[#description + 1] = '显示接缝已启用' end
   for _, client in ipairs(row.clients or {}) do
     description[#description + 1] =
-      ('客户端 %d · %s · %s'):format(client.id, client.version or '等待服务器身份', not client.attached and '其他 Buffer'
+      ('客户端 %d · %s · %s'):format(client.id, client.version or '等待服务器身份', not client.attached and '其他缓冲区'
         or client.reason == 'verified' and '诊断已验证' or '诊断原文')
     if client.attached then
       for _, progress in ipairs(client.progress_tokens) do

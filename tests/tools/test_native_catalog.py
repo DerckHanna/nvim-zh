@@ -120,10 +120,13 @@ class CheckContractTest(unittest.TestCase):
 
     def test_forbidden_term_is_rejected(self) -> None:
         terms = nc.load_glossary(ROOT / 'translations/glossary/zh_CN.toml')
-        entry = {'msgid': 'E676: No matching autocommands for buftype=%s buffer',
-                 'msgstr': 'E676: 没有与 buftype=%s 的缓冲区匹配的自动命令'}
+        bad = {'msgid': 'E676: No matching autocommands for buftype=%s buffer',
+               'msgstr': 'E676: 没有与 buftype=%s 的缓存区匹配的自动命令'}
         with self.assertRaises(nc.NativeError):
-            nc.check_entry(entry, Path('fixture.po'), terms)
+            nc.check_entry(bad, Path('fixture.po'), terms)
+        good = {'msgid': 'E676: No matching autocommands for buftype=%s buffer',
+                'msgstr': 'E676: 没有与 buftype=%s 的缓冲区匹配的自动命令'}
+        nc.check_entry(good, Path('fixture.po'), terms)
 
     def test_untranslated_leftover_is_rejected(self) -> None:
         entry = {'msgid': 'too few bytes read', 'msgstr': 'too few bytes read'}

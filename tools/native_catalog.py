@@ -254,10 +254,17 @@ def check_entry(entry: dict, path: Path, terms: list[dict]) -> None:
     if code and not msgstr.startswith(code.group(1) + ':'):
         raise NativeError(f'{location}: error code {code.group(1)} must be preserved at the start')
     for term in terms:
+        if term.get('domain') not in (None, 'native'):
+            continue
         source = term['source']
         present = re.search(rf'(?<![A-Za-z0-9_]){re.escape(source)}(?![A-Za-z0-9_])', msgid)
+        inflected = present or re.search(
+            rf'(?<![A-Za-z0-9_]){re.escape(source)}s?(?![A-Za-z0-9_])', msgid, re.IGNORECASE
+        )
         if present and term.get('policy') == 'preserve' and source not in msgstr:
             raise NativeError(f'{location}: preserved term {source!r} was translated or removed')
+        if not inflected:
+            continue
         for forbidden in term.get('forbidden', []):
             if forbidden in msgstr:
                 raise NativeError(f'{location}: forbidden translation {forbidden!r} for {source!r}')
@@ -351,6 +358,21 @@ def check(root: Path) -> dict:
         for item in info['messages']:
             if not item.get('previous_msgid') or item.get('source_line', 0) <= 0:
                 raise NativeError('intro: previous msgid and pinned source line are required')
+    neovim_013 = []
+    if 'neovim_013' in manifest:
+        n13 = manifest['neovim_013']
+        neovim_013 = _read_catalog(root / n13['po'], terms, 'neovim_013')
+        src13 = n13.get('source', {})
+        if not re.fullmatch(r'[0-9a-f]{40}', src13.get('commit', '')):
+            raise NativeError('neovim_013: invalid source commit')
+        if not re.fullmatch(r'[0-9a-f]{64}', src13.get('binary_sha256', '')):
+            raise NativeError('neovim_013: invalid source binary_sha256')
+        ids13 = {entry['msgid'] for entry in neovim_013}
+        if len(ids13) != len(neovim_013) or len(neovim_013) != n13.get('entries'):
+            raise NativeError('neovim_013: duplicate keys or entries count differs from manifest')
+        intro_ids = {entry['msgid'] for entry in intro}
+        if ids13 & (supplement_ids | exemptions | translated_repairs | intro_ids):
+            raise NativeError('neovim_013: runtime key collides with another local catalog')
     for item in manifest['exemptions']:
         if 'do not translate' not in item.get('marker', ''):
             raise NativeError(f"exemption {item['msgid']!r}: marker does not record an upstream do-not-translate note")
@@ -370,6 +392,7 @@ def check(root: Path) -> dict:
         'prefix_repairs': len(prefix_repairs),
         'glossary_terms': len(terms),
         'intro': len(intro),
+        'neovim_013': len(neovim_013),
     }
 
 
@@ -381,7 +404,7 @@ def _key(entry: dict) -> tuple[str, str]:
 
 
 def merge(manifest: dict, upstream: list[dict], supplement: list[dict], repairs: list[dict],
-          intro: list[dict] | None = None) -> tuple[list[dict], dict]:
+          intro: list[dict] | None = None, neovim_013: list[dict] | None = None) -> tuple[list[dict], dict]:
     gaps = {item['msgid'] for item in manifest['gaps']}
     exemptions = {item['msgid'] for item in manifest['exemptions']}
     prefix_repairs = manifest.get('prefix_repairs', [])
@@ -435,6 +458,11 @@ def merge(manifest: dict, upstream: list[dict], supplement: list[dict], repairs:
         if legacy_key not in merged:
             raise NativeError(f'intro: previous upstream key no longer exists: {legacy_key!r}')
         merged[key] = dict(entry)
+    for entry in neovim_013 or []:
+        key = _key(entry)
+        if key in merged:
+            raise NativeError(f'neovim_013 entry collides with an existing catalog key: {key!r}')
+        merged[key] = dict(entry)
     by_msgid = {entry['msgid']: entry for entry in merged.values()}
     uncovered = sorted(g for g in gaps if g not in exemptions
                        and not by_msgid.get(g, {}).get('msgstr', '').strip())
@@ -448,6 +476,7 @@ def merge(manifest: dict, upstream: list[dict], supplement: list[dict], repairs:
         'exemptions': len(exemptions),
         'repairs': len(repairs),
         'intro': len(intro or []),
+        'neovim_013': len(neovim_013 or []),
     }
     if stats['untranslated'] != stats['exemptions']:
         raise NativeError(f'merged catalog has {stats["untranslated"]} untranslated entries, '
@@ -607,7 +636,9 @@ def build(root: Path, manifest: dict, upstream_path: Path, out_dir: Path, expect
     repairs = _read_catalog(root / manifest['repairs']['po'], terms, 'runtime repairs')
     intro = (_read_catalog(root / manifest['intro']['po'], terms, 'intro')
              if 'intro' in manifest else [])
-    entries, stats = merge(manifest, upstream, supplement, repairs, intro)
+    neovim_013 = (_read_catalog(root / manifest['neovim_013']['po'], terms, 'neovim_013')
+                  if 'neovim_013' in manifest else [])
+    entries, stats = merge(manifest, upstream, supplement, repairs, intro, neovim_013)
     merged_text = render_po(entries, headers)
     out_dir.mkdir(parents=True, exist_ok=True)
     merged_po = out_dir / 'nvim.merged.po'

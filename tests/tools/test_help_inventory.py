@@ -32,6 +32,10 @@ CONTRACT_KEYS = {'tag_count', 'block_count', 'link_count',
                  'tags_digest', 'blocks_digest', 'links_digest', 'tail_digest'}
 
 
+def _pinned_version() -> str:
+    return json.loads(MANIFEST.read_text(encoding='utf-8'))['upstreams']['neovim']['version']
+
+
 def _pinned() -> bool:
     out = subprocess.run([NVIM, '--headless', '-u', 'NONE', '-c', 'lua io.write(vim.version().major .. "." .. vim.version().minor .. "." .. vim.version().patch)', '-c', 'qa!'],
                          capture_output=True, text=True, timeout=60,
@@ -41,7 +45,7 @@ def _pinned() -> bool:
     version = out.stdout.strip()
     if not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise RuntimeError(f'Neovim version probe returned unrecognised output: {version!r}')
-    return version == '0.12.6'
+    return version == _pinned_version()
 
 
 def _runtime() -> Path:

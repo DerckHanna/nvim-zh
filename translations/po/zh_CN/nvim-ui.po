@@ -20,7 +20,7 @@ msgstr "没有可用信息"
 
 #: lua/vim/lsp/buf.lua:129
 msgid "Empty hover response"
-msgstr "悬停响应为空"
+msgstr "悬浮提示响应为空"
 
 #: lua/vim/lsp/buf.lua:248
 msgid "No locations found"
@@ -32,7 +32,7 @@ msgstr "未找到引用"
 
 #: lua/vim/lsp/buf.lua:1251
 msgid "No code actions available"
-msgstr "没有可用的代码动作"
+msgstr "没有可用的代码操作"
 
 #: lua/vim/lsp/buf.lua:430
 msgid "No signature help available"
@@ -54,12 +54,32 @@ msgstr "新名称："
 #: lua/vim/lsp/buf.lua:1346
 msgctxt "select"
 msgid "Code actions:"
-msgstr "代码动作："
+msgstr "代码操作："
+
+#: lua/vim/lsp/buf.lua:1346
+msgctxt "select"
+msgid "Code actions"
+msgstr "代码操作"
 
 #: lua/vim/lsp/codelens.lua:420
 msgctxt "select"
 msgid "Code lenses: "
 msgstr "代码透镜："
+
+#: lua/vim/lsp/codelens.lua:420
+msgctxt "select"
+msgid "Code lenses"
+msgstr "代码透镜"
+
+#: lua/vim/lsp/buf.lua:1016
+msgctxt "select"
+msgid "Select a %s hierarchy item:"
+msgstr "选择一个 %s 层级项："
+
+#: lua/vim/diagnostic/_float.lua:120
+msgctxt "title"
+msgid "Diagnostics:"
+msgstr "诊断："
 
 # Further Neovim-owned display strings, all reached through vim.notify() while a
 # user drives LSP features: format-on-save, rename, hierarchy and document
@@ -84,7 +104,7 @@ msgstr "语言服务器无法提供重命名结果"
 
 #: lua/vim/lsp/document_color.lua:318
 msgid "documentColor is not enabled for this buffer."
-msgstr "当前 Buffer 未启用 documentColor。"
+msgstr "当前缓冲区未启用 documentColor。"
 
 #: lua/vim/lsp/document_color.lua:324
 msgid "No color information under cursor."
@@ -97,3 +117,272 @@ msgstr "[LSP] 服务器不支持关联编辑范围"
 #: lua/vim/lsp/protocol.lua:669
 msgid "Invalid server TextDocumentSyncKind for textDocumentSync"
 msgstr "服务器用于 textDocumentSync 的 TextDocumentSyncKind 无效"
+
+# Neovim 0.13 built-in vim.pack, LSP and vim.ui user-facing notifications/prompts.
+
+#: lua/vim/pack.lua:351
+msgid "vim.pack: No `git` executable"
+msgstr "vim.pack: 没有 `git` 可执行文件"
+
+#: lua/vim/pack.lua:1135
+msgid "vim.pack: Repaired corrupted lock data for plugins: %s"
+msgstr "vim.pack: 已修复插件的损坏锁定数据：%s"
+
+#: lua/vim/pack.lua:1145
+msgid "vim.pack: Removed corrupted lock data for plugins: %s"
+msgstr "vim.pack: 已删除插件的损坏锁定数据：%s"
+
+#: lua/vim/pack.lua:1554
+msgid "vim.pack: Nothing to update"
+msgstr "vim.pack: 无需更新"
+
+#: lua/vim/pack.lua:1617
+msgid "vim.pack: Removed plugin: %s"
+msgstr "vim.pack: 已删除插件：%s"
+
+#: lua/vim/pack.lua:1617
+msgid "vim.pack: Removed plugins: %s"
+msgstr "vim.pack: 已删除插件：%s"
+
+#: lua/vim/pack.lua:1626
+msgid "vim.pack: Some plugins are active and were not deleted: %s."
+msgstr "vim.pack: 部分插件仍处于活动状态，未被删除：%s。"
+
+#: lua/vim/pack.lua:1723
+msgid "vim.pack: Plugin `%s` is not installed"
+msgstr "vim.pack: 插件 `%s` 未安装"
+
+#: lua/vim/lsp/handlers.lua:289
+msgid "No implementations found"
+msgstr "未找到实现"
+
+#: lua/vim/lsp/handlers.lua:289
+msgid "No type definitions found"
+msgstr "未找到类型定义"
+
+#: lua/vim/lsp/handlers.lua:289
+msgid "No declarations found"
+msgstr "未找到声明"
+
+#: lua/vim/lsp/handlers.lua:289
+msgid "No definitions found"
+msgstr "未找到定义"
+
+#: lua/vim/lsp/buf.lua:273
+msgid "No definition found"
+msgstr "未找到定义"
+
+#: lua/vim/lsp/buf.lua:273
+msgid "No declaration found"
+msgstr "未找到声明"
+
+#: lua/vim/lsp/buf.lua:273
+msgid "No type definition found"
+msgstr "未找到类型定义"
+
+#: lua/vim/lsp/buf.lua:273
+msgid "No implementation found"
+msgstr "未找到实现"
+
+#: lua/vim/lsp/handlers.lua:289
+msgid "No symbols found"
+msgstr "未找到符号"
+
+#: lua/vim/lsp/util.lua:495
+msgid "Invalid path: %s"
+msgstr "无效路径：%s"
+
+#: lua/vim/ui.lua:41
+msgctxt "select"
+msgid "Select tabs or spaces:"
+msgstr "选择制表符或空格："
+
+#: lua/vim/ui.lua:114
+msgctxt "input"
+msgid "Enter value for shiftwidth: "
+msgstr "输入 shiftwidth 值："
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Test project %s"
+msgstr "测试项目 %s"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "No tests were found!!!"
+msgstr "未找到任何测试！！！"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Errors while running CTest"
+msgstr "运行 CTest 时出错"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "%d%% tests passed out of %d"
+msgstr "通过率 %d%%（共 %d 项测试）"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "%d%% tests passed, %d tests failed out of %d"
+msgstr "通过率 %d%%，%d 项测试失败（共 %d 项）"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Total Test time (real) = %s sec"
+msgstr "总测试时间（实际）= %s 秒"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "The following tests FAILED:"
+msgstr "以下测试失败："
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "The following tests did not run:"
+msgstr "以下测试未运行："
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Start %d: %s"
+msgstr "开始 %d：%s"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Passed"
+msgstr "通过"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Failed"
+msgstr "失败"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Timeout"
+msgstr "超时"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Skipped"
+msgstr "已跳过"
+
+#: compiler/nvim-zh-ctest.vim
+msgctxt "ctest"
+msgid "Not Run"
+msgstr "未运行"
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "cmake"
+msgid "Configuring incomplete, errors occurred!"
+msgstr "配置未完成，发生错误！"
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "cmake"
+msgid "Configuring done"
+msgstr "配置完成"
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "cmake"
+msgid "Generating done"
+msgstr "生成完成"
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "cmake"
+msgid "CMake Error at %s:"
+msgstr "CMake 错误（位于 %s）："
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "cmake"
+msgid "CMake Warning at %s:"
+msgstr "CMake 警告（位于 %s）："
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "AddressSanitizer: heap-buffer-overflow"
+msgstr "AddressSanitizer：堆缓冲区溢出"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "AddressSanitizer: stack-buffer-overflow"
+msgstr "AddressSanitizer：栈缓冲区溢出"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "AddressSanitizer: heap-use-after-free"
+msgstr "AddressSanitizer：堆内存释放后使用"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "AddressSanitizer: global-buffer-overflow"
+msgstr "AddressSanitizer：全局缓冲区溢出"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "AddressSanitizer: SEGV on unknown address"
+msgstr "AddressSanitizer：未知地址发生段错误"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "LeakSanitizer: detected memory leaks"
+msgstr "LeakSanitizer：检测到内存泄漏"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "runtime error: signed integer overflow"
+msgstr "运行时错误：有符号整数溢出"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "runtime error: division by zero"
+msgstr "运行时错误：除以零"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "runtime error: member access within null pointer"
+msgstr "运行时错误：空指针成员访问"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "runtime error: index out of bounds"
+msgstr "运行时错误：索引越界"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "ThreadSanitizer: data race"
+msgstr "ThreadSanitizer：数据竞争"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "ThreadSanitizer: lock-order-inversion"
+msgstr "ThreadSanitizer：锁顺序反转"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "ThreadSanitizer: thread leak"
+msgstr "ThreadSanitizer：线程泄漏"
+
+#: compiler/nvim-zh-sanitizer.vim
+msgctxt "sanitizer"
+msgid "SUMMARY: %s"
+msgstr "摘要：%s"
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "compiler"
+msgid "fatal error:"
+msgstr "致命错误："
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "compiler"
+msgid "error:"
+msgstr "错误："
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "compiler"
+msgid "warning:"
+msgstr "警告："
+
+#: lua/nvim-zh/compiler.lua
+msgctxt "compiler"
+msgid "note:"
+msgstr "说明："

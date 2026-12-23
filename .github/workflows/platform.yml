@@ -22,33 +22,32 @@ permissions:
 
 jobs:
   macos:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - version: v0.12.6
-            sha256: 1dbd148222b051ba6c307c4d17a318ed083df018a4f6a5a0ce46955ffc9ab87b
-          - version: v0.13.0
-            sha256: e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47
     runs-on: macos-15
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Probe native fallback, Help and SDK 2 snapshots on Neovim ${{ matrix.version }}
+      - name: Probe native fallback, Help and SDK 2 snapshots on Neovim 0.12.6 and 0.13.0
         shell: bash
         run: |
           set -euo pipefail
           test "$(uname -m)" = arm64
           sw_vers
-          workspace=$(mktemp -d)
-          curl -fsSL --retry 3 "https://github.com/neovim/neovim/releases/download/${{ matrix.version }}/nvim-macos-arm64.tar.gz" -o "$workspace/nvim.tar.gz"
-          printf '%s  %s\n' '${{ matrix.sha256 }}' "$workspace/nvim.tar.gz" | shasum -a 256 -c -
-          tar -xzf "$workspace/nvim.tar.gz" -C "$workspace"
-          export NVIM_ZH_ROOT="$PWD" NVIM_ZH_PLATFORM_NATIVE=unsupported
-          export XDG_CONFIG_HOME="$workspace/config" XDG_DATA_HOME="$workspace/data"
-          export XDG_STATE_HOME="$workspace/state" XDG_CACHE_HOME="$workspace/cache"
-          export XDG_RUNTIME_DIR="$workspace/run" NVIM_LOG_FILE="$workspace/nvim.log"
-          mkdir -m 700 "$XDG_RUNTIME_DIR"
-          "$workspace/nvim-macos-arm64/bin/nvim" --headless -u NONE -i NONE -n -l tests/platform/localization.lua
-          export XDG_DATA_HOME="$workspace/packs-data" XDG_STATE_HOME="$workspace/packs-state"
-          "$workspace/nvim-macos-arm64/bin/nvim" --headless -u NONE -i NONE -n -l tests/platform/packs.lua
+          probe_version() {
+            local version="$1" sha256="$2"
+            local workspace
+            workspace=$(mktemp -d)
+            trap 'rm -rf -- "$workspace"' RETURN
+            curl -fsSL --retry 3 "https://github.com/neovim/neovim/releases/download/${version}/nvim-macos-arm64.tar.gz" -o "$workspace/nvim.tar.gz"
+            printf '%s  %s\n' "$sha256" "$workspace/nvim.tar.gz" | shasum -a 256 -c -
+            tar -xzf "$workspace/nvim.tar.gz" -C "$workspace"
+            export NVIM_ZH_ROOT="$PWD" NVIM_ZH_PLATFORM_NATIVE=unsupported
+            export XDG_CONFIG_HOME="$workspace/config" XDG_DATA_HOME="$workspace/data"
+            export XDG_STATE_HOME="$workspace/state" XDG_CACHE_HOME="$workspace/cache"
+            export XDG_RUNTIME_DIR="$workspace/run" NVIM_LOG_FILE="$workspace/nvim.log"
+            mkdir -m 700 "$XDG_RUNTIME_DIR"
+            "$workspace/nvim-macos-arm64/bin/nvim" --headless -u NONE -i NONE -n -l tests/platform/localization.lua
+            export XDG_DATA_HOME="$workspace/packs-data" XDG_STATE_HOME="$workspace/packs-state"
+            "$workspace/nvim-macos-arm64/bin/nvim" --headless -u NONE -i NONE -n -l tests/platform/packs.lua
+          }
+          probe_version v0.12.6 1dbd148222b051ba6c307c4d17a318ed083df018a4f6a5a0ce46955ffc9ab87b
+          probe_version v0.13.0 e7370c530d093f0e3091fb49a0251f541bfa2dcadc09f39acc78521e0f011c47

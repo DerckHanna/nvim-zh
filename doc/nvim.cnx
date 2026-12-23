@@ -4,11 +4,12 @@
                             NVIM 参考手册
 
 
+==============================================================================
 Nvim                                              *nvim* *neovim* *nvim-intro*
 
-Nvim 基于 Bram Moolenaar 创建的 Vim。Nvim 明确是 Vim 的一个分支，而不是克隆：
-在可能的情况下保持与 Vim（尤其是编辑器和 Vimscript 功能，|Vim9script| 除外）
-的兼容性。完整说明见 |vim-differences|。
+Nvim 基于 Bram Moolenaar 开发的 Vim。Nvim 明确是 Vim 的一个分支，
+而非克隆版：在可能的情况下，Nvim 仍保持与 Vim 的兼容性（尤其是编辑器功能和 Vimscript 功能，
+但 |Vim9script| 除外）。|nvim-vision| |vim-differences|
 
 - 如果你已经使用 Vim，快速上手见 |nvim-from-vim|。
 - 如果你从未使用过 Vim 或 Nvim，请参阅下文。
@@ -25,11 +26,13 @@ Nvim 基于 Bram Moolenaar 创建的 Vim。Nvim 明确是 Vim 的一个分支，
 或观看这段 10 分钟的视频：https://youtu.be/TQn2hJeHQbM 。
 
                                                *config-example* *example-init*
-要自定义 Nvim，你需要一个配置文件。复制 "example_init.lua" 文件来创建
-自己的 |init.lua|： >vim
+要自定义 Nvim，您需要一个配置文件。通过以下方式创建您的 |init.lua|：
+复制 "example_init.lua" 文件： >vim
 
     :exe 'edit' stdpath('config') .. '/init.lua'
     :read $VIMRUNTIME/example_init.lua
+    :write ++p
+    :restart
 <
 使用 Lua 配置 Nvim 的实用说明见 |lua-guide|。
 
@@ -50,12 +53,12 @@ Nvim 的 "IDE" 功能由 |LSP| 提供。
 ==============================================================================
 从 Vim 迁移                                                 *nvim-from-vim*
 
-1. 要开始迁移，创建你的 |init.vim|（用户配置）文件： >vim
+1. 要开始过渡，请创建您的 |init.vim|（用户配置文件）： >vim
 
-    :exe 'edit '.stdpath('config').'/init.vim'
+    :exe 'edit' stdpath('config') .. '/init.vim'
     :write ++p
 
-2. 添加以下内容： >vim
+2. 将这些内容添加到该文件中： >vim
 
     set runtimepath^=~/.vim runtimepath+=~/.vim/after
     let &packpath = &runtimepath
@@ -67,19 +70,23 @@ Nvim 的 "IDE" 功能由 |LSP| 提供。
 
 要使用某些功能，你可能需要额外安装软件，见 |provider-python| 和 |provider-clipboard|。
 
-你的 Vim 配置未必完全兼容 Nvim（见 |vim-differences|）。例如，Nvim 已移除
-'ttymouse' 选项，因为在可能的情况下始终启用鼠标支持。如果 Vim 和 Nvim
-共用同一个 |vimrc|，可以在配置中这样判断： >vim
+您的 Vim 配置可能并非完全与 Nvim 兼容（请参阅
+|vim-differences|）。例如，'ttymouse' 选项已从 Nvim 中移除，
+因为只要条件允许，鼠标支持就始终处于启用状态。如果您为 Vim 和 Nvim 使用相同的
+|vimrc|，可以在配置中像如下这样对 'ttymouse' 进行保护：
+>vim
     if !has('nvim')
       set ttymouse=xterm2
     endif
 
-Nvim 专属配置可以这样写： >vim
+Nvim 专属配置可以这样写：
+>vim
     if has('nvim')
       tnoremap <Esc> <C-\><C-n>
     endif
 
-使用 |exists()| 可以进行更细致的判断： >vim
+如需更精细的控制，请使用 |exists()|：
+>vim
     if exists(':tnoremap')
       tnoremap <Esc> <C-\><C-n>
     endif
@@ -92,6 +99,36 @@ Nvim 专属配置可以这样写： >vim
 创建 ~/AppData/Local/nvim/init.vim，其中只包含这一行： >vim
     source ~/.config/nvim/init.vim
 <
-
 ==============================================================================
+Nvim 的愿景                                                   *nvim-vision*
+
+Neovim 是 Vim 传统的重构版本，有时也堪称重写版本（而 Vim 本身源自 "Stevie"）。它并非完全重写，而是对 Vim 的延续与扩展。市面上存在许多克隆版和衍生版本，其中一些非常巧妙——但没有一个是 Vim。
+
+Neovim 适合希望保留 Vim 优点并希望获得更多功能的用户。
+
+目标
+
+可扩展。可用。Vim。
+
+- 保留 Vim 的特点——快速、多功能、近乎极简。
+- 鼓励新贡献者加入，降低入门门槛。
+- 为插件作者扫清障碍。
+- 提供一流的 Lua 接口，作为 Vimscript 的替代方案。
+- 优先考虑可组合性（长期思维），而非引入不兼容的新
+  概念（短期思维）。
+- 利用 Vim 的持续开发成果。
+- 优化“开箱即用”体验，不仅面向新用户，尤其要满足常规用户的需求。
+- 提供一致的多平台体验，目标覆盖所有
+  支持 libuv 的平台。
+- 在品味或存在歧义的问题上，优先考虑传统与兼容性……
+- ……但如果优势极为显著，则更看重易用性。
+
+非目标
+
+- 支持 Vim9script
+- 将 Vim 打造成 IDE
+- 限制使用 Nvim 构建的第三方应用程序（例如 IDE！）
+- 弃用 Vimscript
+- 符合 POSIX vi 标准
+
  vim:tw=78:ts=8:et:ft=help:norl:

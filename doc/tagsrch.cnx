@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 标签与特殊搜索						*tags-and-searches*
 
 介绍请见用户手册第 |29.1| 节。
@@ -25,7 +26,7 @@
 光标移到函数名内部并按 CTRL-]。这会带你到该函数的定义处。返回的简便方法是使用
 CTRL-T 命令。另请阅读下面的标签栈。
 
-						*:ta* *:tag* *E426* *E429*
+*:ta* *:tag* *E426* *E429*
 :[count]ta[g][!] {name}
 			跳到 {name} 的定义处，使用 tags 文件中的信息。
 			把 {name} 放入标签栈。关于 [!] 见 |tag-!|。
@@ -34,16 +35,12 @@ CTRL-T 命令。另请阅读下面的标签栈。
 			省略 [count] 时跳到第一个。关于跳到其他匹配的
 			标签，见 |tag-matchlist|。
 
-g<LeftMouse>						*g<LeftMouse>*
-<C-LeftMouse>					*<C-LeftMouse>* *CTRL-]*
-CTRL-]			跳到光标下关键字的定义处。等同于
-			":tag {name}"，其中 {name} 是光标之下或之后
-			的关键字。
-			当 {name} 有多个匹配的标签时，跳到第 [count] 个。
-			未给出 [count] 时跳到第一个。关于跳到其他匹配
-			标签，见 |tag-matchlist|。
+g<LeftMouse>					*g<LeftMouse>*
+CTRL-]						*CTRL-]*
+			跳转至光标下关键词的定义。与 ":tag {name}" 相同，其中 {name} 是光标下或光标后的关键词。
+			当 {name} 存在多个匹配的标签时，跳转至第 [count] 个。未指定 [count] 时，跳转至第一个。参见 |tag-matchlist|，了解如何跳转至其他匹配的标签。
 
-							*v_CTRL-]*
+*v_CTRL-]*
 {Visual}CTRL-]		等同于 ":tag {name}"，其中 {name} 是被高亮的
 			文本。
 
@@ -97,14 +94,14 @@ g<RightMouse>						*g<RightMouse>*
 <C-RightMouse>					*<C-RightMouse>* *CTRL-T*
 CTRL-T			跳到标签栈中第 [count] 个更早的条目（默认 1）。
 
-						*:po* *:pop* *E555* *E556*
+*:po* *:pop* *E555* *E556*
 :[count]po[p][!]		跳到标签栈中第 [count] 个更早的条目（默认 1）。
 			关于 [!] 见 |tag-!|。
 
 :[count]ta[g][!]		跳到标签栈中第 [count] 个更新的条目（默认 1）。
 			关于 [!] 见 |tag-!|。
 
-							*:tags*
+*:tags*
 :tags			显示标签栈的内容。活动条目前面标有 '>'。
 
 ":tags" 的输出像这样：
@@ -129,10 +126,11 @@ window 显示。
 
 你可以用多个命令跳到以前用过的标签。一些示例：
 
-	":pop" 或 CTRL-T	到上一个标签之前的位置
-	{count}CTRL-T		到第 {count} 个更早的标签之前的位置
-	":tag"			到更新的标签
-	":0tag"			到最后使用过的标签
+	命令			跳转至 ~
+	":pop" 或 CTRL-T	跳转至前一个标签之前的位置
+	{count}CTRL-T		跳转至比 {count} 更早的标签之前的位置
+	":tag"			跳转至较新的标签
+	":0tag"			跳转至上次使用的标签
 
 使用它最明显的场景是在浏览程序的调用图时。考虑下面的调用图：
 
@@ -187,7 +185,7 @@ window 显示。
 当有多个匹配的标签时，可以用这些命令在它们之间跳转。注意这些命令不会改变标签栈，
 它们保持同一条目。
 
-							*:ts* *:tselect*
+*:ts* *:tselect*
 :ts[elect][!] [name]	列出与 [name] 匹配的标签，使用 tags 文件中的信息。
 			未给出 [name] 时，使用标签栈中最后一个标签名。
 			关于 [!] 见 |tag-!|。
@@ -216,65 +214,65 @@ window 显示。
 			列表较长时，你可能会看到 |more-prompt|。如果你
 			已经看到想用的标签，可以输入 'q' 然后输入编号。
 
-							*:sts* *:stselect*
+*:sts* *:stselect*
 :sts[elect][!] [name]	执行 ":tselect[!] [name]" 并为选中的标签分割
 			window。
 
-							*g]*
+*g]*
 g]			类似 CTRL-]，但使用 ":tselect" 而不是 ":tag"。
 
-							*v_g]*
+*v_g]*
 {Visual}g]		与 "g]" 相同，但使用被高亮的文本作为标识符。
 
-							*:tj* *:tjump*
+*:tj* *:tjump*
 :tj[ump][!] [name]	类似 ":tselect"，但只有一个匹配项时直接跳到该
 			标签。
 
-							*:stj* *:stjump*
+*:stj* *:stjump*
 :stj[ump][!] [name]	执行 ":tjump[!] [name]" 并为选中的标签分割
 			window。
 
-							*g_CTRL-]*
+*g_CTRL-]*
 g CTRL-]		类似 CTRL-]，但使用 ":tjump" 而不是 ":tag"。
 
-							*v_g_CTRL-]*
+*v_g_CTRL-]*
 {Visual}g CTRL-]	与 "g CTRL-]" 相同，但使用被高亮的文本作为
 			标识符。
 
-							*:tn* *:tnext*
+*:tn* *:tnext*
 :[count]tn[ext][!]	跳到后面第 [count] 个匹配的标签（默认 1）。关于
 			[!] 见 |tag-!|。
 
-								*]t*
+*]t*
 ]t			映射到 |:tnext|。|default-mappings|
 
-							*:tp* *:tprevious*
+*:tp* *:tprevious*
 :[count]tp[revious][!]	跳到前面第 [count] 个匹配的标签（默认 1）。关于
 			[!] 见 |tag-!|。
 
-								*[t*
+*[t*
 [t			映射到 |:tprevious|。|default-mappings|
 
-							*:tN* *:tNext*
+*:tN* *:tNext*
 :[count]tN[ext][!]	与 ":tprevious" 相同。
 
-							*:tr* *:trewind*
+*:tr* *:trewind*
 :[count]tr[ewind][!]	跳到第一个匹配的标签。如果给出了 [count]，则跳到
 			第 [count] 个匹配的标签。关于 [!] 见 |tag-!|。
 
-								*[T*
+*[T*
 [T			映射到 |:trewind|。|default-mappings|
 
-							*:tf* *:tfirst*
+*:tf* *:tfirst*
 :[count]tf[irst][!]	与 ":trewind" 相同。
 
-							*:tl* *:tlast*
+*:tl* *:tlast*
 :tl[ast][!]		跳到最后一个匹配的标签。关于 [!] 见 |tag-!|。
 
-								*]T*
+*]T*
 ]T			映射到 |:tlast|。|default-mappings|
 
-							*:lt* *:ltag*
+*:lt* *:ltag*
 :lt[ag][!] [name]	跳到标签 [name]，并把匹配的标签加入当前 window 的
 			新位置列表。[name] 可以是正则表达式模式，见
 			|tag-regexp|。未给出 [name] 时，使用标签栈中最后
@@ -283,7 +281,8 @@ g CTRL-]		类似 CTRL-]，但使用 ":tjump" 而不是 ":tag"。
 			匹配标签的位置列表与标签栈无关。关于 [!] 见
 			|tag-!|。
 
-没有其他消息时，Vim 会显示跳到了哪个匹配的标签，以及匹配标签的数量： >
+没有其他消息时，Vim 会显示跳到了哪个匹配的标签，以及匹配标签的数量：
+至，以及匹配标签的数量： >
 	tag 1 of 3 or more
 The " or more" 表示 Vim 还没有试完所有 tags 文件。使用几次 ":tnext"，或者使用
 ":tlast" 时，可能会找到更多匹配项。
@@ -299,36 +298,36 @@ The " or more" 表示 Vim 还没有试完所有 tags 文件。使用几次 ":tne
 							*tag-preview*
 标签匹配列表也可以在预览 window 中使用。命令与上面相同，只是在前面加一个 "p"。
 
-							*:pts* *:ptselect*
+*:pts* *:ptselect*
 :pts[elect][!] [name]	执行 ":tselect[!] [name]" 并在 "Preview" window
 			中显示新标签。更多信息见 |:ptag|。
 
-							*:ptj* *:ptjump*
+*:ptj* *:ptjump*
 :ptj[ump][!] [name]	执行 ":tjump[!] [name]" 并在 "Preview" window
 			中显示新标签。更多信息见 |:ptag|。
 
-							*:ptn* *:ptnext*
+*:ptn* *:ptnext*
 :[count]ptn[ext][!]	预览 window 中的 ":tnext"。见 |:ptag|。
 
-								*]_CTRL-T*
+*]_CTRL-T*
 ]_CTRL-T		映射到 |:ptnext|。|default-mappings|
 
-							*:ptp* *:ptprevious*
+*:ptp* *:ptprevious*
 :[count]ptp[revious][!]	预览 window 中的 ":tprevious"。见 |:ptag|。
 
-								*[_CTRL-T*
+*[_CTRL-T*
 [_CTRL-T		映射到 |:ptprevious|。|default-mappings|
 
-							*:ptN* *:ptNext*
+*:ptN* *:ptNext*
 :[count]ptN[ext][!]	与 ":ptprevious" 相同。
 
-							*:ptr* *:ptrewind*
+*:ptr* *:ptrewind*
 :[count]ptr[ewind][!]	预览 window 中的 ":trewind"。见 |:ptag|。
 
-							*:ptf* *:ptfirst*
+*:ptf* *:ptfirst*
 :[count]ptf[irst][!]	与 ":ptrewind" 相同。
 
-							*:ptl* *:ptlast*
+*:ptl* *:ptlast*
 :ptl[ast][!]		预览 window 中的 ":tlast"。见 |:ptag|。
 
 ==============================================================================
@@ -369,22 +368,22 @@ Vim 在 tags 文件中使用二分搜索来快速找到想要的标签。但这�
 如果标签在当前文件中，这总是可行的。否则，执行的动作取决于当前文件是否已改动、
 命令中是否加了 !，以及 'autowrite' 和 'winfixbuf' 选项：
 
-  标签所在      文件	    winfixbuf	autowrite		~
-当前文件      已改动	!   选项	选项	      动作	~
- -----------------------------------------------------------------------------
-    yes		x	x      off	  x	    跳到标签
-    no		no	x      off	  x	    读入其他文件，跳到标签
-    no		yes	yes    off	  x	    放弃当前文件，
-						    读入其他文件，跳到标签
-    no		yes	no     off	  on	    写入当前文件，
-						    读入其他文件，跳到标签
-    no		yes	no     off	  off	    失败
-    yes		x	yes    x	  x	    跳到标签
-    no		no	no     on	  x	    失败
-    no		yes	no     on	  x	    失败
-    no		yes	no     on	  on	    失败
-    no		yes	no     on	  off	    失败
- -----------------------------------------------------------------------------
+在文件	已更改	!	winfixbuf	自动写入	操作 ~
+yes		x	x      off	  x	    跳到标签
+否	否	x	关		x		读取其他文件，
+							转到标签
+no		yes	yes    off	  x	    放弃当前文件，
+							读取其他文件，
+							转到标签
+no		yes	no     off	  on	    写入当前文件，
+							读取其他文件，
+							转到标签
+no		yes	no     off	  off	    失败
+yes		x	yes    x	  x	    跳到标签
+no		no	no     on	  x	    失败
+no		yes	no     on	  x	    失败
+no		yes	no     on	  on	    失败
+no		yes	no     on	  off	    失败
 
 - 如果标签在当前文件中，命令总是可行。
 - 如果标签在另一个文件中，且当前文件没有改动，另一个文件会成为当前文件并被读入
@@ -535,28 +534,29 @@ tags 文件中的行可以以 <NL> 或 <CR><NL> 结尾。在 Macintosh 上 <CR> 
 		static 标签。
 
 
-tags 文件中最前面的若干行可以是以
+标签文件的前几行可以包含以
 	!_TAG_
-开头的行。它们会被排到最前面几行，只有以 "!" 开头的罕见标签可能排到它们前面。
-Vim 能识别两项。第一项是指示文件是否已排序的行。找到这一行时，Vim 会对该 tags
-文件使用二分搜索：
-	!_TAG_FILE_SORTED<Tab>1<Tab>{anything} ~
-
-忽略大小写时，可以对 tags 文件做大小写折叠排序，以避免线性搜索。（当设置了
-'ignorecase' 且 'tagcase' 为 "followic" 时，或者当 'tagcase' 为 "ignore" 时，
-会忽略大小写。）详情见 'tagbsearch'。此时应使用值 '2'：
-	!_TAG_FILE_SORTED<Tab>2<Tab>{anything} ~
-
-Vim 能识别的另一项是 tags 文件的编码：
-	!_TAG_FILE_ENCODING<Tab>utf-8<Tab>{anything} ~
-这里的 "utf-8" 是 tags 使用的编码。Vim 随后会把要搜索的标签从 'encoding' 转换为
-tags 文件的编码。列出标签时则反向转换。转换失败时使用未转换的标签。
+开头的行。这些行会被排序到最前面，只有极少数以 "!" 开头的标签
+才能排在它们之前。Vim 会识别两个项目。第一个是
+用于指示文件是否已排序的行。当找到这行时，Vim 会
+对标签文件进行二分查找： >
+	!_TAG_FILE_SORTED<Tab>1<Tab>{anything}
+<
+标签文件可以按不区分大小写的方式排序，以避免在忽略大小写时进行线性搜索。（当 'ignorecase' 已设置且 'tagcase' 为 "followic" 时，或当 'tagcase' 为 "ignore" 时，会忽略大小写。）详情请参阅 'tagbsearch'。
+此时应使用 '2' 的值： >
+	!_TAG_FILE_SORTED<Tab>2<Tab>{anything}
+<
+Vim 识别的另一个标签是标签文件的编码： >
+	!_TAG_FILE_ENCODING<Tab>utf-8<Tab>{anything}
+<
+此处 "utf-8" 是标签所使用的编码。Vim 随后会将要搜索的标签从 'encoding' 转换为标签文件的编码。而在列出标签时，则会执行相反的操作。如果转换失败，则使用未经转换的标签。
 
 							*tag-search*
-该命令可以是任何 Ex 命令，但通常是搜索命令。示例：
-	tag1	file1	/^main(argc, argv)/ ~
-	tag2	file2	108 ~
-
+该命令可以是任何 Ex 命令，但通常是一个搜索命令。
+示例： >
+	tag1	file1	/^main(argc, argv)/
+	tag2	file2	108
+<
 该命令总是在未设置 'magic' 的情况下执行。搜索模式中唯一的特殊字符是 "^"（行首）和
 "$"（<EOL>）。见 |pattern|。注意，搜索文本中的每个反斜杠前都必须加一个反斜杠。
 这是为了与 Vi 向后兼容。
@@ -626,44 +626,44 @@ Vim 版本和少数几个版本的 ctags 支持它。static 标签常用于局�
 
   :map <F4> [I:let nr = input("Which one: ")<Bar>exe "normal " .. nr .. "[\t"<CR>
 <
-							*[i*
+*[i*
 [i			显示包含光标下关键字的第一行。搜索从文件开头开始。
 			看起来像注释的行会被忽略（见 'comments' 选项）。
 			如果给出了计数，则显示第 count 个匹配行，并且不忽略
 			注释行。
 
-							*]i*
+*]i*
 ]i			类似 "[i"，但从当前光标位置开始。
 
-							*:is* *:isearch*
+*:is* *:isearch*
 :[range]is[earch][!] [count] [/]pattern[/]
 			类似 "[i" 和 "]i"，但在 [range] 行中搜索
 			（默认：整个文件）。
 			关于 [/] 和 [!] 见 |:search-args|。
 
-							*[I*
+*[I*
 [I			显示所有包含光标下关键字的行。对找到的行会显示文件名
 			和行号。搜索从文件开头开始。
 
-							*]I*
+*]I*
 ]I			类似 "[I"，但从当前光标位置开始。
 
-							*:il* *:ilist*
+*:il* *:ilist*
 :[range]il[ist][!] [/]pattern[/]
 			类似 "[I" 和 "]I"，但在 [range] 行中搜索
 			（默认：整个文件）。
 			关于 [/] 和 [!] 见 |:search-args|。
 
-							*[_CTRL-I*
+*[_CTRL-I*
 [ CTRL-I		跳到包含光标下关键字的第一行。搜索从文件开头开始。
 			看起来像注释的行会被忽略（见 'comments' 选项）。
 			如果给出了计数，则跳到第 count 个匹配行，并且不忽略
 			注释行。
 
-							*]_CTRL-I*
+*]_CTRL-I*
 ] CTRL-I		类似 "[ CTRL-I"，但从当前光标位置开始。
 
-							*:ij* *:ijump*
+*:ij* *:ijump*
 :[range]ij[ump][!] [count] [/]pattern[/]
 			类似 "[ CTRL-I" 和 "] CTRL-I"，但在 [range] 行中
 			搜索（默认：整个文件）。
@@ -675,13 +675,13 @@ CTRL-W i		打开一个新 window，光标位于包含光标下关键字的第一
 			（见 'comments' 选项）。如果给出了计数，则跳到
 			第 count 个匹配行，并且不忽略注释行。
 
-							*:isp* *:isplit*
+*:isp* *:isplit*
 :[range]isp[lit][!] [count] [/]pattern[/]
 			类似 "CTRL-W i" 和 "CTRL-W i"，但在 [range] 行中
 			搜索（默认：整个文件）。
 			关于 [/] 和 [!] 见 |:search-args|。
 
-							*[d*
+*[d*
 [d			显示第一个包含光标下宏的宏定义。搜索从文件开头开始。
 			如果给出了计数，则显示第 count 个匹配行。
 
@@ -689,20 +689,20 @@ CTRL-W i		打开一个新 window，光标位于包含光标下关键字的第一
 			默认跳到当前 buffer 中上一个诊断。
 			|vim.diagnostic.jump()| |default-mappings|
 
-							*]d*
+*]d*
 ]d			类似 "[d"，但从当前光标位置开始。
 
 							*]d-default*
 			默认跳到当前 buffer 中下一个诊断。
 			|vim.diagnostic.jump()| |default-mappings|
 
-							*:ds* *:dsearch*
+*:ds* *:dsearch*
 :[range]ds[earch][!] [count] [/]string[/]
 			类似 "[d" 和 "]d"，但在 [range] 行中搜索
 			（默认：整个文件）。
 			关于 [/] 和 [!] 见 |:search-args|。
 
-							*[D*
+*[D*
 [D			显示所有包含光标下宏的宏定义。对找到的行会显示文件名
 			和行号。搜索从文件开头开始。
 
@@ -710,29 +710,28 @@ CTRL-W i		打开一个新 window，光标位于包含光标下关键字的第一
 			默认跳到当前 buffer 中第一个诊断。
 			|vim.diagnostic.jump()| |default-mappings|
 
-							*]D*
+*]D*
 ]D			类似 "[D"，但从当前光标位置开始。
 
 							*]D-default*
 			默认跳到当前 buffer 中最后一个诊断。
 			|vim.diagnostic.jump()| |default-mappings|
 
-							*:dli* *:dlist*
-:[range]dli[st][!] [/]string[/]
-			类似 `[D` 和 `]D`，但在 [range] 行中搜索
+:[range]dli[st][!] [/]string[/]				*:dli* *:dlist*
+			与 `[D` 和 `]D` 类似，但在 [range] 行中搜索
 			（默认：整个文件）。
-			关于 [/] 和 [!] 见 |:search-args|。
-			注意 `:dl` 的作用类似于带 "l" 标志的 `:delete`，
-			而不是 `:dlist`。
+			有关 [/] 和 [!] 的信息，请参阅 |:search-args|。
+			注意：`:dl` 的行为类似于带 "l" 标志的 `:delete`，
+			而非 `:dlist`。
 
-							*[_CTRL-D*
+*[_CTRL-D*
 [ CTRL-D		跳到第一个包含光标下关键字的宏定义。搜索从文件开头
 			开始。如果给出了计数，则跳到第 count 个匹配行。
 
-							*]_CTRL-D*
+*]_CTRL-D*
 ] CTRL-D		类似 "[ CTRL-D"，但从当前光标位置开始。
 
-							*:dj* *:djump*
+*:dj* *:djump*
 :[range]dj[ump][!] [count] [/]string[/]
 			类似 "[ CTRL-D" 和 "] CTRL-D"，但在 [range] 行中
 			搜索（默认：整个文件）。
@@ -747,13 +746,13 @@ CTRL-W d		打开一个新 window，光标位于第一个包含光标下关键字
 			默认映射到 |vim.diagnostic.open_float()|。
 			|default-mappings|
 
-							*:dsp* *:dsplit*
+*:dsp* *:dsplit*
 :[range]dsp[lit][!] [count] [/]string[/]
 			类似 "CTRL-W d"，但在 [range] 行中搜索
 			（默认：整个文件）。
 			关于 [/] 和 [!] 见 |:search-args|。
 
-							*:checkp* *:checkpath*
+*:checkp* *:checkpath*
 :checkp[ath]		列出所有找不到的 include 文件。
 
 :checkp[ath]!		列出所有 include 文件。
@@ -807,21 +806,28 @@ CTRL-W d		打开一个新 window，光标位于第一个包含光标下关键字
 <		在插入模式下补全时也会给出这个标志。
 		如果没有这个标志，该参数通常按字面作为完整的标签名。
 
+请注意，当 'tagfunc' 已设置时，此处所描述标签的优先级
 注意，设置了 'tagfunc' 时，|tag-priority| 中描述的标签优先级不适用。优先级完全由
 该函数返回的列表中元素的顺序决定。
 								*E987*
+该函数应返回一个包含 Dict 条目的列表。每个 Dict 至少必须
 该函数应返回一个由字典组成的列表。每个字典至少必须包含下列条目，且每个值都必须是
 字符串：
 	name		标签的名字。
 	filename	定义该标签的文件名。它要么相对于当前目录，要么是
-			完整路径。
+			路径。
 	cmd		用于在文件中定位该标签的 Ex 命令。它可以是 Ex 搜索
-			模式或行号。
+			可以是行号、搜索模式或任何其他
+			Ex 命令，与标签文件中的方式相同（参见
+			|tags-file-format|）。搜索模式必须以 "/" 或 "?" 开头和
+			结尾。无效值将导致
+			|E987|.
 注意，其格式与 |taglist()| 的格式相似，因此可以用它的输出来生成结果。
 下列字段是可选的：
-	kind		标签的类型。
+kind		标签的类型。
 	user_data	存入标签栈的自定义数据字符串，可用于区分不同操作
 			之间的标签。
+			可用于区分不同操作之间的标签。
 
 如果该函数返回 |v:null| 而不是列表，则会改为执行标准的标签查找。
 
@@ -831,20 +837,14 @@ CTRL-W d		打开一个新 window，光标位于第一个包含光标下关键字
 
 下面是一个用于 'tagfunc' 的函数的假设示例。它使用 |taglist()| 的输出来生成结果：
 一个按文件名逆序排列的标签列表。
->vim
-	function CompareFilenames(item1, item2)
-	  let f1 = a:item1['filename']
-	  let f2 = a:item2['filename']
-	  return f1 >=# f2 ? -1 : f1 <=# f2 ? 1 : 0
-	endfunction
-
-	function TagFunc(pattern, flags, info)
-	  let result = taglist(a:pattern)
-	  call sort(result, "CompareFilenames")
-
+>lua
+	vim.bo.tagfunc = function(pattern, flags, info)
+	  local result = vim.fn.taglist(pattern)
+	  table.sort(result, function(item1, item2)
+	    return item1.filename > item2.filename
+	  end)
 	  return result
-	endfunc
-	set tagfunc=TagFunc
+	end
 <
 注意：执行 |taglist()| 时，'tagfunc' 函数不会被递归调用。
 

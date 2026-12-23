@@ -1,0 +1,586 @@
+*lua-async.txt*   Nvim
+
+
+                            NVIM 参考手册
+
+
+==============================================================================
+Lua 模块：vim.async                                    *lua-async* *vim.async*
+
+`vim.async` 可让您安排、等待和控制异步工作（计时器、I/O、回调），而不会阻塞程序。工作以“任务”的形式组织，任务可以暂停（设置检查点）、管理子任务，并暴露错误或取消操作。
+
+使用 |vim.async.run()| 创建一个任务（即“异步上下文”）。在任务中，使用 |vim.async.await()| 或 |vim.async.pawait()| 等待基于回调的 API 或其他任务，而不会阻塞 |event-loop|。
+
+核心思想：从任务中调用异步函数会暂停该任务，直到其返回，因此异步代码默认是顺序执行的：调用处没有 `await`。相反，|vim.async.await()| 是适配器，它将基于回调的 API 或另一个任务转换为这种挂起点。
+
+并发是可选的。与 JavaScript 不同，在 JavaScript 中，调用会并发执行，而 `await` 用于选择顺序执行；使用 vim.async 时，调用是顺序执行的，而 |vim.async.run()| 用于选择并发执行。
+
+本帮助文档中的示例为简洁起见，均使用 `local async = vim.async`。
+
+示例：在不阻塞 Nvim 的情况下运行异步工作： >lua
+    local async = vim.async
+
+    async.run(function()
+      vim.notify('waiting...')
+      async.sleep(1000)
+      vim.notify('done')
+    end)
+<
+
+示例：等待基于回调的 API。回调结果会原样返回，
+因此，采用“错误优先”的回调仍会返回 `err, value`： >lua
+    local async = vim.async
+
+    async.run(function()
+      local err, stat = async.await(2, fs_stat, 'notes.txt')
+      if err then
+        error(err, 0)
+      end
+      print(('notes.txt is %d bytes'):format(stat.size))
+    end)
+<
+
+任务具有两种作用：
+• 它是一个可被等待、阻塞等待或关闭的句柄
+• 它是任务运行期间创建的子任务的作用域
+
+|vim.async.run()| 会创建一个任务。顶层任务会立即启动。当另一个任务正在运行时创建的任务，会成为该任务的子任务，其函数会在父任务到达下一个检查点时启动。父任务只有在所有关联的子任务都完成后才会结束。如果子任务在未得到处理的情况下失败，父任务也会失败并关闭其余的子任务。
+
+对于在当前任务结束后仍应继续运行的后台工作，请使用 |Task:detach()|。分离后的任务会成为顶层工作；原始父任务将不再等待或关闭该任务。
+
+等待任务时会观察该任务的结果；它不会将任务附加到等待者上，也不会改变任务的所属方。任务的所有权在创建时即已确定。
+
+任务将持续存在，直到其自身及其附属的子任务完成清理。丢弃其句柄不会停止工作。请保留该句柄，并在不再需要工作时调用 |Task:close()|，然后观察完成状态以等待清理。
+
+调度是协作式的。当一个任务等待计时器、I/O 操作、回调或其他任务时，`vim.async` 会保存 Lua 栈并将控制权交还给事件循环。在任务暂停期间，其他回调可以运行。在栈帧中间的同步 Lua 代码不会被任何内容中断。
+
+检查点是任务可以暂停、启动待处理的子任务、检测取消以及接收未处理的子任务失败的位置。在任务内部，以下操作均为检查点：
+• `vim.async.await(...)`
+• `vim.async.pawait(...)`
+• `vim.async.checkpoint()`
+• 从任务函数成功返回，这是子任务管理的最终检查点
+
+诸如 |vim.async.sleep()| 和 |vim.async.timeout()| 的便捷 API 也可以进行检查点保存，因为它们内部调用了检查点保存 API。
+
+关闭一个任务会同时关闭其关联的子任务。取消操作是协作式的：|Task:close()| 会将任务标记为正在关闭，任务会在检查点处检测该状态。如果任务因计时器或子任务等可关闭操作而挂起，`vim.async` 会在报告取消前关闭该操作。
+
+在任务中使用 |vim.async.await()| 可暂停执行，直至工作完成。它接受一个任务、一个接受回调的函数，或一个参数位置加上一个接受回调的函数。`await(task)` 返回任务结果，或抛出任务失败。|vim.async.pawait()| 是 `pcall()` 的异步对应项，用于处理可恢复的已等待操作失败；对于该已等待操作，它返回 `ok, ...` 而非使当前任务失败。它不会取消或抑制当前任务上已待处理的取消或失败。
+
+在同步代码中，使用 |Task:wait()| 或 |Task:pwait()| 来驱动事件循环，直到任务完成。使用 |Task:on_complete()| 在不阻塞的情况下观察任务完成。
+
+协调辅助函数可与任务句柄配合使用。|vim.async.iter()| 会按完成顺序返回已完成的任务句柄，|vim.async.timeout()| 会在截止期限内等待某个任务，而 `vim.async.semaphore(permits)` 会创建一个 |vim.async.Semaphore|，用于限制同一时间能持有某个区域许可的任务数量。
+
+
+vim.async.Closable                                        *vim.async.Closable*
+
+    字段：~
+      • {close}        (`fun(self, callback?: fun())`)
+      • {is_closing}?  (`fun(self): boolean`)
+
+vim.async.Semaphore                                      *vim.async.Semaphore*
+    信号量用于管理内部的许可计数器。|Semaphore:acquire()|
+    会消耗一个许可，而 |Semaphore:release()| 会返还一个许可。如果没有
+    可用的许可，`acquire()` 会挂起当前任务，直到其他
+    任务释放一个许可。
+
+    推荐的使用信号量的方式是采用 `with()` 方法，该方法会在函数调用周围自动获取和释放信号量。这适用于限制那些启动外部工作后
+    需要等待其完成的部分，例如文件读取、请求或子进程。 >lua
+        local async = vim.async
+
+        async.run(function()
+          local limit = async.semaphore(4)
+          local tasks = {}
+
+          for _, path in ipairs(paths) do
+            table.insert(tasks, async.run(function()
+              return limit:with(function()
+                return read_file(path)
+              end)
+            end))
+          end
+
+          local next_task = async.iter(tasks)
+          while true do
+            local task = next_task()
+            if task == nil then
+              break
+            end
+            async.await(task)
+          end
+        end)
+<
+
+    字段：~
+      • {acquire}  (`fun(self: vim.async.Semaphore)`) 请参阅
+                   |Semaphore:acquire()|。
+      • {release}  (`fun(self: vim.async.Semaphore)`) 请参阅
+                   |Semaphore:release()|。
+      • {with}     (`fun(self: vim.async.Semaphore, fn: async fun(): R...): R...`)
+                   请参阅 |Semaphore:with()|。
+
+vim.async.Task                                                *vim.async.Task*
+    扩展：|vim.async.Closable|
+
+    基于协程的异步操作和并发作用域。
+
+    使用 |vim.async.run()| 创建任务。多个等待者可以等待同一个任务。当任务在另一个任务内部创建时，它会附加到该父任务，并成为其并发作用域的一部分。
+
+字段：~
+      • {close}           (`fun(self: vim.async.Task, callback: fun()?)`) 请参阅
+                          |Task:close()|。
+      • {completed}       (`fun(self: vim.async.Task): boolean`) 请参阅
+                          |Task:completed()|。
+      • {detach}          (`fun(self: vim.async.Task): vim.async.Task<R>`) 请参阅
+                          |Task:detach()|。
+      • {name}?           (`string`) 任务名称
+      • {on_complete}     (`fun(self: vim.async.Task, callback: fun(err?: any, ...: R...)): fun()`)
+                          请参阅 |Task:on_complete()|。
+      • {pwait}           (`fun(self: vim.async.Task, timeout: integer?): boolean, R...`)
+                          请参阅 |Task:pwait()|。
+      • {raise_on_error}  (`fun(self: vim.async.Task): vim.async.Task<R>`) 请参阅
+                          |Task:raise_on_error()|。
+      • {status}          (`fun(self: vim.async.Task): "running"|"awaiting"|"normal"|"completed"`)
+                          请参阅 |Task:status()|。
+      • {traceback}       (`fun(self: vim.async.Task, msg: string?, level: integer?): string`)
+                          请参阅 |Task:traceback()|。
+      • {wait}            (`fun(self: vim.async.Task, timeout: integer?): R...`)
+                          请参阅 |Task:wait()|。
+
+
+await({...})                                               *vim.async.await()*
+    挂起当前任务，直到某个可等待项完成。
+
+    接受一个任务、一个接受回调的函数，或一个参数位置加一个接受回调的函数。会引发已等待的错误以及当前任务控制错误。
+
+    回调形式会原样返回回调参数： >lua
+        local async = vim.async
+
+        async.run(function()
+          local err, stat = async.await(2, vim.uv.fs_stat, 'notes.txt')
+          if err then
+            error(err, 0)
+          end
+          print(stat.size)
+        end)
+<
+
+    如果回调 API 启动了可取消的工作，请从 await 回调中返回一个可关闭句柄。如果发生取消，|Task:close()| 将关闭该句柄。
+    在任务于此处暂停时到达。 >lua
+        local async = vim.async
+
+        async.run(function()
+          local lines = async.await(function(done)
+            return start_read_lines('notes.txt', done)
+          end)
+          render(lines)
+        end)
+<
+
+    如果在回调被调用之前 Lua 就回收了该回调（因为已不可达），任务将以“await 回调已被丢弃”而失败。此失败会被排队，留待稍后的事件循环轮次处理。在错误被抛出之前，正常的 await 清理操作会先执行。如果清理操作失败，则报告其错误。
+    |vim.async.pawait()| 可以处理此错误，并转而继续执行任务。
+
+    保存在任务自身数据或返回句柄中的回调仍然
+    可达，因此等待状态可能保持挂起。垃圾回收的时机不可预测；请使用
+    |Task:close()| 或 |vim.async.timeout()| 请求取消，而
+    不要依赖垃圾回收。
+
+    参数：~
+      • {...}  (`any`) 参见重载
+
+    重载：~
+      • `async fun(func: (fun(callback: fun(...: R...)): vim.async.Closable?)): R...`
+      • `async fun(argc: integer, func: (fun(...: T..., callback: fun(...: R...)): vim.async.Closable?), ...: T...): R...`
+      • `async fun(task: vim.async.Task<R>): R...`
+
+    返回：~
+        (`R...`)
+
+checkpoint()                                          *vim.async.checkpoint()*
+    启动待处理的子任务，并从当前任务交付待处理的取消或任务失败信息。
+
+    此操作不会让出事件循环。
+
+    在捕获异步失败或关闭信号的清理代码后使用此函数，
+    以便在正常执行
+    继续前，重新交付持久化的任务状态。 >lua
+        local ok, err = pcall(cleanup_sensitive_work)
+        cleanup_resources()
+        vim.async.checkpoint()
+        if not ok then
+          error(err, 0)
+        end
+<
+
+is_closing()                                          *vim.async.is_closing()*
+    如果当前任务已关闭，则返回 true。
+
+    可在异步函数中用于在任务关闭时执行清理操作。 >lua
+        while not vim.async.is_closing() do
+          poll_once()
+          vim.async.sleep(1000)
+        end
+<
+
+    返回：~
+        (`boolean`)
+
+iter({tasks})                                               *vim.async.iter()*
+    按完成顺序迭代已完成的任务。
+
+    迭代器返回的是任务句柄，而非任务结果。请使用
+    |vim.async.await()| 或 |vim.async.pawait()| 获取每个结果。任务
+    按照其完成顺序被观察，与输入列表中的顺序无关。
+输入列表。 >lua
+        local async = vim.async
+
+        async.run(function()
+          local tasks = {
+            async.run(function() return 'cache', read_cache() end):detach(),
+            async.run(function() return 'disk', read_file() end):detach(),
+          }
+
+          for task in async.iter(tasks) do
+            local ok, source, text = async.pawait(task)
+            if ok then
+              for _, other in ipairs(tasks) do
+                if other ~= task then
+                  other:close()
+                end
+              end
+              print(('loaded from %s'):format(source))
+              return text
+            end
+          end
+        end)
+<
+
+    如果代码必须兼容 PUC Lua 5.1，请使用直接调用形式，而非
+    通用的 `for` 循环。迭代器在等待下一个
+    完成的任务时可能需要挂起，而 PUC Lua 5.1 无法在通用 for
+    迭代器调用中挂起。 >lua
+        local next_task = async.iter(tasks)
+        while true do
+          local task = next_task()
+          if task == nil then
+            break
+          end
+          async.await(task)
+        end
+<
+
+    参数：~
+      • {tasks}  (`vim.async.Task<R>[]`) 一个用于等待和
+                 遍历的任务列表。
+
+    返回：~
+        (`async fun(): vim.async.Task<R>?`) 迭代器，逐个返回每个
+        已完成的任务。
+
+pawait({...})                                             *vim.async.pawait()*
+    受保护的 await。
+
+    `pcall()` 的异步对应项。接受与
+    |vim.async.await()| 相同的格式，但对于
+    被 await 的操作失败时，会返回一个前置的 `ok` 布尔值。
+
+    当被等待的任务或操作允许失败，且当前任务应继续时，请使用此方式。取消或当前任务已存在的失败不受保护。
+    不受保护。 >lua
+        local async = vim.async
+
+        async.run(function()
+          local ok, text_or_err = async.pawait(async.run(read_file, 'notes.txt'))
+          if not ok then
+            text_or_err = ''
+          end
+
+          show_buffer(text_or_err)
+        end)
+<
+
+    参数：~
+      • {...}  (`any`) 参见重载
+
+    重载：~
+      • `async fun(func: (fun(callback: fun(...: R...)): vim.async.Closable?)): boolean, R...`
+      • `async fun(argc: integer, func: (fun(...: T..., callback: fun(...: R...)): vim.async.Closable?), ...: T...): boolean, R...`
+      • `async fun(task: vim.async.Task<R>): boolean, R...`
+
+    返回（多个）：~
+        (`boolean`) ok
+        (`R...`) ... 结果或错误
+        (`_overload`) true
+        (`R...`)
+        (`_overload`) false
+        (`any`)
+
+run({func}, {...})                                           *vim.async.run()*
+    从异步函数创建一个任务。
+
+    顶层任务会立即启动。子任务会立即被关联，
+    并在其父任务到达检查点时首次运行。
+
+    创建任务即确定其归属。稍后等待该任务仅用于观察
+    其结果；它不会将该任务关联到等待者。 >lua
+        local async = vim.async
+
+        async.run(function()
+          local child = async.run(function()
+            return read_file('notes.txt')
+          end)
+
+          local text = async.await(child)
+          show_buffer(text)
+        end)
+<
+
+    从同步代码创建的任务是顶层任务： >lua
+        local task = vim.async.run(function()
+          vim.async.sleep(100)
+          return 'done'
+        end)
+
+        print(task:wait())
+<
+
+    参数：~
+      • {func}  (`async fun(...: T...): R...`)
+      • {...}   (`T...`) 要传递给函数的参数
+
+    重载：~
+      • `fun(name: string, func: async fun(...: T...), ...: T...): vim.async.Task<R...>`
+
+    返回：~
+        (`vim.async.Task<R...>`)
+
+semaphore({permits})                                   *vim.async.semaphore()*
+    创建一个异步信号量，允许最多进行指定次数的获取操作。
+
+    大多数情况下请优先使用 |Semaphore:with()|，以便可靠地释放许可。
+    仅当无法将获取和释放点表示为一次函数调用时，才直接
+    使用 |Semaphore:acquire()| 和 |Semaphore:release()|。
+
+    参数：~
+      • {permits}  (`integer?`) (默认值：1)
+
+    返回：~
+        (`vim.async.Semaphore`)
+
+信号量：acquire()                                      *Semaphore:acquire()*
+    获取一个信号量许可。
+
+    如果内部计数器大于零，则将其减少 `1` 并立即返回。如果为 `0`，则等待直到 |Semaphore:release()| 被调用。
+
+Semaphore:release()                                      *Semaphore:release()*
+    释放一个信号量许可。
+
+    将内部计数器增加 `1`，并可能唤醒正在 |Semaphore:acquire()| 中等待的任务。
+
+    调用次数超过已获取的许可数时会引发错误。
+
+信号量：with({fn})                                        *Semaphore:with()*
+    在持有信号量许可的情况下执行一个函数。
+
+    此方法在执行函数前获取信号量，并在函数完成后释放信号量，
+    即使函数出错或当前任务被关闭也是如此。
+
+    参数：~
+      • {fn}  (`async fun(): R...`) 在信号量上下文中要执行的函数。
+              
+
+    返回：~
+        (`R...`) 所执行函数的结果。
+
+sleep({duration})                                          *vim.async.sleep()*
+    异步休眠指定时长。
+
+    在不阻塞事件循环的情况下，使当前任务暂停指定时长。延迟和计时器清理完成后，`sleep()` 会
+    通过运行时 `schedule` 钩子返回给调用者。 >lua
+        vim.async.run(function()
+          vim.async.sleep(100)
+          vim.notify('resumed later')
+        end)
+<
+
+    参数：~
+      • {duration}  (`integer`) 毫秒
+
+任务：关闭({callback})                                          *Task:close()*
+    请求协作关闭该任务及其所有子任务。
+
+    可选的回调可观察任务完成状态，如果任务已完成，则可能立即执行。
+    
+
+    关闭是协作式的。任务会在检查点（例如 |vim.async.await()| 或 |vim.async.checkpoint()|）处
+    处理关闭请求。如果任务因某个可关闭操作而挂起，则该操作
+    会在任务报告 `"closed"` 之前被关闭。
+
+    参数：~
+      • {callback}  (`fun()?`)
+
+Task:completed()                                            *Task:completed()*
+    返回该 Task 是否已完成。
+
+    返回：~
+        (`boolean`)
+
+Task:detach()                                                  *Task:detach()*
+    将任务与其父任务分离。
+
+    该任务将成为顶层任务。如果它正在等待父任务的
+    检查点，则会被安排启动。
+
+    对于当前任务结束后不应取消的后台工作，请使用此方法。分离任务失败时，已不再导致原始父任务失败，因此请使用 |Task:on_complete()|、|Task:wait()| 或显式地对其进行观察。
+    |vim.async.await()|. >lua
+        vim.async.run(function()
+          while true do
+            refresh_index()
+            vim.async.sleep(1000)
+          end
+        end):detach()
+<
+
+    返回：~
+        (`vim.async.Task<R>`)
+
+Task:on_complete({callback})                              *Task:on_complete()*
+    添加一个在 Task 完成时运行的回调。
+
+    如果调用此方法时 Task 已完成，则回调将立即使用结果被调用。
+
+    回调错误会通过运行时调度器报告，并附带其
+    堆栈跟踪。它们不会更改任务结果、中断其他回调，
+    也不会传播到完成任务或注册回调的调用方。
+    请在回调内部捕获错误，以便在本地处理。
+
+    此操作仅用于观察完成状态。它不会启动待处理的任务。
+
+    参数：~
+      • {callback}  (`fun(err?: any, ...: R...)`)
+
+    返回：~
+        (`fun()`) 取消订阅
+
+Task:pwait({timeout})                                           *Task:pwait()*
+    |Task:wait()| 的保护调用版本。
+
+    与 `pcall(task.wait, task, timeout)` 等效。 >lua
+        local ok, result_or_err = task:pwait(1000)
+        if not ok then
+          vim.notify(tostring(result_or_err), vim.log.levels.ERROR)
+        end
+<
+
+    参数：~
+      • {timeout}  (`integer?`)
+
+    返回值（多个）：~
+        (`boolean`)
+        (`R...`)
+
+Task:raise_on_error()                                  *Task:raise_on_error()*
+    当此任务完成时，引发其错误。
+
+    对于已分离或顶层的“即发即忘”任务，可使用此方法；否则其完成状态不会被观察到。已附加的任务错误已会传播到其父任务。错误会通过运行时调度器报告，与 |Task:on_complete()| 回调中的错误处理方式相同。
+
+    分离的任务不会自动引发错误。分离操作仅会更改所有权；其完成状态仍可通过 |vim.async.await()|、|Task:wait()|、|Task:pwait()| 或 |Task:on_complete()| 进行处理。
+
+    返回：~
+        (`vim.async.Task<R>`) 自身
+
+Task:status()                                                  *Task:status()*
+    返回任务的状态：
+    • `"running"`: 任务当前正在执行 Lua 代码
+    • `"normal"`: 任务处于活动状态，但另有协程正在运行
+    • `"awaiting"`: 任务在检查点处暂停，或正在等待子任务
+    • `"completed"`: 任务及其所有附属子任务均已完成
+
+    返回：~
+        (`"running"|"awaiting"|"normal"|"completed"`)
+
+Task:traceback({msg}, {level})                              *Task:traceback()*
+    获取任务未活动时的堆栈跟踪。同时也会获取嵌套任务的堆栈跟踪。
+
+    参数：~
+      • {msg}    (`string?`)
+      • {level}  (`integer?`)
+
+    返回：~
+        (`string`) 堆栈跟踪
+
+Task:wait({timeout})                                             *Task:wait()*
+    同步等待任务完成。
+
+    如果提供了超时时间，则等待指定的毫秒数，然后使用 `"timeout"` 报错。任务仍会继续运行：使用 |Task:close()| 取消任务。如果没有指定超时时间，则会无限期等待。
+
+    此方法适用于同步代码。在任务内部，请优先使用 |vim.async.await()|，以便
+    当前任务暂停，而不是自行轮询事件循环。 >lua
+        local result = task:wait(10) -- wait for 10ms or raise "timeout"
+
+        local result = task:wait() -- wait indefinitely
+<
+
+    注意：~
+      • CTRL-C 会像超时一样中断等待，但会报错：
+        `"interrupted"`. >lua
+            local ok, result_or_err = task:pwait(1000)
+            if not ok then
+              task:close() -- Timed out, or CTRL-C.
+            end
+<
+
+    参数：~
+      • {timeout}  (`integer?`)
+
+    返回：~
+        (`R...`)
+
+timeout({duration}, {task})                              *vim.async.timeout()*
+    等待一个任务，并设置超时时间。
+
+    如果任务先完成，则返回或抛出任务结果，与
+    |vim.async.await()| 的行为相同。如果超时先发生，则关闭任务并
+    在目标任务完成取消清理后，抛出 `"timeout"`。 >lua
+        local async = vim.async
+
+        async.run(function()
+          local task = async.run(read_file, 'notes.txt')
+          local text = async.timeout(5000, task)
+          show_buffer(text)
+        end)
+<
+
+    参数：~
+      • {duration}  (`integer`) 超时时长（单位：毫秒）
+      • {task}      (`vim.async.Task<R>`)
+
+    返回：~
+        (`R...`)
+
+wrap({argc}, {func})                                        *vim.async.wrap()*
+    将一个基于回调的函数包装为异步函数。
+
+    回调将插入到参数位置 `argc`。如果 `func` 返回一个
+    可关闭句柄，则在取消挂起任务时该句柄会被关闭。
+
+    这是一个围绕 |vim.async.await()| 的可复用包装器。当
+    同一个回调 API 在多个位置被挂起等待时，请使用它。 >lua
+        local async = vim.async
+        local fs_stat = async.wrap(2, vim.uv.fs_stat)
+
+        async.run(function()
+          local err, stat = fs_stat(vim.api.nvim_buf_get_name(0))
+          if not err and stat then
+            print(stat.size)
+          end
+        end)
+<
+
+    参数：~
+      • {argc}  (`integer`)
+      • {func}  (`fun(...: T..., callback: fun(...: R...)): vim.async.Closable?`)
+
+    返回：~
+        (`async fun(...: T...): R...`)
+
+
+ vim:tw=78:ts=8:sw=4:sts=4:et:ft=help:norl:

@@ -4,7 +4,8 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
-表达式求值	*vimscript* *expression* *expr* *E15* *eval* *eval.txt*
+==============================================================================
+表达式求值			*expression* *expr* *E15* *eval* *eval.txt*
 
 表达式的用法在用户手册第 41 章介绍 |usr_41.txt|。
 
@@ -22,7 +23,7 @@
 					*E5299* *E5300* *E5401* *E5420* *E6000*
 变量共有七种类型：
 
-							*Number* *Integer*
+*Number* *Integer*
 Number		32 位或 64 位有符号数 |expr-number|
 		可用位数见 |v:numbersize|。
 		示例：-123  0x10  0177  0o177  0b1011
@@ -57,29 +58,30 @@ Number 与 String 类型会依据使用方式自动转换，具体取决于
 它们的用法。
 
 从 Number 到 String 的转换是取该 Number 的 ASCII 表示。
-示例：
-	Number 123	-->	String "123" ~
-	Number 0	-->	String "0" ~
-	Number -1	-->	String "-1" ~
+示例： >
+	Number 123	-->	String "123"
+	Number 0	-->	String "0"
+	Number -1	-->	String "-1"
+<
 							*octal*
-从 String 到 Number 的转换是把开头的数字转成一个
-数值。可识别十六进制 "0xf9"、八进制 "017" 或 "0o17"，以及二进制 "0b10"
-数。若 String 不以数字开头，结果为
-零。示例：
-	String "456"	-->	Number 456 ~
-	String "6bar"	-->	Number 6 ~
-	String "foo"	-->	Number 0 ~
-	String "0xf1"	-->	Number 241 ~
-	String "0100"	-->	Number 64 ~
-	String "0o100"	-->	Number 64 ~
-	String "0b101"	-->	Number 5 ~
-	String "-8"	-->	Number -8 ~
-	String "+8"	-->	Number 0 ~
-
+将字符串转换为数字时，会将其开头的数字转换为
+数字。十六进制数 "0xf9"、八进制数 "017" 或 "0o17"，以及二进制数 "0b10"
+均可识别。如果字符串不以数字开头，则结果
+零。示例： >
+	String "456"	-->	Number 456
+	String "6bar"	-->	Number 6
+	String "foo"	-->	Number 0
+	String "0xf1"	-->	Number 241
+	String "0100"	-->	Number 64
+	String "0o100"	-->	Number 64
+	String "0b101"	-->	Number 5
+	String "-8"	-->	Number -8
+	String "+8"	-->	Number 0
+<
 要强制从 String 到 Number 的转换，给它加零即可： >
 	:echo "0100" + 0
-<	64 ~
-
+	64
+<
 为避免前导零引发八进制转换，或想使用不同的
 进制，请用 |str2nr()|。
 
@@ -854,9 +856,9 @@ MY_VAR_6	shada 文件
 	expr7 %	 expr7 ...	number modulo（数字取模）
 
 |expr7|	expr8
-	! expr7			logical NOT（逻辑非）
-	- expr7			unary minus（一元负号）
-	+ expr7			unary plus（一元正号）
+	!expr7			逻辑非
+	-expr7			一元负号
+	+expr7			一元正号
 
 |expr8|	expr9
 	expr8[expr1]		byte of a String or item of a |List|
@@ -889,7 +891,8 @@ MY_VAR_6	shada 文件
 	`{args -> expr1}`	lambda expression（lambda 表达式）
 
 
-"..." 表示这一层中的运算可以连写。示例： >
+"..." 表示此层级的操作可以拼接。
+示例： >
 	&nu || &list && &shell == "csh"
 
 同一层内的所有表达式都从左到右解析。
@@ -948,14 +951,13 @@ expr4 && expr4 ..	logical AND（逻辑与）	*expr-&&*
 
 "||" 与 "&&" 运算符在两侧各接受一个参数。参数会被（转换）为 Number。结果：
 
-    输入			输出 ~
-n1	n2		n1 || n2	n1 && n2 ~
-|FALSE|	|FALSE|		|FALSE|		|FALSE|
-|FALSE|	|TRUE|		|TRUE|		|FALSE|
-|TRUE|	|FALSE|		|TRUE|		|FALSE|
-|TRUE|	|TRUE|		|TRUE|		|TRUE|
+n1	n2	n1 || n2	n1 && n2 ~
+|FALSE|	|FALSE|	|FALSE|		|FALSE|
+|FALSE|	|TRUE|	|TRUE|		|FALSE|
+|TRUE|	|FALSE|	|TRUE|		|FALSE|
+|TRUE|	|TRUE|	|TRUE|		|TRUE|
 
-这些运算符可以连写，例如： >
+这些运算符可以拼接，例如： >
 
 	&nu || &list && &shell == "csh"
 
@@ -992,7 +994,8 @@ expr5 {cmp} expr5
 			*expr-<?*  *expr-<=?* *expr-=~?* *expr-!~?*
 			*expr-is* *expr-isnot* *expr-is#* *expr-isnot#*
 			*expr-is?* *expr-isnot?*
-		沿用 'ignorecase'	匹配大小写	忽略大小写 ~
+
+ 			'ignorecase'	区分大小写	忽略大小写 ~
 equal（相等）			==		==#		==?
 not equal（不相等）		!=		!=#		!=?
 greater than（大于）		>		>#		>?
@@ -1127,9 +1130,9 @@ Number 除以零时结果取决于被除数的值：
 ------------------------------------------------------------------------------
 expr7							*expr7*
 
-! expr7			logical NOT（逻辑非）	*expr-!*
-- expr7			unary minus（一元负号）	*expr-unary--*
-+ expr7			unary plus（一元正号）	*expr-unary-+*
+!expr7			逻辑非		*expr-!*
+-expr7			一元减		*expr-unary--*
++expr7			一元加		*expr-unary-+*
 
 对 '!'，|TRUE| 变为 |FALSE|，|FALSE| 变为 |TRUE|（即一）。
 对 '-'，数字的符号被改变。
@@ -1283,37 +1286,58 @@ expr8->{lambda}([args])
 使用 lambda 形式时，} 与 ( 之间不得有空白。
 
 
-							*expr9*
 ------------------------------------------------------------------------------
-number
+数字							*expr9*
 
 number			number constant			*expr-number*
 
-			*0x* *hex-number* *0o* *octal-number* *binary-number*
-十进制、十六进制（以 0x 或 0X 开头）、二进制（以 0b 或 0B 开头）
-和八进制（以 0、0o 或 0O 开头）。
+			*0x* *hex-number* *0o* *octal-number* *0b* *binary-number*
+整数可以写成多种形式：
+
+	表示法	基数 ~
+	{N}		十进制
+	0x{N} 或 0X{N}	十六进制
+	0o{N} 或 0O{N}	八进制
+	0{N}		octal
+	0b{N} 或 0B{N}	二进制
+
+{N} 是一串十进制数字（0-9）、十六进制数字（0-9、a-f 和 A-F）、八进制数字（0-7）或二进制数字（0 或 1）。
+
+前导的 "+" 或 "-" 不属于整数字面量。例如，-123 是一个表达式，表示将一元运算符 |expr-unary--| 应用于数字 123。
+
+示例：
+	0xDEAD
+	57005
+	0b1101111010101101
+	0o157255
 
 						*floating-point-format*
 浮点数可以写成两种形式：
 
-	[-+]{N}.{M}
-	[-+]{N}.{M}[eE][-+]{exp}
+	{N}.{M}
+	{N}.{M}[eE][-+]{exp}
 
-{N} 与 {M} 是数字。{N} 与 {M} 都必须存在，且只能包含数字。
-[-+] 表示可选的加号或减号。
+{N} 和 {M} 是十进制数字序列。{N} 和 {M} 都必须存在。
 {exp} 是指数，即 10 的幂。
-只接受小数点，不接受逗号，无论当前 locale 是什么。
+只接受小数点，不接受逗号。无论当前
+区域设置如何，均不例外。
+
+前导的 "+" 或 "-" 不属于浮点数字面量的一部分。例如，-1.0e-3
+是一个表达式，表示将一元运算符 |expr-unary--| 应用于浮点数 1.0e-3。
+指数中的 "-" 是字面量的一部分。
 
 示例：
 	123.456
-	+0.0001
+	0.0001
 	55.0
-	-0.123
+	0.123
 	1.234e03
 	1.0E-6
-	-3.1416e+88
+	3.1416e+88
 
 以下写法无效：
+
+	示例		问题 ~
 	3.		空的 {M}
 	1e40		缺少 .{M}
 
@@ -1349,6 +1373,8 @@ string					*string* *String* *expr-string* *E114*
 注意使用的是双引号。
 
 字符串常量接受这些特殊字符：
+
+转义	含义 ~
 \...	三位八进制数（例如 "\316"）
 \..	两位八进制数（后面必须跟非数字字符）
 \.	一位八进制数（后面必须跟非数字字符）
@@ -1357,7 +1383,7 @@ string					*string* *String* *expr-string* *E114*
 \X..	与 \x.. 相同
 \X.	与 \x. 相同
 \u....	用最多 4 个十六进制数字指定的字符，以 UTF-8 存储
-	（例如 "\u02a4"）
+	(e.g., "\u02a4")
 \U....	与 \u 相同，但最多允许 8 个十六进制数字。
 \b	退格 <BS>
 \e	转义 <Esc>
@@ -1372,8 +1398,9 @@ string					*string* *String* *expr-string* *E114*
 	要使用双引号字符必须转义："<M-\">"。
 	不要用 <Char-xxxx> 获取 UTF-8 字符，请按上面所说使用 \uxxxx。
 \<*xxx>	与 \<xxx> 类似，但把修饰符前置，而不是把它包含在字符中。
-	例如 "\<C-w>" 是一个字符 0x17，而 "\<*C-w>" 是四个字节：
+例如 "\<C-w>" 是一个字符 0x17，而 "\<*C-w>" 是四个字节：
 	3 个字节是 CTRL 修饰符，然后才是字符 "W"。
+	四个字节：3 个字节用于 CTRL 修饰符，后跟字符 "W"。
 
 注意 "\xff" 以字节 255 存储，在某些编码中可能无效。要正确地以 UTF-8
 存储字符 255，请使用 "\u00ff"。
@@ -1420,15 +1447,17 @@ Vim script 表达式（见 |expr1|）。任何返回值的表达式都可以放�
 
 示例： >
 	let your_name = input("What's your name? ")
-<	What's your name?  Peter ~
+	What's your name?  Peter
+<
 >
 	echo
 	echo $"Hello, {your_name}!"
-<	Hello, Peter! ~
+	Hello, Peter!
+<
 >
 	echo $"The square root of {{9}} is {sqrt(9)}"
-<	The square root of {9} is 3.0 ~
-
+	The square root of {9} is 3.0
+<
 						*string-offset-encoding*
 字符串由多个字符组成。UTF-8 对 ASCII 字符使用一个字节，对其他拉丁字符使用
 两个字节，对其他字符使用更多字节。
@@ -1455,9 +1484,10 @@ UTF-16 码元数和字符数。
 ------------------------------------------------------------------------------
 option						*expr-option* *E112* *E113*
 
-&option			选项值，尽可能取局部值
+表达式		值 ~
+&option			选项值，若可能则使用本地值
 &g:option		全局选项值
-&l:option		局部选项值
+&l:option		本地选项值
 
 示例： >
 	echo "tabstop is " .. &tabstop
@@ -1480,9 +1510,16 @@ register						*expr-register* *@r*
 |eval()| 对它求值。
 
 
+------------------------------------------------------------------------------
 nesting							*expr-nesting* *E110*
--------
+
 (expr1)			嵌套表达式
+
+如果表达式后跟文本，E110 会将其包含在内，以显示表达式的位置
+应结束： >
+	echo (0!)
+<	E110: 缺少 ')': !) ~
+Vim 期望在 "!" 所在的位置出现 ")"。
 
 
 ------------------------------------------------------------------------------
@@ -1718,7 +1755,7 @@ s:counter 变量。
 请改用 buffer 局部变量 |b:var|。
 
 
-PREDEFINED VIM VARIABLES			*vim-variable* *v:var* *v:*
+预定义的 Vim 变量			*vim-variable*
 								*E963*
 
 所有内建变量的字母序列表和细节在另一个 help 文件中：|vvars|。
@@ -1920,14 +1957,14 @@ Ex 命令，并可以返回一个值。
 :let [{name}, ..., ; {lastname}] ..= {expr1}
 			同上，但对每个 |List| 项加上/减去/追加该值。
 
-						*:let=<<* *:let-heredoc*
-					*E990* *E991* *E172* *E221* *E1145*
-:let {var-name} =<< [trim] [eval] {endmarker}
-text...
-text...
+							*E990* *E991* *E172* *E221* *E1145*
+:let {var-name} =<< [trim] [eval] {endmarker}  *:let=<<* *:let-heredoc*
+文本...
+文本...
 {endmarker}
-			把内部变量 {var-name} 设为一个 |List|，其中包含以字符串
-			{endmarker} 为界的各行文本。
+
+			将内部变量 {var-name} 设置为包含由字符串
+			{endmarker} 界定的多行文本的 |List|。
 
 			如果未指定 "eval"，则每行文本都被当作 |literal-string|，
 			只是单引号不需要写成两个。
@@ -1993,9 +2030,11 @@ text...
 				   let n = {MyFunc(3, 4)}
 				CODE
 <
-								*E121*
-:let {var-name}	...	列出变量 {var-name} 的值。可给出多个
-			变量名。此处可识别的特殊名称：	*E738*
+:let {var-name}	...					*E121*
+			列出变量 {var-name} 的值。可以指定多个
+			变量名。此处识别的特殊名称有：				*E738*
+
+			  前缀	作用域 ~
 			  g:	全局变量
 			  b:	局部的 buffer 变量
 			  w:	局部的 window 变量
@@ -2033,17 +2072,15 @@ text...
 			对不存在的变量不给出错误消息，即使没有 !。
 			若系统不支持删除环境变量，则该变量被置为空。
 
-					*:cons* *:const*
-:cons[t] {var-name} = {expr1}
+:cons[t] {var-name} = {expr1}				*:cons* *:const*
 :cons[t] [{name1}, {name2}, ...] = {expr1}
 :cons[t] [{name}, ..., ; {lastname}] = {expr1}
 :cons[t] {var-name} =<< [trim] [eval] {endmarker}
 text...
 text...
 {endmarker}
-			类似 |:let|，但会在设置值之后锁定该变量。
-			这与在 |:let| 之后立即用 |:lockvar| 锁定
-			该变量相同，因此： >
+			与 |:let| 类似，但在设置值后还会锁定该变量。这与锁定效果相同
+变量与 |:lockvar| 紧接在 |:let| 之后，如下所示： >
 				:const x = 1
 <			等价于： >
 				:let x = 1
@@ -2140,7 +2177,8 @@ text...
 			注意任何 `:else` 或 `:elseif` 都被忽略，
 			`else` 部分也不会执行。
 
-			可利用这一点保持与旧版本的兼容性： >
+			您可以使用此方法以与旧版本保持兼容
+版本： >
 				:if version >= 500
 				:  version-5-specific-commands
 				:endif
@@ -2155,11 +2193,11 @@ text...
 			注意：`:append` 与 `:insert` 命令在 `:if` 与
 			`:endif` 之间无法正常工作。
 
-				*:else* *:el* *E581* *E583*
+*:else* *:el* *E581* *E583*
 :el[se]			若此前一直未执行，则执行命令直到下一个匹配的
 			`:else` 或 `:endif`。
 
-				*:elseif* *:elsei* *E582* *E584*
+*:elseif* *:elsei* *E582* *E584*
 :elsei[f] {expr1}	` :else` `:if` 的简写，区别在于不需要额外的
 			`:endif`。
 
@@ -2222,7 +2260,7 @@ text...
 				:endfor
 <
 
-						*:continue* *:con* *E586*
+*:continue* *:con* *E586*
 :con[tinue]		在 `:while` 或 `:for` 循环内部使用时，跳回循环
 			的开头。
 
@@ -2232,7 +2270,7 @@ text...
 			循环内所有嵌套的 `:try`。最外层的 `:endtry`
 			随后跳回循环的开头。
 
-					*:break* *:brea* *E587*
+*:break* *:brea* *E587*
 :brea[k]		在 `:while` 或 `:for` 循环内部使用时，跳到
 			匹配的 `:endwhile` 或 `:endfor` 之后的
 			命令。
@@ -2252,6 +2290,15 @@ text...
 			（动态）外层的 `:try` 是否有对应的
 			`:finally` 等。然后脚本处理被终止。
 			函数定义是否带 "abort" 参数无关紧要。
+
+			当检测到错误或中断，且其后跟有
+			`:finally` 命令时，执行会在
+			`:finally` 之后继续。否则，或在之后
+			到达 `:endtry` 时，会检查下一个
+			（动态）外围的 `:try` 是否包含
+			相应的 `:finally` 等。然后终止
+			脚本处理。函数
+			定义是否包含 "abort" 参数无关紧要。
 			示例： >
 		try | call Unknown() | finally | echomsg "cleanup" | endtry
 		echomsg "not reached"
@@ -2271,7 +2318,7 @@ text...
 		try | sleep 100 | catch /^Vim:Interrupt$/ | endtry
 		try | edit | catch /^Vim(edit):E\d\+/ | echo "error" | endtry
 <
-					*:cat* *:catch*
+*:cat* *:catch*
 					*E603* *E604* *E605* *E654*
 :cat[ch] [/{pattern}/]	当一个匹配 {pattern} 的异常被抛出、且尚未被
 			先前的 `:catch` 捕获时，执行后续命令，直到
@@ -2279,7 +2326,7 @@ text...
 			或 `:endtry`。否则这些命令被跳过。
 			Pattern 可以以 "Vim({cmd})" 开头，表示执行
 			Ex 命令 {cmd} 时发生的异常。省略 {pattern}
-			时捕获所有错误。示例： >
+			被捕获。示例： >
 		:catch /^Vim:Interrupt$/	 " catch interrupts (CTRL-C)
 		:catch /^Vim\%((\S\+)\)\=:E/	 " catch all Vim errors
 		:catch /^Vim\%((\S\+)\)\=:/	 " catch errors and interrupts
@@ -2298,14 +2345,14 @@ text...
 			注意：用 ":catch" 捕获错误消息的 TEXT 是不可靠
 			的，因为它在不同 locale 下可能不同。
 
-				*:fina* *:finally* *E606* *E607*
+*:fina* *:finally* *E606* *E607*
 :fina[lly]		只要离开匹配的 `:try` 与 `:finally` 之间的
 			部分，就执行后续命令直到匹配的 `:endtry`：
 			无论是顺次落到 `:finally`，还是由 `:continue`、
 			`:break`、`:finish`、`:return`，或由错误、
 			中断、异常（见 `:throw`）离开。
 
-					*:th* *:throw* *E608*
+*:th* *:throw* *E608*
 :th[row] {expr1}	{expr1} 被求值并作为异常抛出。
 			若 `:throw` 用在 `:try` 之后、第一个对应的
 			`:catch` 之前，则命令被跳过，直到到达第一个
@@ -2325,7 +2372,7 @@ text...
 			看不到分隔命令的 "|" 的情况，"catch" 可能
 			需要单独占一行。
 
-					*:ec* *:echo*
+*:ec* *:echo*
 :ec[ho] {expr1} ...	输出每个 {expr1}，之间用空格分隔。
 			第一个 {expr1} 从新行开始。
 			另见 |:comment|。
@@ -2356,7 +2403,7 @@ text...
 <			会输出 "[[...@0]] [[[...@0]]]"。输出 "[l]" 则会
 			输出 "[[[...@1]]]"，因为 l 首次出现是在第二层。
 
-							*:echon*
+*:echon*
 :echon {expr1} ...	输出每个 {expr1}，不附加任何内容。另见
 			|:comment|。
 			使用由 `:echohl` 命令设置的高亮。
@@ -2378,15 +2425,15 @@ text...
 		:echo expand("%")	--> filename
 <			这调用 expand() 函数来展开 '%'。
 
-				*:echoh* *:echohl*
+*:echoh* *:echohl*
 :echoh[l] {name}	对后续的 `:echo`、`:echon` 与 `:echomsg`
 			命令使用高亮组 {name}。它也用于 `input()`
-			提示。示例： >
+			用于 `input()` 提示。示例： >
 		:echohl WarningMsg | echo "Don't panic!" | echohl None
 <			别忘了把高亮组设回 "None"，否则后续所有
 			echo 都会被高亮。
 
-				*:echom* *:echomsg*
+*:echom* *:echomsg*
 :echom[sg] {expr1} ...	把表达式作为真正的消息输出，并保存到
 			|message-history| 中。
 			与 `:echo` 命令一样，参数之间会放置空格。
@@ -2402,7 +2449,7 @@ text...
 <			参见 |:echo-redraw|，以避免消息在屏幕重绘时
 			消失。
 
-				*:echoe* *:echoerr*
+*:echoe* *:echoerr*
 :echoe[rr] {expr1} ...	把表达式作为错误消息输出，并保存到
 			|message-history| 中。在脚本或函数中使用
 			时会加上行号。
@@ -2431,7 +2478,7 @@ text...
 			"|" 会被视为表达式的一部分。
 
 
-				*:exe* *:execute*
+*:exe* *:execute*
 :exe[cute] {expr1} ...	把 {expr1} 求值所得的字符串作为 Ex 命令执行。
 			多个参数被拼接起来，之间加一个空格。
 			若要避免多余的空格，请用 ".." 运算符把字符串
@@ -2439,7 +2486,7 @@ text...
 			{expr1} 被用作处理后的命令，命令行编辑按键不被
 			识别。
 			其后不能跟注释。
-			示例： >
+示例： >
 		:execute "buffer" nextbuf
 		:execute "normal" count .. "w"
 <
@@ -2792,10 +2839,9 @@ Vim script 语言里没有真正的重新抛出（rethrow），不过你可以�
 	:  echo v:exception
 	:endtry
 
-这段代码会显示
-
-	Vim(echoerr):Vim:E492: Not an editor command:	asdf ~
-
+这段代码会显示 >
+	Vim(echoerr):Vim:E492: Not an editor command:	asdf
+<
 
 清理代码						*try-finally*
 
@@ -3508,7 +3554,7 @@ sandbox。
 	- 执行 Python、Perl 等命令
 这不能保证 100% 安全，但应该能挡住大多数攻击。
 
-							*:san* *:sandbox*
+*:san* *:sandbox*
 :san[dbox] {cmd}	在 sandbox 中执行 {cmd}。用于对可能来自 modeline 的选项
 			求值，例如 'foldexpr'。
 
@@ -3558,10 +3604,9 @@ dist#vim#IsSafeExecutable(filetype, executable) ~
 它返回 |TRUE| 或 |FALSE| 来表明插件是否应该运行给定的 executable。它接收以下
 参数：
 
-	argument	type ~
-
-	filetype	string
-	executable	string
+	参数	类型 ~
+	filetype	字符串
+	executable	字符串
 
 ==============================================================================
 命令行表达式高亮				*expr-highlight*

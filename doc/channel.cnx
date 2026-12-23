@@ -4,6 +4,7 @@
 		 NVIM 参考手册	  by Thiago de Arruda
 
 
+==============================================================================
 Nvim 异步 IO                                                     *channel*
 
 				      输入 |gO| 查看目录。
@@ -76,10 +77,11 @@ msgpack-rpc 标准的 |RPC| 协议，使 nvim 与另一端的进程能够互相�
         - 或 `['foo',''], ['bar']`
         - 或 `['foo'], ['','bar']`
         - 或 `['fo'], ['o','bar']`
+	- 或 `['fo'], ['o','bar']`
 
     有两种办法来处理这种情况：
     - 1. 要等待全部输出，使用 |channel-buffered| 模式。
-    - 2. 要逐行读取，可使用下面的代码： >vim
+    - 2. 要逐行读取，请使用以下代码： >vim
 	let s:lines = ['']
 	func! s:on_event(job_id, data, event) dict
 	  let eof = (a:data == [''])
@@ -94,7 +96,7 @@ msgpack-rpc 标准的 |RPC| 协议，使 nvim 与另一端的进程能够互相�
 |Partial| 也可以用作回调。
 
 可以用 |chansend()| 函数向通道发送数据。下面是一个简单的示例，经由一个 cat
-进程回显一些数据： >vim
+>vim
     function! s:OnEvent(id, data, event) dict
       let str = join(a:data, "\n")
       echomsg str
@@ -103,7 +105,8 @@ msgpack-rpc 标准的 |RPC| 协议，使 nvim 与另一端的进程能够互相�
     call chansend(id, "hello!")
 <
 
-下面是把 grep 的结果设置进 buffer 的示例，要等到全部数据处理完毕之后： >vim
+下面是把 grep 的结果设置进 buffer 的示例，要等到全部数据处理完毕之后：
+>vim
     function! s:OnEvent(id, data, event) dict
       call nvim_buf_set_lines(2, 0, -1, v:true, a:data)
     endfunction
@@ -125,7 +128,7 @@ msgpack-rpc 标准的 |RPC| 协议，使 nvim 与另一端的进程能够互相�
 |jobresize()| 通知给 slave 端。另见 |terminal-emulator|。
 
 |:terminal| 和 PTY 通道的终端特性（termios）从宿主的 TTY 复制而来；如果 Nvim
-是 |--headless| 的，则使用默认值： >vim
+来自主机 TTY，或者如果 Nvim 是 |--headless|，则使用默认值： >vim
     :echo system('nvim --headless +"te stty -a" +"sleep 1" +"1,/^$/print" +q')
 
 ==============================================================================
@@ -157,11 +160,13 @@ Nvim 的 stderr 始终可用，即 |v:stderr|，一个只写的字节通道。
     nvim --headless --cmd "source uppercase.vim"
 
 ==============================================================================
-5. 使用 prompt buffer                                      *prompt-buffer*
+5. 使用提示缓冲区                                   *repl* *prompt-buffer*
 
-prompt buffer 提供了一种 "prompt"（提示）接口：它们和普通 buffer 一样，只是
-buffer 中只有最后一段可以编辑，而且用户可以按 Enter 来 "submit"（提交）提示。
-它适合用来实现：
+提示缓冲区提供一种“提示”界面：它们与普通缓冲区类似，
+但只有缓冲区的最后一段可编辑，用户可
+按下 Enter 键“提交”提示。可使用 'scrollback' 选项
+限制提示上方保留的历史记录行数。这有助于
+实现：
 
 - 聊天 UI
 - REPL 或 shell 插件
@@ -201,8 +206,12 @@ CTRL-W w 切换到下一个 window。（要删除一个单词请用 Shift-CTRL-W
 任何启动 Insert 模式的命令，例如 "a"、"i"、"A" 和 "I"，都会把光标移到
 最后一行。"A" 会移到行尾，"I" 移到行首。
 
-示例：在后台启动一个 shell，提示输入下一条 shell 命令，并把 shell 的输出显示在
-提示的上方： >lua
+                                                                *emacs-eshell*
+示例：以下代码片段实现了一个类似于
+Emacs“eshell”的“Shell 缓冲区”。由于该界面是提示缓冲区，因此
+您可以使用常规的 Neovim 命令编辑提示，这与 |:terminal| Shell 不同。每个提示
+都会被发送至由 |jobstart()| 启动的 Shell 进程，并追加到缓冲区中
+收到输出时： >lua
 
     local shell_job
 

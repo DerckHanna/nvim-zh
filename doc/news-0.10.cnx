@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 Nvim 0.9 以来的重要变更                                         *news-0.10*
 
 上一版本的重要变更见 |news-0.9|。
@@ -187,14 +188,14 @@ Nvim 0.9 以来的重要变更                                         *news-0.1
 • 编辑器：
   • 字符串选项取值有更好的 cmdline 补全。|complete-set-option|
     • 用 `:set listchars=<Tab>` 试一试
-  • 默认情况下，如果 swapfile 属于一个正在运行的 Nvim 进程，就会跳过
-    swapfile 的 "ATTENTION" |E325| 对话框，而不是提示。如果你总是想要这个
+  • 默认情况下，如果交换文件由正在运行的 Nvim 进程所有，则不会提示
+    交换文件“ATTENTION”|E325| 对话框。如果您
     swapfile 对话框，请删除默认的 SwapExists handler：
-    `autocmd! nvim.swapfile`。|default-autocmds|
+    `autocmd! nvim.swapfile`. |default-autocmds|
   • 用 CTRL+O、CTRL+I 在 |jumplist| 中翻动时，删除 buffers 的情形下行为
     更直观，并且避免了 "invalid buffer" 情况。#25461
   • |:fclose| 命令。
-  • |v_Q-default| 和 |v_@-default| 对 linewise 可视选择中的每一行重复某个
+  • v_Q-默认情况下，|v_@-default| 会为逐行操作中的每一行重复一个寄存器
     register。
   • 用鼠标中键点击 tabline 中的某个 tabpage 会关闭它。
   • |:checkhealth| 的 buffer 可以用 |:vertical|、|:horizontal| 和 |:botright|
@@ -360,6 +361,7 @@ Nvim 0.9 以来的重要变更                                         *news-0.1
 • 编辑器：
   • |gx| 现在使用 |vim.ui.open()|，不再使用 netrw。要定制，可以重新定义
     `vim.ui.open` 或重映射 `gx`。要继续使用 netrw（已弃用）： >vim
+    :packadd netrw
     :call netrw#BrowseX(expand(exists("g:netrw_gx") ? g:netrw_gx : '<cfile>'), netrw#CheckIfRemote())<CR>
 
 • LSP：

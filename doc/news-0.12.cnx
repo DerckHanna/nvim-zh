@@ -1,0 +1,417 @@
+*news-0.12.txt*    Nvim
+
+
+                            NVIM 参考手册
+
+
+==============================================================================
+自 Nvim 0.11 以来的重要变更                                 *news-0.12*
+
+有关上一版本的变更，请参阅 |news-0.11|。
+
+                                       输入 |gO| 查看目录。
+
+==============================================================================
+破坏性变更
+
+这些更改可能需要您对配置或插件进行调整。
+
+API
+
+• 如果 |nvim_get_commands()| 是作为 Lua 函数定义的，则返回 `complete` 作为 Lua 函数。
+
+诊断信息
+
+• |diagnostic-signs| 不再可通过 |:sign-define| 或
+  |sign_define()| 进行配置（已在 Nvim 0.10 中弃用 |deprecated-0.10|）。
+• 已移除 vim.diagnostic.disable() 和 vim.diagnostic.is_disabled()
+  （已在 Nvim 0.10 中弃用 |deprecated-0.10|）。
+• 已不再支持 |vim.diagnostic.enable()| 的旧版签名（已在 Nvim 0.10 中弃用
+  |deprecated-0.10|）。
+
+EDITOR
+
+• |i_CTRL-R| 会按字面意义插入命名寄存器/剪贴板寄存器（A-Z、a-z、0-9+），效果类似于粘贴而非用户输入。这能提升性能并避免格式错乱。如需恢复旧行为，可使用 `<C-R>=@x`。
+• URI 类缓冲区名称的解析更严格地遵循 RFC3986，因此例如 "svn+ssh:"、"ed2k:" 和 "iris.xpc:" 会被识别为 URI 方案。
+• 安全性：在 Windows 上，Nvim 不再搜索当前目录中的外部命令可执行文件；如果你
+  需要旧行为 |$NoDefaultCurrentDirectoryInExePath|，则必须为路径添加前缀（相对路径或绝对路径）。
+
+事件
+
+• |ui-messages| 不再发出 `msg_show.return_prompt` 和
+  `msg_history_clear` 事件。`msg_clear` 事件已被重新定义，现于
+  屏幕清屏后发出。这些事件曾随意假设存在一种
+  模仿旧版消息网格的消息用户界面。改进点：减少了用户界面事件
+  流量，并为用户界面提供了更高的灵活性。
+  `msg_history_show` 事件新增了一个 "prev_cmd" 参数。
+
+LSP
+
+• LSP 消息中的 JSON "null" 值现表示为 |vim.NIL|，而非 `nil`。
+  缺失字段（与 JSON "null" 不同）仍表示为 `nil`。
+• 使用 |vim.lsp.log.set_format_func()| 设置的函数现在会传入与日志条目对应的全部
+  参数，而非各个独立参数。
+• 将 `vim.lsp.semantic_tokens` `start()/stop()` 重命名为 `enable()`。
+• 更新 |vim.lsp.util.convert_signature_help_to_markdown_lines()| activeParameter
+  的处理方式：
+    • 值 < 0 现被视为 `nil`，而非 0。
+    • 超出 `signatures[activeSignature].parameters` 范围的值现被视为 `nil`，而非 `#signatures[activeSignature].parameters`。
+
+LUA
+
+• 将 `vim.diff` 重命名为 `vim.text.diff`。
+
+选项
+
+• 'shelltemp' 的默认值为 "false"。
+
+插件
+
+• 移除了 "shellmenu" 插件，这是一个用于 Shell 脚本的旧版基于菜单的准代码片段插件。
+• |package-tohtml| 现在是一个“需显式启用”的插件。使用 |:packadd| 激活它： >
+  :packadd nvim.tohtml
+
+TREESITTER
+
+• |ft-query-plugin| 不再默认启用 |vim.treesitter.query.lint()|。
+• |treesitter-directive-offset!| 现在可以应用于量化捕获。它不再设置 `metadata[capture_id].range`，而是设置 `metadata[capture_id].offset`。偏移量将在 |vim.treesitter.get_range()| 中应用，建议优先使用它而非直接读取元数据来获取节点范围。
+• 用于帮助过渡到新行为的 |Query:iter_matches()| 的“all”选项（该选项于 Nvim 0.11 中引入）已被移除。
+
+==============================================================================
+新增功能
+
+新增了以下功能。
+
+API
+
+• |api-contract| 允许现有函数将返回类型从 `void => non-void` 更改。
+• 当达到特定的 `max_height` 时，|nvim_win_text_height()| 可以限制检查的行数，并返回
+  达到 `max_height` 或计算高度的 `end_row` 和 `end_vcol`。
+• 对于受信任的目录，|vim.secure.read()| 现在返回 `true`。之前
+  它会返回 `nil`，因此无法判断该目录是否确实
+  受信任。
+• |nvim_ui_send()| 将任意数据写入 UI 的 stdout。使用此功能可写入
+当 Nvim 在 |TUI| 中运行时，会向终端发送转义序列。
+• |nvim_echo()| 可以设置用于发出消息的 |ui-messages| 类型。
+• |nvim_echo()| 可以创建 |Progress| 消息。
+• 如果 `nvim_create_user_command()` 中如此指定，|nvim_get_commands()| 会返回作为 Lua 函数的 `preview` 和 `callback`。
+• |nvim_open_tabpage()| 可以打开一个新的 |tabpage|。
+• |nvim_open_win()| 浮动窗口可以显示一个 'statusline'。插件可以使用 `style='minimal'` 或 `:setlocal statusline=` 来隐藏状态行。
+• |nvim_win_set_config()| 可将 |floating-windows| 移动到其他标签页。
+• 实验性功能：|nvim__exec_lua_fast()| 允许远程 API 客户端在 Nvim 因等待输入而阻塞时执行
+  Lua 代码。|api-fast|
+• 装饰提供程序新增了一个 `on_range` 回调（已弃用 `on_line`）。
+• |vim.secure.trust()| 接受 `path` 作为 `allow` 操作的一部分。
+• |nvim_get_chan_info()| 为 :terminal 缓冲区包含 `exitcode` 字段。
+• |nvim_set_hl()| 支持仅更新指定的属性。
+
+构建
+
+• 实验性功能：现可提供基于 Zig 的构建方式作为 CMake 的替代方案。该方案目前功能尚不完整，因此现阶段仍推荐使用 CMake。
+• Nvim 可在不含 Unibilium（terminfo 实现）的情况下进行构建；若采用此种方式，则不会加载用户的 terminfo 数据库，而仅使用内部定义
+  用于最常见的终端： >
+  make distclean && make CMAKE_EXTRA_FLAGS="-DENABLE_UNIBILIUM=0" DEPS_CMAKE_FLAGS="-DUSE_BUNDLED_UNIBILIUM=0"
+• 在 Windows 上，`tee.exe` 默认会随 `nvim.exe` 一同包含，以便 :make、:grep 等命令开箱即用。
+
+默认设置
+
+• 'diffopt' 的默认值现在包含 "indent-heuristic" 和 "inline:char"。
+• 'statusline' 的默认值现以状态行表达式的形式提供（此前是作为内部 C 例程实现的）。
+• 默认的 'statusline' 显示：
+  • |vim.diagnostic.status()|
+  • |vim.ui.progress_status()|
+  • :terminal 退出代码
+• 项目本地配置 ('exrc') 也会从父目录加载。
+  取消设置 'exrc' 即可停止进一步搜索。
+• 映射：
+• |grt| 在普通模式下映射到 |vim.lsp.buf.type_definition()|
+• |grx| 在普通模式下映射到 |vim.lsp.codelens.run()|
+• 'shada' 现在默认排除 "/tmp/" 和 "/private/" 路径，以减少 |:oldfiles| 中的杂乱内容。
+• 已为 Markdown 文件启用 Treesitter 高亮。
+
+诊断信息
+
+• |vim.diagnostic.setloclist()| 和 |vim.diagnostic.setqflist()| 现在支持一个
+  `format` 函数，用于在将诊断信息设置到
+  位置/快速修复列表之前对其进行修改（或筛选）。
+• |vim.diagnostic.get()| 现在接受一个 `enabled` 筛选器，仅返回
+  已启用或已禁用的诊断信息。
+• |vim.diagnostic.status()| 返回当前缓冲区
+  诊断信息的状态描述。
+• |vim.diagnostic.fromqflist()| 接受 `opts.merge_lines` 以合并多行
+  编译器消息。
+
+EDITOR
+
+• |:iput| 的工作方式与 |:put| 类似，但会调整缩进。
+• |:retab| 接受新的可选参数 -indentonly，仅更改已缩进行中的前导
+  空白字符。
+• |:uniq| 会去重当前缓冲区中的文本。
+• 在编辑 |help| 缓冲区时，可使用 |omnicompletion|。|ft-help-omni|
+• |:help!| 具有 DWIM（“按我意图执行”）行为：它会尝试猜测光标处的帮助
+  标签。在帮助缓冲区中，'keywordprg' 的默认值为 ":help!"。对于
+  示例，请尝试在此代码的任何位置输入 "K"： >
+    local v = vim.version.parse(vim.system({'foo'}):wait().stdout)
+• 在 'shada' 中设置 "'0" 可防止将跳转列表存储到 shada 文件中。
+• 'shada' 现在能正确遵循 "/0" 和 "f0"。
+• |prompt-buffer| 支持多行输入/粘贴、撤销/重做以及 o/O 普通模式命令。
+• 'wildchar' 现在可通过 |/|、|?|、|:g|、|:v| 和 |:vimgrep| 命令在搜索上下文中启用补全。
+• 安全性：'exrc' 不再显示 "(a)llow"。您必须先 "(v)iew"，然后运行 `:trust`（或 `:trust [file]`，但后者存在 TOCTOU 风险）。
+• 帮助缓冲区中的 |gx| 会打开光标处标签的在线文档。
+• |:source| 在非 Lua 文件（例如 vimdoc）中使用时，现在会通过 treesitter 检测 Lua 代码块，并将其作为 Lua 而非 Vimscript 执行。（或者使用 `:{range}lua` 跳过检测。）
+• |:wall| 与 |++p| 配合使用时，会自动创建缺失的父目录。
+
+事件
+
+• 在 |ui-protocol| 中，对于空消息（例如 `:echo ""`），会发出消息类型 `empty`。
+• |CmdlineLeave| 将 |v:char| 设置为退出命令行模式的字符。
+• |CmdlineLeavePre| 在准备离开命令行之前触发。
+• 为 |ui-messages| `msg_show` 事件新增了 `append`、`id` 和 `trigger` 参数。
+• 当 'rulerformat' 不属于状态行时，会以 `msg_ruler` 的形式发出。
+• 使用 |nvim_echo()| 创建或更新进度消息会触发 |Progress| 事件。
+• |MarkSet| 在用户设置了 |mark| 后触发（当前不支持 |'[| 或 |'<| 等隐式标记……）。
+• |SessionLoadPre| 在加载 |Session| 文件前触发。
+• |TabClosedPre| 在关闭 |tabpage| 前触发。
+• |TermRequest| 事件新增了一个 `terminator` 参数。
+
+高亮
+
+• |hl-DiffTextAdd| 会高亮显示已更改行中新增的文本。
+• |hl-OkMsg| |hl-StderrMsg| |hl-StdoutMsg|
+• |hl-SnippetTabstopActive| 会高亮显示当前活动的制表位。
+• |hl-PmenuBorder| |hl-PmenuShadow| |hl-PmenuShadowThrough| 请参阅 'pumborder'。
+• |nvim_set_hl()| 和 |nvim_get_hl()| 支持 SGR 属性“dim”、“blink”、“conceal”和“overline”。
+
+LSP
+
+• |lsp-completion|:
+  • |vim.lsp.completion.enable()| 新增了一个 `cmp` 选项，用于自定义排序。
+  • 支持为颜色项显示彩色的符号预览。
+  • 如果 'completeopt' 包含“popup”，则会显示预览（“completionItem/resolve”）。
+  • 支持 `textDocument/inlineCompletion` |lsp-inline_completion|
+    https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_inlineCompletion
+    快速入门说明请参阅 |lsp-inline_completion|。
+• 可使用 |:lsp| 交互式管理 LSP 客户端。
+• |vim.lsp.ClientConfig| 新增了 `workspace_required`。
+• 您可以控制 |vim.lsp.Config| `root_markers` 的优先级。
+• LSP 功能：
+  • `textDocument/codeLens` |lsp-codelens| 已重新实现。
+    https://microsoft.github.io/language-server-protocol/specifications/lsp/3.18/specification/#textDocument_codeLens
+  • `textDocument/colorPresentation` |lsp-document_color|
+    https://microsoft.github.io/language-server-protocol/specification/#textDocument_colorPresentation
+  • `textDocument/diagnostic`
+  • `textDocument/documentColor` |lsp-document_color|
+    https://microsoft.github.io/language-server-protocol/specification/#textDocument_documentColor
+  • `textDocument/documentLink`：|gx| 会在光标处打开 "documentLink" 项目。
+  • `textDocument/inlineCompletion`
+  • `textDocument/linkedEditingRange` |lsp-linked_editing_range|
+    https://microsoft.github.io/language-server-protocol/specification/#textDocument_linkedEditingRange
+  • `textDocument/onTypeFormatting` |lsp-on_type_formatting|
+    https://microsoft.github.io/language-server-protocol/specification/#textDocument_onTypeFormatting
+  • `textDocument/selectionRange` 增量选择。
+    |v_an| 向外选择，|v_in| 向内选择。
+  • `textDocument/semanticTokens/range`
+  • `workspace/codeLens/refresh`
+    https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#codeLens_refresh
+  • `workspace/diagnostic/refresh`
+    https://microsoft.github.io/language-server-protocol/specification/#diagnostic_refresh
+  • `workspace/diagnostic` |vim.lsp.buf.workspace_diagnostics()|
+    https://microsoft.github.io/language-server-protocol/specifications/specification-current/#workspace_dagnostics
+• 支持动态注册：
+  • `textDocument/diagnostic`
+• `textDocument/diagnostic` 请求现在将其参数中的先前 id 包含在内。
+• |vim.lsp.enable()| 在必要时启动/停止客户端，并分离不适用的 LSP 客户端。
+• |vim.lsp.is_enabled()| 检查 LSP 配置是否已启用（无需
+“解决”它）。
+• |vim.lsp.get_configs()| 获取所有匹配可选过滤条件的 LSP 配置。
+• 支持多行语义化标记。
+• 支持代码操作上的 `disabled` 字段。
+• 在 vim.lsp.Config 或 vim.lsp.ClientConfig 中，`cmd` 的函数形式会将已解析的配置作为第二个参数传入：`cmd(dispatchers, config)`。
+• 支持带注释的文本编辑。
+• 现在可以使用 `:checkhealth vim.lsp` 检查活动 LSP 功能已附加到哪些缓冲区。
+• LSP `DiagnosticRelatedInformation` 现在显示在
+  |vim.diagnostic.open_float()| 中。该信息从存储在 `user_data` 字段中的 LSP 诊断对象读取。
+• 当处于 |vim.diagnostic.open_float()| 创建的浮动窗口内，且光标位于包含 `DiagnosticRelatedInformation` 的行上时，可使用 |gf|
+  跳转至问题位置。
+• 在拉取诊断时支持相关文档：
+  https://microsoft.github.io/language-server-protocol/specifications/specification-current/#relatedFullDocumentDiagnosticReport
+• |vim.lsp.buf.signature_help()| 支持“noActiveParameterSupport”。
+• |vim.lsp.buf.code_action()| 的 filter 选项现在将客户端 ID 作为参数接收。
+• |vim.lsp.ClientConfig| `exit_timeout` 决定在“stop”升级为“force-stop”之前等待的时间，此时间适用于 |vim.lsp.enable()|、|Client:stop()| 以及 Nvim 关闭期间。
+  • `exit_timeout` 已从“experimental”`flags.exit_timeout` 升级为顶层字段。默认为 `false`。
+• |Client:stop()| 接受 `force` 作为整数，并将其视为时间
+在停止前等待的时间延长，最终将强制停止。
+• |vim.lsp.buf.rename()| 现在使用 |hl-LspReferenceTarget| 高亮组来高亮正在重命名的符号。
+• 代码透镜现在以虚拟行的形式显示。
+
+LUA
+
+• |vim.net.request()| 可以获取/下载 HTTP 内容。
+• |vim.wait()| 返回回调结果。
+• `vim.uv` 的 Lua 类型注解。
+• |vim.hl.range()| 现在允许多个定时高亮。
+• |vim.tbl_extend()|、|vim.tbl_deep_extend()| `behavior` 的参数可以是一个函数。
+• |vim.fs.root()| 可以通过嵌套列表定义“相同优先级”。
+• |vim.fs.ext()| 返回文件的最后一个扩展名。
+• |vim.version.range()| 可以通过 |tostring()| 输出人类可读的字符串。
+• |vim.version.intersect()| 计算两个版本范围的交集。
+• |Iter:take()| 和 |Iter:skip()| 现在可选择性地接受谓词。
+• |Iter:peek()| 现在适用于所有迭代器类型，而不仅仅是 |list-iterator|。
+• 新增 |vim.list.unique()| 和 |Iter:unique()|，分别用于为列表和迭代器去重。
+• |vim.list.bisect()| 执行二分搜索。
+• |vim.json.encode()| `indent` 选项执行美化格式化。
+• |vim.json.encode()| `sort_keys` 选项按键排序。
+• |vim.json.decode()| `skip_comments` 选项允许在 JSON 数据中包含注释。
+• 实验性功能：|vim.pos| 和 |vim.range| 提供 Position/Range 抽象。
+
+选项
+
+• 'autocomplete' 可启用 |ins-autocompletion|。
+• 'autowriteall' 在收到 `SIGHUP`、`SIGQUIT` 或 `SIGTSTP` 时写入所有缓冲区。
+• 'chistory' 和 'lhistory' 用于设置 |quickfix-stack| 的大小。
+• 'complete' 新增以下标志：
+  • "F{func}"   使用指定函数进行补全
+  • "F"         使用 'completefunc' 进行补全
+  • "o"         使用 'omnifunc' 进行补全
+• 'complete' 允许使用 "{flag}^<limit>" 限制来源的匹配数量。
+• 'completeopt' 的 "nearest" 标志会按与光标的距离对补全结果进行排序。
+• 'diffanchors' 指定用于固定差异锚点的地址。
+• 'diffopt' `inline:` 用于配置同一行内更改的差异高亮。
+• 'diffopt' 与 `inline:word` 现在会自动合并由 5 字节间隔或标点符号分开的相邻差异区块，以提高可读性。
+• 'fillchars' 新增“foldinner”标志。
+• 'fsync' 和 'grepformat' 现在均为 |global-local| 选项。
+• 'listchars' 新增“leadtab”标志。
+• 'jumpoptions' 的“view”标志现在在弹出 |tagstack| 时生效。
+• 'maxsearchcount' 为 |searchcount()| 设置最大值，默认值为 999。
+• 'pummaxwidth' 为补全弹出菜单设置最大宽度。
+• 'winborder' “bold”样式，自定义边框样式。
+• 'busy' 设置缓冲区的“繁忙”状态。该状态会显示在默认状态行中。
+• 'pumborder' 为弹出菜单添加边框。
+• |g:clipboard| 接受一个字符串名称，以强制使用任何内置剪贴板工具。
+• |g:clipboard| 自动检测仅在 tmux 内部运行时选择 tmux。
+• 'statusline' 允许“堆叠”高亮组（组会继承自
+  之前的突出显示属性）
+• 'messagesopt' "progress:c" 标志控制是否在下拉命令行消息区域中显示进度消息。
+• 改进了 |:set+=|、|:set^=| 和 |:set-=| 对逗号分隔的 "key:value"
+  键值对（例如 'listchars'、'fillchars'、'diffopt'）的处理。
+
+性能
+
+• |vim.glob.to_lpeg()| 使用了一种新的基于 LPeg 的实现（Peglob），可为复杂模式提供约 50% s 倍的加速。该实现恢复了对嵌套大括号的支持，并遵循 LSP 3.17 规范，同时附加了额外约束，以提高正确性并增强对回溯边缘情况的抵抗力。
+• |i_CTRL-R| 可字面插入命名寄存器/剪贴板寄存器，速度提升 10 倍。
+• 现已支持 LSP `textDocument/semanticTokens/range`，该功能仅请求视口（可见屏幕）内的词元。
+• |:packadd| 不会使缓存的 Lua 包路径失效。相反，缓存会在原地更新。对于某些 |init.lua| 模式而言，这可能会显著缩短启动时间，尤其是在多个 |:packadd| 或 |vim.pack.add()| 调用穿插在其他代码中的情况下。
+
+插件
+
+• 内置插件管理器：|vim.pack|
+• |:DiffTool| 可比较目录（及文件）。
+• |:Undotree| 让您能够以可视化方式浏览 |undo-tree|。
+• 通过处理 `FileType checkhealth` 事件来自定义 :checkhealth。
+  |health-usage|
+• 将 Python 提供程序的设置简化为单一步骤：`uv tool install pynvim`
+  即使激活了无关的 Python 虚拟环境，Nvim 也能无需用户配置即可检测插件的位置。
+  |provider-python|
+• |:checkhealth| 现在会检查是否有可用的 |vim.ui.open()| 处理程序。
+• spellfile.vim：由 |package-spellfile| 取代。
+
+启动
+
+• |v:argf| 提供启动时指定的文件参数。
+• 如果日志文件路径不可访问，Nvim 会显示警告。
+
+终端
+
+• |nvim_open_term()| 可以在缓冲区非空时调用。缓冲区内容会通过管道传输到 PTY，并作为终端输出显示。
+• 现已支持 CSI 3 J（用于清除终端滚动回退的序列）。
+• 现已支持 DEC 私有模式 2026（同步输出）。在 |:terminal| 中运行的应用程序可以批量更新屏幕，以避免画面撕裂。
+• 暂停的 PTY 进程现在会在缓冲区左下角显示“[进程已暂停]”，按下任意键即可恢复。
+• 终端退出时，"[进程已退出]" 会以虚拟文本形式显示（而非
+  修改缓冲区内容），退出代码会显示在状态行中。
+  • 您可以完全禁用 "[进程已退出]"，请参阅 |terminal-config|。
+
+TREESITTER
+
+• |Query:iter_captures()| 支持指定起始和结束列。
+• |:EditQuery| 命令新增了 Tab 补全功能，并适用于注入语言。
+• |LanguageTree:parse()| 现在接受一个范围列表。
+• |v_an| |v_in| |v_]n| |v_[n| 支持对 Tree-sitter 节点进行增量选择。
+
+TUI
+
+• |TermResponse| 现已支持 DA1 和 APC 查询响应。
+• 对于 |Progress| 事件，现在会使用 OSC 9;4
+  序列显示原生进度条。
+• TUI 现在可呈现 SGR 的暗淡、闪烁、隐藏和上划线
+  属性。
+
+UI
+
+• |ui2| 是对核心消息和命令行用户界面的重新设计，它将取代 TUI 中的旧版消息网格。
+  • 避免“按 ENTER 键”的打断。
+  • 避免因 |W10|“正在修改只读文件”及其他警告造成的延迟。
+  • 在您输入时高亮显示命令行。
+  • 将 |pager| 作为一个缓冲区 + 窗口提供。
+  • 目前处于实验阶段。要启用它：`require('vim._core.ui2').enable()`
+• |:restart| 会重启 Nvim 并重新连接所有用户界面。
+• |:connect| 会将当前用户界面动态连接到给定位置的服务器。
+  地址。
+• |:checkhealth| 为每个健康检查在标题中显示摘要。
+• |ui-multigrid| 提供组合信息和绝对坐标。
+• 错误消息更简洁：
+  • "Error detected while processing:" 改为 "Error in:"。
+  • "Error executing Lua:" 改为 "Lua:"。
+• 'busy' 状态会以符号 ◐ 显示在默认状态行中。
+• 当光标位于未聚焦的浮动窗口后方时，光标形状会作出提示。
+• 改进了 LSP 签名帮助的渲染。
+• 多网格 UI 可以调用 nvim_input_mouse 并传入网格 0，让 Nvim 自行决定使用哪个网格。
+• |vim.ui.progress_status()| 返回当前正在运行的
+  |progress-message| 的状态描述。
+
+VIMSCRIPT
+
+• |chdir()| 允许可选地指定一个作用域参数。
+• |cmdcomplete_info()| 获取当前命令行补全信息。
+• |getcompletiontype()| 获取任意字符串的命令行补全类型。
+• |has()| 新增了两个与系统相关的功能标志：|android| 和 |termux|。
+• |prompt_getinput()| 获取提示缓冲区中的当前用户输入。
+• |wildtrigger()| 触发命令行展开。
+• |v:vim_did_init| 在加载 |init.vim| 后、加载 |load-plugins| 前被设置。
+• |prompt_appendbuf()| 将文本追加到提示缓冲区。
+
+==============================================================================
+已更改的功能
+
+这些现有功能的行为已发生变化。
+
+• 'pumblend' 不会将背景图层的特殊属性（粗体、下划线）应用到前景图层。
+• |gv| 在操作待定模式下生效，且不会中止。
+• 'smartcase' 适用于补全筛选。
+• 'spellfile' 的位置默认为 `stdpath("data").."/site/spell/"`，而非 'runtimepath' 中的第一个可写目录。
+• |vim.version.range()| 不会排除 `to`，若其等于 `from`。
+• |$VIM| 和 |$VIMRUNTIME| 不再检查 Vim 特定版本的运行时
+  目录 `vim{number}`（例如 `vim82`）。
+• 'scrollback' 的最大值已从 100000 提高到 1000000
+• |matchfuzzy()| 和 |matchfuzzypos()| 使用改进了的模糊匹配算法
+  （与 fzy 相同）。
+• Windows：像 "\Windows" 和 "/Windows" 这样的路径现在被视为
+  绝对路径（指向当前驱动器），而不再是相对路径。
+• 当 'shelltemp' 关闭时，Shell 命令现在使用 `pipe()` 而非 `socketpair()`
+  处理输入和输出。这主要对 Linux 有影响，因为某些命令行
+  使用 "/dev/stdin" 及类似方式会出错，因为这些特殊文件在由管道提供支持时可以
+  重新打开，但在由套接字对提供支持时则无法重新打开。
+
+==============================================================================
+已移除的功能
+
+这些已弃用的功能已被移除。
+
+• 不再抛出错误，而是使用 |vim.treesitter.get_parser()|
+  当 `get_parser()` 无法创建解析器时，现在始终返回 nil。
+
+==============================================================================
+已弃用项
+
+请参阅 |deprecated-0.12|。
+
+ vim:tw=78:ts=8:sw=2:et:ft=help:norl:

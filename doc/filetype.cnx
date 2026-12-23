@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 文件类型						*filetype* *file-type*
 
 另见 |autocmd.txt|。
@@ -123,7 +124,9 @@ Vim 能够检测所编辑文件的类型。这是通过检查文件名，有时�
 奏效。可以使用若干全局变量来覆盖某些扩展名所使用的文件类型：
 
 	文件名	变量 ~
+	`*.al`		g:filetype_al
 	`*.app`		g:filetype_app
+	`*.as`		g:filetype_as
 	`*.asa`		g:filetype_asa		|ft-aspperl-syntax|
 						|ft-aspvbs-syntax|
 	`*.asm`		g:asmsyntax		|ft-asm-syntax|
@@ -139,17 +142,20 @@ Vim 能够检测所编辑文件的类型。这是通过检查文件名，有时�
 	`*.f`		g:filetype_f		|ft-forth-syntax|
 	`*.frm`		g:filetype_frm		|ft-form-syntax|
 	`*.fs`		g:filetype_fs		|ft-forth-syntax|
-	`*.h`		g:c_syntax_for_h	|ft-c-syntax|
+	`*.h`		g:c_syntax_for_h	|ft-c-syntax|	(已弃用)
+	`*.h`		g:ch_syntax_for_h	|ft-ch-syntax|	(已弃用)
+	`*.h`		g:filetype_h		|ft-c-syntax|
+						|ft-ch-syntax|
+						|ft-cpp-syntax|
 	`*.i`		g:filetype_i		|ft-progress-syntax|
 	`*.inc`		g:filetype_inc
 	`*.int`		g:filetype_int
 	`*.lsl`		g:filetype_lsl
 	`*.m`		g:filetype_m		|ft-mathematica-syntax|
+	`*.mm`		g:filetype_mm
 	`*.mac`		g:filetype_mac
-	`*[mM]makefile,*.mk,*.mak,[mM]akefile*`
-			g:make_flavor		|ft-make-syntax|
-	`*.markdown,*.mdown,*.mkd,*.mkdn,*.mdwn,*.md`
-			g:filetype_md		|ft-pandoc-syntax|
+	`*[mM]makefile,*.mk,*.mak,[mM]akefile*`	g:make_flavor	|ft-make-syntax|
+	`*.markdown,*.mdown,*.mkd,*.mkdn,*.mdwn,*.md`	g:filetype_md	|ft-pandoc-syntax|
 	`*.mod`		g:filetype_mod
 	`*.p`		g:filetype_p		|ft-pascal-syntax|
 	`*.pl`		g:filetype_pl
@@ -162,6 +168,7 @@ Vim 能够检测所编辑文件的类型。这是通过检查文件名，有时�
 	`*.sys`		g:filetype_sys
 	`*.sh`		g:bash_is_sh		|ft-sh-syntax|
 	`*.tex`		g:tex_flavor		|ft-tex-plugin|
+	`*.tf`		g:filetype_tf
 	`*.typ`		g:filetype_typ
 	`*.v`		g:filetype_v
 	`*.w`		g:filetype_w		|ft-cweb-syntax|
@@ -230,7 +237,7 @@ C. 如果你的文件类型可以通过文件名或扩展名检测出来。
       下： >
 	:w ~/.config/nvim/filetype.vim
 
-3. 要使用新的文件类型检测，必须重启 Vim。
+<3. 要使用新的文件类型检测，必须重启 Vim。
 
    你的 filetype.vim 会在默认的 FileType autocommands 安装之前被加载。你的
    autocommands 会先匹配，而 ":setfiletype" 命令会确保之后没有其他
@@ -400,6 +407,55 @@ AWK							*ft-awk-plugin*
 可以通过如下设置来启用 GNU Awk 特有的功能（例如 @include）： >
 	:let g:awk_is_gawk = 1
 
+BEANCOUNT						*ft-beancount-plugin*
+
+Beancount 自动补全功能 |compl-omni| 由 beancountcomplete.vim 提供，
+前提是使用 g:beancount_completion_enable 启用该功能。
+
+要启用账户名称补全，请设置： >
+	let g:beancount_completion_enable = 1
+<
+注意：启用此功能可能会导致 beancount 加载额外的插件文件。仅
+对您信任的代码启用此功能。
+
+变量：
+g:beancount_account_completion
+			指定帐户名称的补全模式格式。
+			可选值为 "default" 或 "chunks"。
+			默认值："default"
+
+g:beancount_completion_enable
+			为帐户启用完全补全 |compl-omni|。
+			默认值：0
+
+g:beancount_detailed_first
+			如果非零，则层级更深的项将
+			作为补全项优先列出。
+			默认值：0
+
+g:beancount_separator_col
+			小数点对齐的列。
+			默认值：50
+
+b:beancount_root
+			设置根部的 Beancount 文件。此文件用于收集
+			补全所需的值。
+			如果未设置（默认），则将使用当前文件。
+
+
+命令：
+:AlignCommodity		在账户与商品之间添加空格，使所有商品的小数点都对齐到
+			g:beancount_separator_col 所指定的列。如果
+			金额没有小数点，则其最小有效数字右侧的虚拟小数点
+			也将进行对齐。
+
+该命令作用于一个范围，默认范围为当前行。如果光标恰好位于该范围内，且在账户名称的右侧，光标将向右移动适当的距离，从而保持在相同的字符位置。
+
+			该脚本假定使用空格进行对齐。
+			它无法识别制表符。
+
+:GetContext		使用 bean-doctor 上下文来显示当前
+			行的上下文。
 
 CHANGELOG						*ft-changelog-plugin*
 
@@ -407,9 +463,11 @@ CHANGELOG						*ft-changelog-plugin*
 了解一下：
 
 选项：
-'comments'		被置空，以免打乱格式。
-'textwidth'		被设为 78，这是标准值。
-'formatoptions'		添加 't' 标志，以便在插入文本时换行。
+
+选项			设置 ~
+'comments'		被置空以避免破坏格式。
+'textwidth'		被设置为 78，这是标准值。
+'formatoptions'		会添加 't' 标志，以便在插入文本时换行。
 
 命令：
 NewChangelogEntry	以智能方式添加一条新的 Changelog 条目
@@ -496,6 +554,13 @@ Changelog 条目会被插入到增加文本最少的位置。在确定当前日�
 如果没有找到，则把新的条目项添加到 Changelog 的开头。
 
 
+目录					*ft-directory*
+
+"directory" 文件类型用于目录列表缓冲区，例如通过 |:edit| 打开的包含目录路径的缓冲区。有关映射和行为，请参阅 |dir|。
+
+目录条目以 "/" 结尾，并使用 |hl-Directory| 高亮组。
+
+
 FORTRAN							*ft-fortran-plugin*
 
 选项：
@@ -538,6 +603,11 @@ GIT COMMIT						*ft-gitcommit-plugin*
 
 提供了一个命令 :DiffGitCached，用于在 preview window 中显示当前提交的 diff。
 它等价于调用 "git diff --cached"，再加上传给该命令的任何参数。
+
+用于语法高亮的提交消息第一行的长度可通过 `g:gitcommit_summary_length` 进行配置。
+默认值为 50。示例： >
+
+        let g:gitcommit_summary_length = 70
 
 GIT REBASE						*ft-gitrebase-plugin*
 
@@ -614,6 +684,15 @@ HTML							*ft-html-plugin*
 [0] https://html.spec.whatwg.org/multipage/syntax.html#optional-tags
 [1] https://en.wikipedia.org/wiki/Dangling_else
 
+ICALENDAR			    *ft-icalendar-plugin* *g:icalendar_folding*
+
+您可以启用 iCalendar 组件（BEGIN: 和 END: 配对）的折叠功能
+通过 |fold-expr| 实现，方法如下： >
+
+	let g:icalendar_folding = 1
+<
+嵌套组件（例如 VEVENT 内部的 VALARM）会产生嵌套折叠。
+
 IDRIS2							*ft-idris2-plugin*
 
 默认会设置以下选项： >
@@ -629,20 +708,20 @@ IDRIS2							*ft-idris2-plugin*
 
 JAVA							*ft-java-plugin*
 
-当变量 "g:ftplugin_java_source_path" 已定义，且其值是一个扩展名为 ".jar" 或
+						*g:ftplugin_java_source_path*						当变量 "g:ftplugin_java_source_path" 已定义且其值
 ".zip" 的文件名时，例如： >
 	let g:ftplugin_java_source_path = '/path/to/src.jar'
 	let g:ftplugin_java_source_path = '/path/to/src.zip'
 <
-并且 |zip| 插件已经被加载，那么可以用 |gf| 命令打开该归档文件，用 |n| 命令查找
-选定的类型，并可以用 <Return> 键加载列出的文件。
+并且已加载 zip 插件时，可使用 |gf| 命令打开
+所选条目。
 
 注意，在使用 Zip 插件加载的 buffer 内部使用 "gf" 命令的效果取决于 Zip 插件的
 版本。对于不支持 Jar 类型归档的 Zip 插件版本，可以考虑为每个感兴趣的 Jar 归档
 创建扩展名为 ".zip" 的符号链接，并从现在起把这样的文件赋给该变量。
 
-否则，对于已定义的变量 "g:ftplugin_java_source_path"，会把该变量的值作为前缀
-来进一步修改 'path' 选项的局部值，例如： >
+来进一步修改 'path' 选项的局部值，例如：
+该变量，例如： >
 	let g:ftplugin_java_source_path = $JDK_SRC_PATH
 	let &l:path = g:ftplugin_java_source_path .. ',' .. &l:path
 <
@@ -681,14 +760,23 @@ Lua 文件类型的 'includeexpr' 和 |ft-lua-syntax| 高亮使用全局变量
 	let g:lua_version = 5
 	let g:lua_subversion = 1
 <
+LUAU					*ft-luau-plugin* *g:luau_folding*
+
+您可以通过以下方式启用 Luau 块结构的折叠功能：|fold-expr| >
+
+	let g:luau_folding = 1
+<
 MAIL							*ft-mail-plugin*
 
 选项：
-'modeline'	被关闭，以避免特洛伊木马的危险，并避免包含 "Vim:" 的
-		Subject 行导致错误消息。
-'textwidth'	被设为 72。这通常是电子邮件推荐的宽度。
-'formatoptions'	被设为断开文本行并在新行中重复注释引导符，
-		这样引用行开头的 ">" 就会被重复。你也可以用 |gq| 格式化引用的文本。
+
+选项		设置 ~
+'modeline'	默认关闭，以避免特洛伊木马带来的风险，并防止主题行中包含“Vim:”时出现
+		错误消息。
+'textwidth'	设置为 72。这通常适用于电子邮件。
+'formatoptions'	设置为换行，并在新行中重复注释前导符，
+		从而使引号的前导“>”也会被重复。
+		您也可以通过 |gq| 来格式化引号文本。
 
 局部映射：
 <LocalLeader>q   or   \MailQuote
@@ -719,12 +807,11 @@ Man!                      把当前 buffer 的内容作为手册页显示。
 要复用当前的 window： >vim
     :hide Man printf
 
-局部映射：
-K or CTRL-]               跳转到光标下 <cWORD> 的手册页。
-                          可以接受一个计数作为章节号。
-CTRL-T                    跳回到该手册页被打开时的位置。
-gO                        显示手册页的大纲。|gO|
-q                         :quit（如果作为 $MANPAGER 调用），否则为 :close。
+本地映射：
+K 或 CTRL-]               跳转到光标下方的 <cWORD> 对应的手册页。可接受一个计数值来指定章节。
+CTRL-T                    跳回打开手册页前的位置。
+gO                        在 |location-list| 中显示手册页大纲。|gO|
+q                         如果 |location-list| 处于打开状态，则关闭它，然后 |:quit|。
 
 变量：
 *g:no_man_maps*             不在 manpage buffer 中创建映射。
@@ -799,6 +886,13 @@ PYTHON						*ft-python-plugin* *PEP8*
 要禁用此行为，请在 vimrc 中设置以下变量： >
 
 	let g:python_recommended_style = 0
+<
+Python 自动补全 |compl-omni| 由 python3complete.vim（或 pythoncomplete.vim）为 Nvim 提供，并采用 |python3| 提供程序。默认情况下，它不会检查缓冲区中找到的 import / from 语句。这意味着对缓冲区本身定义的名称（类、函数、变量）的补全可以正常工作，但不会提供对已导入模块成员的补全。
+
+要启用已导入模块成员的补全功能，请设置： >
+	let g:pythoncomplete_allow_import = 1
+<
+警告：启用此选项后，自动补全将通过 Python 的导入机制执行缓冲区中找到的导入语句，从而运行已导入模块的顶层代码。请仅在信任相关代码时启用此选项。
 
 POWERSHELL
 
@@ -1024,6 +1118,13 @@ tex（用于 LaTeX）。否则会在文件中搜索关键字来选择 context �
 
 TYPST							*ft-typst-plugin*
 
+						   *g:typst_recommended_style*
+默认情况下，Typst 文件类型插件会启用以下选项： >
+	setlocal expandtab shiftwidth=2 softtabstop=2
+
+要禁用此功能，请设置以下变量： >
+	let g:typst_recommended_style = 0
+<
 							*g:typst_conceal*
 当 |TRUE| 时，Typst 文件类型插件会把 'conceallevel' 选项设为 2。
 

@@ -4,7 +4,8 @@
 		     VIM USER MANUAL	by Bram Moolenaar
 
 
-			      编写 Vim 脚本
+==============================================================================
+编写 Vim 脚本
 
 
 Vim script 语言用于启动时的 vimrc 文件、syntax 文件以及许多其他场合。本章
@@ -79,11 +80,10 @@ Vim script 语言用于启动时的 vimrc 文件、syntax 文件以及许多其�
 	:  {statements}
 	:endwhile
 
-只要条件为真，就会一直执行到匹配的 ":endwhile" 为止的语句。这里使用的
-条件是表达式 "i < 5"。当变量 i 小于五时，该条件为真。
+只要条件为真，就会一直执行直到与匹配的 ":endwhile" 对应的语句。此处使用的条件是表达式 "i < 5"。当变量 i 小于 5 时，该条件为真。
 	注意：
-	如果你写的 while 循环一直运行不停，可以按 CTRL-C（在 MS-Windows 上
-	是 CTRL-Break）来中断它。
+	如果你恰好写了一个持续运行的 while 循环，可以
+	通过按下 CTRL-C 来中断它。
 
 ":echo" 命令打印它的参数。这里是字符串 "count is" 和变量 i 的值。由于 i
 等于一，所以会打印：
@@ -94,7 +94,7 @@ Vim script 语言用于启动时的 vimrc 文件、syntax 文件以及许多其�
 加一，并把新值赋给同一个变量。
 
 给出这个例子是为了解释这些命令，但如果你真的想写这样的循环，可以写得紧凑
-得多： >
+要创建这样的循环，可以写得紧凑得多： >
 
 	:for i in range(1, 4)
 	:  echo "count is" i
@@ -915,6 +915,7 @@ Syntax 与高亮：	  *syntax-functions* *highlighting-functions*
 	browsedir()		弹出目录选择器
 	confirm()		让用户做出选择
 	getchar()		获取用户输入的一个字符
+	getcharstr()		从用户处获取一个字符作为字符串
 	getcharmod()		获取最后输入字符的修饰键
 	getmousepos()		获取最后已知的鼠标位置
 	feedkeys()		把字符放入预输入队列
@@ -1021,13 +1022,6 @@ Register：					*register-functions*
 	setreg()		设置 register 的内容和类型
 	reg_executing()		返回正在执行的 register 的名称
 	reg_recording()		返回正在录制的 register 的名称
-
-Context Stack：					*ctx-functions*
-	ctxget()		返回从栈顶算起指定索引处的上下文
-	ctxpop()		弹出并恢复栈顶的上下文
-	ctxpush()		压入给定的上下文
-	ctxset()		设置从栈顶算起指定索引处的上下文
-	ctxsize()		返回上下文栈的大小
 
 杂项：						*various-functions*
 	mode()			获取当前编辑模式
@@ -1845,12 +1839,12 @@ plugin 置于公有领域，或使用 Vim |license|。在 plugin 顶部附近简
 我们本可以直接为这个映射挑一个按键序列，但用户可能已经把它用于其他用途。为了
 让用户能定义 plugin 中映射使用哪些按键，可以使用 <Leader>： >
 
- 22	  map <unique> <Leader>a  <Plug>TypecorrAdd;
+ 22	  map <unique> <Leader>a  <Plug>(TypecorrAdd)
 
-"<Plug>TypecorrAdd;" 这个东西会实际干活，后面会详细说明。
+"<Plug>(TypecorrAdd)" 功能就能完成这项工作，稍后会详细介绍。
 
 用户可以设置 "mapleader" 变量，指定他们希望这个映射以哪个按键序列开头。因此
-如果用户这样做了： >
+以此映射作为起点。因此，如果用户执行过： >
 
 	let mapleader = "_"
 
@@ -1862,14 +1856,14 @@ plugin 置于公有领域，或使用 Vim |license|。在 plugin 顶部附近简
 
 但如果用户想定义自己的按键序列呢？我们可以用下面这个机制来实现： >
 
- 21	if !hasmapto('<Plug>TypecorrAdd;')
- 22	  map <unique> <Leader>a  <Plug>TypecorrAdd;
+ 21	if !hasmapto('<Plug>(TypecorrAdd)')
+ 22	  map <unique> <Leader>a  <Plug>(TypecorrAdd)
  23	endif
 
-这会检查是否已经存在到 "<Plug>TypecorrAdd;" 的映射，只有在不存在时才定义从
+这会检查是否已存在指向 "<Plug>(TypecorrAdd)" 的映射，仅当不存在时才定义从 "<Leader>a" 开始的映射。这样用户就拥有了一个
 "<Leader>a" 出发的映射。这样用户就有机会把下面这行放进他们的 vimrc 文件： >
 
-	map ,c  <Plug>TypecorrAdd;
+	map ,c  <Plug>(TypecorrAdd)
 
 那么映射的按键序列就会是 ",c"，而不是 "_a" 或 "\a"。
 
@@ -1881,7 +1875,7 @@ plugin 置于公有领域，或使用 Vim |license|。在 plugin 顶部附近简
 而另一个脚本也可能试图定义同样的函数。为避免这种情况，我们通过在函数名前加上
 "s:"，把它定义为局部于脚本的函数。
 
-我们来定义一个函数，用于添加新的输入纠正： >
+我们将定义一个函数来添加新的输入纠错： >
 
  30	function s:Add(from, correct)
  31	  let to = input("type the correction for " .. a:from .. ": ")
@@ -1896,13 +1890,13 @@ plugin 置于公有领域，或使用 Vim |license|。在 plugin 顶部附近简
 <SID> 可以用在映射中。它会生成一个脚本 ID，用于标识当前脚本。在我们的输入
 纠正 plugin 中这样使用它： >
 
- 24	noremap <unique> <script> <Plug>TypecorrAdd;  <SID>Add
+ 24	noremap <unique> <script> <Plug>(TypecorrAdd)  <SID>Add
  ..
  28	noremap <SID>Add  :call <SID>Add(expand("<cword>"), 1)<CR>
 
-因此当用户输入 "\a" 时，会调用这样的序列： >
+因此，当用户输入 "\a" 时，会调用以下序列： >
 
-	\a  ->  <Plug>TypecorrAdd;  ->  <SID>Add  ->  :call <SID>Add()
+	\a  ->  <Plug>(TypecorrAdd)  ->  <SID>Add  ->  :call <SID>Add()
 
 如果另一个脚本也映射 <SID>Add，它会得到另一个脚本 ID，因而定义另一个映射。
 
@@ -1914,7 +1908,7 @@ Add() 函数。
 映射中使用 <SID>Add()，在其他地方（脚本本身、自动命令、用户命令）使用
 s:Add()。
 
-我们还可以添加一个菜单项，做与映射相同的事： >
+我们还可以添加一个菜单项，使其功能与映射相同： >
 
  26	noremenu <script> Plugin.Add\ Correction      <SID>Add
 
@@ -1933,26 +1927,35 @@ s:Add()。
 <SID> 和 <Plug> 都用于避免：输入按键的映射与只供其他映射调用的映射相互干扰。
 注意使用 <SID> 和 <Plug> 的区别：
 
-<Plug>	在脚本之外可见。它用于用户可能想把某个按键序列映射过去的映射。
-	<Plug> 是一个特殊的代码，输入按键永远不会产生它。
-	为了让其他 plugin 不太可能使用相同的字符序列，请使用这种结构：
-	<Plug> scriptname mapname
-	在我们的例子中，scriptname 是 "Typecorr"，mapname 是 "Add"。
-	我们加上分号作为终止符。这样就得到 "<Plug>TypecorrAdd;"。scriptname
-	和 mapname 都只有第一个字符是大写，这样我们就能看出 mapname 从哪里
-	开始。
+<Plug>在脚本之外可见。它用于用户可能希望映射键序列的映射。<Plug>是一种特殊代码，键入的按键绝不会生成该代码。
+	为使其他插件极不可能使用相同的字符序列，请采用此结构：<Plug>脚本名 映射名
+	在我们的示例中，脚本名为“Typecorr”，映射名为“Add”。
+	我们将该名称括在括号中。这样得到的结果是
+	“<Plug>(TypecorrAdd)”。使用 PascalCase 的惯例有助于区分脚本名和映射名。
 
-<SID>	是脚本 ID，即脚本的唯一标识符。
-	在内部，Vim 把 <SID> 翻译为 "<SNR>123_"，其中 "123" 可以是任意数字。
-	因此函数 "<SID>Add()" 在一个脚本中的名字是 "<SNR>11_Add()"，在另一个
-	脚本中则是 "<SNR>22_Add()"。如果你用 ":function" 命令获取函数列表，
-	就能看到这一点。映射中 <SID> 的翻译完全相同，这样你就能从映射中调用
-	脚本局部函数。
+	注意："<Plug>" 之后的文本由插件作者选择，
+	完全属于任意内容。将名称括在括号中、使用
+	PascalCase 命名法，或添加类似 "<Plug>TypecorrAdd;" 的 ";" 终止符，
+	都只是为了让名称更易读且不太可能与其他
+	插件冲突的约定。这些都不是必需的：唯一重要的是
+	该序列必须以 "<Plug>" 开头且是唯一的。
+	如果某个映射的 {lhs} 以 <Plug> 开头，则该映射总会应用于
+	另一个映射的 {rhs}，即使明确禁止了重新映射。
+	|:nore|
+
+<SID> 是脚本 ID，即脚本的唯一标识符。
+	Vim 内部会将 <SID> 转换为 "<SNR>123_"，其中 "123" 可以是任意
+	数字。因此，函数 "<SID>Add()" 在一个脚本中的名称会是 "<SNR>11_Add()"
+	，而在另一个脚本中则是 "<SNR>22_Add()"。如果你使用 ":function" 命令
+	获取函数列表，就能看到这一点。在映射中，<SID> 的转换方式完全相同，这样你
+	才能从映射中调用脚本本地函数。
+	注意：当 <SID> 出现在映射的 {rhs} 中时，你可以考虑
+	使用 <script>。|:map-<script>|
 
 
 用户命令
 
-现在我们添加一个用户命令来添加纠正： >
+现在，让我们添加一个用户命令来增加一条更正： >
 
  38	if !exists(":Correct")
  39	  command -nargs=1  Correct  :call s:Add(<q-args>, 0)
@@ -2009,10 +2012,10 @@ s:count 加一。函数是从哪里调用的并不重要，由于它是在该脚
  18		\ synchronization
  19	let s:count = 4
  20
- 21	if !hasmapto('<Plug>TypecorrAdd;')
- 22	  map <unique> <Leader>a  <Plug>TypecorrAdd;
+ 21	if !hasmapto('<Plug>(TypecorrAdd)')
+ 22	  map <unique> <Leader>a  <Plug>(TypecorrAdd)
  23	endif
- 24	noremap <unique> <script> <Plug>TypecorrAdd;  <SID>Add
+ 24	noremap <unique> <script> <Plug>(TypecorrAdd)  <SID>Add
  25
  26	noremenu <script> Plugin.Add\ Correction      <SID>Add
  27
@@ -2039,7 +2042,7 @@ s:count 加一。函数是从哪里调用的并不重要，由于它是在该脚
 
 建议把 'fileformat' 选项设为 "unix"。这样 Vim script 在任何地方都能工作。
 'fileformat' 设为 "dos" 的脚本在 Unix 上无法工作。另见 |:source_crnl|。为确保
-设置正确，请在写文件之前这样做： >
+写入文件： >
 
 	:set fileformat=unix
 
@@ -2059,7 +2062,7 @@ s:count 加一。函数是从哪里调用的并不重要，由于它是在该脚
   6	There are currently only a few corrections.  Add your own if you like.
   7
   8	Mappings:
-  9	<Leader>a   or   <Plug>TypecorrAdd;
+  9	<Leader>a   or   <Plug>(TypecorrAdd)
  10		Add a correction for the word under the cursor.
  11
  12	Commands:
@@ -2111,7 +2114,7 @@ hasmapto()		用于测试用户是否已经为脚本提供的功能定义了映�
 
 :map <unique>		如果映射已经存在就给出警告。
 
-:noremap <script>	只使用局部于脚本的映射，不使用全局映射。
+:noremap <script>	只重新映射本脚本中定义的、以 <SID> 开头的映射。
 
 exists(":Cmd")		检查某个用户命令是否已经存在。
 
@@ -2256,6 +2259,36 @@ b:undo_ftplugin 变量设置为能够撤销你的 filetype plugin 中设置的�
 
 要撤销缩进脚本的效果，应相应地设置 b:undo_indent 变量。
 
+推荐样式				*ft_recommended_style*
+
+文件类型插件或缩进脚本可能会设置一些选项，用于反映该文件类型的推荐或常用样式，而非语言的强制性要求。由于并非所有用户都希望使用这些样式设置，因此应加以保护，以便可以将其禁用。
+
+检查两个变量，先检查文件类型特定的变量，再检查通用变量，
+默认启用（1）： >
+
+	if get(g:, '<filetype>_recommended_style',
+		\ get(g:, 'filetype_recommended_style', 1))
+	  " set the recommended style options here
+	endif
+
+将 <filetype> 替换为实际的文件类型名称，例如，输入 "python" 可得到
+g:python_recommended_style。
+
+这允许用户为所有文件类型禁用推荐样式设置： >
+
+	let g:filetype_recommended_style = 0
+
+或仅对一种文件类型禁用，同时保留其余设置： >
+
+	let g:python_recommended_style = 0
+
+文件类型专用变量的优先级高于通用变量，因此用户
+可以通过设置 g:filetype_recommended_style 来全局禁用样式，
+然后通过设置 g:<filetype>_recommended_style
+为 1 来为单个文件类型重新启用（或反之亦然）。
+
+为确保语言能正常工作所必需的设置（而非仅用于
+样式）不应置于该保护机制之后。
 
 文件名
 

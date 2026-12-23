@@ -1,7 +1,7 @@
-*ft_rust.txt*      Filetype plugin for Rust
+*ft_rust.txt*	Filetype plugin for Rust
 
 ==============================================================================
-CONTENTS                                                      *rust*
+Rust 文件类型插件			*rust*
 
 1. 简介                                                          |rust-intro|
 2. 设置                                                       |rust-settings|
@@ -11,60 +11,54 @@ CONTENTS                                                      *rust*
 ==============================================================================
 简介                                                              *rust-intro*
 
-本插件为 Rust 文件类型提供语法高亮与配套功能。要获得完整功能需要 Vim 8 或
-更高版本；在更早的版本上部分命令无法工作。
+此插件为 Rust 文件类型提供语法支持和相关功能。
 
 ==============================================================================
 设置                                                           *rust-settings*
 
 本插件提供了若干变量，你可以在 vimrc 中定义它们以改变插件的行为。
 
-部分变量可以设为 buffer 局部（`:b` 前缀），buffer 局部值优先于同名的全局
-`g:` 变量。
+某些变量可设为缓冲区本地（`b:` 前缀），缓冲区本地设置将优先于全局 `g:` 对应项。
 
-                                                                *g:rustc_path*
+						*g:rustc_path*
 g:rustc_path ~
-	将此选项设为 rustc 的路径，供 |:RustRun| 和 |:RustExpand| 命令使用。
-	若不设置，`rustc` 将在 $PATH 中查找： >vim
-	    let g:rustc_path = $HOME."/bin/rustc"
+	将此选项设置为 rustc 的路径，以便在 |:RustRun| 和
+	|:RustExpand| 命令中使用。如果未设置，则会在 $PATH 中查找 "rustc"： >vim
+		let g:rustc_path = $HOME."/bin/rustc"
 <
-
-                                                  *g:rustc_makeprg_no_percent*
+						*g:rustc_makeprg_no_percent*
 g:rustc_makeprg_no_percent ~
-	将此选项设为 1，让 'makeprg' 默认为 `rustc` 而不是 `rustc %`： >vim
-	    let g:rustc_makeprg_no_percent = 1
+	将此选项设置为 1，即可让 'makeprg' 默认使用 "rustc" 而不是
+	"rustc %": >vim
+		let g:rustc_makeprg_no_percent = 1
 <
-
                                                               *g:rust_conceal*
 g:rust_conceal ~
-	将此选项设为 1 以开启基本的 |conceal| 支持： >vim
-	    let g:rust_conceal = 1
+	设置此选项以启用基本的 |conceal| 支持： >vim
+		let g:rust_conceal = 1
 <
-
-                                                     *g:rust_conceal_mod_path*
+						*g:rust_conceal_mod_path*
 g:rust_conceal_mod_path ~
-	将此选项设为 1，对连接记号 "::" 的路径开启 |conceal|： >vim
-	    let g:rust_conceal_mod_path = 1
+	将此选项设为开启，即可为连接标记 "::" 的路径启用 |conceal| >vim
+		let g:rust_conceal_mod_path = 1
 <
-
                                                           *g:rust_conceal_pub*
 g:rust_conceal_pub ~
 	将此选项设为 1，对 "pub" 记号开启 |conceal|： >vim
-	    let g:rust_conceal_pub = 1
+		let g:rust_conceal_pub = 1
 <
-
-                                                     *g:rust_recommended_style*
+						*g:rust_recommended_style*
 g:rust_recommended_style ~
-        将此选项设为 1 以启用 vim 的缩进与 textwidth 设置，使其符合 Rust
-	风格指南的样式约定（即缩进用 4 个空格，并把 'textwidth' 设为
-	100）。该选项默认启用。要禁用它： >vim
-	    let g:rust_recommended_style = 0
+	将此选项设为开启，即可让 Vim 的缩进和文本宽度设置
+	遵循 Rust 风格指南的约定（即缩进使用 4
+	个空格，并将 'textwidth' 设为 100）。此选项是
+	默认启用。要禁用它： >vim
+		let g:rust_recommended_style = 0
 <
-
                                                                  *g:rust_fold*
 g:rust_fold ~
-	将此选项设为 1 以开启 |folding|： >vim
-	    let g:rust_fold = 1
+	将此选项设为开启 |folding|： >vim
+		let g:rust_fold = 1
 <
 	取值		效果 ~
 	0		不折叠
@@ -75,15 +69,14 @@ g:rust_fold ~
 						  *g:rust_bang_comment_leader*
 g:rust_bang_comment_leader ~
 	将此选项设为 1，以在使用 `/*!` 语法的多行文档注释中保留行首引导
-	符： >vim
-	    let g:rust_bang_comment_leader = 1
+	使用 `/*!` 语法： >vim
+		let g:rust_bang_comment_leader = 1
 <
-
                                                 *g:rust_use_custom_ctags_defs*
 g:rust_use_custom_ctags_defs ~
 	若你已为 Rust 自定义了 ctags 定义，并且不希望使用 rust.vim 自带的
-	定义，请将此选项设为 1： >vim
-	    let g:rust_use_custom_ctags_defs = 1
+	且不希望使用随 rust.vim 一起包含的那些文件： >vim
+		let g:rust_use_custom_ctags_defs = 1
 <
 
 	注意：rust.vim 内置的定义仅在以下情况下才会被使用：你安装了
@@ -98,156 +91,141 @@ g:rust_use_custom_ctags_defs ~
                                                  *g:ftplugin_rust_source_path*
 g:ftplugin_rust_source_path ~
 	将此选项设为应追加到 Rust 源文件 'path' 之前的路径： >vim
-	    let g:ftplugin_rust_source_path = $HOME . '/dev/rust'
+		let g:ftplugin_rust_source_path = $HOME . '/dev/rust'
 <
-
-						       *g:rustfmt_command*
+						*g:rustfmt_command*
 g:rustfmt_command ~
-	将此选项设为 "rustfmt" 可执行文件在你 $PATH 中的名称。若未指定，
-	默认为 "rustfmt" ： >vim
-	    let g:rustfmt_command = 'rustfmt'
+	将此选项设置为您的 $PATH 中 "rustfmt" 可执行文件的名称。
+	如果未指定，则默认值为 "rustfmt"： >vim
+		let g:rustfmt_command = 'rustfmt'
 <
-						       *g:rustfmt_autosave*
+*g:rustfmt_autosave*
+*b:rustfmt_autosave*
 g:rustfmt_autosave ~
-	将此选项设为 1，以在保存 buffer 时自动运行 |:RustFmt|。若未指定，
-	默认为 0 ： >vim
-	    let g:rustfmt_autosave = 0
+	将此选项设置为 1，以便在保存文件时自动运行 |:RustFmt|
+缓冲区。如果未指定，则默认为 0： >vim
+		let g:rustfmt_autosave = 0
 <
 	此外还有一个 buffer 局部的 b:rustfmt_autosave，可出于同样目的设置，
 	并能覆盖全局设置。
 
-                                        *g:rustfmt_autosave_if_config_present*
+					*g:rustfmt_autosave_if_config_present*
+					*b:rustfmt_autosave_if_config_present*
 g:rustfmt_autosave_if_config_present ~
-	将此选项设为 1，则在通向所编辑文件的任一父目录中存在 `rustfmt.toml`
-	文件时，自动设置 *b:rustfmt_autosave* 。若未设置，默认为 0: >vim
-	    let g:rustfmt_autosave_if_config_present = 0
+	将此选项设为 1，则当任何父目录中都存在 `rustfmt.toml` 文件时，|b:rustfmt_autosave| 将被自动设置
+	
+	正在编辑的文件。如果未设置，则默认为 0： >vim
+		let g:rustfmt_autosave_if_config_present = 0
 <
 	若项目带有 `rustfmt.toml` 配置，这一选项可让 `rustfmt` 只在保存时
 	执行，颇为实用。
 
-	此外还有一个 buffer 局部的 b:rustfmt_autosave_if_config_present，可
-	出于同样目的设置，并能覆盖全局设置。
-
-						       *g:rustfmt_fail_silently*
+	此外还有一个缓冲区本地变量 b:rustfmt_autosave_if_config_present
+	可用于相同目的，其设置可覆盖全局
+	设置。
+						*g:rustfmt_fail_silently*
 g:rustfmt_fail_silently ~
-	将此选项设为 1，以阻止 "rustfmt" 把错误写入 |location-list|。若未
-	指定，默认为 0: >vim
-	    let g:rustfmt_fail_silently = 0
+	将此选项设为 1，可防止 "rustfmt" 填充
+	|location-list| 错误。如果未指定，默认值为 0： >vim
+		let g:rustfmt_fail_silently = 0
 <
 						       *g:rustfmt_options*
 g:rustfmt_options ~
 	将此选项设为一个传给 "rustfmt" 的选项字符串。写入模式已经设为
-	"overwrite"。若未指定，默认为 '' ： >vim
-	    let g:rustfmt_options = ''
+	默认为 '': >vim
+		let g:rustfmt_options = ''
 <
-                                                       *g:rustfmt_emit_files*
+						*g:rustfmt_emit_files*
 g:rustfmt_emit_files ~
-	若未指定，rust.vim 会尝试根据 rustfmt 报告的版本检测应传入的正确
-	参数。若指定了该选项，它决定是否以 '--emit=files'（当值为 1 时）
-	运行 rustfmt，而不是 '--write-mode=overwrite'。 >vim
-	    let g:rustfmt_emit_files = 0
+	如果未指定，rust.vim 会尝试根据 rustfmt 报告的版本，检测要传递给它的正确参数。否则，它会
+	确定是否使用 "--emit=files" 运行 rustfmt（当值为 1 时
+	提供）而不是 "--write-mode=overwrite"。 >vim
+		let g:rustfmt_emit_files = 0
 <
                                                      *g:rustfmt_detect_version*
 g:rustfmt_detect_version ~
 	设为 1 时，将尝试解析 "rustfmt" 输出的版本信息。出于性能考虑默认
-	禁用。 >vim
-	    let g:rustfmt_detect_version = 1
+	出于性能考虑，默认禁用。 >vim
+		let g:rustfmt_detect_version = 1
 <
                                                        *g:rustfmt_find_toml*
 g:rustfmt_find_toml ~
 	设为 1 时，将从当前路径向上搜索，尝试找到 `rustfmt.toml` 文件。
-	出于性能考虑默认禁用。 >vim
-	    let g:rustfmt_find_toml = 1
+	当前路径向上。出于性能考虑，默认禁用。 >vim
+		let g:rustfmt_find_toml = 1
 <
 							  *g:rust_playpen_url*
 g:rust_playpen_url ~
 	将此选项设为要使用的 playpen url，以覆盖默认值： >vim
-	    let g:rust_playpen_url = 'https://play.rust-lang.org/'
+		let g:rust_playpen_url = 'https://play.rust-lang.org/'
 <
-
 							*g:rust_shortener_url*
 g:rust_shortener_url ~
 	将此选项设为要使用的 url 短链接服务地址，以覆盖默认值： >vim
-	    let g:rust_shortener_url = 'https://is.gd/'
+		let g:rust_shortener_url = 'https://is.gd/'
 <
                                                         *g:rust_clip_command*
 g:rust_clip_command ~
 	将此选项设为在你的 OS 中用于把 Rust Play 的 url 复制到剪贴板的
-	命令： >vim
-	    let g:rust_clip_command = 'xclip -selection clipboard'
+	复制到剪贴板的 URL: >vim
+		let g:rust_clip_command = 'xclip -selection clipboard'
 <
-
                                                        *g:cargo_makeprg_params*
 g:cargo_makeprg_params ~
-	将此选项设为一个传给 cargo 的参数串。若未指定，默认为 `$*` ： >vim
-	    let g:cargo_makeprg_params = 'build'
+	如果未指定，则默认为 `$*`: >vim
+		let g:cargo_makeprg_params = 'build'
 <
-
-                                                  *g:cargo_shell_command_runner*
+*g:cargo_shell_command_runner*
 g:cargo_shell_command_runner ~
-	将此选项设为改变 cargo 命令（|:Cargo|、|:Cbuild|、|:Crun|、……）
-	运行 shell 命令方式的手段。
-	默认使用 |:terminal| 在 terminal window 中异步运行 shell 命令。但
-	如果你更愿意用 |:!| 运行这些命令，也可以这样指定： >vim
-	    let g:cargo_shell_command_runner = '!'
+	设置此选项可更改 cargo 命令（如 |:Cargo|、|:Cbuild|、|:Crun| 等）执行 shell 命令的方式——请参阅 |rust-commands|。
+	默认情况下，|:terminal| 用于在终端窗口中异步执行 shell 命令。但如果您更喜欢使用 |:!| 来执行
+命令，可指定为： >vim
+		let g:cargo_shell_command_runner = '!'
 <
-
 ------------------------------------------------------------------------------
 与 Syntastic 集成                                             *rust-syntastic*
 
-本插件会自动与 Syntastic 检查器集成。共提供两个检查器：`rustc` 和
-`cargo`。后者调用 `cargo` 来构建代码，前者则把单个被编辑的 '.rs' 文件作为
-编译目标直接交给 Rust 编译器 `rustc`。
+此插件会自动与 Syntastic 检查器集成。它提供了两种检查器：`rustc` 和 `cargo`。后者调用 `cargo` 来构建代码，而前者则将单个已编辑的 ".rs" 文件直接作为编译目标传递给 Rust 编译器 `rustc`。
 
-由于如今 Cargo 几乎被专用于构建 Rust 代码，`cargo` 是默认检查器。 >vim
-
-    let g:syntastic_rust_checkers = ['cargo']
+由于如今 Cargo 几乎专门用于构建 Rust 代码，因此 `cargo` 是默认的检查器。
+>vim
+	let g:syntastic_rust_checkers = ['cargo']
 <
-如果你想换掉它，可以把 `g:syntastic_rust_checkers` 设为别的值。
-                                          *g:rust_cargo_avoid_whole_workspace*
-                                          *b:rust_cargo_avoid_whole_workspace*
+如果您想更改它，可以将 `g:syntastic_rust_checkers` 设置为其他值。
+					*g:rust_cargo_avoid_whole_workspace*
+					*b:rust_cargo_avoid_whole_workspace*
 g:rust_cargo_avoid_whole_workspace ~
-	当编辑的 crate 属于某个 Cargo workspace 的一部分，且此选项设为 1
-	（默认值）时，`cargo` 将直接在该 crate 目录中执行，而不是在
-	workspace 目录中执行。设为 0 可阻止该行为——但要注意，如果你在
-	大型 workspace 中工作，Cargo 命令可能耗时更久，而且 Syntastic 的
+	当编辑一个属于 Cargo 工作区的 crate，并且此选项设置为 1（默认值）时，`cargo` 将直接在该 crate 目录中执行，而不是在工作区中执行。
+目录。将 0 设为该选项可防止此行为——但请注意，如果您正在大型工作区中工作，Cargo 命令可能需要更长时间，此外 Syntastic 错误列表可能包含所有 crate。
 	错误列表可能包含该 workspace 中的所有 crate。 >vim
-            let g:rust_cargo_avoid_whole_workspace = 0
+		let g:rust_cargo_avoid_whole_workspace = 0
 <
-                                              *g:rust_cargo_check_all_targets*
-                                              *b:rust_cargo_check_all_targets*
+*g:rust_cargo_check_all_targets*
+					*b:rust_cargo_check_all_targets*
 g:rust_cargo_check_all_targets ~
-	设为 1 时，Syntastic 执行 cargo 会传入 `--all-targets` 选项，从而
-	允许对该包下的所有 target 进行 lint。
+	当设置为 1 时，Syntastic 在执行 cargo 时会将 `--all-targets` 选项传递给它，从而允许对包下的所有目标进行 linting。
 	默认值为 0。
-
-                                              *g:rust_cargo_check_all_features*
-                                              *b:rust_cargo_check_all_features*
+					*g:rust_cargo_check_all_features*
+					*b:rust_cargo_check_all_features*
 g:rust_cargo_check_all_features ~
-	设为 1 时，Syntastic 执行 cargo 会传入 `--all-features` 选项，从而
-	允许对该包的所有 feature 进行 lint。
+	当设置为 1 时，Syntastic 在执行 cargo 时会将 `--all-features` 选项传递给 cargo，从而允许对软件包的所有特性进行 linting。
 	默认值为 0。
-
-                                                 *g:rust_cargo_check_examples*
-                                                 *b:rust_cargo_check_examples*
+					*g:rust_cargo_check_examples*
+					*b:rust_cargo_check_examples*
 g:rust_cargo_check_examples ~
-	设为 1 时，Syntastic 执行 cargo 会传入 `--examples` 选项，以免
-	examples 被排除在 lint 之外。examples 通常位于该 crate 的
-	`examples/` 目录下。
-	默认值为 0。
-
-                                                    *g:rust_cargo_check_tests*
-                                                    *b:rust_cargo_check_tests*
+	当设置为 1 时，在执行 cargo 时会将 `--examples` 选项传递给 cargo，从而
+Syntastic 会执行它，以防止在代码检查时排除示例。这些示例通常位于 crate 的 `examples/` 目录下。
+默认值为 0。
+					*g:rust_cargo_check_tests*
+					*b:rust_cargo_check_tests*
 g:rust_cargo_check_tests ~
-	设为 1 时，Syntastic 执行 cargo 会传入 `--tests` 选项，以免 tests
-	被排除在 lint 之外。tests 通常位于该 crate 的 `tests/` 目录下。
-	默认值为 0。
-
-                                                  *g:rust_cargo_check_benches*
-                                                  *b:rust_cargo_check_benches*
+	当设置为 1 时，Syntastic 在执行期间会将 `--tests` 选项传递给 cargo，以防止在代码检查时排除测试。
+测试通常位于 crate 的 `tests/` 目录下。
+默认值为 0。
+					*g:rust_cargo_check_benches*
+					*b:rust_cargo_check_benches*
 g:rust_cargo_check_benches ~
-	设为 1 时，Syntastic 执行 cargo 会传入 `--benches` 选项。benches
-	通常位于该 crate 的 `benches/` 目录下。
+	当设置为 1 时，Syntastic 在执行 cargo 时会将 `--benches` 选项传递给 cargo。基准测试通常位于 crate 的 `benches/` 目录下。
 	默认值为 0。
 
 ------------------------------------------------------------------------------
@@ -256,53 +234,52 @@ g:rust_cargo_check_benches ~
 本插件会自动配置 auto-pairs 插件，使其不重复输入单引号——单引号更多被
 用于生命周期标注，而非单字符字面量。
 
-                                                  *g:rust_keep_autopairs_default*
+					*g:rust_keep_autopairs_default*
 g:rust_keep_autopairs_default ~
-
-	不覆盖 auto-pairs 针对 Rust 文件类型的默认行为。默认值为 0。
+	请勿覆盖 Rust 文件类型的自动配对默认设置。默认值为 0。
 
 ==============================================================================
 命令                                                           *rust-commands*
 
 调用 Cargo ~
 
-本插件定义了从 Vim 内部调用 Cargo 的极简快捷方式。
+此插件为在 Vim 内调用 Cargo 提供了非常简单的快捷方式。
 
 :Cargo <args>                                                       *:Cargo*
                 用给定的参数运行 `cargo`。
 
-:Cbuild <args>                                                     *:Cbuild*
-                `cargo build` 的快捷方式。
+:Cbuild <args>						*:Cbuild*
+		`cargo build` 的快捷方式。
 
-:Cclean <args>                                                     *:Cclean*
-                `cargo clean` 的快捷方式。
+:Cclean <args>						*:Cclean*
+		`cargo clean` 的快捷方式。
 
-:Cdoc <args>                                                         *:Cdoc*
-                `cargo doc` 的快捷方式。
+:Cdoc <args>						*:Cdoc*
+		`cargo doc` 的快捷方式。
 
-:Cinit <args>                                                       *:Cinit*
-                `cargo init` 的快捷方式。
+:Cinit <args>						*:Cinit*
+		`cargo init` 的快捷方式。
 
-:Crun <args>                                                         *:Crun*
-                `cargo run` 的快捷方式。
+:Crun <args>						*:Crun*
+		`cargo run` 的快捷方式。
 
-:Ctest <args>                                                       *:Ctest*
-                `cargo test` 的快捷方式。
+:Ctest <args>						*:Ctest*
+		`cargo test` 的快捷方式。
 
-:Cupdate <args>                                                   *:Cupdate*
-                `cargo update` 的快捷方式。
+:Cupdate <args>						*:Cupdate*
+		`cargo update` 的快捷方式。
 
-:Cbench <args>                                                     *:Cbench*
-                `cargo bench` 的快捷方式。
+:Cbench <参数>						*:Cbench*
+		`cargo bench` 的快捷方式。
 
-:Csearch <args>                                                   *:Csearch*
-                `cargo search` 的快捷方式。
+:Csearch <参数>						*:Csearch*
+		`cargo search` 的快捷方式。
 
-:Cpublish <args>                                                 *:Cpublish*
-                `cargo publish` 的快捷方式。
+:Cpublish <参数>					*:Cpublish*
+		`cargo publish` 的快捷方式。
 
-:Cinstall <args>                                                 *:Cinstall*
-                `cargo install` 的快捷方式。
+:Cinstall <args>					*:Cinstall*
+		`cargo install` 的快捷方式。
 
 :Cruntarget <args>                                                 *:Cruntarget*
                 依据当前打开的 buffer，`cargo run --bin` 或
@@ -323,7 +300,6 @@ g:rust_keep_autopairs_default ~
 		对选中范围运行 |g:rustfmt_command|。其它信息参见
 		|:RustFmt|。
 
-
 Playpen 集成 ~
 
 :RustPlay                                                          *:RustPlay*
@@ -335,19 +311,15 @@ Playpen 集成 ~
 		|g:rust_playpen_url| 是 playpen 的基础 URL，默认为
 		"https://play.rust-lang.org/"。
 
-		|g:rust_shortener_url| 是短链接服务的基础 url，默认为
-		"https://is.gd/"
+		|g:rust_shortener_url| 是缩短器的基础网址，
+		默认为 "https://is.gd/"
 
 		|g:rust_clip_command| 是用于把 playpen url 复制到你系统剪贴板
 		而运行的命令。
 
-
 单个 Rust 文件的求值 ~
 
-注意：这些命令只在处理独立 Rust 文件时有用，而在常见的 Rust 开发中通常
-并非如此。如果你希望从 Vim 内部构建 Rust crate，应使用 Vim 的 make、
-Syntastic 或其它插件的功能。
-
+注意：这些命令仅在处理独立的 Rust 文件时才有用，而这通常并非常见的 Rust 开发场景。如果您希望在 Vim 内部构建 Rust crate，请使用 Vim 的 make 功能、Syntastic 或其他插件提供的功能。
 
 :RustRun  [args]                                                    *:RustRun*
 :RustRun! [rustc-args] [--] [args]
@@ -372,8 +344,7 @@ Syntastic 或其它插件的功能。
 		传给 |:RustExpand| 的参数将被传递给 rustc。这主要是为了指定
 		各种 `--cfg` 配置。
 
-		若指定了 !，第一个参数即为要传给 `rustc --pretty` 的展开类型。
-		否则默认为 "expanded"。
+如果指定了 !，则第一个参数是传递给 `rustc --pretty` 的展开类型。否则，默认值为 "expanded"。
 
 		若定义了 |g:rustc_path|，它就作为 rustc 的路径使用。否则假定
 		rustc 可在 $PATH 中找到。
@@ -398,7 +369,6 @@ Syntastic 或其它插件的功能。
 		若定义了 |g:rustc_path|，它就作为 rustc 的路径使用。否则假定
 		rustc 可在 $PATH 中找到。
 
-
 运行测试 ~
 
 :[N]RustTest[!] [options]                                       *:RustTest*
@@ -412,15 +382,12 @@ Syntastic 或其它插件的功能。
 
 		给定 [options] 时，它会被传给 "cargo" 命令的参数。
 
-		当当前 buffer 位于 cargo 项目之外时，该命令改为运行
-		`rustc --test` 命令作为后备。由于用 rustc 无法运行特定的
-		测试函数，此时无论是否加 ! 都会运行所有测试。这种情况下
-		[options] 会被传给 `rustc` 命令的参数。
+当当前缓冲区位于 Cargo 项目之外时，该命令会转而执行 "rustc --test" 命令，作为“cargo test”的备用方案。由于无法通过 rustc 运行特定的测试函数，因此无论是否添加 !，所有测试都会被执行。在这种情况下，[options] 会被作为参数传递给 "rustc" 命令。
 
-		接受可选修饰符（见 |<mods>|）：  >vim
-		    :tab RustTest
-		    :belowright 16RustTest
-		    :leftabove vert 80RustTest
+		接受可选修饰符（参见 |<mods>|）： >vim
+			:tab RustTest
+			:belowright 16RustTest
+			:leftabove vert 80RustTest
 <
 rust.vim 调试 ~
 
@@ -436,7 +403,7 @@ rust.vim 调试 ~
 ==============================================================================
 映射                                                           *rust-mappings*
 
-本插件为 |[[| 和 |]]| 定义了映射，以支持悬挂缩进。
-
+此插件为 |[[| 和 |]]| 定义了普通模式、可视模式和算符待定模式的
+映射，以支持悬挂缩进。
 
  vim:tw=78:sw=4:noet:ts=8:ft=help:norl:

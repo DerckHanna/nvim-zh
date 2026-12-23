@@ -3,29 +3,31 @@
 
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
-
+==============================================================================
 选项							*options*
 
 选项总览请见 quickref.txt |option-list|。
 
-Vim 有一系列内部变量与开关，可以设置它们来获得特殊效果。这些选项有三种形式：
-	boolean		只能是开或关			*boolean* *toggle*
-	number		具有数值
-	string		具有字符串值
+Nvim 有许多可用于实现特殊效果的选项。这些选项分为以下三种形式：
+
+	类型		含义 ~
+	布尔值		只能为开或关		*boolean* *toggle*
+	数值		具有数值
+	字符串		具有字符串值
 
 				      按 |gO| 查看目录。
 
 ==============================================================================
 1. 设置选项					*set-option* *E764*
 
-							*:se* *:set*
+*:se* *:set*
 :se[t][!]		显示所有与默认值不同的选项。
 			存在 [!] 时每个选项各占一行。
 
 :se[t][!] all		显示所有选项。
 			存在 [!] 时每个选项各占一行。
 
-								*E518* *E519*
+*E518* *E519*
 :se[t] {option}?	显示 {option} 的值。
 			注意：部分遗留选项已被移除。|nvim-removed|
 
@@ -35,11 +37,12 @@ Vim 有一系列内部变量与开关，可以设置它们来获得特殊效果�
 
 :se[t] no{option}	切换选项：重置，将其关闭。
 
-							   *:set-!* *:set-inv*
-:se[t] {option}!   或
-:se[t] inv{option}	切换选项：反转取值。
+:se[t] {option}!					*:set-!*
+:se[t] inv{option}					*:set-inv*
+			切换选项：反转值。
 
-				*:set-default* *:set-&* *:set-&vi* *:set-&vim*
+
+*:set-default* *:set-&* *:set-&vi* *:set-&vim*
 :se[t] {option}&	将选项重置为其默认值。
 :se[t] {option}&vi	将选项重置为其 Vi 默认值。
 :se[t] {option}&vim	将选项重置为其 Vim 默认值。
@@ -49,18 +52,21 @@ Vim 有一系列内部变量与开关，可以设置它们来获得特殊效果�
 			  'lines'
 			警告：这可能带来许多副作用。
 
-					    *:set-args* *:set=* *E487* *E521*
+:se[t] {option}={value}					*:set-args* *:set=* *E487* *E521*
+:se[t] {option}:{value}
 :se[t] {option}={value}		或
 :se[t] {option}:{value}
 			将 string 或 number 选项设为 {value}。
-			对 number 选项，取值可用十进制、十六进制（以 0x 开头）
+			'0o').
 			或八进制（以 '0' 或 '0o' 开头）。
 			输入 'wildchar'（默认是 <Tab>）即可插入旧值。许多
 			语法固定的 string 选项还支持补全已知取值。
 			参见 |cmdline-completion| 与 |complete-set-option|。
 			{option} 与 '=' 之间的空白允许存在并会被忽略。
 			'=' 与 {value} 之间的空白不允许。
+			不允许。
 			在 {value} 中使用空白与反斜杠请见 |option-backslash|。
+			{value} 中的反斜杠。
 
 :se[t] {option}+={value}				*:set+=*
 			将 {value} 加到 number 选项上，或将其追加到
@@ -110,26 +116,26 @@ Vim 有一系列内部变量与开关，可以设置它们来获得特殊效果�
 							*:set-verbose*
 当 'verbose' 非零时，显示选项值还会说明它最后是在何处被设置的。例如： >
 	:verbose set shiftwidth cindent?
-<  shiftwidth=4 ~
-	  Last set from modeline line 1 ~
-  cindent ~
-	  Last set from /usr/local/share/vim/vim60/ftplugin/c.vim line 30 ~
-只有在请求具体某选项的值时才如此，":verbose set all" 或不带参数的
-":verbose set" 不做此显示。
-当选项是手工设置时，没有 "Last set" 消息。
-当选项是在执行函数、用户命令或 autocommand 期间被设置时，会报告定义它的
-那个脚本。
-几种特殊文本：
-	Last set from modeline line 1 ~
-		该选项在 |modeline| 中被设置。
-	Last set from --cmd argument ~
-		该选项通过命令行参数 |--cmd| 或 + 被设置。
-	Last set from -c argument ~
-		该选项通过命令行参数 |-c|、+、|-S| 或 |-q| 被设置。
-	Last set from environment variable ~
-		该选项来自 $VIMINIT。
-	Last set from error handler ~
-		该选项在求值导致错误时被清除。
+  shiftwidth=4
+	  Last set from modeline line 1
+  cindent
+	  Last set from /usr/local/share/vim/vim60/ftplugin/c.vim line 30
+<
+仅在请求特定选项值时执行此操作，而非在 ":verbose
+set all" 或没有参数的 ":verbose set" 情况下执行。
+当选项是手动设置时，不会显示“上次设置”消息。
+当选项是在执行函数、用户命令或
+自动命令期间被设置时，会报告定义该选项的脚本。
+一些特殊文本：
+
+消息					含义 ~
+	上次由模型行第 1 行设置		选项是在 |modeline| 中设置的。
+	上次由 --cmd 参数设置		选项是使用命令行参数
+						|--cmd| 或 + 设置的。
+	上次由 -c 参数设置		选项是使用命令行参数
+						|-c|、+、|-S| 或 |-q| 设置的。
+	上次由环境变量设置		选项是从 $VIMINIT 设置的。
+	上次由错误处理程序设置		当求该选项时导致错误，因此清除了该选项。
 
 							*option-backslash*
 要在 string 选项值中含空白，必须在其前加一个反斜杠。要含一个反斜杠，须用两个。
@@ -243,12 +249,13 @@ buffer 记忆。buffer 未加载时也是如此，但当 buffer 被清除时 |:b
 
 以下本地 window 选项在创建新 window 时不会被拷贝过去，因此其行为略有不同：
 
-	Option		Reason	~
-	'previewwindow'	只可能有一个
-	'scroll'	特定于已存在的 window
-	'winfixbuf'	特定于已存在的 window
-	'winfixheight'	特定于已存在的 window
-	'winfixwidth'	特定于已存在的 window
+选项		原因	~
+	'previewwindow'	只能存在一个
+	'scroll'	仅适用于现有窗口
+	'winfixbuf'	仅适用于现有窗口
+	'winfixheight'	仅适用于现有窗口
+	'winfixwidth'	仅适用于现有窗口
+	'winpinned'	仅适用于现有窗口
 
 特殊本地 buffer 选项
 
@@ -262,7 +269,7 @@ buffer 记忆。buffer 未加载时也是如此，但当 buffer 被清除时 |:b
 	'readonly'	会被自动检测
 	'modified'	会被自动检测
 
-							*:setl* *:setlocal*
+*:setl* *:setlocal*
 :setl[ocal][!] ...	与 ":set" 类似，但只设置当前 buffer 或 window
 			本地的值。并非所有选项都有本地值。若该选项没有
 			本地值，则设置全局值。
@@ -284,7 +291,7 @@ buffer 记忆。buffer 未加载时也是如此，但当 buffer 被清除时 |:b
 
 注意 |global-local| 选项的行为在 string 与 number 两类选项之间略有不同。
 
-							*:setg* *:setglobal*
+*:setg* *:setglobal*
 :setg[lobal][!] ...	与 ":set" 类似，但只设置某个本地选项的全局值，
 			不改变本地值。
 			显示选项时，显示全局值。
@@ -293,6 +300,7 @@ buffer 记忆。buffer 未加载时也是如此，但当 buffer 被清除时 |:b
 			全局值。
 
 对于 buffer 本地和 window 本地选项：
+
 	命令		 全局值		 本地值		 条件 ~
       :set option=value	     设置	      设置
  :setlocal option=value	      -		      设置
@@ -330,9 +338,9 @@ buffer 或 window 随后会使用本地值，而其它 buffer 与 window 继续�
 ":setlocal" 的行为可能不同。
 
 						*option-value-function*
-有些选项（'completefunc'、'findfunc'、'omnifunc'、'operatorfunc'、
-'quickfixtextfunc'、'tagfunc' 与 'thesaurusfunc'）被设为函数名、函数引用或
-lambda 函数。使用 lambda 时它会被转换成名字，例如 "<lambda>123"。
+某些选项（'completefunc'、'findfunc'、'omnifunc'、'operatorfunc'、
+'quickfixtextfunc'、'tagfunc' 和 'thesaurusfunc'）可以设置为函数
+名称、|Funcref|、|lambda| 或 Lua 函数。
 示例：
 >
 	set opfunc=MyOpFunc
@@ -355,11 +363,26 @@ lambda 函数。使用 lambda 时它会被转换成名字，例如 "<lambda>123"
 	let L = {a, b, c -> MyTagFunc(a, b , c)}
 	let &tagfunc = L
 
+设置为 Lua 函数（来自 Lua）： >lua
+	vim.o.operatorfunc = function(motion) … end
+<
+从选项读回的值反映了其设置方式：
+- 函数名或 |Funcref| 读回时仍为函数名。
+- Vimscript |lambda| 或 partial 读回时为可求值字符串，例如：
+  `function('<lambda>2')` 或 `function('MyFunc', [10])`。
+- 一个 |script-local|（"s:") 名称会被展开为 `<SNR>` 格式。
+- Lua 函数在 Lua 中会原样返回，而在 Vimscript/RPC 中则会返回为 `"<Lua …>"` 提示。
+  
+  - 注意：Lua 函数无法序列化，因此不能通过 |:mksession| |:mkview| |:mkvimrc| 保存或恢复。
+    
+
 在 expr 选项里调用函数					*expr-option-function*
 
-少数选项的值，例如 'foldexpr'，是一个会被求值以得到值的表达式。求值可能有
-相当多的开销。使开销最小、同时也让选项值保持非常简单的一种方法是：定义一个
-函数，并把该选项设为不带参数地调用它。也可以使用 |v:lua-call|。示例： >vim
+“expr” 选项（'charconvert'、'diffexpr'、'foldexpr'、
+'foldtext'、'formatexpr'、'includeexpr'、'indentexpr'、'patchexpr'）的值是一个 Vimscript 表达式，通过求值来获取一个值。上下文会通过 |v:| 变量传入，例如，'foldexpr' 会在每行 |v:lnum| 已设置的情况下被求值。
+
+求值过程可能会产生相当大的开销。要减少开销的一种方法是定义一个函数，并将该选项设置为调用此函数而不带任何参数。一个 |v:lua-call| 也可以
+被使用。示例： >vim
 	lua << EOF
 	  function _G.MyFoldFunc()
 	    -- ... compute fold level for line v:lnum
@@ -367,6 +390,14 @@ lambda 函数。使用 lambda 时它会被转换成名字，例如 "<lambda>123"
 	  end
 	EOF
 	set foldexpr=v:lua.MyFoldFunc()
+
+在 Lua 中，该选项也可以直接设置为一个函数，该函数将在
+无参数的情况下被调用（从 |v:| 变量中读取上下文）： >lua
+	vim.wo.foldexpr = function() return vim.v.lnum == 1 and '>1' or '1' end
+<
+从选项读回的值遵循与以下相同的规则：
+|option-value-function|：字符串读回时仍为自身，Lua 函数
+读回时仍为该函数（来自 Lua），或为 `"<Lua …>"` 提示（Vimscript/RPC）。
 
 
 设置 filetype
@@ -442,25 +473,29 @@ $USERPROFILE。
 5. 文件开头或结尾处的 'modeline' 设置。见下文。
 
 					*modeline* *vim:* *vi:* *ex:* *E520*
-modeline 有两种形式。第一种形式：
+modeline 有两种形式。第一种形式： >
 	[text{white}]{vi:|vim:|ex:}[white]{options}
+<
 
+部分			含义 ~
 [text{white}]		空，或任意文本后跟至少一个空白字符
 			（<Space> 或 <Tab>）；"ex:" 总是要求至少
 			一个空白字符
-{vi:|vim:|ex:}		字符串 "vi:"、"vim:" 或 "ex:"
+{vi:|vim:|ex:}		字符串 "vi:", "vim:" 或 "ex:"
 [white]			可选的空白
-{options}		一组选项设置，用空白或 ':' 分隔，其中 ':' 之间
-			的每一部分都是 ":set" 命令的参数（可以为空）
+{options}		选项设置列表，以空格分隔
+			或 ':'，其中 ':' 之间的每个部分都是
+			“:set”命令的参数（可以为空）
 
-示例：
-   vi:noai:sw=3 ts=6 ~
-   vim: tw=77 ~
-
+示例： >
+   vi:noai:sw=3 ts=6
+   vim: tw=77
+<
 第二种形式（这与某些版本的 Vi 兼容）：
 
 	[text{white}]{vi:|vim:|Vim:|ex:}[white]se[t] {options}:[text]
 
+部分			含义 ~
 [text{white}]		空，或任意文本后跟至少一个空白字符
 			（<Space> 或 <Tab>）；"ex:" 总是要求至少
 			一个空白字符
@@ -471,6 +506,7 @@ se[t]			字符串 "set " 或 "se "（注意其中的空格）；
 {options}		一组选项，用空白分隔，它是 ":set" 命令的参数
 :			一个冒号
 [text]			任意文本，或为空
+[文本]			任意文本或为空
 
 示例： >
    /* vim: set ai tw=75: */
@@ -498,12 +534,13 @@ window，而其中的文件把同一个全局选项设成了不同的值，结�
 buffer 时它不会被改动。但 window 本地选项会被设置。
 
 							*modeline-version*
-如果 modeline 只想用于某些版本的 Vim，可以在 "vim:" 或 "Vim:" 处指定版本号：
-	vim{vers}:	版本 {vers} 或更晚
-	vim<{vers}:	早于版本 {vers}
-	vim={vers}:	版本 {vers}
-	vim>{vers}:	晚于版本 {vers}
-{vers} 对于 Vim 7.0 是 700（主版本号乘以一百再加上次版本号）。
+如果 modeline 仅用于某些 Vim 版本，则可以在使用 "vim:" 或 "Vim:" 的位置指定版本
+号： >
+	vim{vers}:	version {vers} or later
+	vim<{vers}:	version before {vers}
+	vim={vers}:	version {vers}
+	vim>{vers}:	version after {vers}
+{vers} 的值为 700，对应 Vim 7.0（主版本号乘以 100 后加上次版本号）。
 例如，只对 Vim 7.0 使用 modeline： >
 	/* vim700: set foldmethod=marker */
 对 7.2 之后的 Vim 使用 modeline： >
@@ -556,9 +593,10 @@ window 中设置、在另一个 window 中对同一文本重置，从而同时�
 有少数选项与某个特定文件有关。这些选项可以每文件或每 buffer 有不同的值。例如
 'textwidth' 选项对普通文本文件可以是 78，对 C 程序可以是 0。
 
-	global				所有 buffer 与 window 共用一个选项
-	local to window		每个 window 各有此选项的一份副本
-	local to buffer		每个 buffer 各有此选项的一份副本
+作用域			含义 ~
+全局			所有缓冲区和窗口共用一个选项值
+窗口局部		每个窗口都有该选项的独立副本
+缓冲区局部		每个缓冲区都有该选项的独立副本
 
 创建新 window 时，当前活动 window 的选项值会被用作 window 专属选项的默认值。
 对于 buffer 专属选项，这取决于 'cpoptions' 选项中的 's' 与 'S' 标志。如果包含
@@ -645,13 +683,16 @@ buffer 拷贝这些选项。
 	禁用时，显示为每个字符真实的独立形。
 	阿拉伯语是一种复杂语言，还需要其它设置，详见 |l10n-arabic.txt|。
 
-			*'autochdir'* *'acd'* *'noautochdir'* *'noacd'*
-'autochdir' 'acd'	boolean	（默认关闭）
-			global
-	当它开启时，每当你打开文件、切换 buffer、删除 buffer 或开/关 window，
-	Vim 都会改变当前工作目录。它会切换到包含所打开或所选文件的那个目录。
-	当 buffer 没有名字时它也没有目录，因此导航到它时当前目录不会改变。
-	注意：当该选项开启时，某些插件可能无法工作。
+*'autochdir'* *'acd'* *'noautochdir'* *'noacd'*
+'autochdir' 'acd'	布尔值	（默认关闭）
+			全局
+	启用后，每当你打开文件、切换缓冲区、删除缓冲区或打开/关闭窗口时，Nvim 都会将其全局 |current-directory| 更改为当前文件的父目录。
+
+	当缓冲区没有名称时，它也没有目录，因此切换到该缓冲区时，当前目录不会改变。
+
+	注意：当此选项开启时，某些插件可能无法正常工作。
+
+或者，可以考虑在 autocmd 中使用 |:bcd|、|:lcd| 或 |:tcd|，以选择性地设置本地（而非全局）目录。请参阅 |project-dir|。
 
 			*'autocomplete'* *'ac'* *'noautocomplete'* *'noac'*
 'autocomplete' 'ac'	boolean	（默认关闭）
@@ -687,13 +728,18 @@ buffer 拷贝这些选项。
 	'textwidth' 时）使用第一行的缩进。
 	当 'smartindent' 或 'cindent' 开启时，缩进会以另一种方式改变。
 
-				*'autoread'* *'ar'* *'noautoread'* *'noar'*
-'autoread' 'ar'		boolean	（默认开启）
-			global 或 local to buffer |global-local|
-	当检测到文件在 Vim 之外被改变，且在 Vim 之内没有被改变时，自动重新
-	读取它。当文件已被删除时不会这样做，因此你保留的是它被删除之前的
-	文本。当它再次出现时就会被读取。|timestamp|
-	如果该选项有本地值，用以下命令可切换回使用全局值： >vim
+*'autoread'* *'ar'* *'noautoread'* *'noar'*
+'autoread' 'ar'		布尔值	（默认开启）
+			全局或仅作用于当前缓冲区 |global-local|
+	当文件在 Neovim 外部被修改时，自动重新读取该文件。
+	如果文件被删除，则跳过此操作（以便您仍保留上次可用的文本）。如果文件再次出现，则会被重新读取；您可以使用 |undo| 查看之前的内容。|timestamp|
+
+	此行为（部分）由操作系统文件监视器事件驱动 |uv_fs_event_t|，
+	因此缓冲区会立即更新（而不仅仅是在焦点改变或
+	执行 shell 命令时更新）。
+
+	如果此选项有本地值，请使用此命令切换回
+	使用全局值： >vim
 		set autoread<
 <
 
@@ -701,57 +747,54 @@ buffer 拷贝这些选项。
 'autowrite' 'aw'	boolean	（默认关闭）
 			global
 	若文件已被修改，则在每个 `:next`、`:rewind`、`:last`、`:first`、
-	`:previous`、`:stop`、`:suspend`、`:tag`、`:!`、`:make`、CTRL-] 与
-	CTRL-^ 命令时写入文件的内容；当 `:buffer`、CTRL-O、CTRL-I、'{A-Z0-9}
-	或 `{A-Z0-9} 命令把你带到另一个文件时也是如此。
-	如果 buffer 变成隐藏的，则不写入它，例如当 'bufhidden' 被设为 "hide"
+	`:next`, `:rewind`, `:last`, `:first`, `:previous`, `:tag`, `:stop`,
+`:suspend`, `:!`, `:make`, `:terminal`, CTRL-] 或 CTRL-^ 命令；以及当 `:buffer`, CTRL-O、CTRL-I、'{A-Z0-9} 或 `{A-Z0-9} 命令切换到另一个文件时。
 	且使用了 `:next` 时。
 	注意对某些命令不会使用 'autowrite' 选项，参见 'autowriteall'。
 	有些 buffer 不会被写入，特别是当 'buftype' 为 "nowrite"、"nofile"、
 	"terminal" 或 "prompt" 时。
 	慎用：如果你对 buffer 做了不想被保存的临时改动，该选项可能导致它还是
 	被存下来。用 ":file {name}" 重命名该 buffer 可能有助于避免这一点。
+请谨慎使用：如果您临时修改了某个缓冲区的内容，而您不希望这些修改被保存，此选项仍可能导致内容被保存。使用 ":file {name}" 重命名该缓冲区或许可以避免此问题。
 
-			*'autowriteall'* *'awa'* *'noautowriteall'* *'noawa'*
-'autowriteall' 'awa'	boolean	（默认关闭）
-			global
-	类似 'autowrite'，但也用于 ":edit"、":enew"、":quit"、":qall"、
-	":exit"、":xit"、":recover" 命令以及关闭 Vim window 时。
-	设置该选项还意味着 Vim 表现得就像已经设置了 'autowrite'。
+*'autowriteall'* *'awa'* *'noautowriteall'* *'noawa'*
+'autowriteall' 'awa'	布尔值	（默认关闭）
+			全局
+与 'autowrite' 类似，但亦用于命令 `:edit`、`:enew`、
+`:quit`、`:qall`、`:exit`、`:xit`、`:recover` 以及关闭 Vim
+窗口。
+设置此选项也意味着 Vim 的行为如同已设置 'autowrite'。
 
-						*'background'* *'bg'*
-'background' 'bg'	string	（默认 "dark"）
-			global
-	当设为 "dark" 或 "light" 时，调整该类背景的默认颜色组。如果能够检测
-	背景色，|TUI| 或其它 UI 会在启动时设置它。
+*'background'* *'bg'*
+'background' 'bg'	字符串	（默认值 "dark"）
+			全局
+	当设置为 "dark" 或 "light" 时，会调整对应背景类型的默认颜色组。如果 |TUI| 或其他 UI 能够检测背景颜色，则会在启动时设置此项；之后每当有新的 UI 附加时，也会重新检测背景颜色，除非已显式设置了 'background'。当多个 UI 附加时，它们共享同一个值，该值由“最后附加者胜出”的规则决定（可能
+可能不是最近连接的 UI，因为这取决于响应速度）。
 
-	该选项不会改变背景色，它只是告诉 Nvim "继承来的"（终端/GUI）背景
-	看起来是什么样。
-	如果你想显式设置背景色，见 |:hi-normal|。
+此选项不会更改背景颜色，它只是告诉 Neovim“继承自”（终端/GUI）的背景颜色是什么样子。请参阅 |:hi-normal| 以显式设置背景颜色。
 						*g:colors_name*
-	当载入配色方案时（即设置了 "g:colors_name" 变量），改变 'background'
-	会导致配色方案被重新载入。如果配色方案会随 'background' 的值调整，
-	这样就能生效。不过，如果配色方案自己设置 'background'，效果可能被
-	抵消。需要时请先删除 "g:colors_name" 变量。
+	当加载颜色方案时（即“g:colors_name”变量被设置），更改 'background' 会导致颜色方案被重新加载。如果颜色方案能根据 'background' 的值进行调整，此操作即可生效。
+	不过，如果颜色方案自行设置了 'background'，则其效果可能会被
+	撤销。需要时，请先删除 "g:colors_name" 变量。
 
-	通常该选项会在 vimrc 文件中设置。也可能取决于终端名。示例： >vim
+	在以往，此选项是在 vimrc 文件中设置的。示例： >vim
 		if $TERM ==# "xterm"
 		  set background=dark
 		endif
-<	当该选项被改变时，各高亮组的默认设置会发生变化。要使用其它设置，
-	请把 ":highlight" 命令放在 'background' 选项的设置之后。
+<当此选项被更改时，高亮组的默认值也会随之改变。要覆盖这些默认值，请在设置 'background' 选项之后放置 ":highlight" 命令。
 
-						*'backspace'* *'bs'*
-'backspace' 'bs'	string	（默认 "indent,eol,start"）
-			global
-	影响 Insert 模式下 <BS>、<Del>、CTRL-W 与 CTRL-U 的行为。这是一组
-	以逗号分隔的项。每一项允许一种退格越过某物的方式：
-	值	作用	~
-	indent	允许退格越过自动缩进
-	eol	允许退格越过换行（合并行）
-	start	允许退格越过插入的起始位置；CTRL-W 与 CTRL-U 在插入起始
-		处就停止。
-	nostop	类似 start，但 CTRL-W 与 CTRL-U 不会在插入起始处停止。
+*'backspace'* *'bs'*
+'backspace' 'bs'	字符串	（默认值 "indent,eol,start"）
+			全局
+	影响插入模式下的 <BS>、<Del>、CTRL-W 和 CTRL-U 的行为。这是一个由逗号分隔的项目列表。每个项目都提供了一种退格删除内容的方式：
+
+value	效果	~
+	indent	允许在自动缩进上退格
+	eol	允许在换行符上退格（合并行）
+	start	允许在插入模式起始处退格；CTRL-W 和 CTRL-U
+		在插入模式起始处仅停止一次。
+	nostop	与 start 类似，但 CTRL-W 和 CTRL-U 不会在插入模式
+		起始处停止。
 
 	当该值为空时，使用与 Vi 兼容的退格方式，上面各项提到的方式都无法使用。
 
@@ -773,13 +816,17 @@ buffer 拷贝这些选项。
 	逗号分隔的单词列表。
 
 	主要的值有：
-	"yes"	为文件做一份拷贝并覆盖原来的那个
-	"no"	重命名该文件并写入一个新文件
-	"auto"	前者之一，哪个效果最好就用哪个
+
+	值	含义 ~
+	"yes"	复制文件并覆盖原文件
+	"no"	重命名文件并写入新文件
+	"auto"	选择前两者中效果更佳的方式
 
 	可以与前几个值组合使用的额外值有：
-	"breaksymlink"	写入时总是断开符号链接
-	"breakhardlink"	写入时总是断开硬链接
+
+	值		含义 ~
+	"breaksymlink"	写入时始终断开符号链接
+	"breakhardlink"	写入时始终断开硬链接
 
 	做一份拷贝并覆盖原文件：
 	- 拷贝文件需要额外的时间。
@@ -846,6 +893,7 @@ buffer 拷贝这些选项。
 	  （见 |option-backslash|），例如： >vim
 	    set bdir=c:\\tmp,\ dir\\,with\\,commas,\\\ dir\ with\ spaces
 <
+
 	另见 'backup' 与 'writebackup' 选项。
 	如果你想在 Unix 上隐藏备份文件，可以考虑这个值： >vim
 		set backupdir=./.backup,~/.backup,.,/tmp
@@ -1027,19 +1075,19 @@ buffer 拷贝这些选项。
 	编辑某个 buffer 时会设置它。但用 ":buffer" 移动到某个 buffer 时
 	不会设置。
 
-						*'buftype'* *'bt'* *E382*
-'buftype' 'bt'		string	（默认 ""）
-			local to buffer  |local-noglobal|
-	该选项的值指定 buffer 的类型：
-	  <empty>	普通 buffer
-	  acwrite	该 buffer 总是通过 |BufWriteCmd| 写入
-	  help		help buffer（不要手动设置）
-	  nofile	该 buffer 与文件无关，不会被写入
-	  nowrite	该 buffer 不会被写入
-
-	  prompt	只能编辑最后一节、供插件使用的 buffer。|prompt-buffer|
-	  quickfix	错误列表 |:cwindow| 或位置列表 |:lwindow|
-	  terminal	|terminal-emulator| buffer
+*'buftype'* *'bt'* *E382*
+'buftype' 'bt'		string	（默认值 ""）
+			本地缓冲区  |local-noglobal|
+	此选项的值用于指定缓冲区的类型：
+	  （空）	普通缓冲区。
+	  acwrite	缓冲区将始终使用 |BufWriteCmd| 写入。
+	  help	帮助缓冲区（请勿手动设置此项）。
+	  nofile	缓冲区不是文件，不会被写入。
+	  nowrite	缓冲区表示一个文件路径（例如目录），
+但不会被写入。
+	  缓冲区，其中只能编辑最后一个部分，供插件使用。|prompt-buffer|
+	  错误列表|:cwindow|或位置列表|:lwindow|
+	  终端|terminal-emulator|缓冲区
 
 	该选项与 'bufhidden'、'swapfile' 一起用于指定特殊种类的 buffer。见
 	|special-buffers|。
@@ -1085,24 +1133,26 @@ buffer 拷贝这些选项。
 	keepascii	对 ASCII 字符（0x00 到 0x7f）使用美国的大小写映射，
 			当前 locale 不生效。这大概只对土耳其语有意义。
 
-				*'cdhome'* *'cdh'* *'nocdhome'* *'nocdh'*
-'cdhome' 'cdh'		boolean	（Unix 上默认开启，Windows 上默认关闭）
+*'cdhome'* *'cdh'* *'nocdhome'* *'nocdh'*
+'cdhome' 'cdh'		boolean	（在 Unix 上默认开启，在 Windows 上默认关闭）
 			global
-			在 |modeline| 中被禁止。|no-modeline-option|
-	开启时，不带参数的 |:cd|、|:tcd| 与 |:lcd| 会像 Unix 那样把当前
-	工作目录改为 |$HOME| 目录。
-	关闭时，这些命令只打印当前目录名。
-					*'cdpath'* *'cd'* *E344* *E346*
-'cdpath' 'cd'		string	（默认等价于 $CDPATH 或 ",,"）
+			在 |modeline| 中不允许使用。|no-modeline-option|
+	当该选项开启时，不带参数的 |:cd|、|:tcd|、|:lcd| 和 |:bcd| 会将当前工作目录更改为 |$HOME| 目录，与 Unix 上的行为相同。
+	当该选项关闭时，这些命令只会打印当前目录的名称。
+
+*'cdpath'* *'cd'* *E344* *E346*
+'cdpath' 'cd'		string	(默认值等价于 $CDPATH 或 ",,")
 			global
-			在 |modeline| 中被禁止。|no-modeline-option|
-	这是一个目录列表，使用 |:cd|、|:tcd| 与 |:lcd| 命令时会搜索它，
-	前提是所搜索的目录使用相对路径；若它含有以 "/"、"./" 或 "../" 开头
-	的绝对部分，那时不会使用 'cdpath' 选项。
-	'cdpath' 选项的值的形式与语义与 'path' 相同。另见 |file-searching|。
-	默认值取自 $CDPATH，并在前面加上一个 ","，以便先搜索当前目录。
-	如果取自 $CDPATH 的默认值不是你想要的，可以在你的 vimrc 文件中加入
-	下列命令的修改版本来覆盖它： >vim
+			在 |modeline| 中不允许使用。|no-modeline-option|
+	这是一个目录列表，当使用
+	|:cd|、|:tcd|、|:lcd| 和 |:bcd| 命令时，将会在这些目录中进行搜索。前提是，要搜索的目录必须具有相对路径，而不是以
+	"/"、"./" 或 "../" 开头的绝对路径；若为绝对路径，则不会使用 'cdpath' 选项。
+'cdpath' 选项的值在形式和语义上与
+	'path' 相同。另请参阅 |file-searching|。
+	默认值取自 $CDPATH，并在其前面添加一个 ","，以便首先查找当前目录。
+	如果从 $CDPATH 获取的默认值不符合您的要求，请在您的 vimrc 文件中包含
+	以下命令的修改版本以
+	覆盖它： >vim
 	  let &cdpath = ',' .. substitute(substitute($CDPATH, '[, ]', '\\\0', 'g'), ':', ',', 'g')
 <	环境变量会被展开 |:set_env|。
 	（'cdpath' 的某些部分可以传给 shell 以展开文件名）。
@@ -1142,14 +1192,13 @@ buffer 拷贝这些选项。
 	"latin1"、"unicode"、"ucs-2"、"ucs-4" 与 "utf-8" 之间的转换由 Vim
 	内部完成，不会使用 'charconvert'。
 	它也用于 Unicode 转换。
-	示例： >vim
-		set charconvert=CharConvert()
-		fun CharConvert()
-		  system("recode "
-			\ .. v:charconvert_from .. ".." .. v:charconvert_to
-			\ .. " <" .. v:fname_in .. " >" .. v:fname_out)
-		  return v:shell_error
-		endfun
+				theribal/terrible ~ >lua
+		vim.o.charconvert = function()
+		  vim.fn.system(('recode %s..%s <%s >%s'):format(
+		    vim.v.charconvert_from, vim.v.charconvert_to,
+		    vim.v.fname_in, vim.v.fname_out))
+		  return vim.v.shell_error
+		end
 <	相关的 Vim 变量有：
 		v:charconvert_from	当前编码的名字
 		v:charconvert_to	期望编码的名字
@@ -1395,8 +1444,9 @@ buffer 拷贝这些选项。
 		    改变（类似 `"preinsert"`）。按 CTRL-Y 接受。
 		    另见 |preinserted()|。
 
-	   menu	    用弹出菜单显示可能的补全项。只有当匹配项多于一个且
-		    有足够颜色可用时才会显示菜单。|ins-completion-menu|
+	   menu	    使用弹出菜单显示可能的补全项。仅当存在多个匹配项时
+		    才显示菜单。
+		    |ins-completion-menu|
 
 	   menuone  即使只有一个匹配项也使用弹出菜单。当存在关于该匹配
 		    项的额外信息（例如它来自哪个文件）时很有用。
@@ -1409,13 +1459,12 @@ buffer 拷贝这些选项。
 		    只能与 "menu" 或 "menuone" 组合使用。若存在 "longest"
 		    则无效果。
 
-	   noselect 与 "noinsert" 相同，只是没有菜单项会被预先选中。
-		    若 "noinsert" 与 "noselect" 同时存在，"noselect" 优先。
-		    当 'autocomplete' 开启时会自动启用此项，除非同时启用了
-		    "preinsert"。
+noslect 与“noinsert”相同，只是没有菜单项被预选择。其优先级高于“noinsert”。当 'autocomplete' 开启时，除非也开启了“preinsert”，否则该选项会自动启用。
 
 	   nosort   当启用 "fuzzy" 时，禁用按模糊评分对补全候选排序。
 		    候选将按它们的原始顺序出现。
+
+pathopt 在文件名补全期间 additionally consult the 'path' 选项。根据 'path' 中的模式，设置此选项可能会因路径展开 |i_CTRL-X_CTRL-F| 而导致性能下降。
 
 	   popup    在弹出的 window 中显示当前选中补全项的额外信息。
 		    只能与 "menu" 或 "menuone" 组合使用。会覆盖
@@ -1430,11 +1479,17 @@ buffer 拷贝这些选项。
 		    不起作用。
 		    另见 |preinserted()|。
 
+预选择
+当 |complete-items| 中某一项的“preselect”字段被设置时
+（例如，由 LSP 服务器指示），请在 |popupmenu-completion| 中选择第一个
+符合条件的项。此设置优先级高于“noselect”。
+
+		    与隐式选择行为（当未设置 "noselect" 时）不同，此行为会保留原始的排序顺序，并导航至预选择项，而非总是选择第一个项。
+
 	   preview  在 preview window 中显示当前选中补全项的额外信息。
 		    只能与 "menu" 或 "menuone" 组合使用。
 
-	当 'autocomplete' 已启用时，只有 "fuzzy"、"longest"、"popup"、
-	"preinsert" 与 "preview" 有效果。
+	仅当 'autocomplete' 启用时，"fuzzy"、"longest"、"popup"、"preinsert"、"preselect" 和 "preview" 才会生效。
 
 	该选项不适用于 |cmdline-completion|。那种情况请见 'wildoptions'。
 
@@ -1655,9 +1710,11 @@ buffer 拷贝这些选项。
 		t	用于 tag 命令的搜索模式会被记住供 "n" 命令
 			使用。否则 Vim 只把该模式放进搜索模式的历史，
 			但不改变上次使用的搜索模式。
+			上次使用的搜索模式。
 								*cpo-u*
 		u	撤销与 Vi 兼容。见 |undo-two-ways|。
 								*cpo-v*
+		v	退格键删除的字符在屏幕上仍然可见，并且
 		v	在 Insert 模式中，被退格删除的字符仍留在屏幕上
 			可见。没有该标志时，这些字符会立即从屏幕上
 			擦除。带该标志时，新输入的文本会覆盖被退格
@@ -1672,7 +1729,9 @@ buffer 拷贝这些选项。
 								*cpo-X*
 		X	对 "R" 使用计数时，被替换的文本只删除一次。
 			在用 "." 和计数重复 "R" 时也是如此。
+			带有一个计数。
 								*cpo-y*
+		y	复制命令可以用 "." 重复执行。如果
 		y	一条 yank 命令可以用 "." 重做。如果真想用这个，
 			请三思，它可能破坏某些插件，因为大多数人期望
 			"." 只重复一次改动。
@@ -1688,7 +1747,13 @@ buffer 拷贝这些选项。
 			文本末尾放一个 '$'。当你输入新文本时，被改动的
 			文本会被覆盖。如果你输入任何会把光标移开插入
 			点的命令，该行会被重画。
+			命令会将光标从插入
+			位置移开，请三思而后行。
 								*cpo-%*
+		%	"%" 命令采用与 Vi 兼容的匹配方式。
+			无法识别 "#if"、"#endif" 等。
+			无法识别 "/*" 和 "*/"。
+			单引号和双引号内的括号同样
 		%	对 "%" 命令采用与 Vi 兼容的匹配方式。
 			不识别 "#if"、"#endif" 等。
 			不识别 "/*" 与 "*/"。
@@ -1711,8 +1776,12 @@ buffer 拷贝这些选项。
 		;	用 |,| 或 |;| 重复上次的 |t| 搜索，而光标恰好
 			位于被搜索字符的正前方时，光标不会移动。不包含
 			时，光标会跳过它并跳到下一处出现的字符。
+			光标会跳过它，并跳转到
+			下一个出现的位置。
 								*cpo-~*
-		~	包含时，用 |:cd|、|:lcd| 或 |:tcd| 改变目录时
+		~	包含此项时，使用 |:cd|、|:tcd|、|:lcd| 或 |:bcd|
+			切换目录时，不解析符号链接。
+			这会在缓冲区名称中保留符号链接路径
 			不要解析符号链接。这样能保留 buffer 名以及显示
 			当前目录时的符号链接路径。被排除时（默认），
 			符号链接会被解析为其目标路径。
@@ -1739,12 +1808,20 @@ buffer 拷贝这些选项。
 		au WinEnter * set cursorline cursorcolumn
 <
 
-			*'cursorline'* *'cul'* *'nocursorline'* *'nocul'*
-'cursorline' 'cul'	boolean	（默认关闭）
-			local to window
-	用 CursorLine |hl-CursorLine| 高亮光标所在的文本行。便于轻松找到
-	光标。会让屏幕重画变慢。当 Visual 模式激活时不使用该高亮，以便
-	更容易看清被选中的文本。
+*'cursorline'* *'cul'* *'nocursorline'* *'nocul'*
+'cursorline' 'cul'	布尔值	（默认关闭）
+			仅对当前窗口生效
+	高亮显示光标所在的行：
+
+组			高亮 ~
+	CursorLine		文本行 |hl-CursorLine|
+	CursorLineFold		折叠列 |hl-CursorLineFold|
+	CursorLineSign		符号列 |hl-CursorLineSign|
+	CursorLineNr		行号，当 'cursorlineopt' 包含
+				“number” |hl-CursorLineNr|
+
+有助于轻松定位光标。但会使屏幕重绘变慢。
+当 Visual 模式处于活动状态时，不会使用高亮来突出显示所选文本。
 
 					*'cursorlineopt'* *'culopt'*
 'cursorlineopt' 'culopt'	string	（默认 "both"）
@@ -2010,6 +2087,7 @@ buffer 拷贝这些选项。
 	  两个（见 |option-backslash|），例如： >vim
 	    set dir=c:\\tmp,\ dir\\,with\\,commas,\\\ dir\ with\ spaces
 <
+
 	两次编辑同一个文件会给出警告。不建议使用 "/tmp" 及其它类似位置：
 	如果系统崩溃你会丢失 swap 文件。而且计算机上的其他人可能可以看到
 	这些文件。
@@ -2152,8 +2230,10 @@ buffer 拷贝这些选项。
 	注：下列事件被视为发生在 window 上下文之外，因此无法被
 	'eventignorewin' 忽略：
 
+		|ChanClose|,
 		|ChanInfo|,
 		|ChanOpen|,
+		|CmdAtom|,
 		|CmdUndefined|,
 		|CmdlineChanged|,
 		|CmdlineEnter|,
@@ -2195,6 +2275,7 @@ buffer 拷贝这些选项。
 		|SessionLoadPost|,
 		|SessionLoadPre|,
 		|SessionWritePost|,
+		|SessionWritePre|,
 		|ShellCmdPost|,
 		|Signal|,
 		|SourceCmd|,
@@ -2209,6 +2290,7 @@ buffer 拷贝这些选项。
 		|TabClosedPre|,
 		|TabEnter|,
 		|TabLeave|,
+		|TabMoved|,
 		|TabNew|,
 		|TabNewEntered|,
 		|TermClose|,
@@ -2478,6 +2560,7 @@ buffer 拷贝这些选项。
 	所有条目都支持单字节与多字节字符。但不支持双宽字符。|E1512|
 
 	这些条目所用的高亮：
+
 	条目		高亮组 ~
 	stl		StatusLine		|hl-StatusLine|
 	stlnc		StatusLineNC		|hl-StatusLineNC|
@@ -2511,12 +2594,13 @@ buffer 拷贝这些选项。
 	值可以是一个函数名、一个 |lambda| 或一个 |Funcref|。
 	更多信息见 |option-value-function|。
 
-	该函数被调用时会传入两个参数。第一个参数是一个 |String|，即 |:find|
-	命令的参数。第二个参数是一个 |Boolean|，当函数被调用是为了获得 |:find|
-	命令的命令行补全匹配列表时，它被设为 |v:true|。
-	该函数应返回一个字符串的 List。
+该函数被调用时传入两个参数。第一个参数是一个
+|String|，表示 |:find| 命令的参数。第二个参数是
+一个 |Boolean|，当该函数被调用以获取 |:find| 命令的
+命令行补全匹配项列表时，其值被设为 |v:true|。
+该函数应返回一个列表，其处理方式与
+|:command-completion-customlist| 函数的返回值类似。
 
-	每次调用 |:find| 命令时，该函数只会被调用一次。
 	该函数可以处理 'path' 中指定的所有目录。
 
 	若找到匹配，该函数应返回一个 |List|，其中包含一个或多个文件名。若未找到
@@ -2527,21 +2611,21 @@ buffer 拷贝这些选项。
 	执行 'findfunc' 期间不允许修改文本或跳转到另一个 window |textlock|。
 
 
-	示例：
-	>vim
-	    " Use glob()
-	    func FindFuncGlob(cmdarg, cmdcomplete)
-		let pat = a:cmdcomplete ? $'{a:cmdarg}*' : a:cmdarg
-		return glob(pat, v:false, v:true)
-	    endfunc
-	    set findfunc=FindFuncGlob
+示例：
+>lua 
+    -- 使用 vim.fn.glob()
+    vim.o.findfunc = function(cmdarg, cmdcomplete)
+      local pat = cmdcomplete and (cmdarg .. '*') or cmdarg
+      return vim.fn.glob(pat, false, true)
+    end
 
-	    " Use the 'git ls-files' output
-	    func FindGitFiles(cmdarg, cmdcomplete)
-		let fnames = systemlist('git ls-files')
-		return fnames->filter('v:val =~? a:cmdarg')
-	    endfunc
-	    set findfunc=FindGitFiles
+-- 使用 "git ls-files" 的输出
+	    vim.o.findfunc = function(cmdarg, cmdcomplete)
+	      local fnames = vim.fn.systemlist('git ls-files')
+	      return vim.tbl_filter(function(v)
+	        return v:lower():find(cmdarg:lower(), 1, true) ~= nil
+	      end, fnames)
+	    end
 <
 
 		*'fixendofline'* *'fixeol'* *'nofixendofline'* *'nofixeol'*
@@ -2677,10 +2761,13 @@ buffer 拷贝这些选项。
 				也适用于 |[s| 与 |]s|。
 		tag		跳转到 tag：":ta"、CTRL-T 等
 		undo		撤销或重做："u" 与 CTRL-R
+
 	当某条移动命令被用于一个操作符时（例如 "dl" 或 "y%"），该选项不会被
 	用到。这意味着该操作符会把整个已关闭的折叠包含进来。
 	注意垂直移动不在此列，因为那会让移动到已关闭的折叠上变得非常困难。
 	在 Insert 模式下插入文本时，包含光标的那些折叠总会是打开的。
+很难移动到已折叠的折叠区。
+在插入模式下，当插入文本时，包含光标的折叠区将始终保持展开状态。
 	要关闭折叠，你可以用 |zx| 命令重新应用 'foldlevel'，或把 'foldclose'
 	选项设为 "all"。
 
@@ -2698,6 +2785,13 @@ buffer 拷贝这些选项。
 
 	当被设为空字符串时，foldtext 被禁用，该行会按通常方式显示，带有高亮
 	且不做行回绕。
+
+						*'follow'* *'nofollow'*
+'follow'		布尔值	（默认关闭）
+		缓冲区局部
+	启用 |multicursor| 跟随模式：由主光标执行的与光标相关的移动
+	会级联到所有光标。可通过 |q=|
+	（缓冲区局部）切换。
 
 						*'formatexpr'* *'fex'*
 'formatexpr' 'fex'	string	（默认 ""）
@@ -2973,30 +3067,29 @@ buffer 拷贝这些选项。
 	'guifontwide' 设为匹配的双宽字体。
 
 						*'helpfile'* *'hf'*
-'helpfile' 'hf'		string	（默认 （MS-Windows） "$VIMRUNTIME\doc\help.txt"
-                                         （其他平台） "$VIMRUNTIME/doc/help.txt"）
+'helpfile' 'hf'		字符串	（默认 "$VIMRUNTIME/doc/help.txt"）
 			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
+			在 |modeline| 中不允许使用。|no-modeline-option|
 	主 help 文件的名称。随附的所有 help 文件应放在同一个目录中。
 	此外，'runtimepath' 中的所有 "doc" 目录也会被使用。
+	将使用 'runtimepath'。
 	环境变量会被展开 |:set_env|。例如："$VIMRUNTIME/doc/help.txt"。
 	若 $VIMRUNTIME 未设置，也会尝试 $VIM。关于包含空格和反斜杠的写法，
 	另见 |$VIMRUNTIME| 与 |option-backslash|。
+	空格和反斜杠。
 
-						*'helpheight'* *'hh'*
+*'helpheight'* *'hh'*
 'helpheight' 'hh'	number	（默认 20）
 			global
-	用 ":help" 命令打开 help window 时的最小初始高度。help window
-	的初始高度是当前 window 高度的一半；当 'ea' 选项打开时，则与其它
-	window 相同。当高度小于 'helpheight' 时，高度会被设为 'helpheight'。
-	设为 0 可禁用它。
-						*'helplang'* *'hlg'*
-'helplang' 'hlg'	string	（默认 消息语言或为空）
+	当使用 ":help" 命令打开帮助窗口时，其最小初始高度。帮助窗口的初始高度为当前窗口高度的一半，或者（当 'ea' 选项开启时）与其他窗口相同。当高度小于 'helpheight' 时，高度将设为 'helpheight'。设为零可禁用此功能。
+
+*'helplang'* *'hlg'*
+'helplang' 'hlg'	string	（默认消息语言或为空）
 			global
-	以逗号分隔的语言列表。Vim 会使用能找到所需 help 的第一种语言。
-	英文 help 总会作为最后的备选。你可以加上 "en" 以便优先使用英文而非
-	其它语言，但那样只会找到存在于该语言中、而不存在于英文 help 中的 tag。
-	示例： >vim
+	用逗号分隔的语言列表。Vim 将首先使用能够找到所需帮助的语言。
+	英语帮助将始终作为最后的选择。您可以添加 "en" 以优先使用英语，
+	但这只会查找该语言中存在而英语帮助中不存在的相关标签。
+				theribal/terrible ~ >vim
 		set helplang=de,it
 <	这会先搜索德文 help 文件，然后意大利文，最后英文。
 	在非英文 help 文件中使用 |CTRL-]| 和 ":help!" 时，Vim 会在该选项
@@ -3103,10 +3196,11 @@ buffer 拷贝这些选项。
 	非空时，在你输入的同时显示 |:substitute|、|:smagic|、|:snomagic| 以及
 	带 |:command-preview| 标志的用户命令的效果。
 
-	可能的值：
-		nosplit	在 buffer 中增量显示命令的效果。
-		split	同 "nosplit"，但还会在预览 window 中显示屏幕外的
-			部分结果。
+	   value	past line     inclusive ~
+
+值	含义 ~
+		nosplit	在缓冲区中逐步显示命令的执行效果。
+		split	与“nosplit”类似，但也会在预览窗口中显示部分超出屏幕范围的结果。
 
 	如果内建命令的预览太慢（超过 'redrawtime'），'inccommand' 会被自动
 	禁用，直到 |Command-line-mode| 结束。
@@ -3175,11 +3269,8 @@ buffer 拷贝这些选项。
 		  autocmd CmdlineLeave [\/\?] :set nohlsearch
 		augroup END
 <
-	CTRL-L 可以把当前匹配之后的一个字符添加到命令行。如果 'ignorecase'
-	和 'smartcase' 都已设置且命令行中没有大写字符，添加的字符会被转换为
-	小写。
-	CTRL-R CTRL-W 可以把当前匹配末尾的 word 添加到命令行，不包括已经输入
-	的那些字符。
+可以使用 CTRL-L 将当前匹配项之后的一个字符添加到命令行中。如果 'ignorecase' 和 'smartcase' 已设置，且命令行中没有大写字母，则添加的字符会被转换为小写。
+可以使用 CTRL-R CTRL-W 将当前匹配项末尾的单词添加到命令行中，但不包括已输入的字符（从单词开头开始计算）。
 
 						*'indentexpr'* *'inde'*
 'indentexpr' 'inde'	string	（默认 ""）
@@ -3274,17 +3365,13 @@ buffer 拷贝这些选项。
 				<Tab>。
 	关于包含空格和反斜杠，见 |option-backslash|。
 
-						*'isident'* *'isi'*
-'isident' 'isi'		string	（默认 Windows 为：
-                                           "@,48-57,_,128-167,224-235"
-                                其他平台： "@,48-57,_,192-255"）
+*'isident'* *'isi'*
+'isident' 'isi'		string	(默认值 "@,48-57,_,192-255")
 			global
-	该选项给出的字符会被包含在标识符中。标识符用于识别环境变量以及
-	'define' 选项匹配之后的位置。它也用于 |pattern| 中的 "\i"。关于该
-	选项格式的说明见 'isfname'。对 '@' 只使用 255 及以下的字符。
-	注意：如果你修改该选项，可能会破坏环境变量的展开。例如，当包含 '/'
-	而 Vim 试图展开 "$HOME/.local/state/nvim/shada/main.shada" 时。也许你
-	应该改 'iskeyword' 而不是它。
+	此选项指定的字符将包含在标识符中。
+	在匹配 'define' 选项后，将使用这些标识符。它还会在 |pattern| 中用于 "\i"。有关此选项格式的说明，请参阅 'isfname'。对于 '@'，仅使用 255 及以下的字符。
+
+	不影响环境变量名称 |expr-env|。
 
 						*'iskeyword'* *'isk'*
 'iskeyword' 'isk'	string	（默认 "@,48-57,_,192-255"）
@@ -3302,30 +3389,6 @@ buffer 拷贝这些选项。
 	除外（这样在命令上按 CTRL-] 就能找到该命令的 help）。
 	当 'lisp' 选项打开时，'-' 字符总是被包含。
 	该选项也会影响语法高亮，除非语法使用了 |:syn-iskeyword|。
-
-						*'isprint'* *'isp'*
-'isprint' 'isp'		string	（默认 "@,161-255"）
-			global
-	该选项给出的字符会直接显示在屏幕上。它也用于 |pattern| 中的 "\p"。从
-	空格（ASCII 32）到 '~'（ASCII 126）的字符总是直接显示，即使它们未
-	包含在 'isprint' 中或被排除。关于该选项格式的说明见 'isfname'。
-
-	不可打印字符用两个字符显示：
-		  0 -  31	"^@" - "^_"
-		 32 - 126	总是单个字符
-		   127		"^?"
-		128 - 159	"~@" - "~_"
-		160 - 254	"| " - "|~"
-		   255		"~?"
-	128 到 255 的非法字节（无效 UTF-8）会显示为 <xx>，其中 xx 是该字节的
-	十六进制值。
-	当 'display' 含有 "uhex" 时，所有不可打印字符都显示为 <xx>。
-	不可打印字符会使用 SpecialKey 高亮。|hl-SpecialKey|
-
-	256 及以上的多字节字符总是被包含，用该选项只能指定 255 及以下的字符。
-	当一个字符可打印但当前字体中没有时，会显示一个替换字符。
-	不可打印和零宽的 Unicode 字符会显示为 <xxxx>。没有选项可以指定这些
-	字符。
 
 			*'joinspaces'* *'js'* *'nojoinspaces'* *'nojs'*
 'joinspaces' 'js'	boolean	（默认 关闭）
@@ -3452,7 +3515,10 @@ buffer 拷贝这些选项。
 		2: 总是
 		3: 总是，且仅最后一个 window
 	如果你有多个 window，带状态行时屏幕看起来更漂亮，但它会多占一个
-	屏幕行。|status-line|
+
+	此处的“最后一个窗口”是指一列中的最后一个窗口，即最下方的窗口，位于命令行正上方。
+
+	如果您有多个窗口，添加状态行后屏幕会看起来更美观，但会多占用一行屏幕空间。|status-line|
 
 			*'lazyredraw'* *'lz'* *'nolazyredraw'* *'nolz'*
 'lazyredraw' 'lz'	boolean	（默认 关闭）
@@ -3593,20 +3659,28 @@ buffer 拷贝这些选项。
 			可以把它与 "tab:" 结合使用，例如： >vim
 				set listchars+=tab:>-,lead:.
 <
-							*lcs-leadmultispace*
+	                                *lcs-leadmultispace* *indent-guides*
 	  leadmultispace:c...
-			类似 |lcs-multispace| 的值，但只用于行首空格。
-			对行首的多个空格也会覆盖 |lcs-lead|。
-			`:set listchars=leadmultispace:---+` 会把十个
-			连续的行首空格显示为： >
+			与 |lcs-multispace| 值类似，但仅用于前导
+			空格。它还会覆盖 |lcs-lead| 对多个
+			前导空格的处理。
+			`:set listchars=leadmultispace:---+` 显示十个
+			连续前导空格，如下所示： >
 				---+---+--XXX
 <
-			"XXX" 表示行中第一个非空白字符。
+			其中，“XXX”表示该行中第一个非空白字符。
+
+	                与 |lcs-leadtab| 结合使用时，此选项可用于显示
+	                “缩进引导线”（垂直线）。
+			例如，当 'shiftwidth' 为 2 时： >vim
+				set list listchars=leadtab:\ \ │,tab:\ \ │,leadmultispace:\ \ │
+<如需更丰富的渲染效果（例如各层级颜色、Tree-sitter 感知的
+作用域等），请使用第三方插件。
 							*lcs-leadtab*
 	  leadtab:xy[z]
-			类似 |lcs-tab|，但只用于行首的 tab。省略时，
-			行首 tab 使用 "tab" 设置。要让其生效，还必须
-			设置 |lcs-tab|。 *E1572*
+			与 |lcs-tab| 类似，但仅适用于前导制表符。如果
+			省略，则“tab”设置将用于前导制表符。
+			还必须设置 |lcs-tab| 才能生效。 *E1572*
 			可以把它与 "tab:" 结合使用，例如： >vim
 				let &listchars = 'tab:>-,leadtab:. '
 <	这会把行首 tab 显示为句点(.)，把其它 tab 显示为
@@ -3781,9 +3855,16 @@ buffer 拷贝这些选项。
 	hit-enter	当消息长度超过 'cmdheight' 大小时使用 |hit-enter|
 			提示。
 
+maxheight:{n}	|ui2| 仅适用。展开后的命令行在显示消息时的最大高度，以 'lines' 的百分比表示。
+			超出此高度的消息将被“折叠”，并显示一个 `[+x]` “溢出”指示器。（默认值：50）
+
+分页器：{key} 仅适用于 |ui2|。在交互式 |:| 命令显示一条折叠消息后，用于进入消息分页器的键。例如，可使用 |key-notation|，如 `<CR>`。字面逗号必须写作 "<Char-44>"。留空：表示没有此键。
+
 	progress:{s}	决定在哪里显示进度消息。有效值为：
 			  - empty：进度消息不显示在 cmdline 中。
 			  - "c"：进度消息显示在 cmdline 中。
+
+timeout:{n}	仅 |ui2|。消息在消息窗口中可见的时长（单位：毫秒）。
 
 	wait:{n}	已由 |ui2| 废弃。
 			不使用 |hit-enter| 提示，而是简单地等待 {n}
@@ -3832,11 +3913,11 @@ buffer 拷贝这些选项。
 	参见 |modeline|。
 
 			*'modelineexpr'* *'mle'* *'nomodelineexpr'* *'nomle'*
-'modelineexpr' 'mle'	boolean	（默认关闭）
-			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
-	开启时，允许某些属于表达式的选项在 modeline 中被设置。请查看
-	各选项以确认它是否受 'modelineexpr' 影响。另见 |modeline|。
+'modelineexpr' 'mle'	布尔值	（默认关闭）
+			全局
+			在 |modeline| 中不允许使用。|no-modeline-option|
+	启用后，允许在模型行中设置某些以表达式形式存在的选项。
+	每个选项都说明了其是否受 'modelineexpr' 影响。另请参阅 |modeline|。
 
 						*'modelines'* *'mls'*
 'modelines' 'mls'	number	（默认 5）
@@ -3891,6 +3972,8 @@ buffer 拷贝这些选项。
 	要临时禁用鼠标支持，在使用鼠标的同时按住 shift 键。
 
 	可以为不同模式启用鼠标支持：
+
+		标志	模式 ~
 		n	Normal 模式
 		v	Visual 模式
 		i	Insert 模式
@@ -3914,10 +3997,12 @@ buffer 拷贝这些选项。
 	"* register。另见 'clipboard'。
 
 	相关选项：
-	'mousefocus'	window 焦点跟随鼠标指针
-	'mousemodel'	哪个鼠标按键执行哪个操作
-	'mousehide'	输入文本时隐藏鼠标指针
-	'selectmode'	是启动 Select 模式还是 Visual 模式
+
+选项		描述 ~
+'mousefocus'	窗口焦点跟随鼠标指针
+'mousemodel'	哪个鼠标按钮执行哪个操作
+'mousehide'	输入文本时隐藏鼠标指针
+'selectmode'	是否启动选择模式或可视模式
 
 		*'mousefocus'* *'mousef'* *'nomousefocus'* *'nomousef'*
 'mousefocus' 'mousef'	boolean	（默认关闭）
@@ -3950,8 +4035,16 @@ buffer 拷贝这些选项。
 	左键单击	    放置光标		放置光标
 	左键拖动	    开始选择		开始选择
 	shift-左键	    搜索单词		扩展选择
-	右键单击	    扩展选择		弹出菜单（放置光标）
-	右键拖动	    扩展选择		-
+
+有关 'mousemodel' 行为的详细说明，请参阅
+|mouse-mode-table|。各模型中各个按钮的功能概览：
+
+mouse		    扩展		弹出(_setpos) ~
+	左键单击	    放置光标	放置光标
+	左键拖动	    开始选区	开始选区
+	Shift+左键	    搜索单词		扩展选区
+	右键单击	    扩展选区	弹出菜单（放置光标）
+	右键拖动	    扩展选区	-
 	中键单击	    粘贴		粘贴
 
 	在 "popup" 模式下，右键会产生一个弹出菜单。Nvim 会创建默认的
@@ -3960,7 +4053,7 @@ buffer 拷贝这些选项。
 	注意，你还可以用映射进一步细化按键的含义。参见
 	|mouse-overview|。但映射不会用于无模式选择。
 
-	示例： >vim
+				theribal/terrible ~ >vim
 	    map <S-LeftMouse>     <RightMouse>
 	    map <S-LeftDrag>      <RightDrag>
 	    map <S-LeftRelease>   <RightRelease>
@@ -4098,6 +4191,13 @@ buffer 拷贝这些选项。
 	更多信息与示例见 |:map-operator|。该值可以是函数名、|lambda| 或
 	|Funcref|。更多信息见 |option-value-function|。
 
+*'packlockfile'* *'plf'*
+'packlockfile' 'plf'	字符串	（默认值 "$XDG_CONFIG_HOME/nvim/nvim-pack-lock.json"）
+			全局
+			在 |modeline| 中不允许使用。|no-modeline-option|
+	|vim.pack-lockfile| 的路径。必须在首次使用任何
+	|vim.pack| 函数之前设置。环境变量会被展开 |:set_env|。
+
 						*'packpath'* *'pp'*
 'packpath' 'pp'		string	（默认 见 'runtimepath'）
 			global
@@ -4163,14 +4263,13 @@ buffer 拷贝这些选项。
 		set path=.,c:\\include
 <	  或者干脆改用 '/'： >vim
 		set path=.,c:/include
-<	别忘了 "."，否则连与文件同目录的文件都找不到！
-	最大长度是有限制的。具体取决于系统，多数情况下大约是 256 或
-	1024 个字符。
-	你可以借助 'path' 的值检查是否所有 include 文件都能找到，
-	见 |:checkpath|。
-	在列表中增删目录时，推荐使用 |:set+=| 与 |:set-=|。
-	这样可以避免将来版本改用其它默认值时出现问题。
-	要移除当前目录请使用： >vim
+<
+
+甚至都找不到与文件位于同一目录下的 Don't forget "." or files won'！
+最大长度受到限制。具体长度取决于系统，通常为 256 或 1024 个字符左右。
+您可以通过检查 'path' 的值来确认所有包含文件是否都已找到，请参阅 |:checkpath|。
+在向列表中添加或删除目录时，建议使用 |:set+=| 和 |:set-=|。这样可以避免将来某个版本出现时的问题
+会使用另一个默认值。要移除当前目录，请使用： >vim
 		set path-=
 <	要添加当前目录请使用： >vim
 		set path+=
@@ -4198,6 +4297,23 @@ buffer 拷贝这些选项。
 			global
 	预览 window 的默认高度。用于 |:ptag| 及相关命令。
 	用于未给出计数时的 |CTRL-W_}|。
+
+*'previewpopup'* *'pvp'*
+'previewpopup' 'pvp'	string	（默认值 ""）
+			global
+	当该选项非空时，对于会打开预览窗口的命令，将使用浮动窗口。请参阅 |preview-popup|。
+	该选项是一个由以下项目组成的逗号分隔列表：
+	   height  窗口的高度。如果省略，则根据内容计算。
+	   width   窗口的宽度。如果省略，则根据内容计算
+内容。
+	   border  'winborder' 样式之一。如果省略，则使用 'winborder'。
+	           此处无法指定自定义（以逗号分隔）的边框，请使用 'winborder'。
+	窗口背景使用 |hl-NormalFloat|，边框使用 |hl-FloatBorder|。
+	此设置不适用于插入补全信息，如需启用，请将 "popup" 添加到 'completeopt' 中。
+
+				theribal/terrible ~ >vim
+		set previewpopup=height:10,width:60,border:rounded
+<
 
 		*'previewwindow'* *'pvw'* *'nopreviewwindow'* *'nopvw'* *E590*
 'previewwindow' 'pvw'	boolean	（默认 关闭）
@@ -4389,39 +4505,44 @@ buffer 拷贝这些选项。
 	这对希伯来语、阿拉伯语和波斯语等语言很有用。
 	必须设置 'rightleft' 选项，'rightleftcmd' 才会生效。
 
-					*'ruler'* *'ru'* *'noruler'* *'noru'*
-'ruler' 'ru'		boolean	（默认 开启）
+*'ruler'* *'ru'* *'noruler'* *'noru'*
+'ruler' 'ru'		boolean	（默认开启）
 			global
-	显示光标所在的行号与列号，用逗号分隔。有空间时，
-	会在最右侧显示文本在文件中的相对位置：
-		Top	可见第一行
+	开启时，在标尺中显示部分缓冲区信息。每个窗口都有
+自己的标尺。活动窗口的标尺会显示在屏幕的最后一
+行，除非 'cmdheight' 为零，或者该窗口有状态
+行（默认情况下，状态行会包含窗口的标尺）。
+
+'rulerformat' 用于确定标尺显示的内容。
+默认情况下，会显示当前光标位置的行号和列号，两者以逗号分隔。
+	空 buffer 的行号也会是零："0,0-1"。
+	若你不想一直看到 ruler，又想知道自己在哪里，请使用
+此处会显示文本列（字节编号）和屏幕列，
+两者以短横线分隔。
+对于空行，会显示“0-1”。
+对于空缓冲区，行号也将为零：“0,0-1”。
+最后，文件中所显示文本的相对位置
+会显示在最右侧：
 		Bot	可见最后一行
 		All	第一行和最后一行都可见
 		45%	文件中的相对位置
 	若设置了 'rulerformat'，它将决定 ruler 的内容。
-	每个 window 都有自己的 ruler。若 window 有状态行，ruler 就显示在
-	那里。若 window 没有状态行且 'cmdheight' 为零，则不显示 ruler。
-	否则它显示在屏幕最后一行。若状态行由 'statusline' 给出
-	（即非空），该选项优先于 'ruler' 与 'rulerformat'。
-	若显示的字符数与文本中的字节数不同（例如 TAB 或多字节字符），
-	则同时显示文本列（字节编号）与屏幕列，用短横线分隔。
-	空行显示为 "0-1"。
-	空 buffer 的行号也会是零："0,0-1"。
-	若你不想一直看到 ruler，又想知道自己在哪里，请使用
-	"g CTRL-G" |g_CTRL-G|。
+
+	如果你不想一直显示标尺，但又想知道自己所在的位置，请使用 "g CTRL-G" |g_CTRL-G|。	当 'ruler' 开启时，|CTRL-G| 的输出不会包含光标位置的当前行号。
 
 						*'rulerformat'* *'ruf'*
-'rulerformat' 'ruf'	string	（默认 ""）
+'rulerformat' 'ruf'	字符串	（默认值 "%18(%l,%c%V%= %P%)%<"）
 			global
-	当该选项非空时，它决定为 'ruler' 选项显示的 ruler 字符串的内容。
-	该选项的格式与 'statusline' 相同。
-	当 'modelineexpr' 关闭时，不能在 modeline 中设置该选项。
+	此选项决定标尺字符串的内容，如 'ruler' 选项所示。
+	此选项的格式与 'statusline' 的格式类似。
+	将其设置为空（`:set rulerformat=`）会将值恢复为默认值。
+	当 'modelineexpr' 关闭时，该选项不能在 modeline 中设置。
 
-	默认 ruler 宽度是 17 个字符。要让 ruler 宽 15 个字符，
-	在开头放 "%15("，在末尾放 "%)"。
-	示例： >vim
-		set rulerformat=%15(%c%V\ %p%%%)
-<
+	当 'ruler' 开启时，默认的 'statusline' 会包含 'rulerformat'。
+
+默认标尺宽度为 18 个字符，其配置方式看起来像一个项目组。但在这种情况下存在一些差异。最显著的是，该宽度是固定的，而非最小值，并且标尺左对齐；而项目组的对齐方式则可根据配置，且默认右对齐。
+
+当 |ui2| 启用时，标尺将不再具有固定宽度，并且项目组语法对 'rulerformat' 不再具有特殊含义。
 
 					*'runtimepath'* *'rtp'* *vimfiles*
 'runtimepath' 'rtp'	string	（默认 "$XDG_CONFIG_HOME/nvim,
@@ -4514,27 +4635,25 @@ buffer 拷贝这些选项。
 	若给 CTRL-U 或 CTRL-D 命令一个计数，它会被用作 'scroll' 的新值。
 	用 ":set scroll=0" 重置为 window 高度的一半。
 
-						*'scrollback'* *'scbk'*
-'scrollback' 'scbk'	number	（默认 10000）
-			local to buffer
-	在可见屏幕之外保留的最大行数。若新行超过该限制，顶部的行会被
-	删除。
-	最小值为 1，最大值为 1000000。
-	仅用于 |terminal| buffer。
+*'scrollback'* *'scbk'*
+'scrollback' 'scbk'	数量	（默认 10000）
+			相对于缓冲区
+超出可见屏幕范围后保留的最大行数。如果新增行数超过此限制，则会删除顶部的行。
+最小值为 1，最大值为 1000000。
+仅适用于 |terminal| 和 |prompt-buffer| 缓冲区。
 
-	注意：不可见且保留在 scrollback 中的行，在终端 buffer 被水平
-	调整大小时不会重新折行。
+注意：未显示且保留在终端滚动缓冲区中的行，在终端缓冲区水平调整大小时不会重新换行。
 
-			*'scrollbind'* *'scb'* *'noscrollbind'* *'noscb'*
-'scrollbind' 'scb'	boolean	（默认 关闭）
-			local to window
-	另见 |scroll-binding|。设置该选项后，滚动当前 window 也会滚动
-	其它 scrollbind window（也设置了该选项的 window）。
-	该选项对查看文件两个版本之间的差异很有用，见 'diff'。
-	关于决定该选项应如何解释的选项，见 'scrollopt'。
-	拆分 window 以编辑另一个文件时，该选项多半会被重置。这意味着
-	":split | edit file" 会得到两个具有 scroll-binding 的 window，
-	而 ":split file" 不会。
+*'scrollbind'* *'scb'* *'noscrollbind'* *'noscb'*
+'scrollbind' 'scb'	布尔值	（默认关闭）
+			仅对当前窗口生效
+	启用同步滚动功能（所有设置了此选项的窗口都会同步滚动）。
+	此功能可用于比较文件的两个版本，请参阅 'diff'。
+	具体行为由 'scrollopt' 控制。请参阅 |scroll-binding|。
+
+	拆分窗口以编辑其他文件时，此选项（通常）会被重置：":split | edit file" 会产生两个具有滚动绑定功能的窗口，而 ":split file" 则不会。
+
+	注意：考虑在 |WinResized|、|WinEnter| 事件（限定于相关缓冲区）上调用 |:syncbind|。
 
 						*'scrolljump'* *'sj'*
 'scrolljump' 'sj'	number	（默认 1）
@@ -4545,16 +4664,41 @@ buffer 拷贝这些选项。
 	设为 -1 到 -100 的负数时，会被用作 window 高度的百分比。
 	因此 -50 会滚动 window 高度的一半。
 
-						*'scrolloff'* *'so'*
-'scrolloff' 'so'	number	（默认 0）
-			global or local to window |global-local|
-	光标上下方保留的最小屏幕行数。这会让工作位置周围可见一些上下文。
-	若把它设得很大（999），光标行会始终位于 window 中间（文件开头
-	或结尾、以及长行折行时除外）。
-	使用过局部值之后，用下面两者之一恢复全局值： >vim
+*'scrolloff'* *'so'*
+'scrolloff' 'so'	数字	（默认 0）
+			全局或窗口局部 |global-local|
+	在光标上方和下方保留的最少屏幕行数。
+	这会使您正在工作位置周围的上下文可见。如果
+	将其设置为一个非常大的值（999），光标行将始终
+	位于窗口的中间（除非在文件的开头或结尾，
+	请参阅 'scrolloffpad'，或当长行换行时）。
+	使用本地值后，可通过以下任一方式恢复为全局值
+	这两种方式之一： >vim
 		setlocal scrolloff<
 		setlocal scrolloff=-1
 <	水平滚动请见 'sidescrolloff'。
+
+*'scrolloffpad'* *'sop'*
+'scrolloffpad' 'sop'	数值	（默认 0）
+			全局或针对窗口局部 |global-local|
+	当 'scrolloff' 和 'scrolloffpad' 大于零时，允许
+	光标在文件末尾时仍保持居中。
+	通常情况下，'scrolloff' 不会在文件末尾
+	将光标保持在居中位置。
+
+值为 0 时会禁用此功能。任何大于 0 的值都会启用此功能。
+对于窗口本地值，-1 表示使用全局值。
+低于 -1 的值无效。
+
+				theribal/terrible ~ >vim
+		:set scrolloff=99 scrolloffpad=1
+<
+
+	使用本地值后，可通过以下任一方式恢复为全局值
+	这两种方式之一： >vim
+		setlocal scrolloffpad<
+		setlocal scrolloffpad=-1
+<
 
 						*'scrollopt'* *'sbo'*
 'scrollopt' 'sbo'	string	（默认 "ver,jump"）
@@ -4587,20 +4731,24 @@ buffer 拷贝这些选项。
 	指定分隔章节的 nroff 宏。它们是两字母的组合对（见 |object-motions|）。
 	默认值让章节从 nroff 宏 ".SH"、".NH"、".H"、".HU"、".nh" 和 ".sh" 开始。
 
-						*'selection'* *'sel'*
-'selection' 'sel'	string	（默认 "inclusive"）
+*'selection'* *'sel'*
+'selection' 'sel'	string	(默认值 "inclusive")
 			global
-	该选项定义选区的行为。它只在 Visual 和 Select 模式中使用。
-	可能的值：
-	   value	past line     inclusive ~
-	   old		   no		yes
-	   inclusive	   yes		yes
-	   exclusive	   yes		no
-	"past line" 意味着光标允许被定位到行末后一个字符处。
+	此选项用于定义选择行为。它仅在 Visual 和 Select 模式下使用。
+	可选值：
+
+值		上一行	包含 ~
+	   旧值		   否		是
+	   包含		   是		是
+	   不包含		   是		否
+
 	"inclusive" 意味着选区的最后一个字符会被包含在一次操作中。例如，
 	当用 "x" 删除选区时。
 	当使用 "old" 且 'virtualedit' 允许光标移过行尾时，换行符仍不会被包含。
 	当使用 "exclusive" 时，visual 模式中的光标位置会针对包含式动作进行调整
+selection。
+当使用“old”且 'virtualedit' 允许光标移动到行末之后时，换行符仍然不会被包含在内。
+当使用“exclusive”时，视觉模式下的光标位置将
 	|inclusive-motion-selection-exclusive|。
 
 	注意：
@@ -4621,11 +4769,10 @@ buffer 拷贝这些选项。
 	见 |Select-mode|。
 
 					*'sessionoptions'* *'ssop'*
-'sessionoptions' 'ssop'	string	（默认 "blank,buffers,curdir,folds,help,tabpages,winsize,terminal"）
-			global
-	改变 |:mksession| 命令的效果。它是一个以逗号分隔的单词列表。
-	每个单词启用对某项内容的保存与恢复：
-	   word		save and restore ~
+'sessionoptions' 'ssop'	string	(默认值 "blank,buffers,curdir,folds,help,tabpages,winsize,terminal")
+			全局
+	更改 |:mksession| 命令的效果。该值为一个由逗号分隔的单词列表。每个单词可启用对某项内容的保存与恢复：
+
 	   blank	空 window
 	   buffers	隐藏和未加载的 buffer，不只是 window 中的那些
 	   curdir	当前目录
@@ -4639,12 +4786,18 @@ buffer 拷贝这些选项。
 	   skiprtp	从选项中排除 'runtimepath' 和 'packpath'
 	   resize	Vim window 的大小：'lines' 和 'columns'
 	   sesdir	会话文件所在的目录将成为当前目录（当从不同系统通过网络
-			访问项目时很有用）
+			选项），Lua 函数 |option-value-function| 除外。
 	   tabpages	所有 tabpage；没有它则只恢复当前 tabpage，这样你可以为
 			每个 tabpage 分别创建一个会话
 	   terminal	包含终端 window，其中的命令可以被恢复
 	   winpos	整个 Vim window 的位置
 	   winsize	window 大小
+系统)
+	   tabpages	所有标签页；若未包含此项，则仅恢复当前标签页，
+			因此您可以为每个标签页分别创建会话
+	   terminal	包含可以恢复命令的终端窗口
+	   winpos	Vim 整个窗口的位置
+	   winsize	窗口大小
 	   slash	|deprecated| 始终启用。在文件名中使用 "/"。
 	   unix		|deprecated| 始终启用。使用 "\n" 行尾。
 
@@ -4655,13 +4808,17 @@ buffer 拷贝这些选项。
 					*'shada'* *'sd'* *E526* *E527* *E528*
 'shada' 'sd'		string	（默认 "!,'100,<50,s10,h,r/tmp/,r/private/"）
 			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
+			在 |modeline| 中不允许使用。|no-modeline-option|
 	非空时，shada 文件会在启动时读取，并在退出 Vim 时写入
 	（见 |shada-file|）。该字符串应是一个以逗号分隔的参数列表，每个参数
 	由单个字符（标识该参数）以及指定其值的数字或字符串组成。若省略某个
 	字符，则该参数使用默认值。下面是标识字符及其值的效果列表。
 	CHAR	VALUE	~
+	如果省略该字符，则将对该参数使用默认值。以下是用于识别的字符及其取值所产生效果的列表。
+
+	字符	值	~
 							*shada-!*
+	!	如果包含此字符，则保存并恢复以以下字符开头的全局变量
 	!	包含时，保存并恢复以大写字母开头且不含小写字母的全局变量。
 		因此 "KEEPTHIS 和 "K_L_M" 会被存储，而 "KeepThis" 和
 		"_K_L_M" 不会。嵌套的 List 和 Dict 项可能无法被正确读回，
@@ -4669,7 +4826,10 @@ buffer 拷贝这些选项。
 							*shada-quote*
 	"	每个 register 保存的最大行数。它是 '<' 项的旧名称，缺点是
 		你需要在 " 前加一个反斜杠，否则它会被识别为注释的开始！
+		在 " 前加反斜杠，否则它将被识别为注释的
+		开头！
 							*shada-%*
+	%	包含此项时，保存并恢复缓冲区列表。如果 Vim 在
 	%	包含时，保存并恢复 buffer 列表。如果 Vim 是以文件名参数启动
 		的，则不会恢复 buffer 列表。如果 Vim 启动时没有文件名参数，
 		则 buffer 列表会从 shada 文件恢复。Quickfix（'buftype'）、
@@ -4677,29 +4837,40 @@ buffer 拷贝这些选项。
 		（|shada-r|）不会被保存。
 		后面跟数字时，该数字指定最多存储多少个 buffer。不带数字时
 		所有 buffer 都会被存储。
+		缓冲区会被存储。
 							*shada-'*
 	'	记住其标记的先前编辑文件的最大数量。当 'shada' 非空时该参数
 		必须始终包含。
+		'shada' 非空。
 		若非零，则 |jumplist| 和 |changelist| 也会存储在 shada 文件中。
+		存储在 shada 文件中。
 							*shada-/*
 	/	要保存的搜索模式历史中的最大项数。若非零，则先前的搜索和替换
 		模式也会被保存。未包含时，使用 'history' 的值。
+		模式也会被保存。如果未包含，则使用
+		'history' 的值。
 							*shada-:*
+	:	命令行历史记录中最多可保留的项目数
 	:	要保存的命令行历史中的最大项数。未包含时，使用 'history' 的值。
 							*shada-<*
 	<	每个 register 保存的最大行数。若为零则不保存 register。
 		未包含时保存所有行。" 是该项的旧名称。
 		另见下面的 's' 项：以 KiB 指定的限制。
+		另请参阅下方的 's' 项：以 KiB 为单位的限制值。
 							*shada-@*
 	@	要保存的输入行历史中的最大项数。未包含时，使用 'history' 的值。
+	:	要保存的命令行历史中的最大项数。未包含时，使用 'history' 的值。
 							*shada-c*
+	c	虚拟选项，为兼容旧版本而保留。无实际作用
 	c	为兼容性保留的哑选项。没有实际效果：ShaDa 始终使用 UTF-8，
 		且 'encoding' 的值也被固定为 UTF-8。
 							*shada-f*
 	f	是否需要存储文件标记。若为零，则不存储文件标记（'0 到 '9、
 		'A 到 'Z）。不存在或非零时，它们都会被存储。'0 用于当前光标
+		non-zero，它们都会被存储。'0 用于当前
 		位置（退出时或执行 |:wshada| 时）。
 							*shada-h*
+	h	在加载 shada 时禁用 'hlsearch' 的效果
 	h	加载 shada 文件时禁用 'hlsearch' 的效果。未包含时，取决于
 		自上次搜索命令以来是否使用过 ":nohlsearch"。
 							*shada-n*
@@ -4707,7 +4878,10 @@ buffer 拷贝这些选项。
 		末尾！如果设置了 'shadafile' 选项，该文件名会覆盖此处用
 		'shada' 给出的名称。环境变量在打开文件时展开，而不是在设置
 		该选项时展开。
+		在打开文件时展开，而不是在设置该选项时展开。
 							*shada-r*
+		可移动介质。参数是一个字符串（直到下一个
+		','）。此参数可以多次指定。每个
 	r	可移动介质。参数是一个字符串（直到下一个 ','）。该参数可以
 		给出多次。每次指定一个路径的开头，不会为它存储标记。这是为了
 		避开可移动介质。在 Windows 上你可以使用 "ra:,rb:"。你也可以
@@ -4719,8 +4893,10 @@ buffer 拷贝这些选项。
 		（类型：7 位整数）+ 9 字节（时间戳：最多 64 位整数）+ 3 字节
 		（项大小：最多 16 位整数，因为 2^8 < 10240 < 2^16）+ 10240 字节
 		（请求的最大项内容大小）= 10253 字节。
+		2^8 < 10240 < 2^16) + 10240 字节（请求的最大项目
+		内容大小）= 10253 字节。
 
-	示例： >vim
+				theribal/terrible ~ >vim
 	    set shada='50,<1000,s100,:0,n~/nvim/shada
 <
 	'50		你编辑的最后 50 个文件的标记会被记住。
@@ -4762,8 +4938,10 @@ buffer 拷贝这些选项。
 <	注意每个引号前的反斜杠（以避免开启注释）以及每个空格前的反斜杠
 	（以避免结束选项值），所以最好像这样使用 |:let-&|： >vim
 		let &shell='"C:\Program Files\unix\sh.exe" -f'
+<	另请注意，"-f" 不在引号内，因为它不是
 <	另请注意 "-f" 不在引号内，因为它不是命令名的一部分。
 							*shell-unquoting*
+	引号相关规则：	1. 选项按空格和制表符拆分，但位于引号内的除外
 	关于引号的规则：
 	1. 选项会在不在引号内的空格和 Tab 字符处分割："abc def" 会运行名为
 	   "abc" 的 shell 并附加参数 "def"，'"abc def"' 会运行名为 "abc def"
@@ -4778,8 +4956,9 @@ buffer 拷贝这些选项。
 	   shell，'"a\b"' 又和 "a\b" 相同。
 	4. 引号外，反斜杠始终表示它自身，不能用来转义引号：'a\"b"' 与 "a\b"
 	   相同。
-	注意这种处理是在 |:set| 完成它自己的反转义之后进行的，所以为了
-	保持头脑清醒，请像上面所示那样使用 |:let-&|。
+
+	请注意，此处理是在 |:set| 完成其自身的
+	转义取消操作之后进行的，因此为避免混乱，请如上文所示使用 |:let-&|。
 							*shell-powershell*
 	要使用 PowerShell： >vim
 	   set noshelltemp
@@ -4798,21 +4977,24 @@ buffer 拷贝这些选项。
 <
 
 						*'shellcmdflag'* *'shcf'*
-'shellcmdflag' 'shcf'	string	（默认 "-c"; Windows： "/s /c"）
+'shellcmdflag' 'shcf'	字符串	（默认值为 "-c"；在 Windows 上，当 'shell'
+                                           的某处包含 "cmd" 时："/s /c"）
 			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
+			在 |modeline| 中不允许使用。|no-modeline-option|
 	传给 shell 用于执行 "!" 和 ":!" 命令的标志；例如
 	`bash.exe -c ls` 或 `cmd.exe /s /c "dir"`。对于 MS-Windows，默认值
 	会根据 'shell' 的值设置，以减少用户设置该选项的需要。
 	在 Unix 上它可以有多个标志。每个以空白分隔的部分都作为参数传给
 	shell 命令。
-	关于包含空格和反斜杠的写法，见 |option-backslash|。
+	该部分将作为参数传递给 shell 命令。
+	关于包含空格和反斜杠，见 |option-backslash|。
 	见 |shell-unquoting|，其中讨论了如何把该选项分成多个参数。
+	多个参数。
 
 						*'shellpipe'* *'sp'*
 'shellpipe' 'sp'	string	（默认 ">", "| tee", "|& tee" 或 "2>&1| tee"）
 			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
+			在 |modeline| 中不允许使用。|no-modeline-option|
 	用于把 ":make" 命令的输出放入错误文件的字符串。另见
 	|:make_makeprg|。关于包含空格和反斜杠的写法，见 |option-backslash|。
 	必要时可以用 "%s" 表示临时文件的名称（如果该选项的值中未出现 %s，
@@ -4822,12 +5004,7 @@ buffer 拷贝这些选项。
 	对于 Unix，默认值是 "| tee"。编译器的 stdout 会被保存到文件中并
 	回显到屏幕上。如果在初始化后 'shell' 选项是 "csh" 或 "tcsh"，
 	默认值变为 "|& tee"。如果 'shell' 选项是 "sh"、"ksh"、"mksh"、
-	"pdksh"、"zsh"、"zsh-beta"、"bash"、"fish"、"ash" 或 "dash"，
-	默认值变为 "2>&1| tee"。这意味着 stderr 也被包含在内。使用
-	'shell' 选项前会去掉路径，因此 "/bin/sh" 会使用 "sh"。
-	该选项的初始化在读取 vimrc 和其它初始化之后完成，因此当在那里设置
-	'shell' 选项时，'shellpipe' 选项会自动改变，除非它之前已被显式设置。
-	当 'shellpipe' 被设为空字符串时，不会对 ":make" 的输出做任何重定向。
+在文件中并回显到屏幕上。如果在初始化后，'shell' 选项包含 “csh”（例如 “tcsh”），则默认值变为 “|& tee”。否则，如果它包含 “sh”（例如 “bash”、“zsh”），则默认值变为 “2>&1| tee”。这意味着 stderr 也会被包含在内。在使用 'shell' 选项之前，会移除一个路径，因此 “/bin/sh” 使用 “sh”。
 	如果你使用自己写入 'makeef' 的 'makeprg'，这很有用。如果你不想要
 	管道，但想包含 'makeef'，请把 'shellpipe' 设为单个空格。
 	别忘了在空格前加一个反斜杠：":set sp=\ "。
@@ -4835,6 +5012,13 @@ buffer 拷贝这些选项。
 	注意：使用像 "| tee" 这样的管道时，你会丢失 shell 命令的退出码。
 	你的 shell 或许能配置这一点，请查找 pipefail 选项（对 bash 和 zsh，
 	使用 ":set -o pipefail"）。
+	只允许一个 "%s" 值。
+	别忘了在空格前加上反斜杠：":set sp=\ "。
+	'shell' 选项时，'shellredir' 选项会自动改变，除非它之前已被显式设置。
+	将来管道可能会用于过滤，届时该选项将变得过时（至少在 Unix 上）。
+	注意：当使用类似 "| tee" 的管道时，您将丢失
+	shell 命令的退出代码。这或许可以通过您的 shell 进行配置，请查找
+	pipefail 选项（对于 bash 和 zsh，请使用 ":set -o pipefail"）。
 	只允许一个 "%s" 值。
 
 						*'shellquote'* *'shq'*
@@ -4852,31 +5036,32 @@ buffer 拷贝这些选项。
 						*'shellredir'* *'srr'*
 'shellredir' 'srr'	string	（默认 ">", ">&" 或 ">%s 2>&1"）
 			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
-	用于把过滤命令的输出放入临时文件的字符串。另见 |:!|。
-	关于包含空格和反斜杠的写法，见 |option-backslash|。
-	必要时可以用 "%s" 表示临时文件的名称（如果该选项的值中未出现 %s，
+			在 |modeline| 中不允许使用。|no-modeline-option|
+用于将过滤命令的输出放入临时文件的字符串。另请参阅 |:!|。关于包含空格和反斜杠，请参阅 |option-backslash|。
 	文件名会被自动追加）。
-	默认值是 ">"。对于 Unix，如果在初始化期间 'shell' 选项是 "csh" 或
-	"tcsh"，默认值变为 ">&"。如果 'shell' 选项是 "sh"、"ksh"、"mksh"、
+	对于 MS-Windows，默认值是 "2>&1| tee"。stdout 和 stderr 会被保存
+	到文件中并回显到屏幕上。
+默认值为 “>”。在 Unix 系统上，如果初始化期间 'shell' 选项包含 “csh”（例如 “tcsh”），则默认值变为 “>&”。否则，如果包含 “sh”（例如 “bash”、“zsh”），则默认值变为 “>%s 2>&1”。这意味着 stderr 也会被包含在内。对于 Win32 系统，会执行与 Unix 系统相同的检查，并额外检查是否包含 “cmd”，这会使默认值变为 “>%s 2>&1”。
 	"pdksh"、"zsh"、"zsh-beta"、"bash" 或 "fish"，默认值变为
-	">%s 2>&1"。这意味着 stderr 也被包含在内。对于 Win32，会执行 Unix
-	的那些检查，并额外检查 "cmd"，这使默认值变为 ">%s 2>&1"。
+	如果你使用自己写入 'makeef' 的 'makeprg'，这很有用。如果你不想要
+	管道，但想包含 'makeef'，请把 'shellpipe' 设为单个空格。
 	此外还会检查追加了 ".exe" 的同名名称。
-	该选项的初始化在读取 vimrc 和其它初始化之后完成，因此当在那里设置
+	将来管道可能会用于过滤，届时该选项将变得过时（至少在 Unix 上）。
 	'shell' 选项时，'shellredir' 选项会自动改变，除非它之前已被显式设置。
 	将来管道可能会用于过滤，届时该选项将变得过时（至少在 Unix 上）。
 								*E1577*
 	选项值中只允许一个 "%s" 项。
 
-			*'shellslash'* *'ssl'* *'noshellslash'* *'nossl'*
-'shellslash' 'ssl'	boolean	（默认 开启，Windows 为关闭）
+*'shellslash'* *'ssl'* *'noshellslash'* *'nossl'*
+'shellslash' 'ssl'	boolean	（默认开启；Windows 系统上默认关闭，除非 'shell'
+                                         中包含 "sh"）
 			global
-			仅可在 MS-Windows 中修改
-	打开时，展开文件名时使用正斜杠。当使用类 Unix shell 而不是 cmd.exe
-	时这很有用。反斜杠仍然可以输入，但 Vim 会把它们改为正斜杠。
-	注意设置或重置该选项对某些已存在的文件名没有效果，因此为了获得最佳
-	效果，该选项需要在打开任何文件之前设置。将来这可能会改变。
+			仅在 MS-Windows 系统上可修改
+	当此选项开启时，扩展文件名时会使用正斜杠。 当使用类 Unix 外壳而非 cmd.exe 时，
+	此设置很有用。 反斜杠
+仍可以输入斜线，但 Vim 会将其改为正斜线。
+请注意，对于某些已存在的文件名，设置或重置此选项不会有任何效果，因此为了获得最佳效果，需要在打开任何文件之前设置此选项。这在未来可能会发生变化。
+'shellslash' 仅在反斜线可用作路径分隔符时生效。
 	'shellslash' 只在反斜杠可用作路径分隔符时生效。要测试是否如此，使用： >vim
 		if exists('+shellslash')
 <	另见 'completeslash'。
@@ -4900,15 +5085,18 @@ buffer 拷贝这些选项。
 	当 'shellxquote' 被设为 "(" 时，该选项中列出的字符会被 '^' 字符转义。
 	这使得可以用 cmd.exe 执行大多数外部命令。
 
-						*'shellxquote'* *'sxq'*
-'shellxquote' 'sxq'	string	（默认 "", Windows： "\""）
-			global
-			不允许在 |modeline| 中使用。 |no-modeline-option|
-	引号字符，放在传给 shell 的命令两侧，用于 "!" 和 ":!" 命令。
-	包含重定向。见 'shellquote' 可排除重定向。同时设置两个选项可能
-	没有用。
-	当值是 '(' 时，会追加 ')'。当值是 '"(' 时，会追加 ')"'。
-	当值是 '(' 时，另见 'shellxescape'。
+*'shellxquote'* *'sxq'*
+'shellxquote' 'sxq'	字符串	（默认值为 ""; 在 Windows 上，当 'shell'
+                                         的某处包含 "cmd" 时：\"）
+			全局
+			在 |modeline| 中不允许使用。|no-modeline-option|
+	用于包裹传递给 shell 的命令的引号字符，适用于
+	“!” 和 “:!” 命令。其中包括重定向。请参阅
+	'shellquote' 以排除重定向。这可能没什么用
+	同时设置这两个选项。
+	当值为 '(' 时，会追加 ')'。当值为 '"('
+	时，会追加 ')"'。
+	当值为 '(' 时，另请参阅 'shellxescape'。
 
 			*'shiftround'* *'sr'* *'noshiftround'* *'nosr'*
 'shiftround' 'sr'	boolean	（默认 关闭）
@@ -4930,6 +5118,7 @@ buffer 拷贝这些选项。
 	控制文件消息（例如 CTRL-G）以及各种其它消息的显示。
 
 	它是一个标志列表：
+
 	 flag	meaning when present	~
 	  l	使用 "999L, 888B" 而不是 "999 lines, 888 bytes"		*shm-l*
 	  m	使用 "[+]" 而不是 "[Modified]"				*shm-m*
@@ -4937,21 +5126,27 @@ buffer 拷贝这些选项。
 	  w	文件写入消息使用 "[w]" 而不是 "written"			*shm-w*
 		对 ':w >> file' 命令使用 "[a]" 而不是 "appended"
 	  a	以上所有缩写						*shm-a*
-
+	----------------------------------------------------------------------
 	  o	写文件的消息覆盖随后的读文件消息			*shm-o*
+		读取文件时的消息（对于 ":wn" 或当
 		（对 ":wn" 或 'autowrite' 打开时有用）
 	  O	读文件的消息覆盖任何先前的消息；也用于 quickfix 消息	*shm-O*
 		（例如 ":cn"）
 	  s	不给出 "search hit BOTTOM, continuing at TOP" 或	*shm-s*
 		"search hit TOP, continuing at BOTTOM" 消息；使用搜索计数
+		搜索计数在计数信息前不显示 "W"
 		时不显示计数消息前的 "W"（见下面的 |shm-S|）
 	  t	文件消息太长而无法放入命令行时在开头截断，		*shm-t*
 		最左侧列会出现 "<"；在 Ex 模式中被忽略
+		列；在 Ex 模式下被忽略
 	  T	其它消息太长而无法放入命令行时在中间截断，中间会出现	*shm-T*
+		长到足以适应命令行；"..." 将出现在
 		"..."；在 Ex 模式中被忽略
 	  W	写文件时不给出 "written" 或 "[w]"			*shm-W*
 	  A	发现已存在的 swap 文件时不给出 "ATTENTION" 消息		*shm-A*
-	  I	启动 Vim 时不给出 intro 消息，见 |:intro|		*shm-I*
+找到交换文件
+	  I	启动 Vim 时不显示介绍信息，         *shm-I*
+		请参阅 |:intro|
 	  c	不给出 |ins-completion-menu| 消息；例如			*shm-c*
 		"-- XXX completion (YYY)"、"match 1 of 2"、"The only
 		match"、"Pattern not found"、"Back at original" 等。
@@ -4960,12 +5155,17 @@ buffer 拷贝这些选项。
 	  q	录制宏时不显示 "recording @a"				*shm-q*
 	  F	编辑文件时不给出文件信息，就像对该命令使用了		*shm-F*
 		`:silent`；注意这也会影响来自 'autoread' 重新加载的消息
+		影响来自 'autoread' 重新加载的消息
 	  S	搜索时不显示搜索计数消息，例如				*shm-S*
 		"[1/5]"。当 "S" 标志不存在时（例如显示了搜索计数），
 		"search hit BOTTOM, continuing at TOP" 和
 		"search hit TOP, continuing at BOTTOM" 消息只在搜索计数
 		统计前用一个 "W"（助记：Wrapped）字母表示。最大限制可以用
+		搜索次数统计。可通过以下设置最大限制
 		'maxsearchcount' 选项设置，另见 |searchcount()| 函数。
+function.
+	  u	不要显示撤销和重做消息，例如                  *shm-u*
+		“1 行已减少；1 秒前是第 1 行”、“已处于最早更改处”或“已处于最新更改处”
 
 	这让你有机会避免因 buffer 之间的切换而需要按 <Enter>，同时仍然
 	在可用空间内给出尽可能有用的消息。要获得 'shm' 为空时会得到的
@@ -5271,34 +5471,34 @@ buffer 拷贝这些选项。
 			毫秒。作用于后面的方法。省略时限制为
 			5000。为负值时不限制时间。
 
-	file:{filename} 读取文件 {filename}，它必须有两列，用斜杠
-			分隔。第一列包含错误单词，第二列是建议的正确
-			单词。示例：
-				theribal/terrible ~
-			对于用内部方法不会出现在建议列表顶部的常见
-			错误，可以使用它。不含斜杠的行会被忽略，
+	文件：{filename} 读取文件 {filename}，该文件必须包含两列，
+			以斜杠分隔。第一列包含
+			错误单词，第二列包含建议的正确单词。
+				theribal/terrible ~ >
+				theribal/terrible
+<			对未出现在
 			可用它们来写注释。
 			第二列中的单词必须正确，否则不会被使用。
 			如果该单词目前被标记为拼写错误，请把它加入
 			一个 ".add" 文件。
 			该文件对所有语言都生效。
+如果文件当前被标记为拼写错误，则将其添加到“.add”文件中。
+该文件用于所有语言。
 
-	expr:{expr}	求值表达式 {expr}。请使用函数以避免空格带来的
-			麻烦。最好调用不带参数的函数，见
-			|expr-option-function|。|v:val| 保存拼错的
-			单词。该表达式必须求值为一个 List 的 List，
-			每一项包含一个建议和一个分数。
-			示例：
-				[['the', 33], ['that', 44]] ~
-			设置 'verbose' 并用 |z=| 查看内部方法使用的
-			分数。分数越低越好。
-			如果你临时把 'spellsuggest' 设为排除 "expr:"
-			部分，这可能会调用 |spellsuggest()|。
-			错误会被静默忽略，除非你把 'verbose' 选项设为
-			非零值。
+expr:{expr}	求值表达式 {expr}。 使用函数可避免
+			因空格引发的问题。 最好调用一个
+			不带参数的函数，参见 |expr-option-function|。
+			|v:val| 保存拼写错误的单词。 该表达式
+			必须求值为一个列表的列表，其中每个子列表包含一个
+			建议和分数。
+				theribal/terrible ~ >
+				[['the', 33], ['that', 44]]
+<设置 'verbose' 并使用 |z=| 查看内部方法所使用的分数。分数越低越好。
+如果您临时设置 'spellsuggest' 以排除 “expr:” 部分，这可能会调用 |spellsuggest()|。
+除非您将 'verbose' 选项设置为非零值，否则错误将被静默忽略。
 
 	"best"、"double" 或 "fast" 只能使用其中一个。其它的可以以任意顺序
-	出现多次。示例： >vim
+	以任意顺序出现多次。 示例： >vim
 		set sps=file:~/.config/nvim/sugg,best,expr:MySuggest()
 <	环境变量会被展开 |:set_env|。
 
@@ -5314,9 +5514,11 @@ buffer 拷贝这些选项。
 	该选项的值决定打开、关闭或调整水平分割大小时的滚动行为。
 
 	可能的取值有：
+
+	  值		含义 ~
 	  cursor	保持相同的相对光标位置。
-	  screen	保持文本位于同一屏幕行。
-	  topline	保持 topline 不变。
+	  screen	使文本保持在同一屏幕行。
+	  topline	保持顶行不变。
 
 	对于 "screen" 和 "topline" 取值，光标位置会在必要时改变。此时，
 	jumplist 会被填入之前的光标位置。对于 "screen"，当 'wrap' 启用时
@@ -5350,8 +5552,9 @@ buffer 拷贝这些选项。
 
 	'statusline' 格式中的某些条目对 'statuscolumn' 有所不同：
 
+项目	含义 ~
 	%l	当前绘制行的行号列
-	%s	当前绘制行的 sign 列
+	%s	当前绘制行的标记列
 	%C	当前绘制行的折叠列
 
 	'statuscolumn' 的宽度跟随默认列的宽度，并会适应 'numberwidth'、
@@ -5367,10 +5570,6 @@ buffer 拷贝这些选项。
 
 	使用 |v:relnum| 时请记住，除非设置了 'relativenumber'，光标移动本身
 	不会导致 'statuscolumn' 更新。
-
-	注意：也支持 %@ 点击执行函数条目，但在同一列的每一行中，指定的函数
-	都会是同一个。它无法通过动态的 'statuscolumn' 格式切换，编写处理函数
-	时应记住这一点。
 
 	示例： >vim
 		" Line number with bar separator and click handlers:
@@ -5415,26 +5614,32 @@ buffer 拷贝这些选项。
 	求值该选项时若出错，它会被重置为默认值以避免更多错误。否则屏幕更新
 	会陷入循环。当结果包含不可打印字符时，结果是不可预测的。
 
-	注意，当该选项被设置时（且 'laststatus' 为 2 或 3），'ruler' 的唯一
-	作用就是控制 |CTRL-G| 的输出。
+当 'ruler' 开启时，默认的 'statusline' 会包含 'rulerformat'。
+请参阅下方的说明。
+请注意，如果 'statusline' 在配置时未包含标尺，
+那么当此选项已设置（且 'laststatus'
+为 2 或 3）时，'ruler' 的唯一效果就是控制 |CTRL-G| 的输出。
 
 	field	    含义 ~
-	-	    条目左对齐。当 minwid 大于条目长度时，默认为
+	`-`	    将项目左对齐。默认是右对齐
 		    右对齐。
 	0	    数值条目中的前导零。会被 "-" 覆盖。
 	minwid	    条目的最小宽度，按 "-" 和 "0" 的设置填充。
-		    值必须不超过 50。
 	maxwid	    条目的最大宽度。文本条目会在左侧用 "<" 截断。
 		    数值条目会被下移到 maxwid-2 位数字，后跟 ">"number，
 		    其中 number 是缺失的位数，很像指数记法。
 	item	    如下所述的单字母代码。
+		    一种指数表示法。
+	item	    一个单字母代码，如下面所述。
 
-	下面介绍可能的 statusline 条目。"item" 中的第二个字符是类型：
-		N 表示数字
-		S 表示字符串
-		F 表示如下所述的标志
-		- 不适用
+	以下是状态行中各项可能内容的说明。"item" 中的
+	第二个字符表示其类型：
+		"N" 表示数字
+		"S" 表示字符串
+		"F" 表示下文所述的标志
+		"-" 表示不适用
 
+	item  含义 ~
 	item  含义 ~
 	f S   buffer 中文件的路径，按输入时的形式或相对于当前目录。
 	F S   buffer 中文件的完整路径。
@@ -5471,15 +5676,23 @@ buffer 拷贝这些选项。
 	      若参数文件数为零或一则为空。
 	{ NF  求值 "%{" 与 "}" 之间的表达式，并替换为结果。
 	      注意结束的 "}" 前没有 "%"。该表达式不能包含 "}" 字符，
-	      可调用函数来绕过这一点。见下面的 |stl-%{|。
+	      请注意，闭合的 "}" 前没有 "%"。表达式不能包含 "}" 字符，可调用函数来规避此问题。请参阅下文的 |stl-%{|。使用 "%0{" 可原样插入结果。
 	`{%` -  这几乎与 "{" 相同，只是表达式的结果会被重新求值为一个
 	      statusline 格式字符串。因此如果 expr 的返回值包含 "%"
 	      条目，它们会被展开。该表达式可以包含 "}" 字符，表达式的
 	      结束由 "%}" 表示。
+	      表达式以 "%}" 表示。
 	      例如： >vim
 		func! Stl_filename() abort
 		    return "%t"
 		endfunc
+<	        `stl=%{Stl_filename()}`   会产生 `"%t"`
+	        `stl=%{%Stl_filename()%}` 会产生 `"Name of current file"`
+	      默认状态行使用此功能来包含 'rulerformat'，请参阅
+	      下面的说明。
+	%} -  "{%" 表达式的结尾
+	( -   项目组的开始。可用于设置某一部分的宽度和
+	      对齐方式。必须在某处跟上 %)。
 <	        `stl=%{Stl_filename()}`   结果为 `"%t"`
 	        `stl=%{%Stl_filename()%}` 结果为 `"Name of current file"`
 	%} -  "{%" 表达式的结束
@@ -5510,21 +5723,32 @@ buffer 拷贝这些选项。
 	         字符串保证只包含 ASCII 字母和空格，每个修饰键一个字母；
 	         "?" 修饰键也可能出现，但它的出现是个 bug，表示新增了
 	         鼠标按键识别，却没有修改响应该标签上鼠标点击的代码。
+这是一个错误，表示在添加新的鼠标按钮识别功能时，没有修改对此标签上的鼠标点击作出响应的代码。
+
 	      在指定的函数中使用 |getmousepos()|.winid 来获取被点击
 	      条目对应的 |window-ID|。
-	< -   行太长时在哪里截断。默认在开头。不允许宽度字段。
+< -   当行过长时，应在何处截断。默认在第一个项目处截断。项目组内的截断标记仅对该组的截断生效，直到达到其 maxwid 为止。若存在多个相互竞争的截断标记，则以第一个为准。
 	= -   对齐分区之间的分隔点。每个分区之间会用相等数量的空格
 	      分隔。只有一个 %= 时，它之后的内容会右对齐。有两个 %=
 	      时会有中间部分，其左右两侧都是空白。不允许宽度字段。
 	# -   设置高亮组。后面必须跟组名，然后再跟一个 #。因此对高亮组
 	      HLname 要使用 %#HLname#。会使用相同的高亮，非当前 window
-	      的 statusline 也是如此。
+项目组内的对齐区域将被分隔，直到达到该组的最小宽度。
+	= -   对齐分区之间的分隔点。每个分区之间会用相等数量的空格
 	$ -   与 `#` 相同，只是 `%$HLname$` 组会继承前面的高亮属性。
 	* -   把高亮组设为 User{N}，其中 {N} 取自 minwid 字段，例如
 	      %1*。用 %* 或 %0* 恢复正常高亮。User{N} 与 StatusLine
 	      之间的差异会被应用到非当前 window 的 statusline 所用的
 	      StatusLineNC 上。
+preceding 高亮属性。
+	* -   将高亮组设置为 User{N}，其中 {N} 取自
+	      minwid 字段，例如 %1*。使用 %* 或
+	      %0* 恢复普通高亮。User{N} 与 StatusLine 之间的差异将
+	      应用于非当前窗口的状态栏的 StatusLineNC。
+	      之间的差异会被应用到非当前 window 的 statusline 所用的
 	      数字 N 必须介于 1 和 9 之间。见 |hl-User1..9|
+#( -  高亮作用域的起始。作用域结束前，所有的高亮效果都会被重置。不允许使用宽度字段。
+#) -  高亮作用域的结束。不允许使用宽度字段。
 
 	显示标志时，如果该标志紧跟在纯文本之后，Vim 会去掉前导逗号（如果有
 	的话）。当下面的示例那样使用标志时，这会带来美观的显示效果。
@@ -5551,20 +5775,23 @@ buffer 拷贝这些选项。
 	如果状态行没有在你希望的时候更新（例如在设置了表达式中使用的变量
 	之后），你可以用 `:redrawstatus` 强制更新。
 
-	全为数字的结果在显示时会被视为数字。否则结果会被当作标志文本，并
-	适用上面描述的规则。
+	全由数字组成的结果在显示时会被视为数字。
+	否则，结果会被当作标志文本，并应用于
+	上述规则。
+								*stl-%0{*
+	使用 %0{ 时，以上两种情况均不适用：结果将作为字面字符串插入。
 
 	当心表达式中的错误。它们可能让 Vim 无法使用！如果你卡住了，按住
 	':' 或 'Q' 取得提示符，然后退出并用 "vim --clean" 编辑你的 vimrc
 	或其它文件来修正它。
 
 	示例：
-	模拟设置了 'ruler' 的标准状态行 >vim
-	  set statusline=%<%f\ %h%w%m%r%=%-14.(%l,%c%V%)\ %P
+	一个简化的标准状态行版本，其中 'ruler' 已设置 >vim
+	  set statusline=%f\ %h%w%m%r%=\ %-14.(%l,%c%V%)\ %P
 <	类似，但加入光标下字符的 ASCII 值（类似 "ga"） >vim
-	  set statusline=%<%f%h%m%r%=%b\ 0x%B\ \ %l,%c%V\ %P
-<	显示字节数和字节值，修改标志用红色。 >vim
-	  set statusline=%<%f%=\ [%1*%M%*%n%R%H]\ %-19(%3l,%02c%03V%)%O'%02b'
+	  set statusline=%f%h%m%r%=\ %b\ 0x%B\ \ %l,%c%V\ %P
+<以红色显示字节计数、字节值以及已修改标记。 >vim
+	  set statusline=%f%=\ [%1*%M%*%n%R%H]\ %-19(%3l,%02c%03V%)%O'%02b'
 	  hi User1 term=inverse,bold cterm=inverse,bold ctermfg=red
 <	加载了压缩文件时显示 ,GZ 标志 >vim
 	  set statusline=...%r%{VarExists('b:gzflag','\ [GZ]')}%h...
@@ -5576,6 +5803,13 @@ buffer 拷贝这些选项。
 	  function VarExists(var, val)
 	      if exists(a:var) | return a:val | else | return '' | endif
 	  endfunction
+<
+注意：默认情况下，状态行会从左侧开始截断，标尺会从右侧开始截断。但状态行可以包含标尺。为确保 'rulerformat' 中的顶级（即不在任何项目组内）的 `%<` 不会改变状态行的截断方式，可以在 'statusline' 前添加一个显式的 `%<`，否则
+	  就不需要了。示例： >vim
+	    set statusline=%<%f%=\ %{%&rulerformat%}
+<	- 或者可以将标尺包裹在一个项目组中，这样也会折叠
+	  'rulerformat' 中的任何顶层 `%=`，除非指定了 minwid： >vim
+	    set statusline=%f%=\ %(%{%&rulerformat%}%)
 <
 
 						*'suffixes'* *'su'*
@@ -5596,24 +5830,23 @@ buffer 拷贝这些选项。
 		set suffixesadd=.java
 <
 
-				*'swapfile'* *'swf'* *'noswapfile'* *'noswf'*
-'swapfile' 'swf'	boolean	（默认 开启）
-			local to buffer
-	为 buffer 使用 swapfile。当某个特定 buffer 不需要 swapfile 时可以重置
-	此选项。例如，涉及连 root 都不应能访问的机密信息时。
-	注意：所有文本都会保存在内存中：
-		- 不要对大文件使用此选项。
-		- 恢复将不可能！
-	仅当 'updatecount' 非零且设置了 'swapfile' 时才会存在 swapfile。
-	重置 'swapfile' 时，当前 buffer 的 swap 文件会被立即删除。设置
-	'swapfile' 且 'updatecount' 非零时，会立即创建 swap 文件。
-	另见 |swap-file|。
-	如果你想打开一个新 buffer 而不为它创建 swap 文件，请使用
-	|:noswapfile| 修饰符。
-	关于 swap 文件的创建位置，见 'directory'。
+*'swapfile'* *'swf'* *'noswapfile'* *'noswf'*
+'swapfile' 'swf'	布尔值	（默认开启）
+			缓冲区本地
+	为缓冲区使用一个 |swap-file|（如果 'updatecount' 非零）。
+	'directory' 选项决定交换文件存储的位置。
 
-	此选项与 'bufhidden' 和 'buftype' 一起用于指定特殊种类的 buffer。
-	见 |special-buffers|。
+	要打开一个新缓冲区且不创建交换文件，请使用 |:noswapfile|。
+	要为此功能在现有缓冲区上禁用，请重置其 'swapfile' 选项。
+	注意：
+	注意：所有文本都会保存在内存中：
+		- 整个文件都将驻留于内存中。
+
+	重置后，当前缓冲区的交换文件会立即
+	被删除。重新启用后（且 'updatecount' 非零），会立即
+	创建一个交换文件。
+
+	与 'bufhidden' 和 'buftype' 一起使用时，用于指定 |special-buffers|。
 
 						*'switchbuf'* *'swb'*
 'switchbuf' 'swb'	string	（默认 "uselast"）
@@ -5682,10 +5915,13 @@ buffer 拷贝这些选项。
 	此选项控制关闭 tabpage 时的行为（例如使用 |:tabclose|）。当为空时，
 	Vim 转到下一个（右侧）tabpage。
 
-	可能的值（逗号分隔列表）：
-	   left		若包含，转到上一个 tabpage 而不是下一个。
-	   uselast	若包含，尽可能转到先前用过的 tabpage。此选项
-			优先于其它选项。
+	可选值（以逗号分隔的列表）：
+
+值	含义 ~
+	   left		如果包含此项，则转到前一个标签页，而不是
+			下一个标签页。
+	   uselast	如果包含此项，则在可能的情况下转到上次使用的标签页。
+			此选项的优先级高于其他选项。
 
 						*'tabline'* *'tal'*
 'tabline' 'tal'		string	（默认 ""）
@@ -5842,11 +6078,11 @@ buffer 拷贝这些选项。
 	Nvim 会自动尝试判断宿主终端是否支持 24 位颜色，若支持则启用此
 	选项（除非用户显式禁用）。
 
-					*'termpastefilter'* *'tpf'*
-'termpastefilter' 'tpf'	string	（默认 "BS,HT,ESC,DEL"）
+*'termpastefilter'* *'tpf'*
+'termpastefilter' 'tpf'	string	(默认值 "BS,ESC,DEL")
 			global
-	一个逗号分隔的选项列表，用于指定要从粘贴到终端 window 的文本中
-	移除的控制字符。支持的值有：
+	一个以逗号分隔的选项列表，用于指定从终端窗口粘贴到文本中的控制字符。
+	支持的值为：
 
 	   BS	    退格
 
@@ -5984,20 +6220,19 @@ buffer 拷贝这些选项。
 
 	当 'modelineexpr' 关闭时，此选项不能在 modeline 中设置。
 
-					*'ttimeout'* *'nottimeout'*
-'ttimeout'		boolean	（默认 开启）
-			global
-	此选项和 'ttimeoutlen' 决定 |TUI| 已接收到某个键码序列的一部分时
-	的行为。
+*'ttimeout'* *'nottimeout'*
+'ttimeout'		布尔值	（默认开启）
+			全局
+	此选项和 'ttimeoutlen' 决定了 |TUI| 如何处理（可能）不完整的键码序列。
 
-	例如，如果接收到 <Esc>（\x1b 字节）且设置了 'ttimeout'，Nvim 会
-	等待 'ttimeoutlen' 毫秒，以等待终端补全一个键码序列。如果在超时
-	之前没有输入到达，则假定为单个 <Esc>。许多 TUI 光标键码以 <Esc>
-	开头。
+例如，如果收到 <Esc>（即 \x1b 字节）且 'ttimeout' 已启用，Nvim 会等待 'ttimeoutlen' 毫秒，以便终端完成键码序列。如果在超时前没有输入，则假定只收到一个 <Esc>。
 
-	在非常慢的系统上这可能失败，导致光标键有时不工作。如果你发现
-	此问题，可以 ":set ttimeoutlen=9999"。
-	Nvim 会等待 <Esc> 之后的下一个字符到达。
+	在速度极慢的系统上，这可能会导致失败，因此例如光标键可能无法
+	始终正常工作（它们通常会以 <Esc> 开头）。如果您发现此
+	问题，可以尝试 ":set ttimeoutlen=9999"，这样 Nvim 将在收到
+	下一个字符前等待 <Esc>。
+
+	如果 'ttimeout' 已禁用，Nvim 则不会等待（与 'ttimeoutlen'=0 相同）。
 
 						*'ttimeoutlen'* *'ttm'*
 'ttimeoutlen' 'ttm'	number	（默认 50）
@@ -6085,18 +6320,15 @@ buffer 拷贝这些选项。
 	此选项设得更小。
 
 						*'updatecount'* *'uc'*
-'updatecount' 'uc'	number	（默认 200）
-			global
-	输入这么多字符后，swap 文件会被写入磁盘。为零时完全不创建
-	swap 文件（见关于恢复的章节 |crash-recovery|）。用 "-n" 选项
-	启动 Vim 时 'updatecount' 被设为零，见 |startup|。在只读模式
-	下编辑时，此选项会被初始化为 10000。
-	可以用 'swapfile' 按 buffer 禁用 swap 文件。
-	当 'updatecount' 从零设为非零时，会为所有设置了 'swapfile' 的
-	buffer 创建 swap 文件。当 'updatecount' 设为零时，不会删除
-	已存在的 swap 文件。
-	在 'buftype' 为 "nofile" 或 "nowrite" 的 buffer 中此选项
-	没有意义。
+'updatecount' 'uc'	number	(默认值 200)
+			全局
+	输入这么多字符后，|swap-file| 将被写入。
+
+	- 在 'buftype' 为 "nofile" 或 "nowrite" 的缓冲区中会被忽略。
+	- 当以只读 |-R| 模式编辑时，初始化为 10000。
+	- 要按缓冲区禁用交换文件，请取消设置 'swapfile' 选项。
+	- 要全局禁用交换文件，请将该选项设置为零（或从 |-n| 开始）。请参阅 |crash-recovery|。现有的交换文件不会被删除。
+- 当重新启用（从零变为非零）时，所有设置了 'swapfile' 的缓冲区都会创建交换文件。
 
 						*'updatetime'* *'ut'*
 'updatetime' 'ut'	number	（默认 4000）
@@ -6146,7 +6378,6 @@ buffer 拷贝这些选项。
 	若大于或等于给定等级，Nvim 会产生以下消息：
 
 	Level   Messages ~
-	----------------------------------------------------------------------
 	1	启用 Lua 追踪（见上）。不产生消息。
 	2	当文件被 ":source"，或读写 |shada| 文件时。
 	3	UI 信息、终端能力。
@@ -6184,20 +6415,22 @@ buffer 拷贝这些选项。
 	环境变量会被展开 |:set_env|。
 
 						*'viewoptions'* *'vop'*
-'viewoptions' 'vop'	string	（默认 "folds,cursor,curdir"）
-			global
-	改变 |:mkview| 命令的效果。它是一个以逗号分隔的单词列表。
-	每个单词启用对某项内容的保存与恢复：
-	   word		save and restore ~
+'viewoptions' 'vop'	字符串	(默认 "folds,cursor,curdir")
+			全局
+	更改 |:mkview| 命令的效果。该选项是一个由逗号分隔的
+	单词列表。每个单词表示启用某项内容的保存与恢复功能：
+
+	   blank	空 window
 	   cursor	文件内与 window 中的光标位置
 	   curdir	用 |:lcd| 设置的局部当前目录
-	   folds	手动创建的折叠、打开/关闭的折叠以及局部
-			fold 选项
+	   globals	以大写字母开头且至少包含一个小写字母的全局变量。
+			只存储 String 和 Number 类型。
 	   options	局部于某个 window 或 buffer 的选项和映射（不是
-			局部选项的全局值）
+	                局部选项的全局值），Lua 函数除外
+			|option-value-function|.
 	   localoptions 与 "options" 相同
 	   slash	|deprecated| 始终启用。在文件名中使用 "/"。
-	   unix		|deprecated| 始终启用。使用 "\n" 换行。
+	   unix		|deprecated| 始终启用。使用 "\n" 行尾。
 
 						*'virtualedit'* *'ve'*
 'virtualedit' 've'	string	（默认 ""）
@@ -6235,11 +6468,11 @@ buffer 拷贝这些选项。
 	当 buffer 已被修改时，若使用了 shell 命令则给出警告消息。
 
 						*'whichwrap'* *'ww'*
-'whichwrap' 'ww'	string	（默认 "b,s"）
-			global
-	允许指定的左右移动光标的按键在光标位于行内第一个/最后一个
-	字符时移动到上一行/下一行。把字符连接起来即可为这些按键启用
-	该行为：
+'whichwrap' 'ww'	字符串	(默认 "b,s")
+			全局
+	允许指定的光标左/右移动键在光标位于行首/行尾时
+	移动到上一行/下一行。  连接字符以对这些键启用此功能：
+
 		char   key	  mode	~
 		 b    <BS>	 Normal 和 Visual
 		 s    <Space>	 Normal 和 Visual
@@ -6250,6 +6483,7 @@ buffer 拷贝这些选项。
 		 ~    "~"	 Normal
 		 [    <Left>	 Insert 和 Replace
 		 ]    <Right>	 Insert 和 Replace
+
 	例如： >vim
 		set ww=<,>,[,]
 <	只在使用了光标键时才允许环绕。
@@ -6363,18 +6597,29 @@ buffer 拷贝这些选项。
 			'wildmode' 的下一部分。
 	"list"		如果找到多个匹配项，则全部列出。
 	"lastused"	补全 buffer 名时，按最近使用排序（不包括当前
-			buffer）。仅适用于 buffer 名补全。
+已使用。
 	"noselect"	若启用了 'wildmenu'，显示菜单但不预选第一个条目。
 	如果只存在一个匹配项，则会完整补全它，除非指定了 "noselect"。
+最近使用的（不包括当前缓冲区）。仅适用于缓冲区名称补全。
+	"noselect"	如果 'wildmenu' 已启用，则显示菜单但不预选第一项。
+	"noinsert"	如果 'wildmenu' 已启用，则显示菜单并预选第一个匹配项，但不会将其插入命令行。如果同时存在 "noinsert" 和 "noselect"，则以 "noselect" 为准。
+	如果只有一个匹配项，则会完整补全，除非在不指定 "longest" 的情况下同时指定了 "noselect" 或
+	"noinsert"。
 
 	一些有用的冒号分隔值组合：
+
+	值			含义 ~
 	"longest:full"			以最长公共字符串开始，并显示 'wildmenu'
 					（如果已启用）。不循环遍历完整匹配项。
-	"list:full"			列出所有匹配项并补全第一个匹配项。
+				对于完整匹配项，"longest:noselect"
+				和 "longest:noinsert" 的效果相同。
 	"list:longest"			列出所有匹配项并补全到最长公共前缀。
 	"list:lastused"			列出所有匹配项。补全 buffer 时，按最近
 					使用排序（不包括当前 buffer）。
 	"noselect:lastused"	不预选 'wildmenu' 中的第一个条目（若它处于
+					激活状态）。补全 buffer 时，按最近使用排序
+					（不包括当前 buffer）。
+"noselect:lastused"	如果 'wildmenu' 中已有一个活动项，则不要预选第一个项目。在补全缓冲区时，
 					激活状态）。补全 buffer 时，按最近使用排序
 					（不包括当前 buffer）。
 
@@ -6404,9 +6649,13 @@ buffer 拷贝这些选项。
 			global
 	一个单词列表，用于改变 |cmdline-completion| 的完成方式。
 	支持以下取值：
-	  exacttext	存在该标志时，搜索模式补全（例如 |/|、|?|、|:s|、
-			|:g|、|:v| 和 |:vim| 中）会把 buffer 中的确切文本显示为
+exacttext	当此标志存在时，搜索模式补全
+			（例如，在 |/|、|?|、|:s|、|:g|、|:v| 和 |:vim| 中）
+			会将缓冲区中的精确文本作为菜单项显示，而不会
+			保留位置等正则表达式相关特征
 			菜单项，而不保留位置锚点（例如 |/\<|）之类的正则痕迹。
+与实际缓冲区文本相匹配的菜单项。
+不过，由于模式未被完全保留，搜索的准确性可能会降低。
 			这会提供更直观、与实际 buffer 文本相符的菜单项。但搜索
 			可能不够精确，因为模式没有被完全保留。默认情况下，
 			Vim 会保留键入的模式（带锚点）并追加匹配到的单词。这
@@ -6418,13 +6667,13 @@ buffer 拷贝这些选项。
 			不是按字母顺序排序。这会找到比通配符展开更多的匹配项。
 			目前基于模糊匹配的补全不支持文件名和目录名，而是改用
 			通配符展开。
-	  pum			以与 |ins-completion-menu| 相同的风格，使用弹出菜单
+扩展。目前，基于模糊匹配的补全功能尚不支持文件和目录名称，因此将使用通配符扩展。
+	  pum		以与 |ins-completion-menu| 相同的风格，使用弹出菜单显示补全匹配项。当菜单旁边显示信息弹出窗口时，可将鼠标指针移至其上方并使用滚轮进行滚动。
 			显示补全匹配项。
 	  tagfile	使用 CTRL-D 列出匹配的 tag 时，会列出 tag 的种类
 			和 tag 所在文件。每行只显示一个匹配项。常用的 tag 种类
 			有：
 					d	#define
-					f	function
 
 	该选项不适用于 |ins-completion|。相关内容见 'completeopt'。
 
@@ -6481,9 +6730,10 @@ buffer 拷贝这些选项。
 	- "shadow"：通过与背景混合产生投影效果。
 	- "single"：单线框。
 	- "solid"：用单个空白单元格添加内边距。
-	- custom：以逗号分隔、恰好 8 个字符的列表，从左上角开始按
-	  顺时针排列。例如： >lua
-	     vim.o.winborder='+,-,+,|,+,-,+,|'
+	- custom：由 8 个条目组成的逗号分隔列表，按顺时针方向排列，从左上角开始。每个条目可以是一个字符、一个空格（用背景色填充），或为空（该侧无边框）
+	  示例： >lua
+	     vim.o.winborder = '+,-,+,|,+,-,+,|'
+	     vim.o.winborder = ',,, ,,,, '  -- left/right padding only
 <
 
 							*'window'* *'wi'*
@@ -6582,6 +6832,13 @@ buffer 拷贝这些选项。
 	请用 'winwidth' 设置当前 window 的最小宽度。
 	该选项只在把 window 变小时检查。不要用很大的数值，否则在打开
 	超过几个 window 时会导致错误。0 到 12 的值比较合理。
+
+*'winpinned'* *'wp'* *'nowinpinned'* *'nowp'*
+'winpinned' 'wp'	布尔型	（默认关闭）
+			仅对当前窗口生效  |local-noglobal|
+	如果启用，该窗口将被固定，不会因 |:only|
+	和 |:fclose| 而关闭。只有明确针对该窗口的命令才能
+	将其关闭。
 
 						*'winwidth'* *'wiw'* *E592*
 'winwidth' 'wiw'	number	（默认 20）

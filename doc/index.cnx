@@ -3,16 +3,18 @@
 
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
-								*index*
-本文件列出各模式下的全部命令，每条命令附带一个 tag 与简短说明。
-列表按 ASCII 值排序。
+==============================================================================
+所有命令的索引						*index*
+
+本文件包含每种模式的所有命令列表，以及对应的标签和
+简要说明。列表按 ASCII 值排序。
 
 提示：查找某项功能时，可用搜索命令。例如：
 要找删除操作，可用 "/delete"。
 
 选项总览见 |option-list|。
 内置函数总览见 |functions|。
-Vim 变量列表见 |vim-variable|。
+- 有关 Vim 变量的列表，请参阅 |vvars|。
 
                                       输入 |gO| 查看目录。
 
@@ -20,13 +22,13 @@ Vim 变量列表见 |vim-variable|。
 1. 插入模式						*insert-index*
 
 Tag		Char		插入模式动作	~
------------------------------------------------------------------------------- ~
 |i_CTRL-@|	CTRL-@		插入上次插入的文本并停止
 				插入
 |i_CTRL-A|	CTRL-A		插入上次插入的文本
 |i_CTRL-C|	CTRL-C		退出插入模式，不检查缩写
+				缩写
 |i_CTRL-D|	CTRL-D		删除当前行中一个 shiftwidth 的
-				缩进
+				行
 |i_CTRL-E|	CTRL-E		插入光标下方的字符
 		CTRL-F		未使用（但默认在 'cinkeys' 中，用于
 				重新缩进当前行）
@@ -57,6 +59,7 @@ Tag		Char		插入模式动作	~
 |i_CTRL-P|	CTRL-P		查找光标前关键字的
 				上一个匹配
 |i_CTRL-Q|	CTRL-Q		同 CTRL-V，除非它被用于终端控制流
+				控制流
 |i_CTRL-SHIFT-Q|  CTRL-SHIFT-Q {char}
 				类似 CTRL-Q，除非 |tui-modifyOtherKeys| 生效
 |i_CTRL-R|	CTRL-R {register}
@@ -71,9 +74,9 @@ Tag		Char		插入模式动作	~
 				并修正缩进。
 		CTRL-S		未使用，或用于终端控制流
 |i_CTRL-T|	CTRL-T		在当前行插入一个 shiftwidth 的
-				缩进
+				行
 |i_CTRL-U|	CTRL-U		删除当前行中已输入的全部
-				字符
+				行
 |i_CTRL-V|	CTRL-V {char}	原样插入下一个非数字字符
 |i_CTRL-SHIFT-V|  CTRL-SHIFT-V {char}
 				类似 CTRL-V，除非 |tui-modifyOtherKeys| 生效
@@ -91,19 +94,19 @@ Tag		Char		插入模式动作	~
 |i_CTRL-]|	CTRL-]		触发缩写
 |i_CTRL-^|	CTRL-^		切换是否使用 |:lmap| 映射
 |i_CTRL-_|	CTRL-_		设置了 'allowrevins' 时：切换 'revins'
-
+------------------------------------------------------------------------------
 		<Space> 到 '~'	未使用，除了后跟 CTRL-D 的
 				'0' 和 '^'
-
+------------------------------------------------------------------------------
 |i_0_CTRL-D|	0 CTRL-D	删除当前行的全部缩进
 |i_^_CTRL-D|	^ CTRL-D	删除当前行的全部缩进，
 				并在下一行恢复它
-
+------------------------------------------------------------------------------
 |i_<Del>|	<Del>		删除光标下的字符
-
+------------------------------------------------------------------------------
 		Meta 字符（0x80 到 0xff，即 128 到 255）
 				未使用
-
+------------------------------------------------------------------------------
 |i_<Left>|	<Left>		光标左移一个字符
 |i_<S-Left>|	<S-Left>	光标左移一个词
 |i_<C-Left>|	<C-Left>	光标左移一个词
@@ -135,6 +138,7 @@ Tag		Char		插入模式动作	~
 
 CTRL-X 子模式中的命令					*i_CTRL-X_index*
 
+标签			字符		CTRL-X 子模式操作	~
 |i_CTRL-X_CTRL-D|	CTRL-X CTRL-D	补全已定义的标识符
 |i_CTRL-X_CTRL-E|	CTRL-X CTRL-E	向上滚动
 |i_CTRL-X_CTRL-F|	CTRL-X CTRL-F	补全文件名
@@ -156,6 +160,7 @@ CTRL-X 子模式中的命令					*i_CTRL-X_index*
 
 补全模式中的命令（见 |popupmenu-keys|）
 
+标签		字符		补全模式操作	~
 |complete_CTRL-E| CTRL-E	停止补全并回到原来的文本
 |complete_CTRL-Y| CTRL-Y	接受选中的匹配并停止补全
 		CTRL-L		从当前匹配插入一个字符
@@ -171,17 +176,17 @@ CTRL-X 子模式中的命令					*i_CTRL-X_index*
 ==============================================================================
 2. 普通模式						*normal-index*
 
-CHAR	 任意非空白字符
-WORD	 一段连续的非空白字符
-N	 在命令之前输入的数字
-{motion} 光标移动命令
-Nmove	 被 {motion} 移动过的文本
-SECTION	 一个 section，其起始可能是 '}' 而不是 '{'
+表示法	含义 ~
+字符		任意非空白字符
+单词		由非空白字符组成的序列
+N		在命令前输入的数字
+{motion}	光标移动命令
+N移动		使用 {motion} 移动的文本
+章节		可能以 '}' 而非 '{' 开头的章节
 
 注意：1 = 光标移动命令；2 = 可撤销/重做
 
 Tag		Char						备注 普通模式动作	~
------------------------------------------------------------------------------- ~
 		CTRL-@			未使用
 |CTRL-A|	CTRL-A		2  在光标处/其后给数字加 N
 |CTRL-B|	CTRL-B		1  向后滚动 N 屏
@@ -219,17 +224,17 @@ Tag		Char						备注 普通模式动作	~
 		CTRL-[ <Esc>	   未使用
 |CTRL-\_CTRL-N|	CTRL-\ CTRL-N	   进入普通模式（空操作）
 |CTRL-\_CTRL-G|	CTRL-\ CTRL-G	   进入普通模式（空操作）
-		CTRL-\ a - z	   为扩展保留
-		CTRL-\ others	   未使用
+		CTRL-\ a - z	为扩展保留
+		CTRL-\ others	未使用
 |CTRL-]|	CTRL-]		   对光标下的标识符执行 :ta
 |CTRL-^|	CTRL-^		   编辑第 N 个替换文件（等价于
-					":e #N")
+				   ":e #N")
 |CTRL-<Tab>|	CTRL-<Tab>	   同 `g<Tab>`：跳到上次访问的
-				   tab 页
+				   页面
 		CTRL-_		   未使用
-
+------------------------------------------------------------------------------
 |<Space>|	<Space>		1  同 "l"
-|!|		!{motion}{filter}
+|!|		!{motion}{filter}	 
 				2  2  通过 {filter} 命令过滤
 				   Nmove 文本
 |!!|		!!{filter}	2  通过 {filter} 命令过滤 N 行
@@ -260,10 +265,10 @@ Tag		Char						备注 普通模式动作	~
 				   当前 buffer）。
 |'[|		'[		1  光标移到上一次操作文本起始处或 put
 				   文本起始处所在行的
-				   第一个 CHAR
+				   文本
 |']|		']		1  光标移到上一次操作文本结束处或 put
 				   文本结束处所在行的
-				   第一个 CHAR
+				   文本
 |'{|		'{		1  光标移到当前段落起始处所在行的
 				   第一个 CHAR
 |'}|		'}		1  光标移到当前段落结束处所在行的
@@ -281,7 +286,7 @@ Tag		Char						备注 普通模式动作	~
 |.|		.		2  重复上次改动，把计数替换为
 				   N
 |/|		/{pattern}<CR>	1  向前搜索 {pattern} 的
-				   第 N 次出现处
+				   {pattern}
 |/<CR>|		/<CR>		1  向前搜索上次搜索的 {pattern}
 |0|		0		1  光标移到本行的第一个字符
 |count|		1		   加在命令之前以给出计数
@@ -337,9 +342,10 @@ Tag		Char						备注 普通模式动作	~
 |O|		O		2  在光标上方开始新行并插入文本，
 				   重复 N 次
 |P|		["x]P		2  在光标之前 put 文本 [来自 register x] N 次
+				   N 次
 |R|		R		2  进入替换模式：覆盖已有字符，
 				   把所输入的文本重复
-				   N-1 次
+				   次数
 |S|		["x]S		2  删除 N 行 [存入 register x] 并开始
 					插入；即 "cc" 的同义词。
 |T|		T{char}		1  光标移到左边第 N 个
@@ -348,8 +354,9 @@ Tag		Char						备注 普通模式动作	~
 |V|		V		   开始按行可视模式
 |W|		W		1  光标向前移动 N 个 WORD
 |X|		["x]X		2  删除光标之前的 N 个字符 [存入 register x]
+				   寄存器 x]
 |Y|		["x]Y		   yank N 行 [存入 register x]；
-				   即 "yy" 的同义词
+				   "yy"
 					备注：默认被映射为 "y$"。|default-mappings|
 |ZZ|		ZZ		   若 buffer 有改动则写入并关闭 window
 |ZQ|		ZQ		   不写入直接关闭 window
@@ -382,7 +389,7 @@ Tag		Char						备注 普通模式动作	~
 |dp|		dp		2  同 ":diffput"
 |e|		e		1  光标前移到第 N 个词的结尾
 |f|		f{char}		1  光标移到右边第 N 个
-				   {char} 处
+				   右
 |g|		g{char}		   扩展命令，见下面的 |g|
 |h|		h		1  光标左移 N 个字符
 |i|		i		2  在光标之前插入文本 N 次
@@ -398,8 +405,10 @@ Tag		Char						备注 普通模式动作	~
 |q|		q{0-9a-zA-Z"}	   把所键入的字符记录到具名 register
 				   {0-9a-zA-Z"}（大写为追加）
 |q|		q		   （录制过程中）停止录制
-|Q|		Q		2  重放最近录制的 register
-|q:|		q:		   在命令行 window 中编辑 : 命令行
+|Q|		Q		   放置/移除多光标；带 [count] 时：
+				   在每个搜索匹配处放置
+|q:|		[count]q:	   在命令行窗口中编辑 : 命令行，
+				   带 [count] 时：切换到 |Ex-mode|
 |q/|		q/		   在命令行 window 中编辑 / 命令行
 |q?|		q?		   在命令行 window 中编辑 ? 命令行
 |r|		r{char}		2  用 {char} 替换 N 个字符
@@ -411,6 +420,7 @@ Tag		Char						备注 普通模式动作	~
 |v|		v		   开始按字符可视模式
 |w|		w		1  光标向前移动 N 个词
 |x|		["x]x		2  删除光标下及其后的 N 个字符 [存入 register x]
+				   光标 [到寄存器 x 中]
 |y|		["x]y{motion}	   yank Nmove 文本 [存入 register x]
 |yy|		["x]yy		   yank N 行 [存入 register x]
 |z|		z{char}		   以 'z' 开头的命令，见下面的 |z|
@@ -424,7 +434,7 @@ Tag		Char						备注 普通模式动作	~
 |<C-End>|	<C-End>		1  同 "G"
 |<C-Home>|	<C-Home>	1  同 "gg"
 |<C-Left>|	<C-Left>	1  同 "b"
-|<C-LeftMouse>|	<C-LeftMouse>	   对鼠标点击处的关键字执行 ":ta"
+|<C-LeftMouse>|	<C-LeftMouse>	   在鼠标点击处放置一个多光标
 |<C-Right>|	<C-Right>	1  同 "w"
 |<C-RightMouse>| <C-RightMouse>	   同 "CTRL-T"
 |<C-Tab>|	<C-Tab>		   同 "g<Tab>"
@@ -452,6 +462,7 @@ Tag		Char						备注 普通模式动作	~
 |<S-Up>|	<S-Up>		1  同 CTRL-B
 |<Undo>|	<Undo>		2  同 "u"
 |<Up>|		<Up>		1  同 "k"
+							   *mouse-scroll-keys*
 *<ScrollWheelDown>*	<ScrollWheelDown>	window 下移三行
 *<S-ScrollWheelDown>*	<S-ScrollWheelDown>	window 下移一页
 *<ScrollWheelUp>*	<ScrollWheelUp>		window 上移三行
@@ -467,7 +478,6 @@ Tag		Char						备注 普通模式动作	~
 这些命令可在操作符之后或可视模式中使用，以选择一个对象。
 
 Tag		Command			操作符等待与可视模式动作	~
------------------------------------------------------------------------------- ~
 |v_aquote|	a"			双引号字符串
 |v_a'|		a'		   单引号字符串
 |v_a(|		a(		   同 ab
@@ -480,6 +490,7 @@ Tag		Command			操作符等待与可视模式动作	~
 |v_a]|		a]		   同 a[
 |v_a`|		a`		   反引号字符串
 |v_ab|		ab		   从 "[(" 到 "])" 的 "a block"（含大括号）
+|v_al|		al		   所有行（整个缓冲区）
 |v_ap|		ap		   "a paragraph"（含空白）
 |v_as|		as		   "a sentence"（含空白）
 |v_at|		at		   "a tag block"（含空白）
@@ -498,6 +509,7 @@ Tag		Command			操作符等待与可视模式动作	~
 |v_i]|		i]		   同 i[
 |v_i`|		i`		   反引号字符串，不含反引号
 |v_ib|		ib		   从 "[(" 到 "])" 的 "inner block"
+|v_il|		il		   内部行（不含周围空白）
 |v_ip|		ip		   "inner paragraph"
 |v_is|		is		   "inner sentence"
 |v_it|		it		   "inner tag 块"
@@ -509,7 +521,6 @@ Tag		Command			操作符等待与可视模式动作	~
 2.2 Window 命令							*CTRL-W*
 
 Tag		Command			普通模式动作	~
------------------------------------------------------------------------------- ~
 |CTRL-W_CTRL-B|	CTRL-W CTRL-B	   同 "CTRL-W b"
 |CTRL-W_CTRL-C|	CTRL-W CTRL-C	   空操作
 |CTRL-W_CTRL-D|	CTRL-W CTRL-D	   同 "CTRL-W d"
@@ -575,7 +586,7 @@ tab 页并跳到文件名后面
 |CTRL-W_gt|	CTRL-W g t	   同 `gt`：跳到下一个 tab 页
 |CTRL-W_gT|	CTRL-W g T	   同 `gT`：跳到上一个 tab 页
 |CTRL-W_g<Tab>|	CTRL-W g <Tab>	   同 |g<Tab>|：跳到上次访问的 tab 页
-tab 页
+				   页面
 |CTRL-W_h|	CTRL-W h	   跳到往左第 N 个 window（到第一个 window 为止）
 |CTRL-W_i|	CTRL-W i	   拆分 window 并跳到光标下标识符的声明处
 光标下的标识符
@@ -607,12 +618,13 @@ N 列宽
 2.3 方括号命令						*[* *]*
 
 Tag		Char						备注 普通模式动作	~
------------------------------------------------------------------------------- ~
 |[_CTRL-D|	[ CTRL-D	   跳到当前文件及被包含文件中第一个匹配
 				   光标下单词的 #define，从当前文件
 				   开头开始搜索
+				   开始搜索
 |[_CTRL-I|	[ CTRL-I	   跳到当前文件及被包含文件中第一个包含
-				   光标下单词的行，从当前文件开头
+				   光标下单词的行，从光标位置
+				   开头开始搜索
 				   开始搜索
 |[#|		[#		1  光标移到往前的第 N 个未匹配的 #if、#else
 或 #ifdef
@@ -622,10 +634,13 @@ Tag		Char						备注 普通模式动作	~
 |[star|		[*		1  同 "[/"
 |[`|		[`		1  光标移到前一个小写 mark
 |[/|		[/		1  光标移到往前第 N 个 C 注释开头处
+|[C|		[C		1  跳转到第 N 个前一个多光标
 |[D|		[D		   列出当前文件及被包含文件中所有匹配
 				   光标下单词的 #define，从当前文件
 				   开头开始搜索
+				   开始搜索
 |[I|		[I		   列出当前文件及被包含文件中所有包含
+				   光标下单词的行，从光标位置
 				   光标下单词的行，从当前文件开头
 				   开始搜索
 |[P|		[P		2  同 "[p"
@@ -635,19 +650,22 @@ Tag		Char						备注 普通模式动作	~
 |[d|		[d		   显示当前文件及被包含文件中第一个匹配
 				   光标下单词的 #define，从当前文件
 				   开头开始搜索
+				   开始搜索
 |[f|		[f		   同 "gf"
 |[i|		[i		   显示当前文件及被包含文件中第一个包含
 				   光标下单词的行，从当前文件开头
+				   光标下单词的行，从当前文件开头
 				   开始搜索
 |[m|		[m		1  光标向后退 N 次到成员函数开头
+				   函数
 |[p|		[p		2  类似 "P"，但把缩进调整到当前行
 |[s|		[s		1  移到上一个拼错的词
 |[z|		[z		1  移到折叠的起点
 |[{|		[{		1  光标向后退 N 次到未匹配的 '{'
 |[<MiddleMouse>| [<MiddleMouse>	2  同 "[p"
-
+------------------------------------------------------------------------------
 |]_CTRL-D|	] CTRL-D	   跳到当前文件及被包含文件中第一个匹配
-				   光标下单词的 #define，从光标位置
+				   光标下单词的 #define，从当前文件
 				   开始搜索
 |]_CTRL-I|	] CTRL-I	   跳到当前文件及被包含文件中第一个包含
 				   光标下单词的行，从光标位置
@@ -659,24 +677,28 @@ Tag		Char						备注 普通模式动作	~
 |]star|		]*		1  同 "]/"
 |]`|		]`		1  光标移到下一个小写 mark
 |]/|		]/		1  光标移到往后第 N 个 C 注释结尾处
+|]C|		]C		1  跳转到第 N 个后一个多光标
 |]D|		]D		   列出当前文件及被包含文件中所有匹配
-				   光标下单词的 #define，从光标位置
+				   光标下单词的 #define，从当前文件
 				   开始搜索
 |]I|		]I		   列出当前文件及被包含文件中所有包含
 				   光标下单词的行，从光标位置
 				   开始搜索
+位置
 |]P|		]P		2  同 "[p"
 |][|		][		1  光标向前移动 N 个 SECTION
 |]]|		]]		1  光标向前移动 N 个 section
 |]c|		]c		1  光标向前进 N 次到改动起点
 |]d|		]d		   显示当前文件及被包含文件中第一个匹配
-				   光标下单词的 #define，从光标位置
+				   光标下单词的 #define，从当前文件
 				   开始搜索
 |]f|		]f		   同 "gf"
 |]i|		]i		   显示当前文件及被包含文件中第一个包含
-				   光标下单词的行，从光标位置
+				   光标下单词的行，从当前文件开头
 				   开始搜索
+位置
 |]m|		]m		1  光标向前进 N 次到成员函数结尾
+				   函数
 |]p|		]p		2  类似 "p"，但把缩进调整到当前行
 |]s|		]s		1  移到下一个拼错的词
 |]z|		]z		1  移到折叠的结尾
@@ -687,7 +709,8 @@ Tag		Char						备注 普通模式动作	~
 2.4 以 'g' 开头的命令							*g*
 
 Tag		Char						备注 普通模式动作	~
------------------------------------------------------------------------------- ~
+|g_CTRL-A|	g CTRL-A	   在每个
+				   多光标（“计数器”）处插入一个递增数字
 |g_CTRL-G|	g CTRL-G	   显示当前光标
 位置
 |g_CTRL-H|	g CTRL-H	   开始 Select 块模式
@@ -707,7 +730,7 @@ Tag		Char						备注 普通模式动作	~
 |g0|		g0		1  'wrap' 关闭时，移到当前行中位于屏幕上的最左边字符；
 当前行中位于屏幕上的
 当 'wrap' 开启时，移到当前屏幕行
-最左边的字符
+最右边的字符
 |g8|		g8		   打印光标下 UTF-8 字符所用字节的
 				   十六进制值
 |g;|		g;		1  跳到改动列表中更旧的第 N 个位置
@@ -718,7 +741,7 @@ Tag		Char						备注 普通模式动作	~
 |gD|		gD		1  跳到当前文件中光标下词的定义处
 当前文件
 |gE|		gE		1  向后移到上一个 WORD 的结尾
-WORD
+				   WORD
 |gH|		gH		   开始 Select 行模式
 |gI|		gI		2  类似 "I"，但总是从第 1 列开始
 |gJ|		gJ		2  合并行，不插入空格
@@ -726,13 +749,12 @@ WORD
 搜索模式，并以可视方式选中它
 |gP|		["x]gP		2  把文本 [来自 register x] 放在光标之前
 				   N 次，光标留在其后
-|gQ|		gQ		   切换到 Vim 编辑的 "Ex" 模式
 |gR|		gR		2  进入虚拟替换模式
 |gT|		gT		   跳到上一个 tab 页
 |gU|		gU{motion}	2  把 Nmove 文本变为大写
 |gV|		gV		   在 Select 模式下执行映射或菜单时，不重新选中上一次的可视区域
 如果在 Select
-模式中执行映射或菜单
+				   模式
 |g]|		g]		   对光标下的 tag 执行 :tselect
 |g^|		g^		1  'wrap' 关闭时，移到当前行中位于屏幕上的最左边非空白字符；当 'wrap'
 当前行中位于屏幕上的
@@ -745,7 +767,7 @@ WORD
 |gd|		gd		1  跳到当前函数中光标下词的定义处
 当前函数
 |ge|		ge		1  向后移到上一个词的结尾
-词
+				   单词
 |gf|		gf		   开始编辑文件名位于光标下的文件
 光标
 |gF|		gF		   开始编辑文件名位于光标下的文件并跳到文件名后面
@@ -755,7 +777,9 @@ WORD
 |gh|		gh		   开始 Select 模式
 |gi|		gi		2  类似 "i"，但先移到 |'^| mark 处
 |gj|		gj		1  类似 "j"，但当 'wrap' 开启时下移 N 个屏幕行
+				   向下数行
 |gk|		gk		1  类似 "k"，但当 'wrap' 开启时上移 N 个屏幕行
+				   向上数行
 |gm|		gm		1  移到屏幕行中间的字符
 |gM|		gM		1  移到文本行中间的字符
 |gn|		gn	      1,2  用上次使用的搜索模式查找下一个匹配，并以可视方式选中它
@@ -775,8 +799,9 @@ WORD
 |g~|		g~{motion}	2  交换 Nmove 文本的大小写
 |g<Down>|	g<Down>		1  同 "gj"
 |g<End>|	g<End>		1  同 "g$"，但改为移到最右边的非空白字符
+				   非空白字符
 |g<Home>|	g<Home>		1  同 "g0"
-|g<LeftMouse>|	g<LeftMouse>	   同 <C-LeftMouse>
+|g<LeftMouse>|	g<LeftMouse>	   在鼠标点击的关键字处显示 ":tag"
 		g<MiddleMouse>	   同 <C-MiddleMouse>
 |g<RightMouse>|	g<RightMouse>	   同 <C-RightMouse>
 |g<Tab>|	g<Tab>		   跳到上次访问的 tab 页
@@ -786,21 +811,27 @@ WORD
 2.5 以 'z' 开头的命令							*z*
 
 Tag		Char						备注 普通模式动作	~
------------------------------------------------------------------------------- ~
 |z<CR>|		z<CR>		   重绘，把光标行移到 window 顶部，光标停在第一个非空白字符上
+				   光标置于第一个非空白字符处
 |zN<CR>|	z{height}<CR>	   重绘，把 window 设为 {height} 行高
 |z+|		z+		   光标移到第 N 行（默认 window 下方的那一行），否则同 "z<CR>"
+				   窗口），否则类似 "z<CR>"
 |z-|		z-		   重绘，把光标行移到 window 底部，光标停在第一个非空白字符上
+				   光标置于第一个非空白字符处
 |z.|		z.		   重绘，把光标行移到 window 中间，光标停在第一个非空白字符上
+				   光标置于第一个非空白字符处
 |z=|		z=		   给出拼写建议
 |zA|		zA		   递归地打开一个已关闭的折叠，或关闭一个已打开的折叠
+				   递归地
 |zC|		zC		   递归地关闭折叠
 |zD|		zD		   递归地删除折叠
 |zE|		zE		   清除所有折叠
 |zF|		zF		   为 N 行创建折叠
 |zG|		zG		   临时把该词标为拼写正确
 |zH|		zH		   'wrap' 关闭时，向右横向滚动半屏宽
+				   {char} 之前
 |zL|		zL		   'wrap' 关闭时，向左横向滚动半屏宽
+				   {char} 之后
 |zM|		zM		   把 'foldlevel' 设为零
 |zN|		zN		   设置 'foldenable'
 |zO|		zO		   递归地打开折叠
@@ -808,20 +839,23 @@ Tag		Char						备注 普通模式动作	~
 |zW|		zW		   临时把该词标为拼写错误
 |zX|		zX		   重新应用 'foldlevel'
 |z^|		z^		   光标移到第 N 行（默认 window 上方的那一行），否则同 "z-"
+				   窗口），否则类似 "z-"
 |za|		za		   打开一个已关闭的折叠，关闭一个已打开的折叠
 |zb|		zb		   重绘，把光标行移到 window 底部
 |zc|		zc		   关闭一个折叠
 |zd|		zd		   删除一个折叠
 |ze|		ze		   'wrap' 关闭时，横向滚动把光标置于
 				   屏幕末端（右侧）
+				   的屏幕
 |zf|		zf{motion}	   为 Nmove 文本创建折叠
 |zg|		zg		   永久把该词标为拼写正确
 |zh|		zh		   'wrap' 关闭时，向右滚动屏幕 N 个字符
+				   {char} 之前
 |zi|		zi		   切换 'foldenable'
 |zj|		zj		1  移到下一个折叠的起点
 |zk|		zk		1  移到上一个折叠的结尾
 |zl|		zl		   滚动屏幕 N 个字符
-				   向左
+				   {char} 之后
 |zm|		zm		   从 'foldlevel' 减一
 |zn|		zn		   重置 'foldenable'
 |zo|		zo		   打开折叠
@@ -849,11 +883,10 @@ Tag		Char						备注 普通模式动作	~
 
 这些可以在操作符之后、但尚未输入 {motion} 之前使用。
 
-Tag		Char		操作符等待模式动作	~
------------------------------------------------------------------------------- ~
-|o_v|		v		强制操作符按字符方式工作
-|o_V|		V		强制操作符按行方式工作
-|o_CTRL-V|	CTRL-V		强制操作符按块方式工作
+标签		字符		待处理运算符模式操作	~
+|o_v|		v		强制运算符按字符处理
+|o_V|		V		强制运算符按行处理
+|o_CTRL-V|	CTRL-V		强制运算符按块处理
 
 ==============================================================================
 3. Visual 模式						*visual-index*
@@ -861,7 +894,6 @@ Tag		Char		操作符等待模式动作	~
 可视模式中的大多数命令与普通模式相同。这里列出的是有差异的那些。
 
 Tag		Command	      备注 可视模式动作	~
------------------------------------------------------------------------------- ~
 |v_CTRL-\_CTRL-N| CTRL-\ CTRL-N	   停止可视模式
 |v_CTRL-\_CTRL-G| CTRL-\ CTRL-G	   进入普通模式
 |v_CTRL-A|	CTRL-A		2  给高亮文本中的数字加 N
@@ -870,9 +902,9 @@ Tag		Command	      备注 可视模式动作	~
 |v_<BS>|	<BS>		2  Select 模式：删除高亮区域
 |v_CTRL-H|	CTRL-H		2  同 <BS>
 |v_CTRL-O|	CTRL-O		   临时从 Select 模式切到 Visual 模式，
-				   执行一条命令
+				   Nmove 文本
 |v_CTRL-V|	CTRL-V		   使可视模式变为块状或
-				   停止可视模式
+				   模式
 |v_CTRL-X|	CTRL-X		2  从高亮文本中的数字减去 N
 |v_<Esc>|	<Esc>		   停止可视模式
 |v_CTRL-]|	CTRL-]		   跳到高亮的 tag
@@ -890,7 +922,7 @@ Tag		Command	      备注 可视模式动作	~
 |v_b_A|		A		2  块模式：在所有行中追加相同文本，
 				   位于高亮区之后
 |v_C|		C		2  删除高亮行并开始
-				   插入
+				   开始插入
 |v_D|		D		2  删除高亮行
 |v_b_I|		I		2  块模式：在所有行中插入相同文本，
 				   位于高亮区之前
@@ -900,12 +932,12 @@ Tag		Command	      备注 可视模式动作	~
 |v_P|		P		   用 register 的内容替换高亮区；
 				   register 内容不变
 |v_R|		R		2  删除高亮行并开始
-				   插入
+				   开始插入
 |v_S|		S		2  删除高亮行并开始
-				   插入
+				   开始插入
 |v_U|		U		2  把高亮区变为大写
 |v_V|		V		   使可视模式变为按行，或停止
-				   可视模式
+				   模式
 |v_X|		X		2  删除高亮行
 |v_Y|		Y		   yank 高亮行
 |v_aquote|	a"		   用双引号字符串
@@ -923,6 +955,7 @@ Tag		Command	      备注 可视模式动作	~
 |v_a`|		a`		   用反引号字符串
 				   扩展高亮区
 |v_ab|		ab		   用 () 块扩展高亮区
+|v_al|		al		   将高亮区域扩展到所有行
 |v_ap|		ap		   用段落扩展高亮区
 |v_as|		as		   用句子扩展高亮区
 |v_at|		at		   用 tag 块扩展高亮区
@@ -937,7 +970,7 @@ Tag		Command	      备注 可视模式动作	~
 				   插入空格
 |v_gq|		gq		2  格式化高亮行
 |v_gv|		gv		   交换当前与上一次的
-				   高亮区域
+				   区域
 |v_iquote|	i"		   用双引号字符串扩展
 				   高亮区（不含引号）
 |v_i'|		i'		   用单引号字符串扩展
@@ -953,6 +986,7 @@ Tag		Command	      备注 可视模式动作	~
 |v_i`|		i`		   用反引号字符串扩展
 				   高亮区（不含反引号）
 |v_ib|		ib		   用内层 () 块扩展高亮区
+|v_il|		il		   选择光标下的内部行
 |v_ip|		ip		   用内层段落扩展高亮区
 |v_is|		is		   用内层句子扩展高亮区
 |v_it|		it		   用内层 tag 块扩展高亮区
@@ -980,13 +1014,13 @@ Tag		Command	      备注 可视模式动作	~
 文件名、tag、命令等。
 
 Tag		Command		命令行编辑模式动作	~
------------------------------------------------------------------------------- ~
-		CTRL-@		未使用
+		CTRL-@			未使用
 |c_CTRL-A|	CTRL-A		对光标前的模式做补全，并插入所有
 				匹配
 |c_CTRL-B|	CTRL-B		光标移到命令行开头
 |c_CTRL-C|	CTRL-C		同 <Esc>
 |c_CTRL-D|	CTRL-D		列出与光标前模式匹配的补全项
+				光标前方
 |c_CTRL-E|	CTRL-E		光标移到命令行末尾
 'cedit'		CTRL-F		'cedit' 的默认值：打开
 				命令行 window；否则未使用
@@ -999,6 +1033,7 @@ Tag		Command		命令行编辑模式动作	~
 				光标前的模式做补全
 |c_<S-Tab>|	<S-Tab>	同 CTRL-P
 |c_wildchar|	'wildchar'	对光标前的模式做补全（默认：<Tab>）
+				光标（默认：<Tab>）
 |c_CTRL-I|	CTRL-I		同 <Tab>
 |c_<NL>|	<NL>		同 <CR>
 |c_CTRL-J|	CTRL-J		同 <CR>
@@ -1022,8 +1057,9 @@ Tag		Command		命令行编辑模式动作	~
 				如同手动键入
 |c_CTRL-R_CTRL-R| CTRL-R CTRL-R {regname}
 |c_CTRL-R_CTRL-O| CTRL-R CTRL-O {regname}
-				把 register 或光标下对象的内容按原样插入
+				把 register 或光标下对象的内容按原样插入，
 		CTRL-S		未使用，或用于终端控制流
+		CTRL-S		   未使用，或用于终端控制流
 |c_CTRL-T|	CTRL-T		'incsearch' 生效时跳到上一个匹配
 |c_CTRL-U|	CTRL-U		删除光标与命令行开头之间的
 				所有字符
@@ -1045,7 +1081,7 @@ Tag		Command		命令行编辑模式动作	~
 |c_CTRL-]|	CTRL-]		触发缩写
 |c_CTRL-^|	CTRL-^		切换是否使用 |:lmap| 映射
 |c_<Del>|	<Del>		删除光标下的字符
-
+------------------------------------------------------------------------------
 |c_<Left>|	<Left>		光标左移
 |c_<S-Left>|	<S-Left>	光标左移一个词
 |c_<C-Left>|	<C-Left>	光标左移一个词
@@ -1067,6 +1103,7 @@ Tag		Command		命令行编辑模式动作	~
 
 wildmenu 模式中的命令（见 'wildmenu'）
 
+		字符		通配菜单操作	~
 		<Up>		上移到父菜单
 		<Down>		下移到子菜单
 		<Left>		选择上一个匹配
@@ -1078,8 +1115,9 @@ wildmenu 模式中的命令（见 'wildmenu'）
 
 wildmenu 模式中，'wildoptions' 设为 "pum" 时的命令
 
-		<PageUp>	选择往前几项的匹配
-		<PageDown>	选择往后几项的匹配
+		字符		通配菜单操作	~
+		<PageUp>	选择几个条目前的匹配项
+		<PageDown>	选择几个条目后的匹配项
 
 ==============================================================================
 5. Terminal 模式				*terminal-mode-index*
@@ -1091,18 +1129,16 @@ wildmenu 模式中，'wildoptions' 设为 "pum" 时的命令
 用 |t_CTRL-\_CTRL-O| 执行一条普通模式命令后再返回
 终端模式。
 
-
-你找到了，Arthur！				*holy-grail*
-
 ==============================================================================
 6. EX 命令				*Ex-command* *ex-cmd-index* *:index*
+
+你找到了，Arthur！				*holy-grail*
 
 这是所有 ":" 命令的一份简短但完整的清单，不涉及任何参数。
 命令名中可选的部分写在 [] 内。
 命令按其名称的非可选部分排序。
 
 Tag		Command		动作 ~
------------------------------------------------------------------------------- ~
 |:|		:		什么都不做
 |:range|	:{range}	跳到 {range} 的最后一行
 |:!|		:!		过滤行或执行一条外部命令
@@ -1123,8 +1159,10 @@ Tag		Command		动作 ~
 |:abclear|	:abc[lear]	清除所有缩写
 |:aboveleft|	:abo[veleft]	让拆分的 window 出现在左侧或上方
 |:all|		:al[l]		为参数列表中的每个文件打开一个 window
+				列表
 |:amenu|		:am[enu]	为所有模式输入新的菜单项
 |:anoremenu|	:an[oremenu]	为所有模式输入不会被重新映射的新菜单
+				被重新映射
 |:args|		:ar[gs]		打印参数列表
 |:argadd|	:arga[dd]	向参数列表添加项
 |:argdedupe|	:argded[upe]	从参数列表中去除重复项
@@ -1143,11 +1181,14 @@ Tag		Command		动作 ~
 |:ball|		:ba[ll]		为 buffer 列表中的每个 buffer 打开一个 window
 |:badd|		:bad[d]		向 buffer 列表添加 buffer
 |:balt|		:balt		类似 ":badd"，但也会设置替换文件
+|:bcd|		:bc[d]		为缓冲区更改目录
+|:bchdir|	:bch[dir]	为缓冲区更改目录
 |:bdelete|	:bd[elete]	从 buffer 列表中移除一个 buffer
 |:belowright|	:bel[owright]	让拆分的 window 出现在右侧或下方
 |:bfirst|	:bf[irst]	跳到 buffer 列表中的第一个 buffer
 |:blast|	:bl[ast]	跳到 buffer 列表中的最后一个 buffer
 |:bmodified|	:bm[odified]	跳到 buffer 列表中下一个已修改的 buffer
+				已被修改
 |:bnext|	:bn[ext]	跳到 buffer 列表中的下一个 buffer
 |:botright|	:bo[tright]	让拆分的 window 出现在底部或最右侧
 |:bprevious|	:bp[revious]	跳到 buffer 列表中的上一个 buffer
@@ -1250,6 +1291,7 @@ Tag		Command		动作 ~
 |:doautoall|	:doautoa[ll]	对所有已加载的 buffer 应用自动命令
 |:dp|		:d[elete]p	|:delete| 带 'p' 标志的简写
 |:drop|		:dr[op]	跳到正在编辑该文件的 window，或在当前 window 中编辑该文件
+				当前窗口
 |:dsearch|	:ds[earch]	列出一个 #define
 |:dsplit|	:dsp[lit]	拆分 window 并跳到 #define
 |:edit|		:e[dit]	编辑一个文件
@@ -1272,6 +1314,7 @@ Tag		Command		动作 ~
 |:ex|		:ex		同 ":edit"
 |:execute|	:exe[cute]	执行表达式的结果
 |:exit|		:exi[t]		同 ":xit"
+|:exmode|	:exm[ode]	切换到|Ex-mode|
 |:exusage|	:exu[sage]	Ex 命令总览
 |:fclose|	:fc[lose]	关闭浮动 window
 |:file|		:f[ile]		显示或设置当前文件名
@@ -1317,8 +1360,10 @@ Tag		Command		动作 ~
 |:inoremenu|	:inoreme[nu]	类似 ":noremenu"，但用于插入模式
 |:intro|	:int[ro]	打印介绍信息
 |:iput|		:ip[ut]		类似 |:put|，但把缩进调整到当前行
+				当前行
 |:isearch|	:is[earch]	列出标识符匹配的其中一行
 |:isplit|	:isp[lit]	拆分 window 并跳到标识符的定义处
+				标识符
 |:iunmap|	:iu[nmap]	类似 ":unmap"，但用于插入模式
 |:iunabbrev|	:iuna[bbrev]	类似 ":unabbrev"，但用于插入模式
 |:iunmenu|	:iunme[nu]	移除插入模式的菜单
@@ -1377,6 +1422,7 @@ Tag		Command		动作 ~
 |:loadview|	:lo[adview]	从文件加载当前 window 的视图
 |:lockmarks|	:loc[kmarks]	后续命令保持 mark 位置不变
 |:lockvar|	:lockv[ar]	锁定变量
+|:log|		:log		查看日志文件
 |:lolder|	:lol[der]	跳到更旧的位置列表
 |:lopen|	:lop[en]	打开位置 window
 |:lprevious|	:lp[revious]	跳到上一个位置
@@ -1421,6 +1467,7 @@ Tag		Command		动作 ~
 |:noremap|	:no[remap]	输入不会被重新映射的映射
 |:nohlsearch|	:noh[lsearch]	暂停 'hlsearch' 高亮
 |:noreabbrev|	:norea[bbrev]	输入不会被重新映射的缩写
+				已重新映射
 |:noremenu|	:noreme[nu]	输入不会被重新映射的菜单
 |:normal|	:norm[al]	执行普通模式命令
 |:noswapfile|	:nos[wapfile]	后续命令不创建交换文件
@@ -1438,7 +1485,9 @@ Tag		Command		动作 ~
 |:ounmap|	:ou[nmap]	类似 ":unmap"，但用于操作符等待模式
 |:ounmenu|	:ounme[nu]	移除操作符等待模式的菜单
 |:packadd|	:pa[ckadd]	从 'packpath' 添加插件
+|:packdel|	:packd[el]	移除 |vim.pack| 插件
 |:packloadall|	:packl[oadall]	加载 'packpath' 下的所有包
+|:packupdate|	:packu[pdate]	更新 |vim.pack| 插件
 |:pbuffer|	:pb[uffer]	在预览 window 中编辑 buffer
 |:pclose|	:pc[lose]	关闭预览 window
 |:pedit|	:ped[it]	在预览 window 中编辑文件
@@ -1503,19 +1552,29 @@ Tag		Command		动作 ~
 |:runtime|	:ru[ntime]	执行 'runtimepath' 中的 vim script
 |:substitute|	:s[ubstitute]	查找并替换文本
 |:sNext|	:sN[ext]	拆分 window 并跳到参数列表中的上一个文件
+				参数列表
 |:sandbox|	:san[dbox]	在沙箱中执行命令
 |:sargument|	:sa[rgument]	拆分 window 并跳到参数列表中的指定文件
+				参数列表
 |:sall|		:sal[l]		为参数列表中的每个文件打开一个 window
 |:saveas|	:sav[eas]	以另一个文件名保存文件。
 |:sbuffer|	:sb[uffer]	拆分 window 并跳到 buffer 列表中的指定文件
+				缓冲区列表
 |:sbNext|	:sbN[ext]	拆分 window 并跳到 buffer 列表中的上一个文件
+				缓冲区列表
 |:sball|	:sba[ll]	为 buffer 列表中的每个文件打开一个 window
 |:sbfirst|	:sbf[irst]	拆分 window 并跳到 buffer 列表中的第一个文件
+				缓冲区列表
 |:sblast|	:sbl[ast]	拆分 window 并跳到 buffer 列表中的最后一个文件
+				列表
 |:sbmodified|	:sbm[odified]	拆分 window 并跳到 buffer 列表中已修改的文件
+				缓冲区列表
 |:sbnext|	:sbn[ext]	拆分 window 并跳到 buffer 列表中的下一个文件
+				列表
 |:sbprevious|	:sbp[revious]	拆分 window 并跳到 buffer 列表中的上一个文件
+				缓冲区列表
 |:sbrewind|	:sbr[ewind]	拆分 window 并跳到 buffer 列表中的第一个文件
+				缓冲区列表
 |:scriptnames|	:scr[iptnames]	列出所有被执行的 Vim script 的名称
 |:scriptencoding| :scripte[ncoding]  被执行的 Vim script 所用的编码
 |:set|		:se[t]		显示或设置选项
@@ -1524,17 +1583,20 @@ Tag		Command		动作 ~
 |:setlocal|	:setl[ocal]	局部显示或设置选项
 |:sfind|	:sf[ind]	拆分当前 window 并在 'path' 中编辑文件
 |:sfirst|	:sfir[st]	拆分 window 并跳到参数列表中的第一个文件
+				参数列表
 |:sign|		:sig[n]		操作 sign
 |:silent|	:sil[ent]	静默运行命令
 |:sleep|	:sl[eep]	在若干秒内什么都不做
 |:sleep!|	:sl[eep]!	在若干秒内什么都不做，且不显示
 				光标
 |:slast|	:sla[st]	拆分 window 并跳到参数列表中的最后一个文件
+				参数列表
 |:smagic|	:sm[agic]	带 'magic' 的 :substitute
 |:smap|		:smap		类似 ":map"，但用于 Select 模式
 |:smapclear|	:smapc[lear]	移除 Select 模式的所有映射
 |:smenu|		:sme[nu]	为 Select 模式添加菜单
 |:snext|	:sn[ext]	拆分 window 并跳到参数列表中的下一个文件
+				参数列表
 |:snomagic|	:sno[magic]	带 'nomagic' 的 :substitute
 |:snoremap|	:snor[emap]	类似 ":noremap"，但用于 Select 模式
 |:snoremenu|	:snoreme[nu]	类似 ":noremenu"，但用于 Select 模式
@@ -1549,7 +1611,9 @@ Tag		Command		动作 ~
 |:spellwrong|	:spellw[rong]	添加一个拼写错误
 |:split|	:sp[lit]	拆分当前 window
 |:sprevious|	:spr[evious]	拆分 window 并跳到参数列表中的上一个文件
+				参数列表
 |:srewind|	:sre[wind]	拆分 window 并跳到参数列表中的第一个文件
+				参数列表
 |:stop|		:st[op]		挂起编辑器或退出到 shell
 |:stag|		:sta[g]		拆分 window 并跳到某个 tag
 |:startinsert|	:star[tinsert]	开始插入模式
@@ -1592,6 +1656,7 @@ Tag		Command		动作 ~
 |:tfirst|	:tf[irst]	跳到第一个匹配的 tag
 |:throw|	:th[row]	抛出一个异常
 |:tjump|	:tj[ump]	类似 ":tselect"，但只有一个匹配时直接跳转
+				仅有一个匹配项
 |:tlast|	:tl[ast]	跳到最后一个匹配的 tag
 |:tlmenu|	:tlm[enu]	为 |Terminal-mode| 添加菜单
 |:tlnoremenu|	:tln[oremenu]	类似 ":noremenu"，但用于 |Terminal-mode|
@@ -1614,6 +1679,7 @@ Tag		Command		动作 ~
 |:undolist|	:undol[ist]	列出撤销树的叶子
 |:unabbreviate|	:una[bbreviate]	移除缩写
 |:unhide|	:unh[ide]	为 buffer 列表中的每个已加载文件打开一个 window
+				缓冲区列表
 |:uniq|		:uni[q]		去除重复的行
 |:unlet|	:unl[et]	删除变量
 |:unlockvar|	:unlo[ckvar]	解锁变量
@@ -1621,6 +1687,7 @@ Tag		Command		动作 ~
 |:unmenu|	:unme[nu]	移除菜单
 |:unsilent|	:uns[ilent]	以非静默方式运行命令
 |:update|	:up[date]	若 buffer 已修改则写入
+|:uptime|	:upt[ime]	显示 Nvim 的运行时长
 |:vglobal|	:v[global]	对不匹配的行执行命令
 |:version|	:ve[rsion]	打印版本号及其它信息
 |:verbose|	:verb[ose]	在设置了 'verbose' 的情况下执行命令
@@ -1642,13 +1709,16 @@ Tag		Command		动作 ~
 |:windo|	:wind[o]	在每个 window 中执行命令
 |:write|	:w[rite]	写入文件
 |:wNext|	:wN[ext]	写入文件并跳到参数列表中的上一个文件
+				参数列表
 |:wall|		:wa[ll]		写入所有（已改动的）buffer
 |:while|	:wh[ile]	只要条件成立就执行循环
 |:winsize|	:wi[nsize]	获取或设置 window 大小（已过时）
 |:wincmd|	:winc[md]	执行一条 Window（CTRL-W）命令
 |:winpos|	:winp[os]	获取或设置 window 位置
 |:wnext|	:wn[ext]	写入文件并跳到参数列表中的下一个文件
+				参数列表
 |:wprevious|	:wp[revious]	写入文件并跳到参数列表中的上一个文件
+				参数列表
 |:wq|		:wq		写入文件并退出 window 或 Vim
 |:wqall|		:wqa[ll]	写入所有已改动的 buffer 并退出 Vim
 |:wshada|	:wsh[ada]	写入 ShaDa 文件

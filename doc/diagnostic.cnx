@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 诊断框架                                                 *vim.diagnostic*
 
 Nvim 提供了一个用于显示来自外部工具的错误或警告的框架，这些错误或警告统称为
@@ -412,13 +413,13 @@ DiagnosticChanged       诊断发生变化后。在 Lua 中使用时，新诊断
 ==============================================================================
 Lua 模块：vim.diagnostic                                 *diagnostic-api*
 
-*vim.Diagnostic*
-    继承：|vim.Diagnostic.Set|
+vim.Diagnostic                                                *vim.Diagnostic*
+    扩展自：|vim.Diagnostic.Set|
 
                                                         *diagnostic-structure*
 
-    诊断使用与 Nvim API 其余部分相同的索引方式（即行和列从 0 开始）。
-    |api-indexing|
+    诊断信息使用 |api-indexing|（即 0 起始的行号，列号以 0 起始的字节索引表示）。
+    另请参阅 |vim.pos| 和 |vim.range|，用于将其他系统中的位置进行转换。
 
     字段： ~
       • {bufnr}       (`integer`) Buffer 编号
@@ -431,9 +432,9 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
       • {severity}    (`vim.diagnostic.Severity`) 诊断的严重级别
                       |vim.diagnostic.severity|
 
-*vim.Diagnostic.Set*
-    诊断使用与 Nvim API 其余部分相同的索引方式（即行和列从 0 开始）。
-    |api-indexing|
+vim.Diagnostic.Set                                        *vim.Diagnostic.Set*
+    诊断信息使用与 Nvim API 其余部分相同的索引方式（即
+    行号从 0 开始，列号以从 0 开始的字节索引表示）。|api-indexing|
 
     字段： ~
       • {code}?       (`string|integer`) 诊断代码
@@ -451,49 +452,57 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
       • {source}?     (`string`) 诊断的来源
       • {user_data}?  (`any`) 插件可添加的任意数据
 
-*vim.diagnostic.GetOpts*
-    一个含有下列键的表：
+vim.diagnostic.GetOpts                                *vim.diagnostic.GetOpts*
+    一个包含以下键的表：
 
     字段： ~
-      • {enabled}?    (`boolean`，默认：`nil`）仅限定为已启用或已禁用的诊断。如果为
-                      nil，则忽略启用状态。见 |vim.diagnostic.enable()|
-      • {lnum}?       (`integer`) 仅限定为跨越指定行号的诊断。
+      • {enabled}?    (`boolean`, 默认值：`nil`) 将诊断限制为仅
+                      已启用或已禁用的诊断。如果为 nil，则忽略启用状态。请参阅
+                      |vim.diagnostic.enable()|
+      • {lnum}?       (`integer`) 将诊断限制为覆盖
+                      指定行号（从 0 开始计数，请参阅
+                      |diagnostic-structure|).
       • {namespace}?  (`integer[]|integer`) 仅限定为一个或多个命名空间。
-      • {severity}?   (`vim.diagnostic.SeverityFilter`) 见
-                      |diagnostic-severity|。
+      • {severity}?    (`vim.diagnostic.SeverityFilter`) 见
+                      |diagnostic-severity|.
 
-*vim.diagnostic.JumpOpts*
-    继承：|vim.diagnostic.GetOpts|
+vim.diagnostic.JumpOpts                              *vim.diagnostic.JumpOpts*
+    扩展自：|vim.diagnostic.GetOpts|
 
     含有下列键的配置表。某些参数的默认值可以用 |vim.diagnostic.config()| 更改。
 
+    字段： ~
+      • {count}?       (`integer`) 要移动的诊段数，
+                       从 {pos} 开始。正整数表示向前移动
     字段： ~
       • {count}?       (`integer`) 从 {pos} 开始要移动的诊断数量。正整数向前移动
                        {count} 条诊断，负整数向后移动 {count} 条诊断。与 {diagnostic}
                        互斥。
       • {diagnostic}?  (`vim.Diagnostic`) 要跳转到的诊断。与 {count}、{namespace} 和
-                       {severity} 互斥。见 |vim.Diagnostic|。
       • {on_jump}?     (`fun(diagnostic:vim.Diagnostic?, bufnr:integer)`)
                        可选回调，以跳转到的诊断作为参数调用。
       • {pos}?         (`[integer,integer]`) 光标位置，形式为 `(row, col)` 元组。
+      • {pos}?         (`[integer,integer]`) 将光标位置作为 `(row, col)`
                        见 |nvim_win_get_cursor()|。用于在使用 {count} 时查找最近的
+                       当使用 {count} 时，定位到最近的诊断信息。仅当
+                       {count} 非空时生效。默认值为当前光标位置
                        诊断。仅在 {count} 非 nil 时使用。默认为当前光标位置。
       • {severity}?    (`vim.diagnostic.SeverityFilter`) 见
-                       |diagnostic-severity|。
+                       |diagnostic-severity|.
       • {winid}?       (`integer`，默认：`0`）Window ID
       • {wrap}?        (`boolean`，默认：`true`）是否在文件首尾之间循环。类似于
                        'wrapscan'。
 
-*vim.diagnostic.NS*
+vim.diagnostic.NS                                          *vim.diagnostic.NS*
 
     字段： ~
       • {disabled}?  (`boolean`)
       • {name}       (`string`)
-      • {opts}       (`vim.diagnostic.Opts`) 见 |vim.diagnostic.Opts|。
+      • {opts}       (`vim.diagnostic.Opts`)
       • {user_data}  (`table`)
 
-*vim.diagnostic.Opts*
-    下面许多配置选项接受下列之一：
+vim.diagnostic.Opts                                      *vim.diagnostic.Opts*
+    以下许多配置选项均接受下列值之一：
     • `false`：禁用此功能
     • `true`：启用此功能，使用默认设置。
     • `table`：启用此功能并使用覆盖值。使用空表以采用默认值。
@@ -502,9 +511,12 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
     字段： ~
       • {float}?             (`boolean|vim.diagnostic.Opts.Float|fun(namespace?: integer|integer[], bufnr:integer): vim.diagnostic.Opts.Float`)
                              floating window 的选项。见
-                             |vim.diagnostic.Opts.Float|。
+                             |vim.diagnostic.Opts.Float|.
+      • {jump}?              (`vim.diagnostic.Opts.Jump`) 默认值用于
       • {jump}?              (`vim.diagnostic.Opts.Jump`) |vim.diagnostic.jump()| 的
-                             默认值。见 |vim.diagnostic.Opts.Jump|。
+                             |vim.diagnostic.Opts.Jump|.
+      • {severity_sort}?  (`boolean|{reverse?:boolean}`，默认：`false`）
+                             按严重程度对诊断进行排序。这会影响
       • {severity_sort}?     (`boolean|{reverse?:boolean}`，默认：`false`）
                              按严重级别排序诊断。这会影响标记、虚拟文本和高亮的显示
                              顺序。为 true 时，较高严重级别先于较低严重级别显示（例如
@@ -513,22 +525,25 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
       • {signs}?             (`boolean|vim.diagnostic.Opts.Signs|fun(namespace: integer, bufnr:integer): vim.diagnostic.Opts.Signs`，默认：`true`）
                              为诊断使用标记 |diagnostic-signs|。
       • {status}?            (`vim.diagnostic.Opts.Status`) 状态栏组件的选项。见
-                             |vim.diagnostic.Opts.Status|。
+                             状态行组件。
       • {underline}?         (`boolean|vim.diagnostic.Opts.Underline|fun(namespace: integer, bufnr:integer): vim.diagnostic.Opts.Underline`，默认：`true`）
                              用于引起对诊断的注意（"underline" 是
                              个并不准确的名称）。控制
                              |hl-DiagnosticUnnecessary| 和
                              |hl-DiagnosticDeprecated| 高亮。
       • {update_in_insert}?  (`boolean`，默认：`false`）在插入模式中更新诊断（如果为
+                             插入模式下（如果为 `false`，诊断会
                              `false`，诊断在 |InsertLeave| 时更新）
       • {virtual_lines}?     (`boolean|vim.diagnostic.Opts.VirtualLines|fun(namespace: integer, bufnr:integer): vim.diagnostic.Opts.VirtualLines`，默认：`false`）
                              为诊断使用虚拟行。
       • {virtual_text}?      (`boolean|vim.diagnostic.Opts.VirtualText|fun(namespace: integer, bufnr:integer): vim.diagnostic.Opts.VirtualText`，默认：`false`）
                              为诊断使用虚拟文本。如果为某个命名空间设置了多条诊断，
                              则显示每条诊断一个前缀 + 最后一条诊断消息。
+                             每个诊断信息 + 最后一条诊断消息会
+                             显示。
 
-*vim.diagnostic.Opts.Float*
-    继承：|vim.lsp.util.open_floating_preview.Opts|
+vim.diagnostic.Opts.Float                          *vim.diagnostic.Opts.Float*
+    扩展自：|vim.lsp.util.open_floating_preview.Opts|
 
 
     字段： ~
@@ -573,7 +588,7 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
                           与 {prefix} 相同，但把文本追加到诊断之后而非之前。覆盖
                           |vim.diagnostic.config()| 中的设置。
 
-*vim.diagnostic.Opts.Jump*
+vim.diagnostic.Opts.Jump                            *vim.diagnostic.Opts.Jump*
 
     字段： ~
       • {on_jump}?   (`fun(diagnostic:vim.Diagnostic?, bufnr:integer)`)
@@ -583,34 +598,37 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
       • {wrap}?      (`boolean`，默认：true）|vim.diagnostic.jump()| 的 {wrap}
                      参数的默认值。
 
-*vim.diagnostic.Opts.Signs*
+vim.diagnostic.Opts.Signs                          *vim.diagnostic.Opts.Signs*
 
     字段： ~
       • {linehl}?    (`table<vim.diagnostic.Severity,string>`) 一个把
                      |diagnostic-severity| 映射到标记所在整行所用高亮组的表。
       • {numhl}?     (`table<vim.diagnostic.Severity,string>`) 一个把
-                     |diagnostic-severity| 映射到标记所在行号所用高亮组的表。
+      • {numhl}?     (`table<vim.diagnostic.Severity,string>`) 一个用于映射的表
+                     |diagnostic-severity| 映射到标记所在整行所用高亮组的表。
+放置符号的行号。
+      • {priority}?  (`integer`, 默认值：`10`) 用于符号的基础优先级。当使用 {severity_sort} 时，符号的优先级
       • {priority}?  (`integer`，默认：`10`）用于标记的基础优先级。使用
                      {severity_sort} 时，标记的优先级会根据其严重级别调整。否则所有
                      标记使用相同的优先级。
       • {severity}?  (`vim.diagnostic.SeverityFilter`) 仅为匹配给定严重级别的诊断
-                     显示标记 |diagnostic-severity|
-      • {text}?      (`table<vim.diagnostic.Severity,string>`) 一个把
-                     |diagnostic-severity| 映射到在标记列和状态栏中显示的标记文本的
-                     表。默认情况下，错误、警告、信息和提示分别使用 `"E"`、`"W"`、
-                     `"I"` 和 `"H"`。示例： >lua
+                     |diagnostic-severity|
+      • {text}?      (`table<vim.diagnostic.Severity|vim.diagnostic.SeverityName,string>`)
+                     一个用于将 |diagnostic-severity| 映射到应在符号列和状态行中显示的符号文本的表。默认情况下，
+                     分别为错误、警告、信息和提示使用 `"E"`、`"W"`、`"I"` 和 `"H"`。
+                     示例： >lua
                          vim.diagnostic.config({
                            signs = { text = { [vim.diagnostic.severity.ERROR] = 'E', ... } }
                          })
 <
 
-*vim.diagnostic.Opts.Status*
+vim.diagnostic.Opts.Status                        *vim.diagnostic.Opts.Status*
 
     字段： ~
       • {format}?  (`fun(counts:table<vim.diagnostic.Severity,integer>): string`)
                    一个接受 |diagnostic-severity| 到相应严重级别诊断数量（仅包含至少
                    有 1 条诊断的级别）的映射、并返回 'statusline' 组件的函数。高亮必须
-                   由 `format` 函数应用。示例： >lua
+                   `format` 函数。示例： >lua
                        local signs = {
                          [vim.diagnostic.severity.ERROR] = "A",
                          -- ...
@@ -633,29 +651,34 @@ Lua 模块：vim.diagnostic                                 *diagnostic-api*
                        })
 <
 
-*vim.diagnostic.Opts.Underline*
+vim.diagnostic.Opts.Underline                  *vim.diagnostic.Opts.Underline*
 
     字段： ~
       • {severity}?  (`vim.diagnostic.SeverityFilter`) 仅为匹配给定严重级别的诊断加
                      下划线 |diagnostic-severity|。
 
-*vim.diagnostic.Opts.VirtualLines*
+vim.diagnostic.Opts.VirtualLines            *vim.diagnostic.Opts.VirtualLines*
 
     字段： ~
-      • {current_line}?  (`boolean`，默认：`false`）仅显示当前行的诊断。
+      • {current_line}?  (`boolean`, 默认值: `false`) 仅显示当前行的诊断信息
+                         在 |CursorHold| 时更新，请参阅
+                         'updatetime'。
       • {format}?        (`fun(diagnostic:vim.Diagnostic): string?`) 一个以诊断作为
                          输入并返回字符串或 nil 的函数。如果返回值为 nil，则该处理器
                          不显示这条诊断。否则输出文本被用于显示该诊断。
+• {overflow}? (`'trunc'|'scroll'|'wrap'|'auto'`，默认值：`auto`)
+                         请参阅
+                         |nvim_buf_set_extmark()| 中的 `virt_lines_overflow`。
       • {severity}?      (`vim.diagnostic.SeverityFilter`) 仅为匹配给定严重级别的诊断
                          显示虚拟行 |diagnostic-severity|
+• {source}?        (`boolean|"if_many"`) 在虚拟行中包含诊断来源。使用 `'if_many'` 仅在缓冲区中存在多个诊断来源时才显示来源。否则，任何真值都表示始终显示诊断来源。
 
-*vim.diagnostic.Opts.VirtualText*
+vim.diagnostic.Opts.VirtualText              *vim.diagnostic.Opts.VirtualText*
 
     字段： ~
-      • {current_line}?       (`boolean`) 根据当前光标行显示或隐藏诊断。如果为
-                              `true`，则只显示当前光标行上的诊断。如果为 `false`，
-                              则显示当前光标行之外的所有诊断。如果为 `nil`，则显示
-                              所有诊断。（默认 `nil`）
+• {current_line}?       (`boolean`, 默认值：`nil`) 根据当前光标所在行显示或隐藏诊断信息。如果为 `true`，则仅显示当前光标所在行上的诊断信息。如果为 `false`，则显示除当前光标所在行之外的所有诊断信息。如果
+                              `nil`，所有诊断信息均会显示。更新于
+                              |CursorHold|，请参阅 'updatetime'。
       • {format}?             (`fun(diagnostic:vim.Diagnostic): string?`) 如果不为
                               nil，返回值即用于显示该诊断的文本。示例： >lua
                                   function(diagnostic)
@@ -710,17 +733,19 @@ config({opts}, {namespace})                          *vim.diagnostic.config()*
                      为一个配置表（见 |vim.diagnostic.Opts|）。
       • {namespace}  (`integer?`) 更新给定命名空间的选项。省略时，更新全局诊断选项。
 
-    返回： ~
-        (`vim.diagnostic.Opts?`) 如果省略 {opts}，返回当前诊断配置。
-        见 |vim.diagnostic.Opts|。
+    重载：~
+      • `fun(opts?: nil, namespace?: integer): vim.diagnostic.Opts`
 
-count({bufnr}, {opts})                                *vim.diagnostic.count()*
+    返回：~
+        (`vim.diagnostic.Opts?`) 如果省略 {opts}，则返回当前的诊断配置。
+        
+
+count({buf}, {opts})                                  *vim.diagnostic.count()*
     获取当前诊断数量。
 
     参数： ~
-      • {bufnr}  (`integer?`) 要从中获取诊断的 buffer 编号。使用 0 表示当前
-                 buffer，或 nil 表示所有 buffer。
-      • {opts}   (`vim.diagnostic.GetOpts?`) 见 |vim.diagnostic.GetOpts|。
+      • {buf}   (`integer?`) 要获取诊断信息的缓冲区编号。使用 0 表示当前缓冲区，或 nil 表示所有缓冲区。
+      • {opts}  (`vim.diagnostic.GetOpts?`)
 
     返回： ~
         (`table<integer, integer>`) 以实际存在的严重级别值（见
@@ -744,29 +769,26 @@ fromqflist({list}, {opts})                       *vim.diagnostic.fromqflist()*
     把 quickfix 条目列表转换为诊断列表。
 
     参数： ~
-      • {list}  (`vim.quickfix.entry[]`) 来自 |getqflist()| 或 |getloclist()| 的
-                quickfix 条目列表。
+      • {list}  (`vim.fn.getqflist.ret.item[]`) 来自 |getqflist()| 或 |getloclist()| 的快速修复列表项列表。
       • {opts}  (`table?`) 含有下列键的配置表：
                 • {merge_lines}? (`boolean`) 为 true 时，valid=0 的条目会以换行符
                   追加到前一个有效条目的消息之后。（默认：false）
 
-    返回： ~
-        (`vim.Diagnostic[]`) 见 |vim.Diagnostic|。
+    返回：~
+        (`vim.Diagnostic[]`)
 
-get({bufnr}, {opts})                                    *vim.diagnostic.get()*
+get({buf}, {opts})                                      *vim.diagnostic.get()*
     获取当前诊断。
 
     修改返回表中的诊断不会产生任何效果。要在 buffer 中设置诊断，请使用
     |vim.diagnostic.set()|。
 
     参数： ~
-      • {bufnr}  (`integer?`) 要从中获取诊断的 buffer 编号。使用 0 表示当前
-                 buffer，或 nil 表示所有 buffer。
-      • {opts}   (`vim.diagnostic.GetOpts?`) 见 |vim.diagnostic.GetOpts|。
+      • {buf}   (`integer?`) 要获取诊断信息的缓冲区编号。使用 0 表示当前缓冲区，或 nil 表示所有缓冲区。
+      • {opts}  (`vim.diagnostic.GetOpts?`)
 
-    返回： ~
-        (`vim.Diagnostic[]`) 保证存在 `bufnr`、`end_lnum`、`end_col` 和 `severity`
-        字段。见 |vim.Diagnostic|。
+    返回：~
+        (`vim.Diagnostic[]`)
 
 get_namespace({namespace})                    *vim.diagnostic.get_namespace()*
     获取命名空间元数据。
@@ -774,8 +796,8 @@ get_namespace({namespace})                    *vim.diagnostic.get_namespace()*
     参数： ~
       • {namespace}  (`integer`) 诊断命名空间
 
-    返回： ~
-        (`vim.diagnostic.NS`) 命名空间元数据。见 |vim.diagnostic.NS|。
+    返回值：~
+        (`vim.diagnostic.NS`) 命名空间元数据
 
 get_namespaces()                             *vim.diagnostic.get_namespaces()*
     获取当前诊断命名空间。
@@ -787,22 +809,22 @@ get_namespaces()                             *vim.diagnostic.get_namespaces()*
 get_next({opts})                                   *vim.diagnostic.get_next()*
     获取最接近光标位置的下一条诊断。
 
-    参数： ~
-      • {opts}  (`vim.diagnostic.JumpOpts?`) 见 |vim.diagnostic.JumpOpts|。
+    参数：~
+      • {opts}  (`vim.diagnostic.JumpOpts?`)
 
-    返回： ~
-        (`vim.Diagnostic?`) 下一条诊断。见 |vim.Diagnostic|。
+    返回值：~
+        (`vim.Diagnostic?`) 下一个诊断信息
 
 get_prev({opts})                                   *vim.diagnostic.get_prev()*
     获取最接近光标位置的上一条诊断。
 
-    参数： ~
-      • {opts}  (`vim.diagnostic.JumpOpts?`) 见 |vim.diagnostic.JumpOpts|。
+    参数：~
+      • {opts}  (`vim.diagnostic.JumpOpts?`)
 
-    返回： ~
-        (`vim.Diagnostic?`) 上一条诊断。见 |vim.Diagnostic|。
+    返回：~
+        (`vim.Diagnostic?`) 上一个诊断
 
-hide({namespace}, {bufnr})                             *vim.diagnostic.hide()*
+hide({namespace}, {buf})                               *vim.diagnostic.hide()*
     隐藏当前显示的诊断。
 
     这只会清除 buffer 中显示的装饰。诊断可以用 |vim.diagnostic.show()| 重新显示。
@@ -812,8 +834,8 @@ hide({namespace}, {bufnr})                             *vim.diagnostic.hide()*
 
     参数： ~
       • {namespace}  (`integer?`) 诊断命名空间。省略时，隐藏所有命名空间的诊断。
-      • {bufnr}      (`integer?`) Buffer 编号，0 表示当前 buffer。省略时，隐藏所有
-                     buffer 中的诊断。
+      • {buf}        (`integer?`) 缓冲区编号，或 0 表示当前缓冲区。当
+                     省略时，隐藏所有缓冲区中的诊断。
 
 is_enabled({filter})                             *vim.diagnostic.is_enabled()*
     检查诊断是否已启用。
@@ -833,21 +855,20 @@ is_enabled({filter})                             *vim.diagnostic.is_enabled()*
 jump({opts})                                           *vim.diagnostic.jump()*
     移动到一条诊断。
 
-    参数： ~
-      • {opts}  (`vim.diagnostic.JumpOpts`) 见 |vim.diagnostic.JumpOpts|。
+    参数：~
+      • {opts}  (`vim.diagnostic.JumpOpts`)
 
-    返回： ~
-        (`vim.Diagnostic?`) 移动到的诊断。见 |vim.Diagnostic|。
+    返回：~
+        (`vim.Diagnostic?`) 已移动到的诊断信息。
 
-                                                      *vim.diagnostic.match()*
-match({str}, {pat}, {groups}, {severity_map}, {defaults})
+match({str}, {pat}, {groups}, {severity_map}, {defaults})  *vim.diagnostic.match()*
     从字符串解析诊断。
 
     例如，考虑 linter 输出中的一行： >
         WARNING filename:27:3: Variable 'foo' does not exist
 <
 
-    可以用下面的代码把它解析为 |vim.Diagnostic| 结构： >lua
+    这可以解析为以下 |vim.Diagnostic.Set| 结构： >lua
         local s = "WARNING filename:27:3: Variable 'foo' does not exist"
         local pattern = "^(%w+) %w+:(%d+):(%d+): (.+)$"
         local groups = { "severity", "lnum", "col", "message" }
@@ -857,29 +878,28 @@ match({str}, {pat}, {groups}, {severity_map}, {defaults})
     参数： ~
       • {str}           (`string`) 要从中解析诊断的字符串。
       • {pat}           (`string`) 带捕获组的 Lua 模式。
-      • {groups}        (`string[]`) |vim.Diagnostic| 结构中要与 {pat} 的捕获关联的
-                        字段列表。
+      • {groups}        (`string[]`) 用于与 {pat} 的捕获结果关联的 |vim.Diagnostic.Set|
+                        结构中的字段列表。
       • {severity_map}  (`table`) 一个把 {groups} 中的 severity 字段映射到
                         |vim.diagnostic.severity| 中某一项的表。
       • {defaults}      (`table?`) 任何未在 {groups} 中列出的字段的默认值表。省略时，
                         数值默认为 0，"severity" 默认为 ERROR。
 
-    返回： ~
-        (`vim.Diagnostic?`) |vim.Diagnostic| 结构，如果 {pat} 无法匹配 {str} 则为
-        `nil`。
+    返回值：~
+        (`vim.Diagnostic.Set?`) |vim.Diagnostic.Set| 结构，或若
+        {pat} 无法匹配 {str}，则返回 `nil`。
 
 open_float({opts})                               *vim.diagnostic.open_float()*
     在floating window 中显示诊断。
 
-    参数： ~
-      • {opts}  (`vim.diagnostic.Opts.Float?`) 见
-                |vim.diagnostic.Opts.Float|。
+    参数：~
+      • {opts}  (`vim.diagnostic.Opts.Float?`)
 
     返回（多个）： ~
         (`integer?`) float_bufnr
         (`integer?`) winid
 
-reset({namespace}, {bufnr})                           *vim.diagnostic.reset()*
+reset({namespace}, {buf})                             *vim.diagnostic.reset()*
     移除给定命名空间中的所有诊断。
 
     与 |vim.diagnostic.hide()| 不同，该函数会移除所有保存的诊断。它们无法用
@@ -888,18 +908,18 @@ reset({namespace}, {bufnr})                           *vim.diagnostic.reset()*
 
     参数： ~
       • {namespace}  (`integer?`) 诊断命名空间。省略时，移除所有命名空间的诊断。
-      • {bufnr}      (`integer?`) 移除给定 buffer 的诊断。省略时，移除所有 buffer 的
-                     诊断。
+      • {buf}        (`integer?`) 移除指定缓冲区的诊断信息。
+                     如果省略，则移除所有缓冲区的诊断信息。
 
-set({namespace}, {bufnr}, {diagnostics}, {opts})        *vim.diagnostic.set()*
+set({namespace}, {buf}, {diagnostics}, {opts})          *vim.diagnostic.set()*
     为给定命名空间和 buffer 设置诊断。
 
     参数： ~
       • {namespace}    (`integer`) 诊断命名空间
-      • {bufnr}        (`integer`) Buffer 编号
-      • {diagnostics}  (`vim.Diagnostic.Set[]`) 见 |vim.Diagnostic.Set|。
-      • {opts}         (`vim.diagnostic.Opts?`) 传给 |vim.diagnostic.show()| 的显示
-                       选项。见 |vim.diagnostic.Opts|。
+      • {buf}          (`integer`) 缓冲区编号
+      • {diagnostics}  (`vim.Diagnostic.Set[]`)
+      • {opts}         (`vim.diagnostic.Opts?`) 要传递给
+                       |vim.diagnostic.show()| 的显示选项
 
 setloclist({opts})                               *vim.diagnostic.setloclist()*
     把 buffer 诊断添加到位置列表。
@@ -933,30 +953,31 @@ setqflist({opts})                                 *vim.diagnostic.setqflist()*
                   如果已存在使用该标题的 quickfix 列表，则更新它。如果不存在，则创建
                   新的 quickfix 列表。
 
-                                                       *vim.diagnostic.show()*
-show({namespace}, {bufnr}, {diagnostics}, {opts})
+show({namespace}, {buf}, {diagnostics}, {opts})        *vim.diagnostic.show()*
     为给定命名空间和 buffer 显示诊断。
 
     参数： ~
+      • {namespace}    (`integer?`) 诊断命名空间。如果省略，则显示
+                       所有命名空间的诊断。
+      • {buf}          (`integer?`) 缓冲区编号，或 0 表示当前缓冲区。
       • {namespace}    (`integer?`) 诊断命名空间。省略时，显示所有命名空间的诊断。
       • {bufnr}        (`integer?`) Buffer 编号，0 表示当前 buffer。省略时，显示所有
                        buffer 中的诊断。
       • {diagnostics}  (`vim.Diagnostic[]?`) 要显示的诊断。省略时，使用给定命名空间
                        和 buffer 已保存的诊断。这可用于在不保存的情况下显示一组诊断，
                        或只显示诊断的一个子集。当 {namespace} 或 {bufnr} 为 nil 时
-                       不可使用。见 |vim.Diagnostic|。
-      • {opts}         (`vim.diagnostic.Opts?`) 显示选项。见
-                       |vim.diagnostic.Opts|。
+                       {namespace} 或 {buf} 为 nil。
+      • {opts}         (`vim.diagnostic.Opts?`) 显示选项。
 
-status({bufnr})                                      *vim.diagnostic.status()*
+status({buf})                                        *vim.diagnostic.status()*
     返回当前 buffer 诊断的格式化字符串。诊断数为 0 的严重级别会被省略。例如
     `E:2 W:3 I:4 H:5`
 
     要自定义外观，见 |vim.diagnostic.Opts.Status|。
 
-    参数： ~
-      • {bufnr}  (`integer?`) 要从中获取诊断的 buffer 编号。默认为 0，即当前
-                 buffer
+    参数：~
+      • {buf}  (`integer?`) 从中获取诊断信息的缓冲区编号。默认值为
+               0，表示当前缓冲区
 
     返回： ~
         (`string`)
@@ -964,8 +985,8 @@ status({bufnr})                                      *vim.diagnostic.status()*
 toqflist({diagnostics})                            *vim.diagnostic.toqflist()*
     把诊断列表转换为可传给 |setqflist()| 或 |setloclist()| 的 quickfix 条目列表。
 
-    参数： ~
-      • {diagnostics}  (`vim.Diagnostic[]`) 见 |vim.Diagnostic|。
+    参数：~
+      • {diagnostics}  (`vim.Diagnostic[]`)
 
     返回： ~
         (`table[]`) Quickfix 列表条目 |setqflist-what|

@@ -4,7 +4,8 @@
 		     VIM USER MANUAL	by Bram Moolenaar
 
 
-			    在程序中移动
+==============================================================================
+在程序中移动
 
 
 Vim 的作者是个程序员。难怪 Vim 里包含这么多帮助编写程序的功能。你可以四处跳
@@ -159,19 +160,18 @@ Vim 有一个把两件事都做了的简写命令： >
 
 	:tselect tagname
 
-Vim 会给你列出一串选择：
-
-	  # pri kind tag	       file ~
-	  1 F	f    mch_init	       os_amiga.c ~
-		       mch_init() ~
-	  2 F	f    mch_init	       os_mac.c ~
-		       mch_init() ~
-	  3 F	f    mch_init	       os_msdos.c ~
-		       mch_init(void) ~
-	  4 F	f    mch_init	       os_riscos.c ~
-		       mch_init() ~
-	Enter nr of choice (<CR> to abort):  ~
-
+Vim 会给你列出一串选择： >
+	  # pri kind tag	       file
+	  1 F	f    mch_init	       os_amiga.c
+		       mch_init()
+	  2 F	f    mch_init	       os_mac.c
+		       mch_init()
+	  3 F	f    mch_init	       os_msdos.c
+		       mch_init(void)
+	  4 F	f    mch_init	       os_riscos.c
+		       mch_init()
+	Enter nr of choice (<CR> to abort):
+<
 现在你就可以输入想跳到的那个匹配的编号（在第一列里）。其它列里的信息能让你
 大致了解该匹配定义在哪里。
 
@@ -187,6 +187,7 @@ Vim 会给你列出一串选择：
 
 猜测 tag 名
 
+命令行补全是避免输入长 tag 名的好办法。只要输入开头一点，然后按 <Tab>：
 命令行补全是避免输入长 tag 名的好办法。只要输入开头一点，然后按 <Tab>： >
 
 	:tag write_<Tab>

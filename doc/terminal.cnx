@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 终端模拟器                                     *terminal* *terminal-emulator*
 
 Nvim 内嵌了一个基于 libvterm 的 VT220/xterm 终端模拟器。终端以一种特殊的
@@ -31,7 +32,7 @@ Nvim 内嵌了一个基于 libvterm 的 VT220/xterm 终端模拟器。终端以�
     :vsplit term://top
 
 <    注意：要在 autocmd 中打开 "term://" buffer，需要 |autocmd-nested| 修饰符。
->vim
+    必须指定修饰符。 >vim
         autocmd VimEnter * ++nested split term://sh
 <    （这里仅作参考提及；请改用 |:terminal|。）
 
@@ -40,6 +41,15 @@ Nvim 内嵌了一个基于 libvterm 的 VT220/xterm 终端模拟器。终端以�
 buffer（通过重新启动 {cmd}）。
 
 终端环境按照 |jobstart-env| 中的方式初始化。
+
+==============================================================================
+MS-Windows ConPTY                      *terminal-ms-windows* *terminal-conpty*
+
+系统 ConPTY（位于 "kernel32.dll" 中）会修改某些 VT 序列，这可能导致 |:terminal| 输出出现乱码。如需使用 Windows Terminal 项目中较新的 ConPTY，请将其 "conpty.dll"（和 "OpenConsole.exe"）放在 Nvim 可执行文件旁边。如果存在该 "conpty.dll"，Nvim 将使用它；否则将回退到
+系统 ConPTY，并记录实际使用的是哪一个 (|$NVIM_LOG_FILE|)： >
+    Loaded new ConPTY from conpty.dll
+    Loaded system ConPTY from kernel32.dll
+<
 
 ==============================================================================
 输入                                                      *terminal-input*
@@ -111,9 +121,8 @@ buffer（通过重新启动 {cmd}）。
 你可以用 TermOpen autocmd 更改这些默认值： >vim
     :autocmd TermOpen * setlocal list
 
-默认情况下，终端进程结束时显示 "[Process exited]"。要禁用这一点，你可以删除
-"nvim.terminal" 的 TermClose 处理器（这也会删除其他 |default-autocmds| 的
-TermClose 功能）： >vim
+TermClose 功能）：
+删除其他 |default-autocmds| TermClose 功能）： >vim
     :autocmd! nvim.terminal TermClose
 <
 
@@ -148,10 +157,10 @@ shell 可以发出 "OSC 7" 序列，以告知当前目录（CWD）何时发生�
   }
   PROMPT_COMMAND='print_osc7'
 
-在确认 shell 会发出 OSC 7 之后，你就可以在 Nvim 中处理它。下面的代码会在
-:terminal buffer 中 shell 的 CWD 发生变化时运行 :lcd： >lua
+在确保您的 shell 已发出 OSC 7 后，现在便可在 Nvim 中处理该序列。以下代码会在您的 shell 当前工作目录发生变化时运行 |:bcd|，从而使 :terminal
+缓冲区本地目录始终与 shell 保持一致： >lua
 
-  vim.api.nvim_create_autocmd({ 'TermRequest' }, {
+  vim.api.nvim_create_autocmd('TermRequest', {
     desc = 'Handles OSC 7 dir change requests',
     callback = function(ev)
       local val, n = string.gsub(ev.data.sequence, '\027]7;file://[^/]*', '')
@@ -162,21 +171,19 @@ shell 可以发出 "OSC 7" 序列，以告知当前目录（CWD）何时发生�
           vim.notify('invalid dir: '..dir)
           return
         end
-        vim.b[ev.buf].osc7_dir = dir
-        if vim.api.nvim_get_current_buf() == ev.buf then
-          vim.cmd.lcd(dir)
-        end
+        vim.cmd.bcd(dir)
       end
     end
   })
 
 要试用它，请选中上面的代码并用 `:'<,'>lua` 执行，然后在 :terminal buffer 中运行
-这条命令： >
+在 :terminal 缓冲区中运行此命令： >
 
     printf "\033]7;file://./foo/bar\033\\"
 
 OSC 52：写入系统剪贴板                                     *terminal-osc52*
 
+:terminal 缓冲区中的应用程序可通过以下方式写入系统剪贴板
 :terminal buffer 中的应用程序可以通过发出 OSC 52 序列来写入系统剪贴板。示例： >
 
     printf '\033]52;;%s\033\\' "$(echo -n 'Hello world' | base64)"
@@ -209,9 +216,9 @@ shell 可以发出语义转义序列（OSC 133）来标记每个提示符开始�
 如果你的 shell 按上文所述发出 OSC 133，|]]| 和 |[[| 动作会跳转到下一个/上一个
 提示符。
 
-                                               *shell-prompt-signs*
-要在标记列中为每个终端提示符显示一个 sign（标记），请在 |TermRequest| 处理器中调用
-|nvim_buf_set_extmark()|： >lua
+                                                *shell-prompt-signs*
+要为每个终端提示添加标记，请调用 |nvim_buf_set_extmark()|
+从 |TermRequest| 处理程序中调用： >lua
 
     vim.api.nvim_create_autocmd('TermOpen', {
       command = 'setlocal signcolumn=auto',
@@ -247,6 +254,12 @@ shell 可以发出语义转义序列（OSC 133）来标记每个提示符开始�
 使用 |jobwait()| 检查终端作业是否已完成： >vim
     let running = jobwait([&channel], 0)[0] == -1
 <
+
+==============================================================================
+概念                                                   *terminal-concepts*
+
+待办
+
 ==============================================================================
 :Termdebug 插件                           *terminal-debug* *terminal-debugger*
                                                *package-termdebug* *termdebug*
@@ -256,9 +269,9 @@ shell 可以发出语义转义序列（OSC 133）来标记每个提示符开始�
 
 启动 ~
                                                         *termdebug-starting*
-用这条命令加载插件： >vim
+使用此命令加载插件： >vim
     packadd termdebug
-从 |vimrc| 文件加载插件时，要加上 "!" 属性： >vim
+从 |vimrc| 文件加载插件时，添加 "!" 属性： >vim
     packadd! termdebug
 <                                                       *:Termdebug*
 要开始调试，请使用 `:Termdebug` 或 `:TermdebugCommand` 并跟上命令名，例如： >vim
@@ -290,6 +303,7 @@ shell 可以发出语义转义序列（OSC 133）来标记每个提示符开始�
 而不在 gdb window 中暂停（光标会位于被调试的 window 中）。例如： >vim
     :TermdebugCommand! vim --clean
 
+要将 gdb 附加到已运行的可执行文件，或使用核心文件，请传递额外
 要把 gdb 附加到已在运行的可执行文件，或使用 core 文件，请传入额外的参数。例如： >vim
     :Termdebug vim core
     :Termdebug vim 98343
@@ -326,11 +340,15 @@ Gdb 会命中 ex_help 断点。source window 现在显示 ex_cmds.c 文件。设
     "eap->arg": 0x555555e68855 "gui"
 这样你就可以检查局部变量的值。你也可以把焦点切到 gdb window 并使用 "print" 命
 令，
-例如： >
+gdb 窗口并使用 "print" 命令，例如： >
     print *eap
+如果鼠标指针移动功能正常，当
+鼠标停留在 gdb 可求值的文本上时，Vim 也会显示气球提示。
+您也可以使用 "K" 映射，该映射将使用 Nvim 浮动窗口
+来显示结果。
+
 如果鼠标移动可用，当鼠标停留在可被 gdb 求值的文本上时，Vim 还会显示气泡提示。
 你也可以使用 "K" 映射，它会使用 Nvim floating window 来显示结果。
-
 现在回到 source window，把光标放到 for 循环之后的第一行，然后输入： >
     :Break
 你会看到出现一个 "1" 标记，表示新的断点。现在运行 ":Cont" 命令，代码会执行到该
@@ -344,7 +362,7 @@ Gdb 会命中 ex_help 断点。source window 现在显示 ex_cmds.c 文件。设
 
 你可以通过在 gdb window 中输入以下命令来查看调用栈： >
     where
-在栈帧之间移动，例如： >
+在栈帧之间移动，例如使用： >
     frame 3
 source window 会显示源代码，位置是调用到更深一层的地方。
 
@@ -384,13 +402,16 @@ source window 会显示源代码，位置是调用到更深一层的地方。
       :Tbreak main
 <
 - *:Clear* 删除光标位置的断点
+- *:ToggleBreak* 在光标位置设置断点，或删除光标位置的所有断点
 
-- *:Step*      执行 gdb 的 "step" 命令
-- *:Over*      执行 gdb 的 "next" 命令（`:Next` 是 Vim 命令）
-- *:Until*     执行 gdb 的 "until" 命令
-- *:Finish*    执行 gdb 的 "finish" 命令
-- *:Continue*  执行 gdb 的 "continue" 命令
-- *:Stop*      中断程序
+- *:Step*       执行 gdb 的“step”命令
+- *:Over*       执行 gdb 的“next”命令（`:Next` 是一个 Vim 命令）
+- *:Until*      执行 gdb 的“until”命令
+- *:Finish*     执行 gdb 的“finish”命令
+- *:Continue*   执行 gdb 的“continue”命令
+- *:RunOrContinue* 如果程序正在运行，则执行 gdb 的“continue”命令，
+                 否则运行程序
+- *:Stop*       中断程序
 
 如果 gdb 停在某个源代码行，而当前没有显示源代码的 window，则会为源代码创建一个
 新 window。如果源代码 window 中的 buffer 已被修改且无法放弃，也会发生这种情况。
@@ -415,14 +436,16 @@ Gdb 会给每个断点一个编号。在 Vim 中，该编号会以红色背景�
 再次运行 `:Evaluate`（或 `K`）可以把光标移到该 window 中。
 
 
-在栈帧之间导航 ~
+浏览栈帧 ~
                                 *termdebug-frames* *:Frame* *:Up* *:Down*
-- `:Frame` [frame]      选择栈帧 [frame]，它可以是栈帧编号、地址或函数名
-                       （默认：当前栈帧）
-- `:Up` [count]         向上 [count] 个栈帧（默认：1；即调用当前栈帧的那个）
-- `+`                    同上（见 |termdebug_map_plus| 以禁用）
-- `:Down` [count]        向下 [count] 个栈帧（默认：1；即当前栈帧调用的那个）
-- `-`                    同上（见 |termdebug_map_minus| 以禁用）
+- `:Frame` [frame]       选择栈帧 [frame]，其形式为栈帧编号、
+                       地址或函数名（默认：当前栈帧）
+- `:Up` [count]          向上移动 [count] 个栈帧（默认：1；
+                       调用当前栈帧的栈帧）
+- `+`                    同上（参见 |termdebug_map_plus| 以禁用）
+- `:Down` [count]        向下移动 [count] 个栈帧（默认：1；被当前栈帧调用的栈帧
+                       的栈帧）
+- `-`                    同上（参见 |termdebug_map_minus| 以禁用）
 
 
 其他命令 ~
@@ -433,6 +456,7 @@ Gdb 会给每个断点一个编号。在 Vim 中，该编号会以红色背景�
 - *:Asm*      跳转到显示反汇编的 window，如果不存在则创建它
 - *:Var*      跳转到显示局部变量和参数变量的 window，如果不存在则创建它。
             每当程序停止时该 window 都会更新
+            程序已停止
 
 事件 ~
                                                         *termdebug-events*
@@ -451,13 +475,14 @@ Gdb 会给每个断点一个编号。在 Vim 中，该编号会以红色背景�
   "quit" 命令之后。
 - *TermdebugStopPost* 调试结束之后，与 gdb 相关的 window 已关闭，调试 buffer 已
   清除，调试之前的状态已恢复。
+  调试缓冲区已被清除，并恢复了调试前的状态。
 
 
 自定义 ~
                                 *termdebug-customizing* *g:termdebug_config*
 过去使用若干全局变量进行配置。这些已弃用，推荐使用 g:termdebug_config 字典。当
 g:termdebug_config 存在时，其他全局变量将**不会**被使用。
-推荐的做法是从一个空字典开始： >vim
+推荐的方式是从一个空字典开始： >vim
     let g:termdebug_config = {}
 
 然后你可以按下文所述向该字典添加条目。弃用的全局变量名也一并列出以便完整。如果你
@@ -474,7 +499,7 @@ g:termdebug_config 存在时，其他全局变量将**不会**被使用。
 - 会另外打开一个 :terminal window 来运行被调试的程序。
 
                                                 *termdebug_use_prompt*
-提示符模式可以这样启用： >vim
+提示模式可与以下项一起使用： >vim
     let g:termdebug_config['use_prompt'] = 1
 如果没有 g:termdebug_config，可以使用： >vim
     let g:termdebug_use_prompt = 1
@@ -485,19 +510,19 @@ termdebug 插件启用了一些默认映射。termdebug 会话结束后，所有
 
                                         *termdebug_map_K* *termdebug-mappings*
 K 键通常被映射到 |:Evaluate|，除非已经存在针对 K 的 buffer 局部（|:map-local|）
-映射。如果你不想要这个映射，请使用： >vim
+到 K 的映射已存在。如果不需要此映射，请使用： >vim
     let g:termdebug_config['map_K'] = 0
 如果没有 g:termdebug_config，可以使用： >vim
     let g:termdebug_map_K = 0
 <
                                                 *termdebug_map_minus*
 - 键通常被映射到 |:Down|，除非已经存在针对 - 键的 buffer 局部映射。如果你不想要
-这个映射，请使用： >vim
+键已存在。如果不需要此键，请使用： >vim
     let g:termdebug_config['map_minus'] = 0
 <
                                                 *termdebug_map_plus*
 + 键通常被映射到 |:Up|，除非已经存在针对 + 键的 buffer 局部映射。如果你不想要
-这个映射，请使用： >vim
+键已存在。如果不需要此键，请使用： >vim
     let g:termdebug_config['map_plus'] = 0
 <
                                                 *termdebug_disasm_window*
@@ -537,29 +562,29 @@ CTRL-C 不会中断。因此你会看到 `:Continue` 命令使用的是 "continu
 GDB 命令 ~
                                                         *g:termdebugger*
 要更改 gdb 命令的名称，请在调用 `:Termdebug` 之前设置 g:termdebug_config 中的
-"debugger" 条目或 "g:termdebugger" 变量： >vim
+`:Termdebug`: >vim
     let g:termdebug_config['command'] = "mygdb"
 如果没有 g:termdebug_config，可以使用： >vim
     let g:termdebugger = "mygdb"
 
-如果该命令需要参数，请使用列表： >vim
+如果命令需要参数，请使用列表： >vim
     let g:termdebug_config['command'] = ['rr', 'replay', '--']
 如果没有 g:termdebug_config，可以使用： >vim
     let g:termdebugger = ['rr', 'replay', '--']
 
 如果你是鼠标派，也可以定义一个用右键执行某个终端命令（例如求值光标下的变量）的
-映射： >vim
+光标： >vim
     nnoremap <RightMouse> :Evaluate<CR>
 或设置/取消断点： >vim
     nnoremap <RightMouse> :Break<CR>
 
 
 为了调试器能正常工作，会向 gdb 添加若干参数。如果你想修改它们，请添加一个用于
-过滤 参数列表的函数： >vim
+如果要修改它们，请添加一个函数来过滤参数列表： >vim
     let g:termdebug_config['command_filter'] = MyDebugFilter
 
 如果你不想添加这些参数，但又确实需要设置 "pty"，请用一个函数来添加必要的参数：
->vim
+"pty"，请使用一个函数添加必要的参数： >vim
     let g:termdebug_config['command_add_args'] = MyAddArguments
 该函数调用时会传入目前的参数列表，以及第二个参数 pty 的名称。
                                                         *gdb-version*
@@ -599,7 +624,7 @@ gdb 7.12 或更高版本。如果你遇到这个错误： >
 - Set breakpoint          `:Break`
 - Clear breakpoint        `:Clear`
 - Evaluate                `:Evaluate`
-如果你不想要这些，请用下面的设置禁用： >vim
+如果不想启用此功能，则通过以下方式禁用： >vim
     let g:termdebug_config['popup'] = 0
 如果没有 g:termdebug_config，可以使用： >vim
     let g:termdebug_popup = 0
@@ -611,16 +636,16 @@ Termdebug 在标记列中使用断点 ID 的十六进制数来表示断点。如
 显示为 "F+"，因为标记只有两个屏幕单元格可用。你也可以改用十进制断点标记，此时大于
 99 的 ID 会显示为 "9+"。
 
-如果你想把断点标记自定义为在标记列中显示 `>>`： >vim
+如果您想自定义断点符号，以便在符号列中显示 `>>`： >vim
     let g:termdebug_config['sign'] = '>>'
-你也可以为前若干个断点分别指定标记： >vim
+您也可以为前几个断点分别指定符号： >vim
     let g:termdebug_config['signs'] = ['>1', '>2', '>3', '>4', '>5', '>6', '>7', '>8', '>9']
     let g:termdebug_config['sign'] = '>>'
-如果你想使用十进制（基数为 10）的断点标记： >vim
+如果您想使用十进制（基数 10）断点符号： >vim
     let g:termdebug_config['sign_decimal'] = 1
 如果 g:termdebug_config 变量尚不存在，你可以使用： >vim
     let g:termdebug_config = {'sign': '>>'}
-同样，要启用十进制标记： >vim
+同样，要启用十进制符号： >vim
     let g:termdebug_config = {'sign_decimal': 1}
 
 

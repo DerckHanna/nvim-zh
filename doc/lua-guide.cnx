@@ -2,7 +2,8 @@
 
                             NVIM 参考手册
 
-                          使用 Lua 配置 Nvim 的指南
+==============================================================================
+在 Nvim 中使用 Lua
 
 
                                        输入 |gO| 查看目录。
@@ -21,7 +22,7 @@
 Lua 编程语言的细节见 |luaref| 与 |lua-concepts|。
 
 ------------------------------------------------------------------------------
-关于 API 的几点说明                                              *lua-guide-api*
+关于 API                                                  *lua-guide-api*
 
 本指南的目的是介绍通过 Lua 与 Nvim 交互的不同方式（即"API"）。这个 API 由三个
 不同的层次组成：
@@ -76,6 +77,21 @@ Lua 代码：
       end
     EOF
 <
+                                                       *lua-guide-interrupt*
+通常情况下，Lua 无法被 |CTRL-C| 中断（Lua 不会隐式地
+"yield" 给 Nvim）。为了允许用户中断可能较慢的循环，请定期调用 |vim.wait()|。传入 `interval=0` 会跳过虚拟计时器
+设置，从而减少密集循环中每次调用的开销： >lua
+
+    while true do
+      -- ...work...
+      local _, code = vim.wait(0, nil, 0)
+      if code == -2 then -- CTRL-C.
+        break
+      end
+    end
+<
+另请参阅：https://github.com/neovim/neovim/issues/6800
+
 ------------------------------------------------------------------------------
 在启动时使用 Lua 文件                                         *lua-guide-config*
 
@@ -505,7 +521,7 @@ Nvim 调用 Lua 函数时总会传入一个表，其中含有关于被触发的�
 `function() end` 中以避免报错：
 >lua
     vim.api.nvim_create_autocmd('TextYankPost', {
-      callback = function() vim.hl.on_yank() end
+      callback = function() vim.hl.hl_op() end
     })
 <
 （由于在 Lua 函数定义中未使用的参数可以省略，这等价于 `function(args) ... end`。）
@@ -528,7 +544,7 @@ Nvim 调用 Lua 函数时总会传入一个表，其中含有关于被触发的�
 与映射类似，你可以（也应该）用 `desc` 添加描述：
 >lua
     vim.api.nvim_create_autocmd('TextYankPost', {
-      callback = function() vim.hl.on_yank() end,
+      callback = function() vim.hl.hl_op() end,
       desc = "Briefly highlight yanked text"
     })
 <
@@ -620,7 +636,7 @@ Nvim 调用 Lua 函数时总会传入一个表，其中含有关于被触发的�
 
 示例：
 >lua
-    vim.api.nvim_create_user_command('Test', 'echo "It works!"', {})
+    vim.api.nvim_create_user_command('Test', 'echo "It works!"')
     vim.cmd.Test()
     --> It works!
 <

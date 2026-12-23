@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Nadim Shaikli
 
 
+==============================================================================
 Vim 的阿拉伯语支持（选项与映射）				*Arabic*
 
 这些功能由 Nadim Shaikli <nadim-at-arabeyes.org> 创建
@@ -71,12 +72,13 @@ www.arabeyes.org 以获取有关在何处取得所需阿拉伯语字体的更多
 
 o  为 X Window 系统安装字体（Unix/Linux）
 
-   取决于你的系统，把 your_ARABIC_FONT 文件复制到你选定的目录中。
-   切换到包含阿拉伯语字体的目录，然后执行以下命令：
+   根据您的系统，将 your_ARABIC_FONT 文件复制到
+   您选择的目录中。然后进入包含
+   阿拉伯语字体的目录并执行以下命令： >
 
      %	mkfontdir
      %	xset +fp path_name_of_arabic_fonts_directory
-
+<
 
 ------------------------------------------------------------------------------
 用法

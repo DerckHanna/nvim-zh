@@ -6,7 +6,8 @@
 ==============================================================================
 快速参考指南
 
-						       *quickref* *Contents*
+							 *quickref* *Contents*
+
  标签	  主题				 标签	  主题	~
 |Q_ct|	帮助文件列表			|Q_re|	重复命令
 |Q_lr|	移动：左右			|Q_km|	按键映射
@@ -147,12 +148,12 @@ N 表示一个可选的计数，可以给出在命令之前。
 		   同上但不含数字	\P	\P
 	     匹配空白字符	\s	\s
 	 匹配非空白字符	\S	\S
-
+     ----------------------------------------------------------
 			       匹配 <Esc>	\e	\e
 			       匹配 <Tab>	\t	\t
 				匹配 <CR>	\r	\r
 				匹配 <BS>	\b	\b
-
+     ----------------------------------------------------------
      匹配前一 atom 零次或多次	*	\*
      匹配前一 atom 一次或多次	\+	\+
 	匹配前一 atom 零次或一次	\=	\=
@@ -481,6 +482,8 @@ N 表示一个可选的计数，可以给出在命令之前。
 |v_is|	   N  is	选择 "inner sentence"（句子内部）
 |v_ap|	   N  ap	选择 "a paragraph"（一个段落）
 |v_ip|	   N  ip	选择 "inner paragraph"（段落内部）
+|v_al|	      al	选择所有行
+|v_il|	      il	选择“内部行”
 |v_ab|	   N  ab	选择 "a block"（一个块，从 "[(" 到 "])"）
 |v_ib|	   N  ib	选择 "inner block"（块内部，从 "[(" 到 "])"）
 |v_aB|	   N  aB	选择 "a Block"（一个大块，从 `[{` 到 `]}`）
@@ -721,6 +724,7 @@ N 表示一个可选的计数，可以给出在命令之前。
 'foldnestmax'	  'fdn'     最大折叠深度
 'foldopen'	  'fdo'     哪些命令会打开一个折叠
 'foldtext'	  'fdt'     关闭的折叠用于显示的表达式
+'follow'		    multicursor: 移动操作会级联到所有光标
 'formatexpr'	  'fex'     "gq" 命令使用的表达式
 'formatlistpat'   'flp'     用于识别列表标题的模式
 'formatoptions'   'fo'	    自动排版如何进行
@@ -756,7 +760,6 @@ N 表示一个可选的计数，可以给出在命令之前。
 'isfname'	  'isf'     包含在文件名与路径名中的字符
 'isident'	  'isi'     包含在标识符中的字符
 'iskeyword'	  'isk'     包含在关键字中的字符
-'isprint'	  'isp'     可打印的字符
 'joinspaces'	  'js'	    合并命令在句号后留两个空格
 'jumpoptions'	  'jop'     指定跳转如何进行
 'keymap'	  'kmp'     键盘映射的名称
@@ -835,6 +838,7 @@ N 表示一个可选的计数，可以给出在命令之前。
 'scrollbind'	  'scb'     其他 window 滚动时本 window 也随之滚动
 'scrolljump'	  'sj'	    最少滚动的行数
 'scrolloff'	  'so'	    光标上下保留的最少行数
+'scrolloffpad'	  'sop'	    将光标垂直置于文件末尾的中间位置
 'scrollopt'	  'sbo'     'scrollbind' 应当如何表现
 'sections'	  'sect'    用于分隔 section 的 nroff 宏
 'secure'		    读取当前目录中 .vimrc 时的安全模式
@@ -1010,7 +1014,7 @@ N 表示一个可选的计数，可以给出在命令之前。
 |:version|	:ve[rsion]	显示版本信息
 |:normal|	:norm[al][!] {commands}
 				执行普通模式命令
-|gQ|		   gQ		切换到 "Ex" 模式
+|:exmode|	1q:		切换到 |Ex-mode|
 
 |:redir|	:redir >{file}		把消息重定向到 {file}
 |:silent|	:silent[!] {command}	静默地执行 {command}
@@ -1129,7 +1133,7 @@ N 表示一个可选的计数，可以给出在命令之前。
 |-+|	+[num]		    把光标放在第 [num] 行（默认：最后一行）
 |-+c|	+{command}	    载入文件之后执行 {command}
 |-+/|	+/{pat} {file} ..   把光标放在 {pat} 第一次出现处
-|-e|	-e		    Ex 模式，以 Ex 模式启动 vim
+|-e|	-e		    |Ex-mode|
 |-R|	-R		    只读模式，同时隐含 -n
 |-m|	-m		    不允许修改（复位 'write' 选项）
 |-d|	-d		    |diff-mode|
@@ -1184,7 +1188,7 @@ N 表示一个可选的计数，可以给出在命令之前。
 				   文件
 |:wN|	   :wN[ext][!] [file]	写入文件并编辑上一个文件
 
-	     在当前 window 中    在新 window 中	~
+	 在当前窗口中	 在新窗口中		操作 ~
 |:argument|  :argu[ment] N	  :sar[gument] N	编辑第 N 个文件
 |:next|      :n[ext]		  :sn[ext]		编辑下一个文件
 |:next_f|    :n[ext] {arglist}	  :sn[ext] {arglist}	定义新的参数列表

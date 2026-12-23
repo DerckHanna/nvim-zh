@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 自动命令					*autocmd* *autocommand*
 
 基础说明见用户手册中的 |40.3| 一节。
@@ -36,10 +37,10 @@
 
 Vimscript 命令如下所述。
 
-							*:au* *:autocmd*
+:au[tocmd] [group] {event} {aupat} [++once] [++nested] {cmd}  *:au* *:autocmd*
 :au[tocmd] [group] {event} {aupat} [++once] [++nested] {cmd}
 			把 {cmd} 加入命令列表：当 {event} 发生且文件匹配
-			{aupat}（|autocmd-pattern|）时，Vim 自动执行这些命令。
+			{aupat} |autocmd-pattern|.
 			这里 {event} 不能是 "*"。  *E1155*
 			注意：引号字符会被视为 :autocmd 的参数，而不会开始
 			一条注释。
@@ -47,14 +48,15 @@ Vimscript 命令如下所述。
 			按定义顺序执行。
 			[++nested] 见 |autocmd-nested|。
 							*autocmd-once*
-			如果提供了 [++once]，该命令只执行一次，随后被移除
+			如果指定了 [++once]，则该命令只执行一次
+			（针对 {event}，它可能是一个由逗号分隔的列表），
 			（「一次性」）。
 
 特殊模式 <buffer> 或 <buffer=N> 定义 buffer 局部的自动命令。见
 |autocmd-buflocal|。
 
 注意：只有当 "|" 出现在期望出现模式的位置时，":autocmd" 命令后面才能跟另
-一条命令。这样是可行的： >
+"|" 出现在预期为模式的位置。以下写法有效： >
 	:augroup mine | au! BufRead | augroup END
 但下面这样会把 "augroup" 视为所定义命令的一部分： >
 	:augroup mine | au! BufRead * | augroup END
@@ -216,7 +218,7 @@ Vimscript 命令如下所述。
 							*events* *{event}*
 Nvim 识别下列事件。事件名不区分大小写。
 
-							*BufAdd*
+*BufAdd*
 BufAdd				buffer 列表中新增一个 buffer 之后：把一个新
 				buffer，或者一个已存在但未列出的 buffer 加入
 				buffer 列表（启动期间除外，见 |VimEnter|），
@@ -225,7 +227,7 @@ BufAdd				buffer 列表中新增一个 buffer 之后：把一个新
 				注意：当前 buffer "%" 不是目标 buffer
 				"<afile>"、"<abuf>"。|<buffer=abuf>|
 
-							*BufDelete*
+*BufDelete*
 BufDelete			从 buffer 列表中删除一个 buffer 之前。如果该
 				buffer 已加载，可能会先调用 BufUnload。
 				也用于 buffer 列表中的某个 buffer 被重命名
@@ -234,22 +236,22 @@ BufDelete			从 buffer 列表中删除一个 buffer 之前。如果该
 				"<afile>"、"<abuf>"。|<buffer=abuf>|
 				不要切换到另一个 buffer。
 
-							*BufEnter*
+*BufEnter*
 BufEnter			进入（访问、切换到）一个新 buffer 或已存在
 				的 buffer 之后。适合用来设置 filetype 选项。
 				比较 |BufNew|，它对已存在的 buffer 不会触发。
 				在 |BufAdd| 之后。
 				在 |BufReadPost| 之后。
 
-							*BufFilePost*
+*BufFilePost*
 BufFilePost			用 ":file" 或 ":saveas" 命令改变当前 buffer
 				的名字之后。
 
-							*BufFilePre*
+*BufFilePre*
 BufFilePre			用 ":file" 或 ":saveas" 命令改变当前 buffer
 				的名字之前。
 
-							*BufHidden*
+*BufHidden*
 BufHidden			buffer 变为隐藏之前：当不再有 window 显示该
 				buffer，但该 buffer 尚未被卸载或删除时。
 
@@ -257,18 +259,14 @@ BufHidden			buffer 变为隐藏之前：当不再有 window 显示该
 				注意：当前 buffer "%" 不是目标 buffer
 				"<afile>"、"<abuf>"。|<buffer=abuf>|
 
-							*BufLeave*
+*BufLeave*
 BufLeave			离开去另一个 buffer 之前。离开或关闭当前
 				window、而新的当前 window 不是同一个 buffer
 				时也会触发。
 
 				退出 Vim 时 ":qa" 或 ":q" 不会用到它。
 
-							*BufModifiedSet*
-BufModifiedSet			buffer 的 `'modified'` 值被改变之后。是
-				|OptionSet| 的特殊情形。
-
-							*BufNew*
+*BufNew*
 BufNew				新建一个 buffer 之后（启动期间除外，见
 				|VimEnter|），或者重命名一个已存在的 buffer
 				之后。与 |BufEnter| 不同，访问（切换到）一个
@@ -277,33 +275,33 @@ BufNew				新建一个 buffer 之后（启动期间除外，见
 				"<afile>"、"<abuf>"。|<buffer=abuf>|
 				另见 |BufAdd|、|BufNewFile|。
 
-							*BufNewFile*
+*BufNewFile*
 BufNewFile			开始编辑一个不存在的文件时。可用来读入一个
 				骨架文件。
 
-						*BufRead* *BufReadPost*
-BufRead 或 BufReadPost		开始编辑一个新 buffer 时，在把文件读入
+BufRead 或 BufReadPost				*BufRead* *BufReadPost*
+				在开始编辑新缓冲区时，在
 				buffer 之后、处理 modeline 之前。要在处理
 				modeline 之后做某事，见 |BufWinEnter|。
 				也会在下列情况下触发：
 				- 以会让 buffer 获得名字的方式写入一个未命名
-				  的 buffer 时
-				- 成功恢复一个文件之后
 				- 执行 ":filetype detect" 时，对
-				  "filetypedetect" 组触发
-				不会在下列情况下触发：
+				- 对于 filetypedetect 组，在执行
+				  ":filetype detect" 时，或在以某种方式写入
+				  无名称缓冲区并使其获得名称时
 				- 对于 `:read file` 命令
 				- 当文件不存在时
+				- 当文件不存在时
 
-							*BufReadCmd*
+*BufReadCmd*
 BufReadCmd			开始编辑一个新 buffer 之前。它应当把文件读入
 				buffer。|Cmd-event|
 
-						*BufReadPre* *E200* *E201*
+*BufReadPre* *E200* *E201*
 BufReadPre			开始编辑一个新 buffer 时，在把文件读入
 				buffer 之前。如果文件不存在则不使用。
 
-							*BufUnload*
+*BufUnload*
 BufUnload			卸载一个 buffer、即该 buffer 中的文本即将
 				被释放之前。
 				在 BufWritePost 之后。
@@ -315,7 +313,7 @@ BufUnload			卸载一个 buffer、即该 buffer 中的文本即将
 				不要切换 buffer 或 window！
 				退出时如果 v:dying 为 2 或更大则不触发。
 
-							*BufWinEnter*
+*BufWinEnter*
 BufWinEnter			buffer 在某个 window 中显示之后。这可能发生
 				在该 buffer 被加载时（处理 modeline 之后），
 				或者某个隐藏的 buffer 被显示时（并且不再
@@ -327,7 +325,7 @@ BufWinEnter			buffer 在某个 window 中显示之后。这可能发生
 				对带当前 buffer 名字的 ":split" 会触发，因为
 				它会重新加载该 buffer。
 
-							*BufWinLeave*
+*BufWinLeave*
 BufWinLeave			buffer 从某个 window 中移除之前。如果它在
 				另一个 window 中仍然可见则不触发。
 				退出时也会触发。
@@ -336,7 +334,7 @@ BufWinLeave			buffer 从某个 window 中移除之前。如果它在
 				"<afile>"、"<abuf>"。|<buffer=abuf>|
 				退出时如果 v:dying 为 2 或更大则不触发。
 
-							*BufWipeout*
+*BufWipeout*
 BufWipeout			彻底删除一个 buffer 之前。如果该 buffer 已
 				加载且位于 buffer 列表中，可能会先调用
 				BufUnload 和 BufDelete 事件。也用于一个
@@ -346,10 +344,10 @@ BufWipeout			彻底删除一个 buffer 之前。如果该 buffer 已
 				"<afile>"、"<abuf>"。|<buffer=abuf>|
 				不要切换到另一个 buffer。
 
-						*BufWrite* *BufWritePre*
+*BufWrite* *BufWritePre*
 BufWrite 或 BufWritePre		把整个 buffer 写入文件之前。
 
-							*BufWriteCmd*
+*BufWriteCmd*
 BufWriteCmd			把整个 buffer 写入文件之前。它应当完成写入
 				文件的工作，并在成功时重置 'modified'，
 				除非 'cpo' 中包含 '+' 且写入的是另一个文件
@@ -359,11 +357,17 @@ BufWriteCmd			把整个 buffer 写入文件之前。它应当完成写入
 				'modified'。行范围请使用 |'[| 和 |']| 标记。
 				|Cmd-event|
 
-							*BufWritePost*
+*BufWritePost*
 BufWritePost			把整个 buffer 写入文件之后（应当撤销
 				BufWritePre 所做的改动）。
 
-							*ChanInfo*
+ChanClose						*ChanClose*
+				在通道被关闭后、被移除前触发。
+				即使是在没有使用 |autocmd-nested| 定义的自动命令内部，也会触发此事件。
+				设置以下 |v:event| 键：
+				    info	与 |nvim_get_chan_info()| 中的内容相同
+
+*ChanInfo*
 ChanInfo			channel 的状态发生变化，例如某个 RPC channel
 				的客户端描述了自身。
 				即使在未使用 |autocmd-nested| 定义的自动命令
@@ -371,21 +375,105 @@ ChanInfo			channel 的状态发生变化，例如某个 RPC channel
 				设置这些 |v:event| 键：
 				    info	与 |nvim_get_chan_info()| 相同
 
-							*ChanOpen*
+*ChanOpen*
 ChanOpen			channel 被打开之后。
 				即使在未使用 |autocmd-nested| 定义的自动命令
 				内部，它也会触发。
 				设置这些 |v:event| 键：
 				    info	与 |nvim_get_chan_info()| 相同
 
-							*CmdlineChanged*
+CmdAtom							*CmdAtom*
+				用户执行操作（一个输入“原子”）后：任何
+				普通命令、移动、操作符、插入
+				会话、Visual 序列、Ex 命令行
+				(":cnext<CR>")、映射（及其子原子）、宏，
+				或滚动/鼠标操作。
+
+				<amatch> 是该原子的“类型”（见下文）。
+				事件为 |deferred|。
+
+				仅适用于用户输入，不适用于程序化输入：
+
+				输入			原子 ~
+					键入的键		yes
+					映射、宏 "@q"	yes
+					|nvim_input()|		yes
+					|nvim_feedkeys()|	带 "t"（见说明）
+					氢		yes
+					|:normal|		no
+					API 请求		no
+					由脚本提供的 "@q"	no
+|multicursor| 级联	否
+					已中止的操作	否
+					终端模式按键	否
+					鼠标拖动/释放	否（待办？）
+
+注意：在映射执行期间输入的所有键都属于已解析的 `keys`。但输入 |Terminal-mode|（例如选择器/模糊查找器用户界面）会完成该原子操作：终端输入不会被捕获，因为目前没有定义的方式来界定此类操作的“结束”。
+
+				插件不应通过 `nvim_exec_autocmds` 发布“虚假的”CmdAtom
+				事件。
+
+				|event-data| 包含以下字段（类型：`vim.event.cmdatom.data`）：
+
+				- atoms：复合原子的有序“子原子”
+				  （复杂映射、Visual 序列。）
+				- 已更改：缓冲区被命令更改。
+				- 命令/移动/对象名称："w"、"f"、
+				  "iw"、"gJ"、"<Home>"、……。|key-notation|
+- cmdarg：`cmd` 的操作数：“fx”中的“x”，
+  |r| 的替换字符。|key-notation|
+				- count：生效的 |count|，或 nil。
+				- keys：已解析（映射后）的键序列。
+				  原始内部字节（使用 |keytrans()| 获取
+				  键表示法）：将其馈送至 |nvim_feedkeys()|
+				  （模式 "n"）以重放。空：无法重放。
+				  Nil：有损捕获，重放 `lhs`（模式 "m"）。
+				- lhs：用户输入，在解析之前。
+				  映射的 LHS 及其读取的任何有效负载
+				  (|getchar()|)、宏寄存器 ("@q") 或
+				  视觉序列。原始字节，如 `keys`。
+				- motionforce |forced-motion|："v"、"V" 或
+				  "<C-V>" (|key-notation|)。
+				- 已移动：光标已移动。即使
+				  该操作被归类为“移动”（例如
+				  在缓冲区末尾执行 "w" 或失败的 "fx"），也可能为 `false`。
+				- 运算符：运算符："d"、"g@"、"zf" 等。
+				  |key-notation|，与 `cmd` 类似。
+				- pos: 起始位置：[行号, 列号]，1 索引
+				  行号 0 索引，列号 0 索引。
+				- reg: 寄存器名称。
+				- text: 有效负载：插入会话、Ex 命令行为或搜索的完整文本。原始字节，
+				  例如 `keys`。
+				  示例：
+				    - 输入 "iab<Esc>" → 文本="ab"
+				    - 输入 ":cnext<CR>" → 文本="cnext"
+				    - 输入 "<Cmd>cnext<CR>" → 文本="cnext"
+				    - 输入 "iab<Left>c<Esc>" → text="c"
+				- 输入：
+				    - "excmd"：Ex 命令行会话。
+				    - "insert"：插入会话。
+				    - "jump"：绝对移动（"G"、标记、
+				      "H"、|jumplist|）。
+				    - "mapping"：组合（≥2 个子原子）。
+				    - "motion"：与光标相关的移动（"w"、
+				      "%"、"fx"、"*"）。
+				    - "mouse"
+				    - "normal"：其他命令（"u"、CTRL-R、
+				      "za"、CTRL-W …）。
+				    - "operator"
+				    - "scroll": 视口滚动。
+				    - "visual": 视觉复合。
+				- undoseq：执行操作后的撤销状态
+				  (|undotree()| `seq_cur`)。撤销操作时会减少。
+
+*CmdlineChanged*
 CmdlineChanged			命令行内部发生每一次改变之后。在映射期间也
 				会触发！为避免这一点，请在映射中使用 |<Cmd>|
 				而不是 ":"。
 
 				<afile> 展开为 |cmdline-char|。
 
-							*CmdlineEnter*
+*CmdlineEnter*
 CmdlineEnter			进入命令行之后（包括在映射中以非交互方式
 				使用 ":"：为避免这一点请使用 |<Cmd>|）。
 				模式会与 |cmdline-char| 匹配。
@@ -394,7 +482,7 @@ CmdlineEnter			进入命令行之后（包括在映射中以非交互方式
 				    cmdlevel
 				    cmdtype
 
-							*CmdlineLeave*
+*CmdlineLeave*
 CmdlineLeave			离开命令行之前（包括在映射中以非交互方式
 				使用 ":"：为避免这一点请使用 |<Cmd>|）。
 				<afile> 展开为 |cmdline-char|。
@@ -408,7 +496,7 @@ CmdlineLeave			离开命令行之前（包括在映射中以非交互方式
 				通过把它改为 false 来执行一个已经中止的
 				命令行。
 
-							*CmdlineLeavePre*
+*CmdlineLeavePre*
 CmdlineLeavePre			即将离开命令行时，在 |CmdlineLeave| 之前。
 				适合用 |cmdcomplete_info()| 捕获补全信息，
 				因为这些信息会在 |CmdlineLeave| 触发之前被
@@ -418,7 +506,7 @@ CmdlineLeavePre			即将离开命令行时，在 |CmdlineLeave| 之前。
 				设置为 |cmdline-char|。
 				像 |CmdlineLeave| 那样设置 |v:char|。
 
-							*CmdUndefined*
+*CmdUndefined*
 CmdUndefined			使用了某个用户命令但它尚未定义时。适合用来
 				只在使用时才定义某个命令。模式会与命令名
 				匹配。<amatch> 和 <afile> 都展开为命令名。
@@ -428,26 +516,26 @@ CmdUndefined			使用了某个用户命令但它尚未定义时。适合用来
 				另一种做法是始终定义该用户命令，让它去调用
 				一个 autoload 函数。见 |autoload|。
 
-							*CmdwinEnter*
+*CmdwinEnter*
 CmdwinEnter			进入命令行 window 之后。适合用来为这种特殊
 				类型的 window 专门设置选项。
 				<afile> 展开为单个字符，表示命令行的类型。
 				|cmdwin-char|
 
-							*CmdwinLeave*
+*CmdwinLeave*
 CmdwinLeave			离开命令行 window 之前。适合用来清理
 				CmdwinEnter 所做的任何全局设置。
 				<afile> 展开为单个字符，表示命令行的类型。
 				|cmdwin-char|
 
-							*ColorScheme*
+*ColorScheme*
 ColorScheme			加载配色方案之后。|:colorscheme|
 				如果找不到该配色方案则不触发。
 				模式会与配色方案名匹配。<afile> 可用于该
 				选项被设置时所在的真实文件名，<amatch> 则是
 				新的配色方案名。
 
-							*ColorSchemePre*
+*ColorSchemePre*
 ColorSchemePre			加载配色方案之前。|:colorscheme|
 				适合用来在加载另一个配色方案之前，移除前一个
 				配色方案添加的东西。
@@ -458,6 +546,8 @@ CompleteChanged						*CompleteChanged*
 				|CompleteDonePre| 或 |CompleteDone|。
 
 				设置这些 |v:event| 键：
+
+				    键			描述 ~
 				    completed_item	见 |complete-items|。
 				    height		可见的条目数
 				    width		屏幕单元格数
@@ -472,7 +562,7 @@ CompleteChanged						*CompleteChanged*
 				弹出菜单的大小和位置也可以通过调用
 				|pum_getpos()| 获得。
 
-							*CompleteDone*
+*CompleteDone*
 CompleteDone			Insert 模式补全结束之后。无论是完成了某项
 				补全还是放弃了它。
 				|ins-completion|
@@ -495,14 +585,14 @@ CompleteDone			Insert 模式补全结束之后。无论是完成了某项
 							- "discard"：补全因其他
 							  原因被放弃。
 
-							*CompleteDonePre*
+*CompleteDonePre*
 CompleteDonePre			Insert 模式补全结束之后。无论是完成了某项
 				补全还是放弃了它。
 				|ins-completion|
 				|complete_info()| 在此事件期间有效。
 				|v:completed_item| 给出完成的条目。
 
-							*CursorHold*
+*CursorHold*
 CursorHold			在 Normal 模式下，当有 'updatetime' 时长没有
 				用户输入时。在等待命令参数或操作符之后的
 				移动命令时不会触发，在 |recording| 宏时也
@@ -511,15 +601,15 @@ CursorHold			在 Normal 模式下，当有 'updatetime' 时长没有
 				注意：此事件不能使用交互式命令。不会出现
 				hit-enter 提示，屏幕会（在需要时）直接更新。
 				注意：将来可能会用另一个选项来设置时间。
-				提示：要强制更新状态行，请使用： >
+				use: >
 					:let &ro = &ro
 <
-							*CursorHoldI*
+*CursorHoldI*
 CursorHoldI			类似 CursorHold，但在 Insert 模式下。在等待
 				另一个键（例如 CTRL-V 之后）时不会触发，
 				在 CTRL-X 模式 |insert_expand| 下也不会。
 
-							*CursorMoved*
+*CursorMoved*
 CursorMoved			在 Normal 或 Visual 模式下移动光标之后，
 				或者光标移到另一个 window 之后。光标所在行
 				的文本被改变时也会触发，例如用 "x"、"rx" 或
@@ -531,50 +621,51 @@ CursorMoved			在 Normal 或 Visual 模式下移动光标之后，
 				小心：它触发得非常频繁，不要做用户意料之外
 				的事，也不要做慢的事。
 
-							*CursorMovedC*
+*CursorMovedC*
 CursorMovedC			在命令行中移动光标之后。小心不要弄乱命令行，
 				这可能导致 Vim 锁死。
 				<afile> 展开为 |cmdline-char|。
 
-							*CursorMovedI*
+*CursorMovedI*
 CursorMovedI			在 Insert 模式下移动光标之后。弹出菜单可见时
 				不会触发。除此之外与 CursorMoved 相同。
 
-							*DiffUpdated*
-DiffUpdated			差异被更新之后。取决于是哪种 diff（内部的
-				还是外部的），它可能在每次改变时触发，也可能
-				在执行 |:diffupdate| 时触发。
+DiffUpdated						*DiffUpdated*
+				在差异已更新后。根据
+				所使用的差异类型（内部或
+				外部），此事件可能在每次
+				更改时触发，或在执行 |:diffupdate| 时触发。
+				不允许更改窗口布局。
 
-							*DirChanged*
-DirChanged			|current-directory| 被改变之后。
+DirChanged						*DirChanged*
+				在 |current-directory| 被更改后。
 				模式可以是：
-					"window"  对 `:lcd` 触发
-					"tabpage" 对 `:tcd` 触发
-					"global"  对 `:cd` 触发
-					"auto"    对 'autochdir' 触发
+					"auto"    在 'autochdir' 上触发。
+					"buffer"  在 `:bcd` 上触发。
+					"global"  在 `:cd` 上触发。
+					"tabpage" 在 `:tcd` 上触发。
+					"window"  在 `:lcd` 上触发。
 				设置这些 |v:event| 键：
 				    cwd:            当前工作目录
-				    scope:          "global"、"tabpage"、"window"
+				    作用域：          "global", "tabpage", "window", "buffer"
 				    changed_window: 如果我们因切换 window
 				                    （或标签页）而触发该事件，
 				                    则为 v:true
-				<afile> 被设置为新的目录名。
 				非递归（事件不能触发自身）。
 
-							*DirChangedPre*
-DirChangedPre			|current-directory| 即将被改变时，与
+DirChangedPre						*DirChangedPre*
+				当 |current-directory| 即将
 				|DirChanged| 相同。
 				模式与 |DirChanged| 相同。
 				设置这些 |v:event| 键：
 				    directory:      新的工作目录
-				    scope:          "global"、"tabpage"、"window"
+				    作用域：          "global", "tabpage", "window", "buffer"
 				    changed_window: 如果我们因切换 window
 				                    （或标签页）而触发该事件，
 				                    则为 v:true
-				<afile> 被设置为新的目录名。
 				非递归（事件不能触发自身）。
 
-							*ExitPre*
+*ExitPre*
 ExitPre				使用 `:quit`、`:wq` 使 Vim 退出，或者使用
 				`:qall` 时，紧接在 |QuitPre| 之后。可以用
 				来关闭任何非必要的 window。如果存在未自动
@@ -582,18 +673,18 @@ ExitPre				使用 `:quit`、`:wq` 使 Vim 退出，或者使用
 				要真正退出请使用 |VimLeavePre|。
 				另见 |QuitPre|、|WinClosed|。
 
-							*FileAppendCmd*
+*FileAppendCmd*
 FileAppendCmd			向文件追加内容之前。它应当完成向文件追加的
 				工作。行范围请使用 '[ 和 '] 标记。|Cmd-event|
 
-							*FileAppendPost*
+*FileAppendPost*
 FileAppendPost			向文件追加内容之后。
 
-							*FileAppendPre*
+*FileAppendPre*
 FileAppendPre			向文件追加内容之前。行范围请使用 '[ 和 ']
 				标记。
 
-							*FileChangedRO*
+*FileChangedRO*
 FileChangedRO			对一个只读文件做第一次改动之前。可以用来从
 				源代码管理系统检出该文件。改动是由自动命令
 				造成时不触发。
@@ -609,15 +700,15 @@ FileChangedRO			对一个只读文件做第一次改动之前。可以用来从
 				如果行数发生变化，为撤销而做的保存可能失败，
 				该改动将被中止。
 
-							*FileChangedShell*
+*FileChangedShell*
 FileChangedShell		Vim 注意到某个文件的修改时间自开始编辑以来
 				发生了变化时。文件的属性发生变化、或者文件的
 				大小发生变化时也会触发。
 				|timestamp|
 				对每个发生变化的文件都会触发，时间点在：
-				- 执行完一条 shell 命令之后
+				- 执行 shell 命令或 |:terminal| 任务时
 				- |:checktime|
-				- |FocusGained| 之后
+				- |FocusGained|
 
 				当设置了 'autoread' 且 buffer 未被改动时不会
 				使用。如果存在 FileChangedShell 自动命令，
@@ -630,76 +721,76 @@ FileChangedShell		Vim 注意到某个文件的修改时间自开始编辑以来
 				不能切换、跳转到或删除 buffer。
 				非递归（事件不能触发自身）。
 
-							*FileChangedShellPost*
+*FileChangedShellPost*
 FileChangedShellPost		处理完一个在 Vim 之外被改动的文件之后。可
 				用来更新状态行。
 
-							*FileReadCmd*
+*FileReadCmd*
 FileReadCmd			用 ":read" 命令读取文件之前。它应当完成读取
 				文件的工作。|Cmd-event|
 
-							*FileReadPost*
+*FileReadPost*
 FileReadPost			用 ":read" 命令读取文件之后。注意 Vim 会把
 				'[ 和 '] 标记设置为所读内容的第一行和最后
 				一行。可以用它来对刚读入的这些行进行操作。
 
-							*FileReadPre*
+*FileReadPre*
 FileReadPre			用 ":read" 命令读取文件之前。
 
-							*FileType*
+*FileType*
 FileType			'filetype' 选项被设置时。模式会与 filetype
 				匹配。<afile> 是该选项被设置时所在的文件名。
 				<amatch> 是 'filetype' 的新值。
 				不能切换 window 或 buffer。
 				见 |filetypes|。
 
-							*FileWriteCmd*
+*FileWriteCmd*
 FileWriteCmd			写文件之前，但不是在写整个 buffer 时。它应当
 				完成写文件的工作。不应改变 buffer。行范围请
 				使用 |'[| 和 |']| 标记。
 				|Cmd-event|
 
-							*FileWritePost*
+*FileWritePost*
 FileWritePost			写文件之后，但不是在写整个 buffer 时。
 
-							*FileWritePre*
+*FileWritePre*
 FileWritePre			写文件之前，但不是在写整个 buffer 时。行范围
 				请使用 |'[| 和 |']| 标记。
 
-							*FilterReadPost*
+*FilterReadPost*
 FilterReadPost			从过滤命令读取文件之后。Vim 会像
 				FilterReadPre 那样把模式与当前 buffer 的名字
 				进行匹配。
 				'shelltemp' 关闭时不触发。
 
-							*FilterReadPre* *E135*
+*FilterReadPre* *E135*
 FilterReadPre			从过滤命令读取文件之前。Vim 把模式与当前
 				buffer 的名字匹配，而不是与作为过滤命令输出
 				的临时文件的名字匹配。
 				'shelltemp' 关闭时不触发。
 
-							*FilterWritePost*
+*FilterWritePost*
 FilterWritePost			为过滤命令写文件，或者用外部 diff 生成差异
 				之后（内部 diff 见 |DiffUpdated|）。
 				Vim 会像 FilterWritePre 那样把模式与当前
 				buffer 的名字进行匹配。
 				'shelltemp' 关闭时不触发。
 
-							*FilterWritePre*
+*FilterWritePre*
 FilterWritePre			为过滤命令写文件，或者用外部 diff 生成差异
 				之前。Vim 把模式与当前 buffer 的名字匹配，
 				而不是与作为过滤命令输出的临时文件的名字
 				匹配。
 				'shelltemp' 关闭时不触发。
 
-							*FocusGained*
+*FocusGained*
 FocusGained			Nvim 获得焦点。
 
-							*FocusLost*
+*FocusLost*
 FocusLost			Nvim 失去焦点。GUI 对话框弹出时也（可能）
 				会触发。
 
-							*FuncUndefined*
+*FuncUndefined*
 FuncUndefined			使用了某个用户函数但它尚未定义时。适合用来
 				只在使用时才定义某个函数。模式会与函数名
 				匹配。<amatch> 和 <afile> 都被设置为该函数
@@ -709,22 +800,24 @@ FuncUndefined			使用了某个用户函数但它尚未定义时。适合用来
 				注意：编写 Vim 脚本时，更好的替代做法是使用
 				autoload 函数。见 |autoload-functions|。
 
-							*InsertChange*
+*InsertChange*
 InsertChange			在 Insert 或 Replace 模式下键入 <Insert> 时。
 				|v:insertmode| 变量指出新的模式。
 				小心不要移动光标，也不要做其他用户意料之外
 				的事。
 
-							*InsertCharPre*
+*InsertCharPre*
 InsertCharPre			在 Insert 模式下键入一个字符、插入该字符
 				之前。|v:char| 变量指出所键入的字符，可以在
 				此事件期间改变它，以插入另一个字符。当
 				|v:char| 被设置为多个字符时，这段文本会被
 				原样插入。
 
+				不会因 |.| 重做、|i_CTRL-R|、|i_CTRL-A| 而触发。
+
 				不能改变文本。|textlock|
 
-							*InsertEnter*
+*InsertEnter*
 InsertEnter			即将开始 Insert 模式之前。Replace 模式和
 				Virtual Replace 模式也一样。|v:insertmode|
 				变量指出模式。小心不要做其他用户意料之外的
@@ -732,12 +825,12 @@ InsertEnter			即将开始 Insert 模式之前。Replace 模式和
 				之后会恢复光标。如果你不想要这样，请把
 				|v:char| 设置为非空字符串。
 
-							*InsertLeavePre*
+*InsertLeavePre*
 InsertLeavePre			即将离开 Insert 模式之前。使用 CTRL-O
 				|i_CTRL-O| 时也一样。小心不要改变模式或使用
 				`:normal`，这很可能带来麻烦。
 
-							*InsertLeave*
+*InsertLeave*
 InsertLeave			刚离开 Insert 模式之后。使用 CTRL-O
 				|i_CTRL-O| 时也一样。但 |i_CTRL-C| 不会。
 
@@ -748,7 +841,7 @@ LspProgress			见 |LspProgress|
 LspRequest			见 |LspRequest|
 LspTokenUpdate			见 |LspTokenUpdate|
 
-							*MarkSet*
+*MarkSet*
 MarkSet				|mark| 被 |m|、|:mark| 和
 				|nvim_buf_set_mark()| 设置之后，或者被
 				|:delmarks| 和 |nvim_buf_del_mark()| 删除
@@ -762,9 +855,8 @@ MarkSet				|mark| 被 |m|、|:mark| 和
 				- name: 标记名（例如 "a"）
 				- line: 标记所在行。
 				- col: 标记所在列。
-				见 `vim.event.markset.data`。
 
-							*MenuPopup*
+*MenuPopup*
 MenuPopup			即将显示弹出菜单之前（在鼠标右键下）。适合
 				用来根据光标或鼠标指针下的内容调整菜单。
 				模式会与表示模式的一两个字符匹配：
@@ -775,7 +867,7 @@ MenuPopup			即将显示弹出菜单之前（在鼠标右键下）。适合
 					c	Command line
 					tl	Terminal
 
-							*ModeChanged*
+*ModeChanged*
 ModeChanged			改变模式之后。模式会与 `'old_mode:new_mode'`
 				匹配，例如匹配 `*:c*` 来模拟 |CmdlineEnter|。
 				会设置以下 |v:event| 值：
@@ -790,7 +882,7 @@ ModeChanged			改变模式之后。模式会与 `'old_mode:new_mode'`
 		:au ModeChanged *:[vV\x16]* let &l:rnu = mode() =~# '^[vV\x16]'
 		:au WinEnter,WinLeave * let &l:rnu = mode() =~# '^[vV\x16]'
 <
-							*OptionSet*
+*OptionSet*
 OptionSet			设置一个选项之后（|startup| 期间除外）。
 				|autocmd-pattern| 会与选项的长名称匹配。
 				|<amatch>| 指出设置的是哪个选项。
@@ -825,8 +917,7 @@ OptionSet			设置一个选项之后（|startup| 期间除外）。
 				那可能破坏插件。你总可以用 |:noautocmd| 来
 				防止触发 OptionSet。
 
-				注意：'modified' 选项不会触发它；可以使用
-				|BufModifiedSet| 事件来处理那种情况。
+				注意：当由 'modified' 触发时，OptionSet 为 |deferred|，即使通过 |:set| 设置也是如此。
 
 				非递归：在自动命令中使用 |:set| 不会再次触发
 				OptionSet。
@@ -850,6 +941,11 @@ Progress						*Progress*
 				- percent: 已完成的进度
 				- data: 随消息发送的任意数据
 
+				在缓慢读取文件期间发出（|:edit|、|:read|）
+				或 |:write|。在读取文件（ID
+				`nvim.bufread "<filename>"`）期间，处理程序
+				不得更改当前缓冲区或其文本。
+
 				用法示例：
 >lua
 		vim.api.nvim_create_autocmd('Progress', {
@@ -863,7 +959,7 @@ Progress						*Progress*
 		vim.api.nvim_echo({{'done'}}, true, {id = id, kind='progress', status='success', percent=100, title='term', source='search'})
 
 <
-							*QuickFixCmdPre*
+*QuickFixCmdPre*
 QuickFixCmdPre			运行一条 quickfix 命令之前（|:make|、
 				|:lmake|、|:grep|、|:lgrep|、|:grepadd|、
 				|:lgrepadd|、|:vimgrep|、|:lvimgrep|、
@@ -881,14 +977,14 @@ QuickFixCmdPre			运行一条 quickfix 命令之前（|:make|、
 				如果此命令导致错误，该 quickfix 命令不会
 				被执行。
 
-							*QuickFixCmdPost*
+*QuickFixCmdPost*
 QuickFixCmdPost			类似 QuickFixCmdPre，但在 quickfix 命令运行
 				之后、跳转到第一个位置之前。对于 |:cfile| 和
 				|:lfile| 命令，它在读取完错误文件之后、移动
 				到第一个错误之前运行。
 				见 |QuickFixCmdPost-example|。
 
-							*QuitPre*
+*QuitPre*
 QuitPre				使用 `:quit`、`:wq` 或 `:qall` 时，在决定是
 				关闭当前 window 还是退出 Vim 之前。对于
 				`:wq`，buffer 会在 QuitPre 触发之前被写入。
@@ -896,11 +992,11 @@ QuitPre				使用 `:quit`、`:wq` 或 `:qall` 时，在决定是
 				可以用它来关闭任何非必要的 window。
 				另见 |ExitPre|、|WinClosed|。
 
-							*RecordingEnter*
+*RecordingEnter*
 RecordingEnter			宏开始录制时。模式是当前文件名，
 				|reg_recording()| 是当前正在使用的 register。
 
-							*RecordingLeave*
+*RecordingLeave*
 RecordingLeave			宏停止录制时。模式是当前文件名，
 				|reg_recording()| 是所录制的 register。
 				|reg_recorded()| 只在此事件之后才更新。
@@ -908,7 +1004,7 @@ RecordingLeave			宏停止录制时。模式是当前文件名，
 				    regcontents
 				    regname
 
-							*RemoteReply*
+*RemoteReply*
 RemoteReply			收到来自作为 server 运行的 Vim 的回复
 				server2client() 时。模式会与 {serverid}
 				匹配。<amatch> 等于发送该回复的 {serverid}，
@@ -916,7 +1012,7 @@ RemoteReply			收到来自作为 server 运行的 Vim 的回复
 				注意，即使定义了自动命令，也应当用
 				remote_read() 读取该回复以消费它。
 
-							*SafeState*
+*SafeState*
 SafeState			当没有任何待决事项、即将等待用户键入一个
 				字符时。
 				在下列情况下不会触发：
@@ -936,33 +1032,37 @@ SafeState			当没有任何待决事项、即将等待用户键入一个
 				取决于你想做什么，你还可以用 `state()` 做
 				更多检查，例如屏幕是否因为显示消息而滚动过。
 
-							*SearchWrapped*
+*SearchWrapped*
 SearchWrapped			用 |n| 或 |N| 搜索且搜索绕回文档开头/结尾
 				之后。
 
-							*SessionLoadPre*
+*SessionLoadPre*
 SessionLoadPre			加载用 |:mksession| 命令创建的会话文件
 				之前。
 
-							*SessionLoadPost*
+*SessionLoadPost*
 SessionLoadPost			加载用 |:mksession| 命令创建的会话文件
 				之后。
 
-							*SessionWritePost*
+SessionWritePre						*SessionWritePre*
+				在使用 |:mksession| 命令创建的会话文件写入之前。
+
+*SessionWritePost*
 SessionWritePost		调用 |:mksession| 命令写出会话文件之后。
 
-							*ShellCmdPost*
-ShellCmdPost			用 |:!cmd|、|:make| 和 |:grep| 执行完一条
-				shell 命令之后。可用来检查是否有文件发生
-				了变化。
-				关于非阻塞的 shell 命令，见 |job-control|。
+ShellCmdPost						*ShellCmdPost*
+				使用 |:!cmd|、|:make| 和 |:grep| 执行 shell 命令之后。可用于检查
+				任何已更改的文件。
 
-							*ShellFilterPost*
+				对于非阻塞 shell 命令，请参阅
+				|TermClose| |job-control|。
+
+*ShellFilterPost*
 ShellFilterPost			用 ":{range}!cmd"、":w !cmd" 或 ":r !cmd"
 				执行完一条 shell 命令之后。可用来检查是否有
 				文件发生了变化。
 
-							*Signal*
+*Signal*
 Signal				Nvim 收到一个信号之后。模式会与信号名匹配。
 				只支持 "SIGUSR1" 和 "SIGWINCH"。
 				即使在未使用 |autocmd-nested| 定义的自动命令
@@ -970,36 +1070,37 @@ Signal				Nvim 收到一个信号之后。模式会与信号名匹配。
 				示例： >vim
 				    autocmd Signal SIGUSR1 call some#func()
 
-<							*SourceCmd*
-SourceCmd			source 一个 Vimscript/Lua 文件时。|:source|
-				<afile> 是被 source 的文件名。
-				该自动命令必须 source 那个文件。
+<
+SourceCmd						*SourceCmd*
+				当加载 Vimscript/Lua 文件时。|:source|
+				<afile> 是正在加载的文件名。
+				自动命令必须加载该文件。
 				|Cmd-event|
 
-							*SourcePre*
+*SourcePre*
 SourcePre			source 一个 Vimscript/Lua 文件之前。|:source|
 				<afile> 是被 source 的文件名。
 
-							*SourcePost*
+*SourcePost*
 SourcePost			source 一个 Vimscript/Lua 文件之后。|:source|
 				<afile> 是被 source 的文件名。
 				source 被中断时不触发。
 				在触发过 SourceCmd 自动命令之后也会触发。
 
-							*SpellFileMissing*
+*SpellFileMissing*
 SpellFileMissing		尝试加载一个拼写检查文件但找不到它时。
 				模式会与语言匹配。<amatch> 是语言，
 				'encoding' 也有影响。见
 				|spell-SpellFileMissing|。
 
-							*StdinReadPost*
+*StdinReadPost*
 StdinReadPost			启动期间，从 stdin 读入 buffer 之后、执行
 				modeline 之前。|--|
 
-							*StdinReadPre*
+*StdinReadPre*
 StdinReadPre			启动期间，从 stdin 读入 buffer 之前。|--|
 
-							*SwapExists*
+*SwapExists*
 SwapExists			开始编辑一个文件时检测到已存在的交换文件。
 				只在能够选择处理该情况的方式、即 Vim 会询问
 				用户该怎么做时才触发。
@@ -1020,83 +1121,91 @@ SwapExists			开始编辑一个文件时检测到已存在的交换文件。
 				不能切换到另一个 buffer、改变 buffer 的名字
 				或改变目录。
 
-							*Syntax*
+*Syntax*
 Syntax				'syntax' 选项被设置时。模式会与语法名匹配。
 				<afile> 展开为该选项被设置时所在的文件名。
 				<amatch> 展开为 'syntax' 的新值。
 				见 |:syn-on|。
 
-							*TabClosed*
+*TabClosed*
 TabClosed			关闭一个标签页之后。<afile> 展开为被关闭的
 				|tabpage-number|。
 
-							*TabClosedPre*
+*TabClosedPre*
 TabClosedPre			关闭一个标签页之前。当前标签页
 				（|tabpagenr()|）就是将被关闭的那一个。
 				window 布局被锁定，因此禁止打开和关闭
 				window。
 
-							*TabEnter*
+*TabEnter*
 TabEnter			刚进入一个 |tabpage| 之后。
 				在 WinEnter 之后。
 				在 BufEnter 之前。
 
-							*TabLeave*
+*TabLeave*
 TabLeave			即将离开一个 |tabpage| 之前。
 				在 WinLeave 之后。
 
-							*TabNew*
+TabMoved						*TabMoved*
+				在 |tabpage| 被移动后（通过 |:tabmove| 或
+				鼠标拖曳）。<amatch> 会展开为移动前的旧
+				|tabpage-number|。
+
+				|event-data| 包含以下键（类型：`vim.event.tabmoved.data`）
+				- tabnr_old：移动前的 |tabpage-number|。
+				- tabnr_new: 移动后执行 |tabpage-number|。
+
+*TabNew*
 TabNew				创建一个新 |tabpage| 时。
 				在 WinEnter 之后。
 				在 TabEnter 之前。
 
-							*TabNewEntered*
+*TabNewEntered*
 TabNewEntered			进入一个新 |tabpage| 之后。
 				在 BufEnter 之后。
 
-							*TermClose*
+*TermClose*
 TermClose			一个 |terminal| 作业结束时。
 				设置这些 |v:event| 键：
 				    status	作业退出状态；如果该 terminal
 						buffer 被删除则为 -1
 
-							*TermEnter*
+*TermEnter*
 TermEnter			进入 |Terminal-mode| 之后。
 				在 TermOpen 之后。
 
-							*TermLeave*
+*TermLeave*
 TermLeave			离开 |Terminal-mode| 之后。
 				在 TermClose 之后。
 
-							*TermOpen*
+*TermOpen*
 TermOpen			一个 |terminal| 作业即将开始时。可用来配置
 				该 terminal buffer。要获取终端进程的详细
-				信息： >lua
+				终端进程详情： >lua
 				    vim.print(vim.api.nvim_get_chan_info(vim.bo.channel))
 <
-							*TermRequest*
+*TermRequest*
 TermRequest			一个 |:terminal| 子进程发出 OSC、DCS 或 APC
 				序列时。设置 |v:termrequest|。
 
 				|event-data| 有下列键（类型为 `vim.event.termrequest.data`）：
 				- sequence: 收到的序列
 				- terminator: 收到的序列终止符（即 BEL 或 ST）
-				- cursor: 以 (1,0) 为索引、相对于 buffer
-				  的位置，表示收到该序列时光标的位置
-				  （如果该位置已不在 buffer 中，行号可能
-				  <= 0）
-				见 `vim.event.termrequest.data`。
+				- 光标：(1,0)-indexed，缓冲区相对
+				  位置，即收到该序列时
+				  的光标位置（如果该位置已不在缓冲区中，
+				  行号可能 <= 0）
 
 				即使在未使用 |autocmd-nested| 定义的自动命令
 				内部，它也会触发。
 
-							*TermResponse*
-TermResponse			当 Nvim 收到宿主终端发来的 DA1、OSC、DCS 或
-				APC 响应时。设置 |v:termresponse|。
+TermResponse						*TermResponse*
+				当 Nvim 从主机终端接收到 OSC、DCS、APC 或已识别的
+				CSI（DA1、kitty 多光标）响应时。设置 |v:termresponse|。
 
 				|event-data| 有下列键（类型为 `vim.event.termresponse.data`）：
+				- chan：源通道 ID
 				- sequence: 收到的序列
-				见 `vim.event.termresponse.data`。
 
 				即使在未使用 |autocmd-nested| 定义的自动命令
 				内部，它也会触发。
@@ -1117,7 +1226,7 @@ TermResponse			当 Nvim 收到宿主终端发来的 DA1、OSC、DCS 或
 				})
 				vim.api.nvim_ui_send("\027]4;1;?\027\\")
 <
-							*TextChanged*
+*TextChanged*
 TextChanged			在 Normal 模式下当前 buffer 中的文本发生
 				改动之后。也就是在 |b:changedtick| 改变之后
 				（即使那发生在定义 TextChanged 自动命令
@@ -1127,21 +1236,59 @@ TextChanged			在 Normal 模式下当前 buffer 中的文本发生
 				小心：它触发得非常频繁，不要做用户意料之外
 				的事，也不要做慢的事。
 
-							*TextChangedI*
+*TextChangedI*
 TextChangedI			在 Insert 模式下当前 buffer 中的文本发生改动
 				之后。弹出菜单可见时不会触发。除此之外与
 				TextChanged 相同。
 
-							*TextChangedP*
+*TextChangedP*
 TextChangedP			在 Insert 模式下当前 buffer 中的文本发生改动
 				之后，但仅在弹出菜单可见时。除此之外与
 				TextChanged 相同。
 
-							*TextChangedT*
+*TextChangedT*
 TextChangedT			在 |Terminal-mode| 下当前 buffer 中的文本发生
 				改动之后。除此之外与 TextChanged 相同。
 
-							*TextYankPost*
+TextPutPost						*TextPutPost*
+				在文本被放入当前缓冲区之后。
+				|v:event| 中的以下值大多与
+				|TextYankPost| 相同：
+				   operator	执行的操作，
+						为 'p' 或 'P' 之一。
+				   regcontents	被放入的文本。对于
+						|quote_=|，这是表达式的结果。
+regname	寄存器的名称，或用于无名寄存器的空
+						字符串。对于 |nvim_put()|，
+						此值被设置为 '_'。
+				   regtype	寄存器的类型，请参阅
+						|getregtype()|。
+				   visual	如果操作是在 |Visual| 模式下
+						执行的，则为 True。
+				当使用 |quote_| 时，或当
+递归调用。
+不允许更改缓冲区文本，
+请参阅 |textlock|。
+请注意，对于 |quote_.| 寄存器，由于
+最后插入的文本被缓冲到
+输入缓冲区中（缓冲区未被直接修改），
+因此此自动命令在
+|TextPutPre| 之后直接调用。
+
+TextPutPre						*TextPutPre*
+				在文本被放入当前缓冲区之前。
+				其值与 |v:event| 中的 |TextPutPost| 相同。
+				在此自动命令中调用 |setreg()| 是合法的，
+				从而允许您在文本被放入之前，对 "regcontents"
+				中的文本进行处理和修改。但此规则不适用于
+				|quote_#|、|quote_=|、|quote_%|、
+				|quote_:|、|quote_/| 或 |quote_.|。
+				当使用 |quote_| 时，或当
+				递归调用。
+				不允许更改缓冲区文本，
+				请参阅 |textlock|。
+
+*TextYankPost*
 TextYankPost			刚执行完 |yank| 或 |deleting| 命令之后，但
 				使用黑洞 register |quote_| 时，以及
 				|setreg()| 时不会触发。模式必须是 "*"。
@@ -1158,67 +1305,74 @@ TextYankPost			刚执行完 |yank| 或 |deleting| 命令之后，但
 				非递归（事件不能触发自身）。
 				不能改变文本。|textlock|
 
-							*UIEnter*
+*UIEnter*
 UIEnter				一个 UI 通过 |nvim_ui_attach()| 连接之后，
 				或者内置 TUI 启动之后，在 |VimEnter| 之后。
 				设置这些 |v:event| 键：
 				    chan: 该 UI 的 |channel-id|
 
-							*UILeave*
+*UILeave*
 UILeave				一个 UI 与 Nvim 断开连接之后，或者内置 TUI
 				停止之后，在 |VimLeave| 之后。
 				设置这些 |v:event| 键：
 				    chan: 该 UI 的 |channel-id|
 
-							*User*
+*User*
 User				不会自动执行。请用 |:doautocmd| 触发它，
-				通常用于插件中的「自定义事件」。示例： >
+				在插件中。示例： >
 				    :autocmd User MyPlugin echom 'got MyPlugin event'
 				    :doautocmd User MyPlugin
 
-<							*UserGettingBored*
-UserGettingBored		当用户按下同一个键 42 次时。
-				开玩笑的！:-)
+<
+UserGettingBored					*UserGettingBored*
+				当用户连续按下同一个键 42 次时。
+				开玩笑啦！:-)
 
-							*VimEnter*
+*VimEnter*
 VimEnter			做完所有启动工作之后，包括加载 vimrc
 				文件、执行 "-c cmd" 参数、创建所有 window
 				并在其中加载 buffer。
 				就在此事件触发之前，|v:vim_did_enter| 变量
-				被设置，因此你可以这样做： >
+				可以执行： >
 				    if v:vim_did_enter
 				      call s:init()
 				    else
 				      au VimEnter * call s:init()
 				    endif
 
-<							*VimLeave*
-VimLeave			退出 Vim 之前，刚写完 .shada 文件之后。
-				只执行一次，与 VimLeavePre 一样。
-				用 |v:dying| 检测异常退出。
-				用 |v:exiting| 获取退出码。
-				如果 |v:dying| 为 2 或更大则不触发。
+<
+VimLeave						*VimLeave*
+				退出 Vim 前，刚写入
+				.shada 文件后。仅执行一次，与
+				VimLeavePre 类似。
+				使用 |v:dying| 检测异常退出。
+				使用 |v:exiting| 获取退出代码。
+				如果 |v:dying| 的值大于或等于 2，则不会触发。
 
-							*VimLeavePre*
+*VimLeavePre*
 VimLeavePre			退出 Vim 之前，刚写 |shada| 文件之前。
 				只执行一次，前提是退出时模式与当前 buffer
-				匹配。多数情况下配合 "*" 模式最有用。 >
+				主要在与 "*" 模式配合使用时有用。 >
 				   :autocmd VimLeavePre * call CleanupStuff()
 <				用 |v:dying| 检测异常退出。
 				用 |v:exiting| 获取退出码。
 				如果 |v:dying| 为 2 或更大则不触发。
 
-							*VimResized*
-VimResized			Vim 的 window 被调整大小之后，也就是 'lines'
-				和/或 'columns' 发生变化之后。启动时不会。
+VimResized						*VimResized*
+				在 Nvim 自身被调整大小后：'lines' 和/或
+				'columns' 已更改。但在 |startup| 期间不会发生。
 
-							*VimResume*
+				为确保窗口布局始终
+				调整大小后设为“均等”： >
+				    :autocmd VimResized * wincmd =
+<
+*VimResume*
 VimResume			Nvim 从 |suspend| 状态恢复之后。
 
-							*VimSuspend*
+*VimSuspend*
 VimSuspend			Nvim 进入 |suspend| 状态之前。
 
-							*WinClosed*
+*WinClosed*
 WinClosed			关闭一个 window 时，就在它从 window 布局
 				中移除之前。模式会与 |window-ID| 匹配。
 				<amatch> 和 <afile> 都被设置为该
@@ -1227,7 +1381,7 @@ WinClosed			关闭一个 window 时，就在它从 window 布局
 				非递归（事件不能触发自身）。
 				另见 |ExitPre|、|QuitPre|。
 
-							*WinEnter*
+*WinEnter*
 WinEnter			进入另一个 window 之后。Vim 刚启动时的第一个
 				window 不会触发。适合用来设置 window 高度。
 				如果该 window 属于另一个 buffer，Vim 会在
@@ -1236,7 +1390,7 @@ WinEnter			进入另一个 window 之后。Vim 刚启动时的第一个
 				在 split 或标签页命令之后、文件被加载之前
 				触发。
 
-							*WinLeave*
+*WinLeave*
 WinLeave			离开一个 window 之前。如果接下来要进入的
 				window 属于不同的 buffer，Vim 会在 WinLeave
 				自动命令之前执行 BufLeave 自动命令（但
@@ -1244,7 +1398,7 @@ WinLeave			离开一个 window 之前。如果接下来要进入的
 				退出 Vim 时 ":qa" 或 ":q" 不会用到它。
 				在 WinClosed 之前。
 
-							*WinNewPre*
+*WinNewPre*
 WinNewPre			创建一个新 window 之前。在通过创建 split 来
 				改变 window 布局的命令之前触发。
 				创建标签页时不会触发，第一个 window 也不会，
@@ -1254,12 +1408,12 @@ WinNewPre			创建一个新 window 之前。在通过创建 split 来
 				最适合用来保存当前 window 布局，并在
 				Window 创建之后把它与新布局比较。
 
-							*WinNew*
+*WinNew*
 WinNew				一个新 window 被创建时。Vim 刚启动时的第一个
 				window 不会触发。
 				在 WinEnter 之前。
 
-							*WinResized*
+*WinResized*
 WinResized			当前标签页中某个 window 的宽度或高度发生
 				变化之后。
 				见 |win-scrolled-resized|。
@@ -1270,7 +1424,7 @@ WinResized			当前标签页中某个 window 的宽度或高度发生
 				模式、触发方式和递归性与 |WinScrolled|
 				相同。
 
-							*WinScrolled*
+*WinScrolled*
 WinScrolled			当前标签页中任何 window 滚动文本（水平或
 				垂直）或者宽度、高度变化之后。见
 				|win-scrolled-resized|。
@@ -1350,7 +1504,7 @@ WinScrolled			当前标签页中任何 window 滚动文本（水平或
 环境变量是在定义自动命令时展开的，而不是在执行自动命令时。这与命令中的
 情况不同！
 
-							*file-pattern*
+*file-pattern*
 模式的解释方式与文件名中常见的用法相同：
 	*	匹配任意字符序列；不寻常之处：包括路径
 		分隔符
@@ -1399,9 +1553,11 @@ buffer 局部的自动命令依附于某个特定的 buffer。当 buffer 没有�
 buffer。
 
 buffer 局部的自动命令不使用模式，而是使用下列形式之一：
-	<buffer>	当前 buffer
-	<buffer=99>	buffer 编号 99
-	<buffer=abuf>	使用 <abuf>（只在执行自动命令时）
+
+	模式		匹配 ~
+	<buffer>	当前缓冲区
+	<buffer=99>	缓冲区编号 99
+	<buffer=abuf>	使用 <abuf>（仅在执行自动命令时）
 			|<abuf>|
 
 示例： >
@@ -1453,14 +1609,14 @@ buffer 局部的自动命令不使用模式，而是使用下列形式之一：
 
 组名区分大小写。注意，这与事件名不同！
 
-							*:aug* *:augroup*
+*:aug* *:augroup*
 :aug[roup] {name}		为后续的 ":autocmd" 命令定义自动命令组名。
 				名字 "end" 或 "END" 选择默认组。
 				为避免混淆，该名字应当不同于已有的
 				{event} 名，否则很可能不会得到你想要
 				的效果。
 
-					*:augroup-delete* *E367* *W19* *E936*
+*:augroup-delete* *E367* *W19* *E936*
 :aug[roup]! {name}		删除自动命令组 {name}。如果仍有自动命令
 				使用这个组，请不要这样做！如果这样做，
 				你会得到一条警告。当该组是当前组时，
@@ -1504,7 +1660,7 @@ Vim 也可以非自动地执行自动命令。如果你改过自动命令，或�
 			时，你可以使用它。
 			也可以在自动命令内部使用它，这样就可以
 			让一个扩展名的自动命令基于另一个扩展名。
-			示例： >
+			另一个扩展。示例： >
 				:au BufEnter *.cpp so ~/.config/nvim/init_cpp.vim
 				:au BufEnter *.cpp doau BufEnter x.c
 <			小心避免无限循环。|autocmd-nested|
@@ -1522,7 +1678,7 @@ Vim 也可以非自动地执行自动命令。如果你改过自动命令，或�
 			当没有执行任何匹配的自动命令时，也会跳过
 			modeline。
 
-						*:doautoa* *:doautoall*
+*:doautoa* *:doautoall*
 :doautoa[ll] [<nomodeline>] [group] {event} [fname]
 			类似 ":doautocmd"，但把自动命令应用到每个
 			已加载的 buffer。当前 buffer 最后处理。
@@ -1727,7 +1883,7 @@ Vim 只读取交换文件中没有的那些文件部分。由于 BufReadCmd 无�
 参数。读取/写入文件的命令应当使用它们。使用过 "!" 时 |v:cmdbang| 变量
 为 1，否则为 0。
 
-示例见 $VIMRUNTIME/pack/dist/opt/netrw/plugin/netrwPlugin.vim。
+示例请参见 $VIMRUNTIME/plugin/net.lua。
 
 ==============================================================================
 11. 禁用自动命令					*autocmd-disable*

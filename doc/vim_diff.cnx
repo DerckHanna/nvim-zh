@@ -4,6 +4,7 @@
                             NVIM 参考手册
 
 
+==============================================================================
 Nvim 与 Vim 的差异                                             *vim-differences*
 
 Nvim 在许多方面与 Vim 不同，不过编辑器与 Vimscript（并非 Vim9script）特性基本
@@ -89,9 +90,10 @@ Nvim 在许多方面与 Vim 不同，不过编辑器与 Vimscript（并非 Vim9s
 - 'viminfo' 包含 "!"
 - 'wildoptions' 默认为 "pum,tagfile"
 
+- 若 |dir| 插件已启用，则编辑目录时，其内容将显示在 'filetype' 设为 "directory" 的缓冲区中。
 - |editorconfig| 插件已启用，.editorconfig 设置会被应用。
 - |man.lua| 插件已启用，因此 |:Man| 默认可用。
-- |matchit| 插件已启用。要在你的配置中禁用它： >vim
+- |matchit| 插件已启用。若要在配置中禁用它： >vim
     :let loaded_matchit = 1
 - |package-spellfile| 插件已启用，缺失时默认安装 spellfile。
 
@@ -137,7 +139,6 @@ Nvim 在 |startup| 时创建以下默认映射。你可以在配置中直接移�
 - <C-W> |i_CTRL-W-default|
 - <C-L> |CTRL-L-default|
 - & |&-default|
-- Q |v_Q-default|
 - @ |v_@-default|
 - # |v_#-default|
 - * |v_star-default|
@@ -213,9 +214,11 @@ nvim.progress:
 主要组件
 
 - API                             |API|
+- 命令原子                   |CmdAtom|
 - 作业控制                        |job-control|
 - LSP 框架                        |lsp|
-- Lua 脚本                        |lua|
+- Lua 脚本编写                   |lua| |-l|
+- 多光标                     |multicursor|
 - 解析引擎                        |treesitter|
 - 插件管理器                      |vim.pack|
 - 提供程序
@@ -223,6 +226,7 @@ nvim.progress:
   - Node.js 插件                  |provider-nodejs|
   - Python 插件                   |provider-python|
   - Ruby 插件                     |provider-ruby|
+- 远程                          |--remote-ui| |:connect| |:detach|
 - 远程插件                        |remote-plugin|
 - 共享数据                        |shada|
 - 终端模拟器                      |terminal|
@@ -261,16 +265,13 @@ nvim.progress:
 
 架构
 
-Nvim 的 UI 与核心编辑器是 "解耦" 的：所有 UI，包括内置的 |TUI|，都只是连接到
-Nvim 服务器的插件（通过 |--server| 或 |--embed|）。多个 Nvim UI 客户端可以
-连接到同一个 Nvim 编辑器服务器。
+Nvim 用户界面与核心编辑器是“解耦”的：所有用户界面，包括内置的 |TUI|，都只是连接到 Nvim 服务器的插件（通过 |--server| 或 |--embed|）。多个用户界面客户端可以 |:connect| 到同一个编辑器服务器。
 
 外部插件在单独的进程中运行。|remote-plugin| 这提高了稳定性，并使这些插件
 运行时不会阻塞编辑器。甚至使用旧 Vim 接口（|if_pyth|、|if_ruby|）的 "遗留"
 Python 与 Ruby 插件也在进程外运行，因此它们不会使 Nvim 崩溃。
 
-平台与 I/O 设施构建在 libuv 之上。Nvim 受益于 libuv 的特性与缺陷修复，而其他
-项目也受益于 Nvim 开发者对 libuv 的改进。
+平台和 I/O 功能均基于 libuv 构建。Nvim 可受益于 libuv 的功能和错误修复，而其他项目也能从 Nvim 开发者对 libuv 的改进中获益。这使得 |vim.wait()| 和 |vim.uv| 等功能得以实现。
 
 特性
 
@@ -281,26 +282,39 @@ Python 与 Ruby 插件也在进程外运行，因此它们不会使 Nvim 崩溃�
   |input()-highlight|
 - *g:Nvim_color_cmdline* 实验性：命令行（|:|）由 `g:Nvim_color_cmdline`
   中定义的回调着色（此回调仅供测试，将来会被移除）。
+- |cmdwin| (|q:|, |q/|, |q?|, |c_CTRL-F|) 是一个“普通”的缓冲区+窗口，而非嵌套的模态循环。在其打开期间，API 和 Lua 回调仍可运行。该 |cmdwin-char| 通过 'statuscolumn' 显示。
 
 命令：
+- |:bcd|
 - |:checkhealth|
 - |:connect|
 - |:detach|
+- |:diffget|、|:diffput| (|do|, |dp|) 可被 |.| 重复。
 - |:drop| 始终可用
 - |:EditQuery|
 - |:Inspect|
 - |:InspectTree|
+- |:log|
 - |:lsp|
 - |:Man| 默认可用，并有许多改进，例如补全
 - |:match| 可以在定义 highlight group 之前调用
+- |:packdel|
+- |:packupdate|
 - |:restart|
 - |:source| 可用于 Lua
 - |:trust|
 - 用户命令可以支持 |:command-preview|，在输入时显示结果
 - 带 "++p" 标志的 |:write| 会创建父目录。
 - |:update| 命令即使未修改也会写入尚无文件的新 buffer。
+- |:uptime|
 
 编辑器：
+- 临时文件 |tempname()| 在当前用户的所有 Nvim 会话之间共享一个公共根目录。
+- |ins-repeat| 会重放完整的插入会话，包括光标移动：
+  "iab<Left>c<Esc>." 会产生 "acb"，而非 "c"。
+- |visual-repeat| 是“语义化”的，而非“固定大小”的。如果您偏好 Vim 的
+  “固定大小”视觉重复模式，请参阅 |visual-fixed-size|。
+- 交互式 |Ex-mode| 以持久化的插入模式 |cmdwin| 实现。
 - |prompt-buffer| 支持多行输入/粘贴、撤销/重做，以及 o/O 普通模式命令。
 - |i_CTRL-R| 按字面插入具名/剪贴板 registers（A-Z、a-z、0-9+），就像粘贴而非
   像用户输入。这提升了性能，避免了格式损坏。若要得到旧行为，可以使用
@@ -308,12 +322,14 @@ Python 与 Ruby 插件也在进程外运行，因此它们不会使 Nvim 崩溃�
 
 事件（autocommand）：
 - 修复了嵌套 autocommand 执行中的不一致行为 #23368
-- |BufModifiedSet|
+- 对于填充文本，|InsertCharPre| 不会触发（|.| 重做、|i_CTRL-R|、|i_CTRL-A|），同时也会跳过映射和缩写。
+- 在写入文件、撤销更改或使用 |:set| 修改时，|OptionSet| 会在处理 'modified' 时触发。
 - |Progress|
 - |RecordingEnter|
 - |RecordingLeave|
 - |SearchWrapped|
 - |Signal|
+- |TabMoved|
 - |TabNewEntered|
 - |TermClose|
 - |TermOpen|
@@ -364,8 +380,11 @@ Highlight group：
 
 普通模式命令：
 - |gO| 显示当前 buffer 由文件类型定义的 "outline"。
-- |Q| 重放上次录制的宏，而不是切换到 Ex 模式（|gQ|）。
+- |gQ| 会恢复 |multicursor|。
+- |Q| 会添加一个 |multicursor|，而不是切换到 Ex 模式。
+- [count]q: 会进入 |Ex-mode|。
 - |ZR| 执行 |:restart|
+- |v_al| 会选择整个缓冲区；|v_il| 会选择当前行，但不包括行首或行尾的空格。
 
 选项：
 
@@ -374,6 +393,7 @@ Highlight group：
 - 'ambiwidth'   不能设为空。
 - 'autoread'    在终端中有效（如果终端支持 "focus" 事件）
 - 'background'  不能设为空。
+- 'completeopt' 标志 "preselect" 会选择已设置 "preselect" 属性的第一个补全项。
 - 'cpoptions'   标志：|cpo-_|
 - 'eadirection' 不能设为空。
 - 'exrc'        查找 ".nvim.lua"、".nvimrc" 或 ".exrc" 文件。会提示用户
@@ -383,12 +403,12 @@ Highlight group：
                 "vertleft"、"vertright"、"verthoriz"
 - 'foldcolumn'  最多支持 9 个动态/固定列
 - 'guicursor'   在终端（TUI）中有效
-- 'inccommand'  对类 |:substitute| 命令和 |:command-preview| 命令
-                显示交互式结果
+- 'inccommand' 会显示 |:substitute|-like 命令和 |:command-preview| 命令的交互式结果
+- 'isident' 不会影响环境变量名称的解析。|expr-env|
 - 'jumpoptions'
-    - "view" 在 jumplist 中移动时尝试恢复 |mark-view|。
+    - "view" 在浏览 |jumplist|、|changelist|、|alternate-file| 和 |mark-motions| 时，会尝试恢复 |mark-view|。
     - "clean" 从 jumplist 中移除未加载的 buffers。
-- |jumplist|、|changelist|、|alternate-file|，或使用 |mark-motions|。
+- 'langmap' 支持多字节字符。
 - 'laststatus'  支持全局状态行
 - 'mousemodel'  不能设为空。
 - 'mousescroll' 用鼠标滚动时的滚动量
@@ -401,6 +421,7 @@ Highlight group：
 - 'signcolumn'  可以显示多个标志（动态或固定列）
 - 'statuscolumn' 使用 'statusline' 格式完全控制各列
 - 'statusline'  默认值以 statusline 表达式的形式暴露。
+- 'statusline' 及相关选项将 `%=` 和 `%<` 应用于项目组。
 - 'splitkeep'   不能设为空。
 - 'tabline'     在 tabpage 标签上中键点击会关闭 tabpage，
                 且 %@Func@foo%X 可以在鼠标点击时调用任意函数
@@ -410,6 +431,7 @@ Highlight group：
 - 'winhighlight' window 局部高亮
 - 'busy' buffers 的忙碌状态
 - 'messagesopt' 新增 progress:c，用于控制进度消息是否显示在 cmdline 中
+  命令行
 
 性能：
 - 标志（Sign）使用 Nvim 内部的 "marktree"（btree）结构实现。
@@ -438,10 +460,11 @@ Shell：
 启动：
 - |-e| 与 |-es| 调用与 -E 和 -Es 相同的 "改进的 Ex 模式"。
 - |-E| 与 |-Es| 把 stdin 作为文本读取（读入 buffer 1）。
-- |-es| 与 |-Es| 的行为得到改进：
-    - 自动退出，不需要 "-c qa!"。
+- |-es| 和 |-Es| 充当通用的“脚本模式”：
+    - 自动退出，无需使用 "-c qa!"。
     - 跳过 swap-file 对话框。
-    - 针对非交互式脚本做了优化：禁用 swapfile、shada。
+    - 禁用交换文件和 shada。
+    - 移除了各种 “POSIX Ex” 特殊行为。
 - |-l| 以非交互方式执行 Lua 脚本。
 - 如果脚本名为 "-"，|-s| 会从 stdin 读取普通模式命令。
 - 从 stdin 读取文本（而非命令）|--|：
@@ -453,6 +476,7 @@ TUI：
 - 以 'verbose' 级别 3 启动 Nvim 可显示终端能力： >
         nvim -V3
 <
+
                         *'term'* *E529* *E530* *E531*
 - 'term' 反映由 |$TERM| 及其他环境检查推导出的终端类型。使用 `:echo &term`
   获取其值。仅供调试；在启动期间并不可靠。
@@ -466,9 +490,10 @@ TUI：
   'ttybuiltin' 设置控制这种组合方式。Nvim 只用其中一种，不会尝试合并两者。
 
 UI/显示：
-- |Visual| 选区会高亮光标处的字符。|visual-use|
-- 消息：当显示的消息比 'cmdheight' 更长时，只滚动消息行，而不是整个屏幕。
-  分隔行由 |hl-MsgSeparator| 和 'fillchars' 的 "msgsep" *msgsep* 标志装饰。
+- 消息：当显示的消息长度超过 'cmdheight' 时，仅
+  滚动消息行，而非整个屏幕。分隔线
+  由 |hl-MsgSeparator| 和
+  'fillchars' 的 "msgsep" 标志修饰。 *msgsep*
 
 变量：
 - |v:progpath| 始终是绝对路径（"完整"）
@@ -499,6 +524,7 @@ Vimscript：
 - |vim-tutor-mode|
 - Lua：`require()` 也会在 'runtimepath' 中搜索模块。
 - Lua：vim.g、vim.w、vim.b、vim.t、vim.v、vim.fn、vim.call()
+- |Visual| 选区会高亮光标处的字符。|visual-use|
 
 ==============================================================================
 其他变更                                                *nvim-changed*
@@ -546,6 +572,7 @@ Viminfo 文本文件已被二进制（messagepack）|shada| 文件取代。其�
 - ShaDa 文件格式在设计时考虑了向前与向后兼容性。|shada-compatibility|
 - 某些错误会使 ShaDa 代码把临时文件保留在原处，让用户决定如何处理。
   Vim 在这些情况下会删除临时文件。|shada-error-handling|
+- 损坏的 ShaDa 文件（例如因崩溃而截断）将在下次写入时得到修复，并保留所有有效条目。|shada-error-handling|
 - ShaDa 文件会保留搜索方向（|v:searchforward|），viminfo 不会。
 
 |printf()| 在使用 `%p` 参数时会返回有意义的内容：在 Vim 中它过去返回字符串
@@ -560,7 +587,7 @@ Viminfo 文本文件已被二进制（messagepack）|shada| 文件取代。其�
 Lua 接口（|lua.txt|）：
 - `:lua print("a\0b")` 会打印 `a^@b`，与 `:echomsg "a\nb"` 类似。在 Vim 中，
   这会像 `:lua print("a\nb")` 那样在单独的行上打印 `a` 和 `b`。
-- `:lua error('TEST')` 会输出错误： >
+- `:lua error('TEST')` 会发出错误： >
   E5108: Lua: [string "<Vimscript compiled string>"]:1: TEST
 <  而 Vim 只输出 "TEST"。
 - Lua 可以通过 `vim.api` 直接访问 Nvim |API|。
@@ -604,6 +631,10 @@ Highlight group：
   已有的映射。
 - 在映射左侧的开头，"#" 后跟数字不表示功能键。
 
+标记：
+- 在撤销更改后，|undo| 不会恢复您已移动的标记（|m|、|:mark|）；该标记会随其被移动到的文本一同移动，与更改从未触及的标记相同。Vim 会恢复其旧有的（错误）位置。由该更改本身移动的标记仍会被恢复。
+- 作用于目标并创建视觉选区的运算符（"cgn"）不会更改 |'<| |'>|。|gv|
+
 移动：
 - |jumplist| 会避免无用/虚假的跳转。
 
@@ -621,8 +652,7 @@ Vimscript 兼容性：
 
 工作目录（Vim 在 Nvim 之后才实现了其中一些）：
 - |DirChanged| 与 |DirChangedPre| 在切换到另一个 window 或标签页时也会触发。
-- 如果找不到 tabpage 或 window，|getcwd()| 与 |haslocaldir()| 可能抛出错误。
-  *E5000* *E5001* *E5002*
+- 如果找不到标签页、窗口或缓冲区，|getcwd()| 和 |haslocaldir()| 可能会抛出错误。
 - 仅当传入 -1 作为 window 编号时，|haslocaldir()| 才检查标签页局部目录，并且
   它可能的返回值只有 0 和 1。
 - `getcwd(-1)` 等价于 `getcwd(-1, 0)`，而不是返回全局工作目录。要获取全局
@@ -643,14 +673,13 @@ Vimscript 兼容性：
 这些遗留 Vim 特性尚未实现：
 
 - *:gui*
-- *:gvim*
 - *'browsedir'* *'bsdir'*
 - *'completepopup'*
 - *'guioptions'* *'go'*
 - *'guitablabel'* *'gtl'*
 - *'guitabtooltip'* *'gtt'*
 - *'mouseshape'* *'mouses'*
-- *'previewpopup'*
+- *quote~* *<Drop>*
 
 ==============================================================================
 已移除的遗留特性                                        *nvim-removed*
@@ -674,6 +703,7 @@ Vimscript 兼容性：
 命令：
 - :behave
 - :fixdel
+- *:gvim*
 - *hardcopy* `:hardcopy` 已被移除。请改用 `:TOhtml`，并用 web 浏览器或其他
   HTML 查看器打印生成的 HTML。
 - :helpfind
@@ -698,6 +728,7 @@ Vimscript 兼容性：
 - X11 集成（见 |x11-selection|）
 
 编辑器：
+- 无法从 |expr-register| 提示处进入 |c_CTRL-F| 的 |cmdwin|。
 - *cscope* 支持已被移除，改用基于插件的方案，例如：
   https://github.com/dhananjaylatkar/cscope_maps.nvim
 - *popup-window* ：请改用 |floating-windows|。
@@ -718,7 +749,7 @@ Vimscript 兼容性：
 - *v:sizeofpointer*
 
 事件：
-- *SafeStateAgain*
+- SafeStateAgain
 - *SigUSR1* 请改用 |Signal| 来检测 `SIGUSR1` 信号。
 
 选项：
@@ -747,8 +778,9 @@ Vimscript 兼容性：
 - *'ed'* *'edcompatible'* *'noed'* *'noedcompatible'*
 - 'encoding'（始终使用 "utf-8"）
 - esckeys
-- 'guioptions' 的 "t" 标志已被移除
 - *'guifontset'* *'gfs'* 请改用 'guifont'。
+- *'guiheadroom* *'ghr'*
+- 'guioptions' 的 "t" 标志已被移除
 - *'guipty'* Nvim 在所有平台上一致地使用管道与 PTY。
 - 'highlight'（内置 |highlight-groups| 的名称不可更改。）
 - *'hkmap'* *'hk'* 请改用 `set keymap=hebrew`。
@@ -756,6 +788,7 @@ Vimscript 兼容性：
 - keyprotocol
 - *'pastetoggle'* *'pt'* Just Paste It.™ |paste| 会在你使用终端或 GUI 的粘贴
   功能（CTRL-SHIFT-v、CMD-v（macOS）、中键点击……）粘贴文本时自动处理。
+  CMD-v（macOS）、中键单击……）。
 - *'imactivatefunc'* *'imaf'*
 - *'imactivatekey'* *'imak'*
 - *'imcmdline'* *'imc'* *'noimcmdline'* *'noimc'*
@@ -843,6 +876,8 @@ Vimscript 兼容性：
 启动：
 - `--literal`：文件参数始终按字面处理；要在 Windows 上展开通配符，
   请使用 |:n|，例如 `nvim +"n *"`
+- *--serverlist* 请改用：`nvim -es -V1 +'echo serverlist()'`
+- *--servername* 请改用：|--server| 或 |:connect|。
 - 简易模式：eview、evim、nvim -y
 - 受限模式：rview、rvim、nvim -Z
 - Vi 模式：nvim -v
@@ -874,8 +909,10 @@ Vimscript 兼容性：
 
 TUI：
                           *t_xx* *termcap-options* *t_AB* *t_Sb* *t_vb* *t_SI*
-- Nvim 没有用于配置终端能力的特殊 `t_XX` 选项，也没有 <t_XX> 键码。相反，
-  Nvim 把终端当作任何其他 UI 对待，例如 'guicursor' 会尽可能设置终端光标样式。
+- Nvim 没有用于配置终端能力的特殊 `t_XX` 选项或 <t_XX> 键码。
+  相反，Nvim 会将终端视为任何其他 UI，
+  例如，在可能的情况下，'guicursor' 会设置终端光标样式。如果您仍需要覆盖内置定义，
+  可以使用 |$NVIM_TERMDEFS|。
 
                           *termcap*
 - Nvim 从不使用 termcap 数据库，只使用 |terminfo| 和 |builtin-terms|。

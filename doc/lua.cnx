@@ -4,6 +4,7 @@
                             NVIM REFERENCE MANUAL
 
 
+==============================================================================
 Lua 引擎                                                *lua* *Lua*
 
                                           输入 |gO| 查看目录。
@@ -102,7 +103,7 @@ Lua 函数可能抛出 |lua-errors| 表示异常（意外）的失败，你可�
   常常因为服务器问题而失败，即便调用者一切做得都对。
 - 返回值的函数，例如 Foo:new()。
 - 有一组已知错误码可以作为第三个值返回时（如 |luv-error-handling|）。
-<
+
                                                                     *iterator*
 迭代器只是一个可以反复调用的函数，用于取出集合（或任何其他 |iterable|）的
 "下一个"值。|for-in| 循环期待这种接口，|pairs()| 会产生它，|vim.iter| 支持
@@ -113,10 +114,8 @@ https://www.lua.org/pil/7.1.html
 "iterable" 是任何 |vim.iter()| 可以消费的东西：table、dict、list、迭代器函数、
 实现了 |__call()| 元方法的 table，以及 |vim.iter()| 对象。
 
-                                                               *list-iterator*
-|lua-list| table 上的迭代器有"中间"和"结尾"，而一般意义上的迭代器在逻辑上
-可能是无限的。因此某些 |vim.iter| 操作（例如 |Iter:rev()|）只对类似 list 的
-table（按定义是有限的）才有意义。
+*list-iterator*
+对 |lua-list| 表的迭代器有“中间”和“结束”之分，而一般的迭代器在逻辑上可能是无限的。因此，某些 |vim.iter| 操作（例如 |IterArray:rev()|）仅对类表结构（根据其定义是有限的）才有意义。
 
                                                            *lua-function-call*
 Lua 函数可以用多种方式调用。考虑下面这个函数： >lua
@@ -250,7 +249,7 @@ Lua 的 print() 函数把输出重定向到 Nvim 的消息区，参数之间用 
         print(string.format(
             'unix time: %s', os.time()))
 <
-                                                                *:lua-heredoc*
+*:lua-heredoc*
 :lua << [trim] [{endmarker}]
 {script}
 {endmarker}
@@ -499,6 +498,7 @@ VIM.UV                                                   *lua-loop* *vim.uv*
     vim.api.nvim_command(
       "command! -nargs=1 Watch call luaeval('watch_file(_A)', expand('<args>'))")
 <
+
                                                          *inotify-limitations*
 在 Linux 上，你可能需要增大 `inotify` 监视和排队事件的最大数量，因为默认上限
 可能太低。要增大上限，运行： >bash
@@ -557,10 +557,8 @@ VIM.UV                                                   *lua-loop* *vim.uv*
   `vim.list_*` 等。
 - 从非主线程调用时 `vim.is_thread()` 返回 true。
 
-
 ==============================================================================
 VIM                                                              *vim.builtin*
-
 
 vim.api.{func}({...})                                                *vim.api*
     用参数 {...} 调用 Nvim |API| 函数 {func}。
@@ -654,7 +652,7 @@ vim.rpcnotify({channel}, {method}, {...})                    *vim.rpcnotify()*
       • {method}   (`string`)
       • {...}      (`any?`)
 
-vim.rpcrequest({channel}, {method}, {...})                  *vim.rpcrequest()*
+vim.rpcrequest({channel}, {opts}, {method}, {...})          *vim.rpcrequest()*
     在 `channel` 上调用 |RPC| `method`，并阻塞直到收到响应。
 
     注意：响应中的 Msgpack NIL 值表示为 |vim.NIL|。
@@ -663,8 +661,14 @@ vim.rpcrequest({channel}, {method}, {...})                  *vim.rpcrequest()*
 
     参数：~
       • {channel}  (`integer`)
+      • {opts}     (`table?`) 可选参数（可省略）：
+                   • timeout: (整数) 等待响应的最大毫秒数，
+                     否则抛出错误。
       • {method}   (`string`)
       • {...}      (`any?`)
+
+    重载：~
+      • `fun(channel: integer, method: string, ...: any): any`
 
 vim.schedule({fn})                                            *vim.schedule()*
     安排 {fn} 由主事件循环尽快调用。可用于避开 |textlock| 或其它临时限制。
@@ -791,48 +795,6 @@ vim.ui_detach({ns})                                          *vim.ui_detach()*
     参数：~
       • {ns}  (`integer`) 命名空间 ID
 
-vim.wait({time}, {callback}, {interval}, {fast_only})             *vim.wait()*
-    最多等待 `time` 毫秒，直到 `callback` 返回 `true`（成功）。`callback` 会
-    立即执行一次，随后在用户事件、内部事件发生时执行，并且大约每隔 `interval`
-    毫秒（默认 200）执行一次。成功时返回 `callback` 的所有结果。
-
-    等待期间 Nvim 会处理其它事件。不能在 |api-fast| 事件中调用。
-
-    示例： >lua
-        -- Wait for 100 ms, allowing other events to process.
-        vim.wait(100)
-
-        -- Wait up to 1000 ms or until `vim.g.foo` is true, at intervals of ~500 ms.
-        vim.wait(1000, function() return vim.g.foo end, 500)
-
-        -- Wait indefinitely until `vim.g.foo` is true, and get the callback results.
-        local ok, rv1, rv2, rv3 = vim.wait(math.huge, function()
-          return vim.g.foo, 'a', 42, { ok = { 'yes' } }
-        end)
-
-        -- Schedule a function to set a value in 100ms. This would wait 10s if blocked, but actually
-        -- only waits 100ms because `vim.wait` processes other events while waiting.
-        vim.defer_fn(function() vim.g.timer_result = true end, 100)
-        if vim.wait(10000, function() return vim.g.timer_result end) then
-          print('Only waiting a little bit of time!')
-        end
-<
-
-    参数：~
-      • {time}       (`number`) 等待的毫秒数。必须为非负数，小数部分会被截断。
-      • {callback}   (`fun(): boolean, ...?`) 可选回调。等到 {callback} 返回
-                     true
-      • {interval}   (`integer?`) 两次轮询之间（大致的）等待毫秒数
-      • {fast_only}  (`boolean?`) 若为 true，则只处理 |api-fast| 事件。
-
-    返回值（多个）：~
-        (`boolean`)
-        (`-1|-2?`)
-        • 回调在超时前返回 `true` 时：`true, nil, ...`
-        • 超时时：`false, -1`
-        • 被中断时：`false, -2`
-        • 出错时：抛出该错误。
-
 
 ==============================================================================
 LUA-VIMSCRIPT 桥接                                             *lua-vimscript*
@@ -846,7 +808,6 @@ Nvim Lua 为 Vimscript 的变量与函数、编辑器的命令与选项提供了
     vim.fn.remove(list, 0)
     vim.print(list)  --> "{ 1, 2, 3 }"
 <
-
 
 vim.call({func}, {...})                                           *vim.call()*
     用参数 {...} 调用 |vim-function| 或 |user-function| {func}。
@@ -919,7 +880,6 @@ vim.v                                                                  *vim.v*
     |v:| 变量。
     无效或未设置的键返回 `nil`。
 
-
                                                                  *lua-options*
                                                              *lua-vim-options*
                                                                  *lua-vim-set*
@@ -934,13 +894,18 @@ Vim 的选项可以通过 |vim.o| 访问，它的行为与 Vimscript 的 |:set| 
         Lua：      `vim.o.number = true`
 
     设置字符串值：
-        Vimscript：`set wildignore=*.o,*.a,__pycache__`
-        Lua：      `vim.o.wildignore = '*.o,*.a,__pycache__'`
+        Vimscript: `set wildignore=*.o,*.a,__pycache__`
+        Lua:       `vim.o.wildignore = '*.o,*.a,__pycache__'`
+        Lua (alt): `vim.o.wildignore = { '*.o', '*.a', '__pycache__' }`
+
+    设置 key:value 类型的选项：
+        Vimscript: `set listchars=eol:~,space:-`
+        Lua:       `vim.o.listchars = 'eol:~,space:-'`
+        Lua (alt): `vim.o.listchars = { eol = '~', space = '-' }`
 
 类似地，还有 |vim.bo| 与 |vim.wo| 用于设置 buffer 作用域和 window 作用域的
 选项。注意不要把它与 |local-options| 和 |:setlocal| 混淆。还有 |vim.go|，它
 只访问 |global-local| 选项的全局值，见 |:setglobal|。
-
 
                                                                *vim.opt_local*
                                                               *vim.opt_global*
@@ -1056,8 +1021,9 @@ Option:get()                                                   *vim.opt:get()*
         end
 <
 
-    返回值：~
-        (`string|integer|boolean?`) 该选项的值
+    返回：~
+        (`string|integer|boolean|string[]|table<string,string|boolean>?`)
+        选项的值
 
 Option:prepend({value})                                    *vim.opt:prepend()*
     向字符串式选项前置一个值。见 |:set^=|
@@ -1143,6 +1109,36 @@ vim.wo[{winid}][{bufnr}]                                              *vim.wo*
 ==============================================================================
 Lua 模块：vim                                                        *lua-vim*
 
+vim.Ringbuf                                                      *vim.Ringbuf*
+
+    字段：~
+      • {clear}  (`fun(self: vim.Ringbuf)`) 请参阅 |Ringbuf:clear()|。
+      • {peek}   (`fun(self: vim.Ringbuf): T?`) 请参阅 |Ringbuf:peek()|。
+      • {pop}    (`fun(self: vim.Ringbuf): T?`) 请参阅 |Ringbuf:pop()|。
+      • {push}   (`fun(self: vim.Ringbuf, item: T)`) 请参阅 |Ringbuf:push()|。
+
+
+Ringbuf:clear()                                              *Ringbuf:clear()*
+    清空所有条目
+
+Ringbuf:peek()                                                *Ringbuf:peek()*
+    返回第一个尚未读取的条目，但不移除它
+
+    返回值：~
+        (`T?`)
+
+Ringbuf:pop()                                                  *Ringbuf:pop()*
+    移除并返回第一个尚未读取的条目
+
+    返回值：~
+        (`T?`)
+
+Ringbuf:push({item})                                          *Ringbuf:push()*
+    添加一个条目，若 buffer 已满则覆盖最旧的条目。
+
+    参数：~
+      • {item}  (`T`)
+
 vim.cmd({cmd})                                                     *vim.cmd()*
     执行 Vimscript（|Ex-command| 命令）。
 
@@ -1187,337 +1183,6 @@ vim.cmd({cmd})                                                     *vim.cmd()*
 
     另见：~
       • |ex-cmd-index|
-
-vim.defer_fn({fn}, {timeout})                                 *vim.defer_fn()*
-    延迟调用 {fn}，直到 {timeout} 毫秒过去。
-
-    用于创建调用 {fn} 的一次性定时器。注意：{fn} 会被自动 |schedule|，因此可以
-    安全地调用 API 函数。
-
-    参数：~
-      • {fn}       (`function`) `timeout` 到期后要调用一次的回调
-      • {timeout}  (`integer`) 调用 `fn` 之前等待的毫秒数
-
-    返回值：~
-        (`uv.uv_timer_t`) timer luv 定时器对象
-
-                                                             *vim.deprecate()*
-vim.deprecate({name}, {alternative}, {version}, {plugin}, {backtrace})
-    向用户显示一条废弃（deprecation）消息。
-
-    参数：~
-      • {name}         (`string`) 被废弃的功能（函数、API 等）。
-      • {alternative}  (`string?`) 建议替代的功能。
-      • {version}      (`string`) 该废弃功能将被移除的版本。
-      • {plugin}       (`string?`) 拥有该废弃功能的插件名。默认为 "Nvim"。
-      • {backtrace}    (`boolean?`) 是否打印回溯（backtrace）。默认为 true。
-
-    返回值：~
-        (`string?`) 废弃消息；若未显示任何消息则为 nil。
-
-vim.inspect()                                                  *vim.inspect()*
-    获取给定对象的可读表示。
-
-    重载：~
-      • `fun(x: any, opts?: vim.inspect.Opts): string`
-
-    返回值：~
-        (`string`)
-
-    另见：~
-      • |vim.print()|
-      • https://github.com/kikito/inspect.lua
-      • https://github.com/mpeterv/vinspect
-
-vim.keycode({str})                                             *vim.keycode()*
-    转换键码（keycode）。
-
-    示例： >lua
-        local k = vim.keycode
-        vim.g.mapleader = k'<bs>'
-<
-
-    参数：~
-      • {str}  (`string`) 要转换的字符串。
-
-    返回值：~
-        (`string`)
-
-    另见：~
-      • |nvim_replace_termcodes()|
-
-vim.lua_omnifunc({find_start})                            *vim.lua_omnifunc()*
-    从运行时 Lua 解释器补全 Lua 值的 omnifunc，类似 `:lua` 命令的内置补全。
-
-    在 Lua buffer 中用 `set omnifunc=v:lua.vim.lua_omnifunc` 启用。
-
-    参数：~
-      • {find_start}  (`1|0`)
-
-vim.notify({msg}, {level}, {opts})                              *vim.notify()*
-    向用户显示一条通知。
-
-    插件可以覆盖该函数，用自定义提供者（例如系统通知提供者）显示通知。默认
-    写入 |:messages|。
-
-    参数：~
-      • {msg}    (`string`) 要显示给用户的通知内容。
-      • {level}  (`integer?`) |vim.log.levels| 中的一个取值。
-      • {opts}   (`table?`) 可选参数。默认未使用。
-
-vim.notify_once({msg}, {level}, {opts})                    *vim.notify_once()*
-    只显示一次通知。
-
-    类似 |vim.notify()|，但后续相同消息的调用不会再显示通知。
-
-    参数：~
-      • {msg}    (`string`) 要显示给用户的通知内容。
-      • {level}  (`integer?`) |vim.log.levels| 中的一个取值。
-      • {opts}   (`table?`) 可选参数。默认未使用。
-
-    返回值：~
-        (`boolean`) 消息已显示则返回 true，否则返回 false
-
-vim.on_key({fn}, {ns_id}, {opts})                               *vim.on_key()*
-    添加 Lua 函数 {fn}，以命名空间 ID {ns_id} 作为监听器，监听每一个、是的
-    每一个输入按键。
-
-    Nvim 命令行选项 |-w| 与之相关，但它不支持回调，也不能动态开关。
-
-    注意：~
-      • 出错时 {fn} 会被移除。
-      • {fn} 不会被递归调用，也就是说如果 {fn} 自身消费了输入，那些按键不会
-        触发 {fn}。
-      • {fn} 不会被 |nvim_buf_clear_namespace()| 清除
-
-    参数：~
-      • {fn}     (`fun(key: string, typed: string): string??`) 对每个输入按键
-                 调用的函数，调用时机在映射已应用之后、进一步处理之前。参数
-                 {key} 与 {typed} 都是原始键码，其中 {key} 是应用映射之后的
-                 按键，{typed} 是应用映射之前的按键。若 {key} 由非输入按键
-                 产生，或由产生上一个 {key} 的同一批输入按键产生，则 {typed}
-                 可能为空。如果 {fn} 返回空字符串，{key} 就会被丢弃/忽略；而
-                 如果 {key} 是 <Cmd>，则 "<Cmd>…<CR>" 序列整体被丢弃。当
-                 {fn} 为 `nil` 时，与命名空间 {ns_id} 关联的回调会被移除。
-      • {ns_id}  (`integer?`) 命名空间 ID。若为 nil 或 0，则生成并返回一个新
-                 的 |nvim_create_namespace()| id。
-      • {opts}   (`table?`) 可选参数
-
-    返回值：~
-        (`integer`) 与 {fn} 关联的命名空间 id。若不带参数调用 on_key()，则返回
-        所有回调的数量。
-
-    另见：~
-      • |keytrans()|
-
-vim.paste({lines}, {phase})                                      *vim.paste()*
-    粘贴处理函数，由 |nvim_paste()| 调用。
-
-    注意：这只是作为一个"钩子"提供，不要直接调用它；而应调用 |nvim_paste()|，
-    它会安排好重做（dot-repeat）并调用 `vim.paste`。
-
-    示例：粘贴时去除 ANSI 颜色码： >lua
-        vim.paste = (function(overridden)
-          return function(lines, phase)
-            for i,line in ipairs(lines) do
-              -- Scrub ANSI color codes from paste input.
-              lines[i] = line:gsub('\27%[[0-9;mK]+', '')
-            end
-            return overridden(lines, phase)
-          end
-        end)(vim.paste)
-<
-
-    参数：~
-      • {lines}  (`string[]`) |readfile()| 风格的待粘贴行列表。
-                 |channel-lines|
-      • {phase}  (`-1|1|2|3`) -1：表示"非流式"粘贴：本次调用包含全部行。
-                 如果粘贴是"流式"的，`phase` 表示流的状态：
-                 • 1：开始粘贴（恰好一次）
-                 • 2：继续粘贴（零次或多次）
-                 • 3：结束粘贴（恰好一次）
-
-    返回值：~
-        (`boolean`) 若客户端应取消粘贴，则结果为 false。
-
-    另见：~
-      • |paste|
-
-vim.print({...})                                                 *vim.print()*
-    把给定参数"漂亮地打印"出来，并原样返回它们。
-
-    示例： >lua
-        local hl_normal = vim.print(vim.api.nvim_get_hl(0, { name = 'Normal' }))
-<
-
-    参数：~
-      • {...}  (`any`)
-
-    返回值：~
-        (`any`) 给定的参数。
-
-    另见：~
-      • |vim.inspect()|
-      • |:=|
-
-vim.schedule_wrap({fn})                                  *vim.schedule_wrap()*
-    返回一个通过 |vim.schedule()| 调用 {fn} 的函数。
-
-    返回的函数会把所有参数传给 {fn}。
-
-    示例： >lua
-        function notify_readable(_err, readable)
-          vim.notify("readable? " .. tostring(readable))
-        end
-        vim.uv.fs_access(vim.fn.stdpath("config"), "R", vim.schedule_wrap(notify_readable))
-<
-
-    参数：~
-      • {fn}  (`function`)
-
-    返回值：~
-        (`function`)
-
-    另见：~
-      • |lua-loop-callbacks|
-      • |vim.schedule()|
-      • |vim.in_fast_event()|
-
-                                                         *vim.str_byteindex()*
-vim.str_byteindex({s}, {encoding}, {index}, {strict_indexing})
-    把 UTF-32、UTF-16 或 UTF-8 的 {index} 转换为字节索引。若 {strict_indexing}
-    为 false，则越界的索引会返回字节长度，而不抛出错误。
-
-    非法 UTF-8 与 NUL 的处理方式与 |vim.str_utfindex()| 相同。位于 UTF-16
-    序列中间的 {index} 会向上取整到该序列末尾。
-
-    参数：~
-      • {s}                (`string`)
-      • {encoding}         (`"utf-8"|"utf-16"|"utf-32"`)
-      • {index}            (`integer`)
-      • {strict_indexing}  (`boolean?`) 默认值：true
-
-    返回值：~
-        (`integer`)
-
-                                                          *vim.str_utfindex()*
-vim.str_utfindex({s}, {encoding}, {index}, {strict_indexing})
-    把字节索引转换为 UTF-32、UTF-16 或 UTF-8 索引。若未提供 {index}，则使用
-    字符串的长度。所有索引都从零开始计数。
-
-    若 {strict_indexing} 为 false，则越界的索引会返回字符串长度，而不会
-    抛出错误。非法 UTF-8 字节与内嵌的代理项（surrogate）每个都计为一个
-    码位。位于 UTF-8 序列中间的 {index} 会向上取整到该序列末尾。
-
-    参数：~
-      • {s}                (`string`)
-      • {encoding}         (`"utf-8"|"utf-16"|"utf-32"`)
-      • {index}            (`integer?`)
-      • {strict_indexing}  (`boolean?`) 默认值：true
-
-    返回值：~
-        (`integer`)
-
-
-==============================================================================
-Lua module: vim.inspector                                      *vim.inspector*
-
-vim.inspect_pos({buf}, {row}, {col}, {filter})             *vim.inspect_pos()*
-    获取给定 buffer 位置上的所有条目。
-
-    也可以用 `:Inspect!` 以漂亮的形式打印出来。                *:Inspect!*
-
-    属性：~
-        自版本：0.9.0
-
-    参数：~
-      • {buf}     (`integer?`) 默认为当前 buffer
-      • {row}     (`integer?`) 要检查的行，从 0 起算。默认为当前光标
-                  所在的行
-      • {col}     (`integer?`) 要检查的列，从 0 起算。默认为当前光标
-                  所在的列
-      • {filter}  (`table?`) 用于过滤条目的键值对表
-                  • {extmarks} (`boolean|"all"`，默认值：true) 包含
-                    extmarks。取值为 `all` 时，没有 `hl_group` 的 extmarks
-                    也会被包含。
-                  • {semantic_tokens} (`boolean`，默认值：true) 包含语义
-                    token 高亮。
-                  • {syntax} (`boolean`，默认值：`true`) 包含基于 syntax
-                    的高亮组。
-                  • {treesitter} (`boolean`，默认值：`true`) 包含基于
-                    treesitter 的高亮组。
-
-    返回值：~
-        (`table`) 一个带有下列键值对的表。条目按"遍历顺序"排列：
-        • treesitter：treesitter 捕获的列表
-        • syntax：syntax 组的列表
-        • semantic_tokens：语义 token 的列表
-        • extmarks：extmarks 的列表
-        • buffer：用于获取条目的 buffer
-        • row：用于获取条目的行
-        • col：用于获取条目的列
-
-vim.show_pos({buf}, {row}, {col}, {filter})                   *vim.show_pos()*
-    显示给定 buffer 位置上的所有条目。
-
-    也可以用 `:Inspect` 显示。                                     *:Inspect*
-
-    示例：把该函数绑定到 Normal 模式下 vim-scriptease 风格的 `zS`： >lua
-        vim.keymap.set('n', 'zS', vim.show_pos)
-<
-
-    属性：~
-        自版本：0.9.0
-
-    参数：~
-      • {buf}     (`integer?`) 默认为当前 buffer
-      • {row}     (`integer?`) 要检查的行，从 0 起算。默认为当前光标
-                  所在的行
-      • {col}     (`integer?`) 要检查的列，从 0 起算。默认为当前光标
-                  所在的列
-      • {filter}  (`table?`) 一个带有下列字段的表：
-                  • {extmarks} (`boolean|"all"`，默认值：true) 包含
-                    extmarks。取值为 `all` 时，没有 `hl_group` 的 extmarks
-                    也会被包含。
-                  • {semantic_tokens} (`boolean`，默认值：true) 包含语义
-                    token 高亮。
-                  • {syntax} (`boolean`，默认值：`true`) 包含基于 syntax
-                    的高亮组。
-                  • {treesitter} (`boolean`，默认值：`true`) 包含基于
-                    treesitter 的高亮组。
-
-
-
-
-*vim.Ringbuf*
-
-    字段：~
-      • {clear}  (`fun()`) 见 |Ringbuf:clear()|。
-      • {peek}   (`fun(): T?`) 见 |Ringbuf:peek()|。
-      • {pop}    (`fun(): T?`) 见 |Ringbuf:pop()|。
-      • {push}   (`fun(item: T)`) 见 |Ringbuf:push()|。
-
-
-Ringbuf:clear()                                              *Ringbuf:clear()*
-    清空所有条目
-
-Ringbuf:peek()                                                *Ringbuf:peek()*
-    返回第一个尚未读取的条目，但不移除它
-
-    返回值：~
-        (`any?`)
-
-Ringbuf:pop()                                                  *Ringbuf:pop()*
-    移除并返回第一个尚未读取的条目
-
-    返回值：~
-        (`any?`)
-
-Ringbuf:push({item})                                          *Ringbuf:push()*
-    添加一个条目，若 buffer 已满则覆盖最旧的条目。
-
-    参数：~
-      • {item}  (`any`)
 
 vim.deep_equal({a}, {b})                                    *vim.deep_equal()*
     深度比较两个值是否相等
@@ -1564,6 +1229,32 @@ vim.defaulttable({createfn})                              *vim.defaulttable()*
     返回值：~
         (`table`) 带有 `__index` 元方法的空表。
 
+vim.defer_fn({fn}, {timeout})                                 *vim.defer_fn()*
+    延迟调用 {fn}，直到 {timeout} 毫秒过去。
+
+    用于创建调用 {fn} 的一次性定时器。注意：{fn} 会被自动 |schedule|，因此可以
+    安全地调用 API 函数。
+
+    参数：~
+      • {fn}       (`function`) `timeout` 到期后要调用一次的回调
+      • {timeout}  (`integer`) 调用 `fn` 之前等待的毫秒数
+
+    返回值：~
+        (`uv.uv_timer_t`) timer luv 定时器对象
+
+vim.deprecate({name}, {alternative}, {version}, {plugin}, {backtrace})  *vim.deprecate()*
+    向用户显示一条废弃（deprecation）消息。
+
+    参数：~
+      • {name}         (`string`) 被废弃的功能（函数、API 等）。
+      • {alternative}  (`string?`) 建议替代的功能。
+      • {version}      (`string`) 该废弃功能将被移除的版本。
+      • {plugin}       (`string?`) 拥有该废弃功能的插件名。默认为 "Nvim"。
+      • {backtrace}    (`boolean?`) 是否打印回溯（backtrace）。默认为 true。
+
+    返回值：~
+        (`string?`) 废弃消息；若未显示任何消息则为 nil。
+
 vim.endswith({s}, {suffix})                                   *vim.endswith()*
     测试 `s` 是否以 `suffix` 结尾。
 
@@ -1608,6 +1299,32 @@ vim.gsplit({s}, {sep}, {opts})                                  *vim.gsplit()*
       • https://www.lua.org/pil/20.2.html
       • http://lua-users.org/wiki/StringLibraryTutorial
 
+vim.inspect({root}, {options})                                 *vim.inspect()*
+    获取给定对象的可读表示。
+
+    参数：~
+      • {root}     (`any`)
+      • {options}  (`table?`) 一个包含以下字段的表：
+                   • {depth}? (`integer`, 默认值：无限制) 表的最大嵌套
+                     深度。更深层的表将显示为 `{...}`。
+                   • {indent}? (`string`, 默认值：`"  "`) 每级缩进
+                     重复的字符串。
+• {newline}? (`string`, 默认值：`"\n"`) 用于换行的字符串。
+• {process}? (`fun(item: any, path: any[]): any`)
+                     在格式化前转换值、键和元表。返回一个替换值，或 `nil` 以省略
+                     表项。{path} 列出了通往 {item} 的键，
+                     对于键会追加 `vim.inspect.KEY`，对于元表则追加
+                     `vim.inspect.METATABLE`。根节点有一个
+                     空路径。
+
+    返回值：~
+        (`string`)
+
+    另见：~
+      • |vim.print()|
+      • https://github.com/kikito/inspect.lua
+      • https://github.com/mpeterv/vinspect
+
 vim.is_callable({f})                                       *vim.is_callable()*
     若对象 `f` 可以像函数一样被调用，则返回 true。
 
@@ -1622,9 +1339,9 @@ vim.isarray({t})                                               *vim.isarray()*
 
     若索引从 1 开始且连续，则该数组同时也是一个 list。|vim.islist()|
 
-    空表 `{}` 算作数组，除非它是由 |vim.empty_dict()| 创建的，或是由类似
-    dict 的 |API| 或 Vimscript 结果返回的，例如来自 |rpcrequest()| 或
-    |vim.fn|。
+    空表 `{}` 是一个数组，除非它是由 |vim.empty_dict()| 创建的，
+    或作为类似字典的 |API| 或 Vimscript 结果返回的，例如来自
+    |vim.rpcrequest()| 或 |vim.fn|。
 
     参数：~
       • {t}  (`any?`)
@@ -1639,9 +1356,9 @@ vim.islist({t})                                                 *vim.islist()*
     测试 `t` 是否为"list"：即只以从 1 开始的连续整数为索引的表（也就是
     |lua-length| 所称的"regular array"）。
 
-    空表 `{}` 算作 list，除非它是由 |vim.empty_dict()| 创建的，或是由类似
-    dict 的 |API| 或 Vimscript 结果返回的，例如来自 |rpcrequest()| 或
-    |vim.fn|。
+    空表 `{}` 是一个列表，除非它是由 |vim.empty_dict()| 创建的，
+    或作为类字典的 |API| 或 Vimscript 结果返回的，例如来自
+    |vim.rpcrequest()| 或 |vim.fn|。
 
     参数：~
       • {t}  (`any?`)
@@ -1652,13 +1369,63 @@ vim.islist({t})                                                 *vim.islist()*
     另见：~
       • |vim.isarray()|
 
+vim.isnil({t})                                                   *vim.isnil()*
+    检查 `t` 是否为 `nil` 或 |vim.NIL|。
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {t}  (`any?`)
+
+    返回值：~
+        如果 `nil` 或 |vim.NIL|，则返回 (`boolean`) `true`，否则返回 `false`。
+
+vim.keycode({keys}, {info})                                    *vim.keycode()*
+    将键从 |key-notation| 转换为内部编码。可选地，以返回值 2 的形式返回结构化的 *key-chord* 信息。
+
+    |keytrans()| 的反操作，用于将内部编码转回
+    |key-notation|。
+
+    示例： >lua
+        local k = vim.keycode
+        vim.g.mapleader = k'<bs>'
+
+        -- Split a key sequence into chords, e.g. to inspect modifiers.
+        local _, chords = vim.keycode('<C-w>v', true)
+        assert(chords[1].key == 'w' and chords[1].mod[1] == 'C')
+
+        -- keytrans() is the inverse: internal encoding => key-notation.
+        assert(vim.fn.keytrans(vim.keycode('<C-a>')) == '<C-A>')
+<
+
+    参数：~
+      • {keys}  (`string`) |key-notation| 中的键。
+      • {info}  (`boolean?`) 同时返回键组合信息。
+
+    返回（多个）：~
+        (`string`) 给定 `keys` 的内部表示。
+        (`table?`) 已解析键组合的列表，每个键组合包含以下字段：
+        • {key} (`string`) 不含修饰符的键。例如：`<C-A>` 具有
+          `key="a"`。
+• {key_alt} (`string?`) `key` 的另一种拼写形式，或者如果没有替代方案（TINA），则为 nil。示例：`"<"` 有 `key_alt="lt"`。
+        • {keys} (`string`) 采用标准键表示法的完整键组合（由 |keytrans()| 生成），包含修饰符。示例：`<A-f>` 包含 `keys="<M-f>"`。
+        • {mod} (`('M'|'T'|'C'|'S'|'2'|'3'|'4'|'D')[]`) 键组合修饰符列表。示例：`<C-S-f>` 包含 `mod={ 'C', 'S' }`。
+
+    另见：~
+      • |nvim_replace_termcodes()|
+      • |keytrans()|
+
 vim.list.bisect({t}, {val}, {opts})                        *vim.list.bisect()*
     在一个已排序的 |lua-list| {t} 中搜索一个位置，使 {val} 插入该处后 list
     仍保持有序。
 
     用 {bound} 决定返回第一个还是最后一个位置，默认是 "lower"，即第一个位置。
 
-    注意：在未排序的 list 上行为未定义！
+使用 {opts.key} 时，{val} 可能与列表元素不同，前提是键函数接受两者。对于字符串键，这两个元素都必须包含该字段。如果部分记录包含了键使用的所有字段，则也足够。
+
+    注意：参与比较的值必须支持 `<`，并且该列表必须
+    按这些值排序（如果提供了 {opts.key}，则需先应用该键）。
 
     示例： >lua
 
@@ -1688,7 +1455,7 @@ vim.list.bisect({t}, {val}, {opts})                        *vim.list.bisect()*
         自版本：0.12.0
 
     参数：~
-      • {t}     (`any[]`) 一个可比较的 list。
+      • {t}     (`any[]`) 一个已排序的列表。
       • {val}   (`any`) 要搜索的值。
       • {opts}  (`table?`) 一个带有下列字段的表：
                 • {bound}? (`'lower'|'upper'`，默认值：`'lower'`) 指定搜索
@@ -1699,8 +1466,15 @@ vim.list.bisect({t}, {val}, {opts})                        *vim.list.bisect()*
                 • {hi}? (`integer`，默认值：`#t + 1`) list 的结束索引，不含
                   该位置。
                 • {key}? (`fun(val: any): any`) 可选，若提供则比较返回值而
-                  不是 {val} 本身。
-                • {lo}? (`integer`，默认值：`1`) list 的起始索引。
+• {key}? (`(string & keyof T)|fun(val: T): any`) 应用于
+  {val} 以及正在比较的列表元素。如果为字符串，
+  则同时按此字段名进行索引。如果为函数，则必须接受
+  {val} 和列表元素，并返回可相互比较的键。
+• {lo}? (`integer`，默认值：`1`) 列表的起始索引。
+
+    重载：~
+      • `fun<T, Q>(t: T[], val: Q, opts: vim.list.bisect.Opts<T|Q> & { key: fun(val: T|Q): any }): integer`
+      • `fun<T: table, Q: table>(t: T[], val: Q, opts: vim.list.bisect.Opts<T|Q> & { key: string & keyof T & keyof Q }): integer`
 
     返回值：~
         (`integer`) 该索引作为下界或上界位置。
@@ -1710,9 +1484,7 @@ vim.list.unique({t}, {key})                                *vim.list.unique()*
 
     每个值只保留首次出现的那一个。该操作是就地执行的，输入表会被修改。
 
-    接受可选的 `key` 参数；若提供，则对 list 中的每个值调用它，算出用于判重
-    比较的散列键。这在给表值或复杂对象去重时很有用。若 `key` 对某个值返回
-    `nil`，该值会被视为唯一，即使多个值都返回 `nil` 也是如此。
+接受一个可选的 `key` 参数。如果提供了该参数，则会对列表中的每个值调用它，以计算用于唯一性比较的哈希键。如果 `key` 是一个字符串，则将其用作索引每个值的字段名。这对于去重表值或复杂对象很有用。如果 `key` 对某个值返回 `nil`，则该值将被视为唯一的，即使有多个值都返回 `nil`。
 
     示例： >lua
 
@@ -1721,7 +1493,7 @@ vim.list.unique({t}, {key})                                *vim.list.unique()*
         -- t is now {1, 2, 3}
 
         local t = { {id=1}, {id=2}, {id=1} }
-        vim.list.unique(t, function(x) return x.id end)
+        vim.list.unique(t, 'id')
         -- t is now { {id=1}, {id=2} }
 <
 
@@ -1730,7 +1502,7 @@ vim.list.unique({t}, {key})                                *vim.list.unique()*
 
     参数：~
       • {t}    (`any[]`)
-      • {key}  (`fun(x: T): any?`) 可选散列函数，用于判定各值是否唯一
+      • {key}  (`string|fun(x: T): any?`) 可选字段名称或哈希函数，用于确定值的唯一性
 
     返回值：~
         (`any[]`) 去重后的 list
@@ -1759,8 +1531,8 @@ vim.list_extend({dst}, {src}, {start}, {finish})           *vim.list_extend()*
     参数：~
       • {dst}     (`table`) 将被修改并追加内容的 list
       • {src}     (`table`) 从中取出值插入的 list
-      • {start}   (`integer?`) src 上的起始索引。默认为 1
-      • {finish}  (`integer?`) src 上的结束索引。默认为 `#src`
+      • {start}   (`integer?`) （默认值：1）src 上的起始索引。
+      • {finish}  (`integer?`) （默认值：`#src`) src 上的最终索引。
 
     返回值：~
         (`table`) dst
@@ -1779,6 +1551,146 @@ vim.list_slice({list}, {start}, {finish})                   *vim.list_slice()*
     返回值：~
         (`any[]`) 从 start 到 finish（含端点）切片所得表的副本
 
+vim.lua_omnifunc({find_start})                            *vim.lua_omnifunc()*
+    从运行时 Lua 解释器补全 Lua 值的 omnifunc，类似 `:lua` 命令的内置补全。
+
+    在 Lua 缓冲区中使用 `vim.bo.omnifunc = vim.lua_omnifunc` 激活。
+
+    参数：~
+      • {find_start}  (`1|0`)
+
+vim.nonnil({...})                                               *vim.nonnil()*
+    返回第一个非 nil 的参数。
+
+    如果所有参数都为 nil，则返回 nil。
+
+    示例： >lua
+        local a = nil
+        local b = nil
+        local c = 42
+        local d = true
+        assert(vim.nonnil(a, b, c, d) == 42)
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {...}  (`any?`)
+
+    返回值：~
+        (`any`)
+
+vim.notify({msg}, {level}, {opts})                              *vim.notify()*
+    向用户显示一条通知。
+
+    插件可以覆盖该函数，用自定义提供者（例如系统通知提供者）显示通知。默认
+    写入 |:messages|。
+
+    参数：~
+      • {msg}    (`string`) 要显示给用户的通知内容。
+      • {level}  (`integer?`) |vim.log.levels| 中的一个取值。
+      • {opts}   (`table?`) 可选参数。默认未使用。
+
+vim.notify_once({msg}, {level}, {opts})                    *vim.notify_once()*
+    只显示一次通知。
+
+    类似 |vim.notify()|，但后续相同消息的调用不会再显示通知。
+
+    参数：~
+      • {msg}    (`string`) 要显示给用户的通知内容。
+      • {level}  (`integer?`) |vim.log.levels| 中的一个取值。
+      • {opts}   (`table?`) 可选参数。默认未使用。
+
+    返回值：~
+        (`boolean`) 消息已显示则返回 true，否则返回 false
+
+vim.npcall({fn}, {...})                                         *vim.npcall()*
+    以类似 |pcall()| 的方式在 `protected mode` 中调用函数 `fn`，但在出错时返回
+    `nil`。
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {fn}   (`fun(...):T`)
+      • {...}  (`any?`)
+
+    返回值：~
+        (`any`) ...
+
+vim.on_key({fn}, {ns_id}, {opts})                               *vim.on_key()*
+    将函数 {fn} 与 |namespace| {ns_id} 注册为对 EVERY
+    输入键的监听器（由 |getchar()| 消耗、由 {fn} 自身消耗，或由
+    <Cmd> 有效载荷消耗的键除外）。
+
+    如需解析 |key-chord|，请参阅 |vim.keycode()|。示例： >lua
+        local keychords = vim.keycode(vim.fn.keytrans(key), true)
+<
+
+    注意：~
+      • 如果 {fn} 返回空字符串，则 {key} 会被丢弃/忽略；如果 {key}
+        是 <Cmd>，则整个 "<Cmd>…<CR>" 序列会被丢弃。
+      • 非递归：如果 {fn} 本身会消耗输入，则它不会针对
+        这些键再次被调用。
+      • 对于被 getchar()/getcharstr() 消耗的键，不会调用该函数：这些键
+        永远不会到达主循环。
+      • 要取消注册某个 {ns_id}，请传入 `nil` {fn}。
+      • 出错时 {fn} 会被移除。
+      • {fn} 不会被 |nvim_buf_clear_namespace()| 清除
+• |-w| 命令行选项与此相关，但不支持回调，也无法动态切换。
+
+    参数：~
+• {fn}     (`fun(key: string, typed: string): string??`) 函数
+                 在应用映射后、进行进一步处理前，针对每个输入键被调用。参数 {key} 和 {typed}
+                 为原始输入（使用 |keytrans()| 获取 |keycodes|）。
+                 • {key} 是应用映射后的键。
+                 • {typed} 是应用映射前的输入；如果 {key} 是由未输入的键或由与之前产生 {key} 相同的已输入键产生的，则可能为空。
+      • {ns_id}  (`integer?`) 命名空间 ID。如果为 nil 或 0，则返回一个新的
+                 |namespace| ID。
+      • {opts}   (`table?`) 可选参数
+
+    返回值：~
+        (`integer`) 与 {fn} 关联的命名空间 id。若不带参数调用 on_key()，则返回
+        所有回调的数量。
+
+    另见：~
+      • |keytrans()|
+      • |vim.keycode()|
+
+vim.paste({lines}, {phase})                                      *vim.paste()*
+    粘贴处理函数，由 |nvim_paste()| 调用。
+
+    注意：这只是作为一个"钩子"提供，不要直接调用它；而应调用 |nvim_paste()|，
+    它会安排好重做（dot-repeat）并调用 `vim.paste`。
+
+    示例：粘贴时去除 ANSI 颜色码： >lua
+        vim.paste = (function(overridden)
+          return function(lines, phase)
+            for i,line in ipairs(lines) do
+              -- Scrub ANSI color codes from paste input.
+              lines[i] = line:gsub('\27%[[0-9;mK]+', '')
+            end
+            return overridden(lines, phase)
+          end
+        end)(vim.paste)
+<
+
+    参数：~
+      • {lines}  (`string[]`) |readfile()| 风格的待粘贴行列表。
+                 |channel-lines|
+      • {phase}  (`-1|1|2|3`) -1：表示"非流式"粘贴：本次调用包含全部行。
+                 如果粘贴是"流式"的，`phase` 表示流的状态：
+                 • 1：开始粘贴（恰好一次）
+                 • 2：继续粘贴（零次或多次）
+                 • 3：结束粘贴（恰好一次）
+
+    返回值：~
+        (`boolean`) 若客户端应取消粘贴，则结果为 false。
+
+    另见：~
+      • |paste|
+
 vim.pesc({s})                                                     *vim.pesc()*
     转义 |lua-pattern|s 中的魔法字符。
 
@@ -1790,6 +1702,23 @@ vim.pesc({s})                                                     *vim.pesc()*
 
     另见：~
       • https://github.com/rxi/lume
+
+vim.print({...})                                                 *vim.print()*
+    把给定参数"漂亮地打印"出来，并原样返回它们。
+
+    示例： >lua
+        local hl_normal = vim.print(vim.api.nvim_get_hl(0, { name = 'Normal' }))
+<
+
+    参数：~
+      • {...}  (`any`)
+
+    返回值：~
+        (`any`) 给定的参数。
+
+    另见：~
+      • |vim.inspect()|
+      • |:=|
 
 vim.ringbuf({size})                                            *vim.ringbuf()*
     创建一个条目数量有上限的 ring buffer。一旦该 buffer 满了，添加新条目就会
@@ -1818,8 +1747,31 @@ vim.ringbuf({size})                                            *vim.ringbuf()*
     参数：~
       • {size}  (`integer`)
 
+    返回：~
+        (`vim.Ringbuf<any>`) 环形缓冲区
+
+vim.schedule_wrap({fn})                                  *vim.schedule_wrap()*
+    返回一个通过 |vim.schedule()| 调用 {fn} 的函数。
+
+    返回的函数会把所有参数传给 {fn}。
+
+    示例： >lua
+        function notify_readable(_err, readable)
+          vim.notify("readable? " .. tostring(readable))
+        end
+        vim.uv.fs_access(vim.fn.stdpath("config"), "R", vim.schedule_wrap(notify_readable))
+<
+
+    参数：~
+      • {fn}  (`function`)
+
     返回值：~
-        (`vim.Ringbuf`) ringbuf 见 |vim.Ringbuf|。
+        (`function`)
+
+    另见：~
+      • |lua-loop-callbacks|
+      • |vim.schedule()|
+      • |vim.in_fast_event()|
 
 vim.spairs({t})                                                 *vim.spairs()*
     按 key 排序枚举表中键值对。
@@ -1872,6 +1824,42 @@ vim.startswith({s}, {prefix})                               *vim.startswith()*
     返回值：~
         (`boolean`) 若 `prefix` 是 `s` 的前缀则返回 `true`
 
+vim.str_byteindex({s}, {encoding}, {index}, {strict_indexing})  *vim.str_byteindex()*
+将 UTF-32、UTF-16 或 UTF-8 {index} 转换为字节索引。如果
+{strict_indexing} 为 false，则超出范围的索引将返回字节长度，
+而不是抛出错误。
+
+使用 `"utf-32"` 可将 Unicode 码点索引转换为字节索引。
+`"utf-8"` 是 Nvim 的原生字符串编码，因此对于该编码，此函数是幂等的：{index} 已经是字节索引，将原样返回。
+
+    非法 UTF-8 与 NUL 的处理方式与 |vim.str_utfindex()| 相同。位于 UTF-16
+    序列中间的 {index} 会向上取整到该序列末尾。
+
+    参数：~
+      • {s}                (`string`)
+      • {encoding}         (`"utf-8"|"utf-16"|"utf-32"`)
+      • {index}            (`integer`)
+      • {strict_indexing}  (`boolean?`) 默认值：true
+
+    返回值：~
+        (`integer`)
+
+vim.str_utfindex({s}, {encoding}, {index}, {strict_indexing})  *vim.str_utfindex()*
+    将字节索引转换为 UTF-32、UTF-16 或 UTF-8 索引。如果未提供 {index}，则使用字符串的长度。所有索引均从零开始计数。
+
+    若 {strict_indexing} 为 false，则越界的索引会返回字符串长度，而不会
+    抛出错误。非法 UTF-8 字节与内嵌的代理项（surrogate）每个都计为一个
+    码位。位于 UTF-8 序列中间的 {index} 会向上取整到该序列末尾。
+
+    参数：~
+      • {s}                (`string`)
+      • {encoding}         (`"utf-8"|"utf-16"|"utf-32"`)
+      • {index}            (`integer?`)
+      • {strict_indexing}  (`boolean?`) 默认值：true
+
+    返回值：~
+        (`integer`)
+
 vim.tbl_contains({t}, {value}, {opts})                    *vim.tbl_contains()*
     检查表中是否包含给定的值，可以直接给出该值，也可以给出一个对每个值都
     检查一遍的谓词。
@@ -1887,8 +1875,7 @@ vim.tbl_contains({t}, {value}, {opts})                    *vim.tbl_contains()*
       • {t}      (`table`) 要检查的表
       • {value}  (`any`) 要比较的值，或谓词函数的引用
       • {opts}   (`table?`) 关键字参数 |kwargs|：
-                 • {predicate}? (`boolean`) `value` 是一个待检查的函数引用
-                   （默认 false）
+                 • {predicate}? (`boolean`，默认值：false) `value` 是一个待检查的函数引用
 
     返回值：~
         (`boolean`) 若 `t` 包含 `value` 则返回 `true`
@@ -2027,11 +2014,11 @@ vim.tbl_map({fn}, {t})                                         *vim.tbl_map()*
     所有值应用函数 `fn`。
 
     参数：~
-      • {fn}  (`fun(value: T): any`) 函数
+      • {fn}  (`fun(value: T): R`) 函数
       • {t}   (`table<any, T>`) 表
 
     返回值：~
-        (`table`) 变换后的值组成的表
+        (`table<any, R>`) 转换后值的表
 
 vim.tbl_values({t})                                         *vim.tbl_values()*
     返回表中使用的所有值的列表。但返回的值表中顺序不作保证。
@@ -2055,8 +2042,7 @@ vim.trim({s})                                                     *vim.trim()*
       • |lua-pattern|s
       • https://www.lua.org/pil/20.2.html
 
-                                                              *vim.validate()*
-vim.validate({name}, {value}, {validator}, {optional}, {message})
+vim.validate({name}, {value}, {validator}, {optional}, {message})  *vim.validate()*
     校验函数参数。
 
     本函数有两种有效形式：
@@ -2071,22 +2057,11 @@ vim.validate({name}, {value}, {validator}, {optional}, {message})
           -- ...
         end
 <
-
-    2. `vim.validate(spec)`（已弃用），其中 `spec` 的类型为
+2. `vim.validate(spec)`（已弃用），其中 `spec` 的类型为
        `table<string,[value:any, validator: vim.validate.Validator, optional_or_msg? : boolean|string]>)`
-       校验一个参数规格。规格按字母数字顺序求值，直到第一个失败为止。
-       示例： >lua
-         function user.new(name, age, hobbies)
-          vim.validate{
-            name={name, 'string'},
-            age={age, 'number'},
-            hobbies={hobbies, 'table'},
-          }
-          -- ...
-        end
-<
+       验证参数规范。规范按字母数字顺序进行评估，直到出现第一个失败项。
 
-    带显式参数值的示例（可直接运行）： >lua
+    示例： >lua
         vim.validate('arg1', {'foo'}, 'table')
            --> NOP (success)
         vim.validate('arg2', 'foo', 'string')
@@ -2097,13 +2072,11 @@ vim.validate({name}, {value}, {validator}, {optional}, {message})
 
         vim.validate('arg1', 3, function(a) return (a % 2) == 0 end, 'even number')
            --> error('arg1: expected even number, got 3')
-<
 
-    若多种类型均有效，可将它们写成列表。 >lua
+        -- If multiple types are valid they can be given as a list:
         vim.validate('arg1', {'foo'}, {'table', 'string'})
         vim.validate('arg2', 'foo', {'table', 'string'})
         -- NOP (success)
-
         vim.validate('arg1', 1, {'string', 'table'})
         -- error('arg1: expected string|table, got number')
 <
@@ -2112,21 +2085,202 @@ vim.validate({name}, {value}, {validator}, {optional}, {message})
       • `validator` 设为 |lua-type()| 返回的值可获得最佳性能。
 
     参数：~
+    参数：~
       • {name}       (`string`) 参数名
-      • {value}      (`any`) 参数值
+      • {validator}  (`vim.validate.Validator`)
       • {validator}  (`vim.validate.Validator`)
                      • (`string|string[]`)：任何可由 |lua-type()| 返回的值
-                       外加 `'callable'`：`'boolean'`、`'callable'`、
-                       `'function'`、`'nil'`、`'number'`、`'string'`、
-                       `'table'`、`'thread'`、`'userdata'`。
+                       `'boolean'`, `'callable'`, `'function'`, `'nil'`,
+                       `'number'`, `'string'`, `'table'`, `'thread'`,
+                       `'userdata'`.
                      • (`fun(val:any): boolean, string?`) 一个函数，返回布尔
                        值以及可选的字符串消息。
-      • {optional}   (`boolean?`) 参数可省略（可以省略或为 nil）
-      • {message}    (`string?`) 校验失败时的消息
+• {optional}   (`boolean?`)（默认值：false）参数为可选参数（可省略或为 nil）
+      • {message}    (`string?`) 验证失败时显示的消息
 
     重载：~
       • `fun(name: string, val: any, validator: vim.validate.Validator, message: string)`
       • `fun(spec: table<string,[any, vim.validate.Validator, boolean|string]>)`
+
+vim.wait({time}, {callback}, {interval}, {fast_only})             *vim.wait()*
+最多等待 `time` 毫秒，直到 `callback` 返回 `true`
+（成功）。立即执行 `callback`，然后在用户事件、内部
+事件发生时以及大约每隔 `interval` 毫秒执行一次。成功时返回 `true`
+以及任何剩余的回调结果。
+
+    等待期间 Nvim 会处理其它事件。不能在 |api-fast| 事件中调用。
+
+    示例： >lua
+        -- Wait for 100 ms, allowing other events to process.
+        vim.wait(100)
+
+        -- Wait up to 1000 ms or until `vim.g.foo` is true, at intervals of ~500 ms.
+        vim.wait(1000, function() return vim.g.foo end, 500)
+
+        -- Wait indefinitely until `vim.g.foo` is true, and get the callback results.
+        local ok, rv1, rv2, rv3 = vim.wait(math.huge, function()
+          return vim.g.foo, 'a', 42, { ok = { 'yes' } }
+        end)
+
+        -- Schedule a function to set a value in 100ms. This would wait 10s if blocked, but actually
+        -- only waits 100ms because `vim.wait` processes other events while waiting.
+        vim.defer_fn(function() vim.g.timer_result = true end, 100)
+        if vim.wait(10000, function() return vim.g.timer_result end) then
+          print('Only waiting a little bit of time!')
+        end
+
+        -- Yield via vim.wait() to allow CTRL-C to interrupt Lua code.
+        while true do
+          -- ...work...
+          local _, code = vim.wait(0, nil, 0)
+          if code == -2 then -- CTRL-C.
+            break
+          end
+        end
+<
+
+    参数：~
+      • {time}       (`number`) 等待的毫秒数。必须为非负数，小数部分会被截断。
+      • {callback}   (`fun(): boolean, ...?`) 可选回调。等到 {callback} 返回
+                     true
+      • {interval}   (`integer?`) (默认值：200) 每次轮询之间等待的毫秒数（近似值）。
+                     
+      • {fast_only}  (`boolean?`) 若为 true，则只处理 |api-fast| 事件。
+
+    返回值（多个）：~
+        (`boolean`)
+        (`-1|-2?`)
+        • 如果回调在超时前返回 `true`：`true, ...`（剩余的
+          回调结果）。
+        • 超时时：`false, -1`
+        • 被中断时：`false, -2`
+        • 出错时：抛出该错误。
+
+
+==============================================================================
+Lua module: vim.inspector                                      *vim.inspector*
+
+vim.inspect_pos.ExtmarkItem                      *vim.inspect_pos.ExtmarkItem*
+    扩展：|vim.inspect_pos.Item|
+
+    `opts.hl_group_link` 已弃用；请使用顶层 `hl_group_link`
+    字段。
+
+    字段：~
+      • {id}     (`integer`) extmark ID
+      • {ns}     (`string`) 命名空间名称
+      • {ns_id}  (`integer`) 命名空间 ID
+      • {opts}   (`vim.api.keyset.extmark_details & { hl_group_link?: string }`)
+                 来自 |nvim_buf_get_extmarks()| 的原始 extmark 详细信息。
+
+vim.inspect_pos.Item                                    *vim.inspect_pos.Item*
+
+    字段：~
+      • {col}             (`integer`) 起始字节列（从 0 开始计数）
+      • {end_col}         (`integer`) 结束字节列（从 0 开始计数，不包含自身）
+      • {end_row}         (`integer`) 结束行（从 0 开始计数）
+      • {hl_group}?       (`string`) 高亮组名称（如果存在）
+      • {hl_group_link}?  (`string`) 解析后的高亮组（在跟随
+                          链接后），如果存在
+      • {row}             (`integer`) 起始行（从 0 开始计数）
+
+vim.inspect_pos.SyntaxItem                        *vim.inspect_pos.SyntaxItem*
+    扩展自：|vim.inspect_pos.Item|
+
+
+    字段：~
+      • {hl_group}       (`string`) 高亮组名称
+      • {hl_group_link}  (`string`) 已解析的高亮组（在跟随
+                         链接后）
+
+vim.inspect_pos.TSItem                                *vim.inspect_pos.TSItem*
+    扩展自：|vim.treesitter.CaptureInfo|
+
+
+    字段：~
+      • {hl_group}       (`string`) 高亮组名称
+      • {hl_group_link}  (`string`) 已解析的高亮组（在跟随
+                         链接后）
+
+
+vim.inspect_pos({buf}, {row}, {col}, {opts})               *vim.inspect_pos()*
+    获取给定 buffer 位置上的所有条目。
+
+    也可以用 `:Inspect!` 以漂亮的形式打印出来。                *:Inspect!*
+
+当在 `opts` 表中提供了 `end_row` 和 `end_col` 时，系统将返回与 `(row, col)` 到 `(end_row, end_col)` 范围重叠的项目，而不仅仅是单个位置的项目。`end_col` 是排他性的（超出末尾）。空范围不会返回任何项目。
+
+    属性：~
+        自版本：0.9.0
+
+    参数：~
+      • {buf}     (`integer?`) 默认为当前 buffer
+      • {row}     (`integer?`) 要检查的行，从 0 起算。默认为当前光标
+                  所在的行
+      • {col}     (`integer?`) 要检查的列，从 0 起算。默认为当前光标
+                  所在的行
+      • {opts}  (`table?`) 一个带有下列字段的表：
+• {end_col}? (`integer`, 默认值：`nil`, 单位置) 用于范围检查的结束列（从 0 开始计数，不包含该列）。
+• {end_row}? (`integer`, 默认值：`nil`, 单位置) 用于范围检查的结束行（从 0 开始计数）。必须与 `end_col` 一起指定；将返回与从 `(row, col)` 到 `(end_row, end_col)` 的范围重叠的项目。
+• {extmarks}? (`boolean|"all"`, 默认值：true) 包含 extmark
+                  高亮。当为 `all` 时，还包含没有 `hl_group` 的点标记和
+                  extmark。
+                • {semantic_tokens}? (`boolean`, 默认值：true) 包含
+                    token 高亮。
+                • {syntax}? (`boolean`, 默认值：`true`) 基于语法包含
+                    的高亮组。
+                • {treesitter}? (`boolean`, 默认值：`true`) 包含
+                    treesitter 的高亮组。
+
+    返回值：~
+(`table`) 项目按遍历顺序排列。
+        • {buf} (`integer`) 缓冲区编号
+        • {col} (`integer`) 查询的起始列（从 0 开始计数）
+        • {end_col}? (`integer`) 查询的结束列（仅对范围查询设置）
+        • {end_row}? (`integer`) 查询的结束行（仅对范围查询设置）
+        • {extmarks} (`vim.inspect_pos.ExtmarkItem[]`)
+        • {row} (`integer`) 查询的起始行（从 0 开始计数）
+        • {semantic_tokens} (`vim.inspect_pos.ExtmarkItem[]`)
+        • {syntax} (`vim.inspect_pos.SyntaxItem[]`)
+        • {treesitter} (`vim.inspect_pos.TSItem[]`)
+
+vim.show_pos({buf}, {row}, {col}, {opts})                     *vim.show_pos()*
+    显示给定 buffer 位置上的所有条目。
+
+    也可以用 `:Inspect` 显示。                                     *:Inspect*
+
+    `:Inspect` 接受一个 Ex 范围，并检查所有被指定的行，
+    包括从 Visual 模式调用时的情形。如需字节范围，请使用 `opts.end_row` 和
+    `opts.end_col`。
+
+    另请参阅 |:marks|，列出所有外部标记。
+
+    示例：把该函数绑定到 Normal 模式下 vim-scriptease 风格的 `zS`：
+普通模式： >lua
+        vim.keymap.set('n', 'zS', vim.show_pos)
+<
+
+    属性：~
+        自版本：0.9.0
+
+    参数：~
+      • {buf}     (`integer?`) 默认为当前 buffer
+      • {row}     (`integer?`) 要检查的行，从 0 起算。默认为当前光标
+                  所在的行
+      • {col}     (`integer?`) 要检查的列，从 0 起算。默认为当前光标
+                  所在的行
+      • {opts}  (`table?`) 一个带有下列字段的表：
+• {end_col}? (`integer`, 默认值：`nil`, 单位置) 用于范围检查的结束列（从 0 开始计数，不包含该列）。
+• {end_row}? (`integer`, 默认值：`nil`, 单位置) 用于范围检查的结束行（从 0 开始计数）。必须与 `end_col` 一起指定；将返回与从 `(row, col)` 到 `(end_row, end_col)` 的范围重叠的项目。
+• {extmarks}? (`boolean|"all"`, 默认值：true) 包含 extmark
+                  高亮。当为 `all` 时，还包含没有 `hl_group` 的点标记和
+                  extmark。
+                • {semantic_tokens}? (`boolean`, 默认值：true) 包含
+                    token 高亮。
+                • {syntax}? (`boolean`, 默认值：`true`) 基于语法包含
+                    的高亮组。
+                • {treesitter}? (`boolean`, 默认值：`true`) 包含
+                    treesitter 的高亮组。
 
 
 ==============================================================================
@@ -2157,10 +2311,8 @@ Lua 模块：vim.filetype                                          *vim.filetype
 vim.filetype.add({filetypes})                             *vim.filetype.add()*
     添加新的 filetype 映射。
 
-    filetype 映射既可按扩展名添加，也可按文件名（"尾部"或完整文件路径）添加。
-    完整文件路径先被检查，随后是文件名。若按文件名未找到匹配，则将该文件名
-    依次与一组 |lua-pattern|（按优先级排序）匹配，直到找到匹配为止。最后，
-    若 pattern 匹配也未找到 filetype，则使用文件扩展名。
+文件类型映射既可以通过扩展名添加，也可以通过文件名添加（可以是“文件名尾部”或完整文件路径）。系统会先检查完整文件路径，然后检查文件名。如果通过文件名未能找到匹配项，则会将文件名与 |lua-pattern| 列表（按优先级排序）进行匹配，直到找到匹配项为止。最后，如果模式匹配仍然未能
+    查找文件类型，然后使用文件扩展名。扩展名映射仅匹配文件名中最后一个点之后的文本。
 
     filetype 既可以是字符串（此时直接用作 filetype），也可以是函数。若为函数，
     它以该文件的完整路径与 buffer 号作为参数（若 pattern 中有捕获，还包含捕获
@@ -2234,8 +2386,7 @@ vim.filetype.add({filetypes})                             *vim.filetype.add()*
                      • {filename}? (`vim.filetype.mapping`)
                      • {pattern}? (`vim.filetype.mapping`)
 
-                                                   *vim.filetype.get_option()*
-vim.filetype.get_option({filetype}, {option})
+vim.filetype.get_option({filetype}, {option})      *vim.filetype.get_option()*
     获取某个 {filetype} 的选项默认值。
 
     返回的值是在新 buffer 中设置 'filetype' 后会被设置的值，这意味着它应
@@ -2267,24 +2418,23 @@ vim.filetype.inspect()                                *vim.filetype.inspect()*
     是否已注册有用。此外，`pattern` 表处于为快速查找优化的内部格式。若要检查
     给定 pattern 检测出的 filetype，请优先使用 |vim.filetype.match()|。
 
-    返回值：~
-        (`table<string, table<string, vim.filetype.mapping|table<string, vim.filetype.mapping>>>`)
+    返回：~
+        (`{ extension: vim.filetype.mapping, filename: vim.filetype.mapping, pattern: table<string, vim.filetype.mapping> }`)
 
 vim.filetype.match({args})                              *vim.filetype.match()*
     执行 filetype 检测。
 
-    filetype 可通过以下三种方式之一检测：
-    1. 使用已有的 buffer
-
+    文件类型可通过以下三种方法之一进行检测：
+    1. 使用现有缓冲区
     2. 仅使用文件名
-
     3. 仅使用文件内容
 
     其中方式 1 提供最准确的结果，因为它同时使用该 buffer 的文件名与（可选地）
     该 buffer 的内容。方式 2 与 3 无需已有 buffer 即可使用，但在文件名（或
     内容）无法明确判定 filetype 的情形下，未必总能给出匹配。
 
-    这三种方式各自通过向本函数的唯一参数传入一个键来指定。示例： >lua
+    这三种选项中的每一种都通过单个参数的一个键来指定
+    该函数的参数。示例： >lua
         -- Using a buffer number
         vim.filetype.match({ buf = 42 })
 
@@ -2357,17 +2507,17 @@ Lua 模块：vim.fs                                                      *vim.fs
 <
 
 
-vim.fs.abspath({path})                                      *vim.fs.abspath()*
-    将 `path` 转换为绝对路径。把路径开头的波浪号（~）展开为用户主目录。不
-    检查路径是否存在，不规范化路径，不解析符号链接或硬链接（含 `.` 与
-    `..`），也不展开环境变量。若路径已是绝对的，则原样返回。还会把 `\`
-    路径分隔符转换为 `/`。
+vim.fs.abspath({path}, {opts})                              *vim.fs.abspath()*
+将 `path` 转换为绝对路径。展开路径开头的波浪号（~）（除非 plain=true）。不会检查路径是否存在、规范化路径、解析符号链接或硬链接（包括“.”和“..”），也不会展开环境变量。如果路径已经是绝对路径，则原样返回。将 `\` 路径分隔符转换为 `/`。URL（例如“fugitive:///a”）将原样返回。
 
     属性：~
         Since: 0.11.0
 
     参数：~
       • {path}  (`string`) 路径
+      • {opts}  (`table?`) 一个带有下列字段的表：
+                • {cwd}? (`string`) 相对于此目录解析路径。
+                • {plain}? (`boolean`) 不展开波浪号 (~)。
 
     返回值：~
         (`string`) 绝对路径
@@ -2381,30 +2531,47 @@ vim.fs.basename({file})                                    *vim.fs.basename()*
     参数：~
       • {file}  (`string?`) 路径
 
-    返回值：~
-        (`string?`) {file} 的 basename
+    返回值: ~
+        (`string?`) `file` 的基本名称
 
 vim.fs.dir({path}, {opts})                                      *vim.fs.dir()*
     获取一个迭代器，遍历 `path` 中找到的条目（经 |vim.fs.normalize()|
     规范化）。
 
+    示例： >lua
+        for name, type, err in vim.fs.dir(path, { err = true }) do
+          if err then
+            -- Failed to scan directory {name} (may be the root {path} itself).
+          end
+        end
+<
+
     属性：~
         Since: 0.8.0
 
     参数：~
-      • {path}  (`string`) 要遍历的目录，经 |vim.fs.normalize()| 规范化。
-      • {opts}  (`table?`) 可选的关键字参数：
+      • {path}  (`string`) 要迭代的目录，经展开（除非
+                `opts.plain=true`）和规范化处理。
+      • {opts}  (`table?`) 一个带有下列字段的表：
                 • {depth}? (`integer`，默认：`1`) 遍历多深。
+                • {err}? (`boolean`，默认：`false`) 通过迭代器的
+                  第三个值（"err"）报告错误，而不是静默
+                  跳过。
                 • {follow}? (`boolean`，默认：`false`) 是否跟随符号链接。
+                • {plain}? (`boolean`, 默认值：`false`) 不要在 {path} 中展开 "~" 和 "$" 等特殊形式。
                 • {skip}? (`fun(dir_name: string): boolean`) 控制遍历的谓词。
                   返回 false 则停止搜索当前目录。仅在 depth > 1 时有用。返回
                   一个迭代器，遍历位于 {path} 中的条目
 
     返回值：~
-        (`Iterator`) 遍历 {path} 中的条目。每次迭代产出两个值：
-        "name" 与 "type"。"name" 是该条目相对于 {path} 的 basename。
-        "type" 为下列之一："file"、"directory"、"link"、"fifo"、"socket"、
-        "char"、"block"、"unknown"。
+        (`fun(): string?, string?, string?`) 遍历 {path} 中各项的迭代器，
+        并返回 (name, type, err)：
+        • name：相对于 {path} 的项目基名。
+        • type：可选值之一："file"、"directory"、"link"、"fifo"、"socket"、"char"
+          "block"、"unknown"。
+        • err: 错误字符串，或 nil。仅在 `opts.err=true` 时返回。如果根
+          {path} 本身无法扫描，则返回一个 (name, nil, err)
+          条目。
 
 vim.fs.dirname({file})                                      *vim.fs.dirname()*
     获取给定路径的父目录（不展开/不解析，调用者须自行处理）。
@@ -2415,8 +2582,8 @@ vim.fs.dirname({file})                                      *vim.fs.dirname()*
     参数：~
       • {file}  (`string?`) 路径
 
-    返回值：~
-        (`string?`) {file} 的父目录
+    返回：~
+        (`string?`) `file` 的父目录
 
 vim.fs.ext({file}, {opts})                                      *vim.fs.ext()*
     返回该文件的最后一个扩展名（若有）。
@@ -2471,8 +2638,9 @@ vim.fs.find({names}, {opts})                                   *vim.fs.find()*
                  不支持路径与 glob。若 {names} 为函数，则对每个被遍历的条目
                  调用它，参数为：
                  • name：当前条目的 base name
-                 • path：当前条目的完整路径
+                 • path：包含当前项的目录的完整路径
 
+                 若给定条目被视为匹配，该函数应返回 `true`。
                  若给定条目被视为匹配，该函数应返回 `true`。
       • {opts}   (`table?`) 可选的关键字参数：
                  • {follow}? (`boolean`，默认：`false`) 是否跟随符号链接。
@@ -2483,17 +2651,22 @@ vim.fs.find({names}, {opts})                                   *vim.fs.find()*
                  • {stop}? (`string`) 到达该目录时停止搜索。该目录本身不被
                    搜索。
                  • {type}? (`string`) 只查找给定类型的条目。若省略，则包含
-                   所有匹配 {names} 的条目。
+                   若省略，则包含所有匹配 `names` 的项。使用
+                   `follow` 时，符号链接的类型与其目标相同。
                  • {upward}? (`boolean`，默认：`false`) 沿父目录向上搜索。否则
                    （递归地）搜索子目录。
+                   目录（递归地）。
 
-    返回值：~
-        (`string[]`) 所有匹配条目的规范化路径 |vim.fs.normalize()|
+    返回（多个）：~
+        (`string[]`) 所有匹配项的已规范化路径 |vim.fs.normalize()|。
+        (`string[]`) 搜索期间收集的错误。
 
 vim.fs.joinpath({...})                                     *vim.fs.joinpath()*
     拼接若干段路径（一个绝对或相对路径后跟零个或多个相对路径）。斜杠会被
     规范化：多余的斜杠被去除，并且（在 Windows 上）反斜杠被替换为斜杠。
     空的分段被丢弃。路径不会被展开/解析。
+
+    要拼接 URI 路径，请参阅 |vim.uri.join()|。
 
     示例：
     • "foo/", "/bar" => "foo/bar"
@@ -2509,32 +2682,44 @@ vim.fs.joinpath({...})                                     *vim.fs.joinpath()*
     返回值：~
         (`string`)
 
+vim.fs.mkdir({path}, {opts})                                  *vim.fs.mkdir()*
+    创建一个目录。
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {path}  (`string`) 要创建的路径（不展开/不解析）。
+      • {opts}  (`table?`) 可选的关键字参数。
+                • {mode}? (`integer`，默认值：`493`) 新创建目录的权限位。
+                  
+• {parents}? (`boolean`, 默认值：`false`) 按需创建中间目录。
+
 vim.fs.normalize({path}, {opts})                          *vim.fs.normalize()*
-    把路径规范化为标准格式。路径开头的波浪号（~）字符被展开为用户主目录，
-    环境变量也会被展开。"." 与 ".." 分段也会被解析，除非该路径是相对的且
-    解析它会导致绝对路径。
-    • "." 作为相对路径中的唯一部分时：
+    将路径标准化为统一格式。展开环境变量以及路径开头的波浪号 "~"。解析 "." 和 ".." 组件，
+    除非路径是相对路径，而解析后会生成绝对路径。
+      • "././" => "."
       • "." => "."
       • "././" => "."
-    • ".." 导致超出当前目录时
-      • "foo/../../bar" => "../bar"
       • "../../foo" => "../../foo"
     • 根目录中的 ".." 返回根目录。
       • "/../../" => "/"
+    • 根目录中的 ".." 返回根目录。
+      • "/../../" => "/"
 
-    在 Windows 上，反斜杠（\）字符被转换为斜杠（/）。
+    在 Windows 上，反斜杠 (`\`) 会被转换为正斜杠 (`/`)。
 
     示例： >lua
-        [[C:\Users\jdoe]]                         => "C:/Users/jdoe"
-        "~/src/neovim"                            => "/home/jdoe/src/neovim"
-        "$XDG_CONFIG_HOME/nvim/init.vim"          => "/Users/jdoe/.config/nvim/init.vim"
-        "~/src/nvim/api/../tui/./tui.c"           => "/home/jdoe/src/nvim/tui/tui.c"
-        "./foo/bar"                               => "foo/bar"
-        "foo/../../../bar"                        => "../../bar"
-        "/home/jdoe/../../../bar"                 => "/bar"
-        "C:foo/../../baz"                         => "C:../baz"
-        "C:/foo/../../baz"                        => "C:/baz"
-        [[\\?\UNC\server\share\foo\..\..\..\bar]] => "//?/UNC/server/share/bar"
+        [[C:\Users\jdoe]]                         --> "C:/Users/jdoe"
+        "~/src/neovim"                            --> "/home/jdoe/src/neovim"
+        "$XDG_CONFIG_HOME/nvim/init.vim"          --> "/Users/jdoe/.config/nvim/init.vim"
+        "~/src/nvim/api/../tui/./tui.c"           --> "/home/jdoe/src/nvim/tui/tui.c"
+        "./foo/bar"                               --> "foo/bar"
+        "foo/../../../bar"                        --> "../../bar"
+        "/home/jdoe/../../../bar"                 --> "/bar"
+        "C:foo/../../baz"                         --> "C:../baz"
+        "C:/foo/../../baz"                        --> "C:/baz"
+        [[\\?\UNC\server\share\foo\..\..\..\bar]] --> "//?/UNC/server/share/bar"
 <
 
     属性：~
@@ -2542,8 +2727,8 @@ vim.fs.normalize({path}, {opts})                          *vim.fs.normalize()*
 
     参数：~
       • {path}  (`string`) 要规范化的路径
-      • {opts}  (`table?`) 具有以下字段的表：
-                • {expand_env}? (`boolean`，默认：`true`) 展开环境变量。
+      • {opts}  (`table?`) 一个带有下列字段的表：
+• {plain}? (`boolean`，默认值：`false`) 不展开环境变量和以“~”开头的波浪号。
                 • {win}? (`boolean`，Windows 上默认 `true`，其它平台默认
                   `false`) 该路径是 Windows 路径。
 
@@ -2641,8 +2826,9 @@ vim.fs.root({source}, {marker})                                *vim.fs.root()*
         Since: 0.10.0
 
     参数：~
-      • {source}  (`integer|string`) 从何处开始搜索：Buffer 号（0 表示当前
-                  Buffer），或文件路径（绝对或相对，经 `abspath()` 展开）。
+      • {source}  (`integer|string`) 缓冲区编号（0 表示当前缓冲区）、
+                  文件路径（绝对路径或相对路径，通过 `abspath()` 展开）、
+                  或 "file://" URI，用于指定搜索起始位置。
       • {marker}  (`(string|string[]|fun(name: string, path: string): boolean)[]|string|fun(name: string, path: string): boolean`)
                   文件名、函数或其列表，决定如何查找根目录。要表示「同等
                   优先级」，请把条目写进嵌套列表 `{ { 'a.txt', 'b.lua' }, … }`。
@@ -2652,6 +2838,40 @@ vim.fs.root({source}, {marker})                                *vim.fs.root()*
 
     返回值：~
         (`string?`) 包含给定标记之一的目录路径；若未找到目录则为 nil。
+
+vim.fs.slug({path}, {opts})                                    *vim.fs.slug()*
+    获取任意文件路径或其他“身份字符串”的、适用于文件系统的助记符缩写（易读前缀 + 短哈希）。
+    • 输入会经过标准化处理，使等效路径产生相同结果。
+    • 标准化输入的哈希值会被追加，以防止冲突。
+    • 不安全字符会被替换为 "-"。
+    • `$HOME` 被替换为 "~"。
+    • URI（`scheme://...`）以 "=uri-{scheme}-" 为前缀。
+    • UNC 路径（Windows）以 "=unc-" 为前缀。
+    • 如果超出 `opts.maxlen`，结果将被截断至
+      `{head}~~~{tail}-{hash8}`。
+    • 如果清理后的名称为空，则将使用保留标签 `=special`。
+
+    示例： >lua
+        vim.print(vim.fs.slug('/tmp/test/foo.md'))           --> "tmp-test-foo.md-{hash}"
+        vim.print(vim.fs.slug('C:/src/project/main.c'))      --> "C--src-project-main.c-{hash}"
+        vim.print(vim.fs.slug(vim.fn.expand('~/file.txt')))  --> "~-file.txt-{hash}"
+        vim.print(vim.fs.slug('---'))                        --> "=special-{hash}"
+        vim.print(vim.fs.slug('term://foo/bar//123:bash'))   --> "=uri-term-foo-bar-123-bash-{hash}"
+        vim.print(vim.fs.slug(('/a/very/long/path'):rep(10) .. '/file.txt', { maxlen = 60 }))
+           --> "a-very-long-~~~-path-a-very-long-path-file.txt-{hash}"
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {path}  (`string`) 文件路径（或其他标识字符串）。
+      • {opts}  (`{ maxlen?: integer }?`)
+                • maxlen: (整数，默认值：180) 结果的最大长度（字节）。
+                  
+
+    返回：~
+        (`string`) 符合文件系统安全规范的助记符缩写。
 
 
 ==============================================================================
@@ -2699,21 +2919,24 @@ vim.glob.to_lpeg({pattern})                               *vim.glob.to_lpeg()*
 ==============================================================================
 Lua 模块：vim.hl                                                      *vim.hl*
 
-vim.hl.on_yank({opts})                                      *vim.hl.on_yank()*
-    在 |TextYankPost| 事件期间高亮被 yank 的文本。
+vim.hl.hl_op({opts})                                          *vim.hl.hl_op()*
+    在 |TextYankPost| 或
+    |TextPutPost| 事件期间高亮显示受影响的文本区域。
 
-    把以下内容加入你的 `init.vim`： >vim
-        autocmd TextYankPost * silent! lua vim.hl.on_yank {higroup='Visual', timeout=300}
+    将此添加到您的 `init.vim` 中： >vim
+        autocmd TextYankPost * silent! lua vim.hl.hl_op {higroup='Visual', timeout=300}
+        autocmd TextPutPost  * silent! lua vim.hl.hl_op {higroup='Visual', timeout=300}
 <
 
     参数：~
       • {opts}  (`table?`) 可选参数
-                • event 事件结构（默认 vim.v.event）
-                • higroup 被 yank 区域的高亮组（默认 "IncSearch"）
-                • on_macro 执行宏时是否高亮（默认 false）
-                • on_visual yank 可视选择时是否高亮（默认 true）
-                • priority 整数优先级（默认 |vim.hl.priorities|`.user`）
-                • timeout 高亮清除前的毫秒数（默认 150）
+                • event（默认：vim.v.event）事件结构。
+                • higroup（默认："IncSearch"）用于文本
+                  区域的高亮组。
+                • on_macro（默认：false）在 |macro| 执行期间高亮显示。
+                • on_visual（默认：true）在 |Visual| 模式下高亮显示。
+                • priority（默认：|vim.hl.priorities|`.user`）整数优先级。
+                • timeout（默认值：150）高亮显示清除前等待的毫秒数。
 
 vim.hl.priorities                                          *vim.hl.priorities*
     用于高亮的默认优先级表：
@@ -2722,16 +2945,16 @@ vim.hl.priorities                                          *vim.hl.priorities*
     • `semantic_tokens`：`125`，用于 LSP 语义 token 高亮
     • `diagnostics`：`150`，用于诊断等代码分析
     • `user`：`200`，用于用户触发的高亮，如 LSP document symbols 或
-      `on_yank` 自动命令
+      符号或 `hl_op` 自动命令
 
-                                                              *vim.hl.range()*
-vim.hl.range({buf}, {ns}, {higroup}, {start}, {finish}, {opts})
+vim.hl.range({buf}, {ns}, {hlgroup}, {start}, {finish}, {opts})  *vim.hl.range()*
     对一段文本应用高亮组。
 
     参数：~
       • {buf}      (`integer`) 要应用高亮的 Buffer 号
       • {ns}       (`integer`) 要添加高亮的命名空间
-      • {higroup}  (`string`) 用于高亮的高亮组
+• {hlgroup}  (`integer|integer[]|string|string[]`) 用于文本范围的突出显示组。请参阅 `hl_group` 选项。
+                   |nvim_buf_set_extmark()|.
       • {start}    (`[integer,integer]|string`) 区域起点，为 (行, 列) 元组
                    或 |getpos()| 接受的字符串
       • {finish}   (`[integer,integer]|string`) 区域终点，为 (行, 列) 元组
@@ -2772,9 +2995,7 @@ Lua 模块：vim.iter                                                  *vim.iter
 当底层 |iterable| 耗尽时，迭代器管道终止
 （对函数迭代器而言这意味着它返回了 nil）。
 
-注意：`vim.iter()` 会扫描 table 输入以判断它是列表还是 dict；若要避免这一
-开销，可以用迭代器包装该 table，例如 `vim.iter(ipairs({…}))`，但那样就
-无法使用 |Iter:rev()| 之类的 |list-iterator| 操作。
+注意：`vim.iter()` 会扫描表格输入以确定其是列表还是字典；为避免此开销，您可以使用迭代器将表格包裹起来，例如 `vim.iter(ipairs({…}))`，但这样会禁用 |list-iterator| 操作（如 |IterArray:rev()|）。
 
 示例： >lua
     local it = vim.iter({ 1, 2, 3, 4, 5 })
@@ -2823,8 +3044,8 @@ Iter:all({pred})                                                  *Iter:all()*
         Since: 0.10.0
 
     参数：~
-      • {pred}  (`fun(...):boolean`) 谓词函数。把管道上一阶段返回的所有
-                值作为参数传入；谓词匹配时返回 true。
+      • {pred}  (`fun(v: V1, ...: V...): boolean`) 谓词函数。它将管道中上一阶段返回的所有值作为
+                参数，并在谓词匹配时返回 true。
 
 Iter:any({pred})                                                  *Iter:any()*
     若迭代器中任一项匹配给定谓词，返回 true。
@@ -2833,8 +3054,17 @@ Iter:any({pred})                                                  *Iter:any()*
         Since: 0.10.0
 
     参数：~
-      • {pred}  (`fun(...):boolean`) 谓词函数。把管道上一阶段返回的所有
-                值作为参数传入；谓词匹配时返回 true。
+      • {pred}  (`fun(v: V1, ...: V...): boolean`) 谓词函数。它将管道中上一阶段返回的所有值作为
+                参数，并在谓词匹配时返回 true。
+
+Iter:count()                                                    *Iter:count()*
+    耗尽迭代器，计算迭代次数并返回该次数。
+
+    属性：~
+        起始版本：0.13.0
+
+    返回值：~
+        (`integer`)
 
 Iter:each({f})                                                   *Iter:each()*
     对管道中每一项调用一次函数，从而耗尽该迭代器。
@@ -2845,8 +3075,8 @@ Iter:each({f})                                                   *Iter:each()*
         Since: 0.10.0
 
     参数：~
-      • {f}  (`fun(...)`) 对管道中每一项执行的函数。把管道上一阶段返回的
-             所有值作为参数传入。
+      • {f}  (`fun(v: V1, ...: V...)`) 用于执行管道中每个项目的函数。
+             接收管道前一阶段返回的所有值作为参数。
 
 Iter:enumerate()                                            *Iter:enumerate()*
     为迭代器管道的每一项产生项索引（计数）与值。
@@ -2873,8 +3103,11 @@ Iter:enumerate()                                            *Iter:enumerate()*
     属性：~
         Since: 0.10.0
 
-    返回值：~
-        (`Iter`)
+    重载：~
+      • `fun<V1, V...>(self: vim.IterArray<V1, V...>): vim.IterArray<integer, V1, V...>`
+
+    返回：~
+        (`vim.Iter<integer, V1, V...>`)
 
 Iter:filter({f})                                               *Iter:filter()*
     过滤迭代器管道。
@@ -2884,11 +3117,13 @@ Iter:filter({f})                                               *Iter:filter()*
 <
 
     参数：~
-      • {f}  (`fun(...):boolean`) 把管道上一阶段返回的所有值作为参数传入；
-             若当前迭代器元素应被移除，则返回 false 或 nil。
+      • {f}  (`fun(v: V1, ...: V...): boolean`) 接收管道中前一阶段返回的所有值，如果当前迭代器元素应被移除，则返回 false 或 nil。
 
-    返回值：~
-        (`Iter`)
+    重载：~
+      • `fun<V1, V...>(self: vim.IterArray<V1, V...>, f: fun(v: V1, ...: V...): boolean): vim.IterArray<V1, V...>`
+
+    返回：~
+        (`vim.Iter<V1, V...>`)
 
 Iter:find({f})                                                   *Iter:find()*
     查找迭代器中满足给定谓词的第一个值。
@@ -2914,34 +3149,11 @@ Iter:find({f})                                                   *Iter:find()*
         Since: 0.10.0
 
     参数：~
-      • {f}  (`any`)
+      • {f}  (`V1|fun(v: V1, ...: V...): any`)
 
-    返回值：~
-        (`any`)
-
-Iter:flatten({depth})                                         *Iter:flatten()*
-    展平一个 |list-iterator|，按给定的 {depth} 解除嵌套值。若试图展平
-    类 dict 的值则报错。
-
-    示例： >lua
-        vim.iter({ 1, { 2 }, { { 3 } } }):flatten():totable()
-        -- { 1, 2, { 3 } }
-
-        vim.iter({1, { { a = 2 } }, { 3 } }):flatten():totable()
-        -- { 1, { a = 2 }, 3 }
-
-        vim.iter({ 1, { { a = 2 } }, { 3 } }):flatten(math.huge):totable()
-        -- error: attempt to flatten a dict-like table
-<
-
-    属性：~
-        Since: 0.10.0
-
-    参数：~
-      • {depth}  (`number?`) |list-iterator| 应被展平到的深度（默认 1）
-
-    返回值：~
-        (`Iter`)
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
 
 Iter:fold({init}, {f})                                           *Iter:fold()*
     把迭代器折叠（「归约」）为单个值。                     *Iter:reduce()*
@@ -2968,7 +3180,7 @@ Iter:fold({init}, {f})                                           *Iter:fold()*
 
     参数：~
       • {init}  (`any`) 累加器的初始值。
-      • {f}     (`fun(acc:A, ...):A`) 累加函数。
+      • {f}     (`fun(acc: A, v: V1, ...: V...): A`) 累积函数。
 
     返回值：~
         (`any`)
@@ -3006,11 +3218,12 @@ Iter:last()                                                      *Iter:last()*
     属性：~
         Since: 0.10.0
 
-    返回值：~
-        (`any`)
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
 
-    参见：~
-      • |Iter:rpeek()|
+另请参阅：~
+      • |IterArray:rpeek()|
 
 Iter:map({f})                                                     *Iter:map()*
     把迭代器管道的项映射为 `f` 返回的值。
@@ -3030,13 +3243,14 @@ Iter:map({f})                                                     *Iter:map()*
     属性：~
         Since: 0.10.0
 
-    参数：~
-      • {f}  (`fun(...):...:any`) 映射函数。把管道上一阶段返回的所有值
-             作为参数传入，返回一个或多个新值，供下一管道阶段使用。返回
-             的 nil 值会从输出中被过滤掉。
+参数：~
+      • {f}  (`fun(v: V1, ...: V...): K2, V2...`) 映射函数。它将管道中前一阶段返回的所有值作为参数，并返回一个或多个新值，这些值将在下一管道阶段中使用。返回的 nil 值会从输出中过滤掉。
 
-    返回值：~
-        (`Iter`)
+    重载：~
+      • `fun<V1, V..., K1, K...>(self: vim.IterArray<V1, V...>, f: fun(v: V1, ...: V...): K1, K...): vim.IterArray<K1, K...>`
+
+    返回：~
+        (`vim.Iter<K2, V2...>`)
 
 Iter:next()                                                      *Iter:next()*
     从迭代器取得下一个值。
@@ -3055,8 +3269,9 @@ Iter:next()                                                      *Iter:next()*
     属性：~
         Since: 0.10.0
 
-    返回值：~
-        (`any`)
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
 
 Iter:nth({n})                                                     *Iter:nth()*
     取得迭代器的第 n 个值（并推进到该处）。
@@ -3081,11 +3296,12 @@ Iter:nth({n})                                                     *Iter:nth()*
         Since: 0.10.0
 
     参数：~
-      • {n}  (`number`) 要返回的值的索引。若源是 |list-iterator|，可以为
-             负数。
+      • {n}  (`integer`) 要返回值的索引。如果
+             源是 |list-iterator|，则可为负数。
 
-    返回值：~
-        (`any`)
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
 
 Iter:peek()                                                      *Iter:peek()*
     从迭代器取得下一个值而不消耗它。
@@ -3106,109 +3322,9 @@ Iter:peek()                                                      *Iter:peek()*
     属性：~
         Since: 0.10.0
 
-    返回值：~
-        (`any`)
-
-Iter:pop()                                                        *Iter:pop()*
-    从 |list-iterator|「弹出」一个值（取得最后一个值并让尾部递减）。
-
-    示例： >lua
-        local it = vim.iter({1, 2, 3, 4})
-        it:pop()
-        -- 4
-        it:pop()
-        -- 3
-<
-
-    属性：~
-        Since: 0.10.0
-
-    返回值：~
-        (`any`)
-
-Iter:rev()                                                        *Iter:rev()*
-    反转一个 |list-iterator| 管道。
-
-    示例： >lua
-
-        local it = vim.iter({ 3, 6, 9, 12 }):rev()
-        it:totable()
-        -- { 12, 9, 6, 3 }
-<
-
-    属性：~
-        Since: 0.10.0
-
-    返回值：~
-        (`Iter`)
-
-Iter:rfind({f})                                                 *Iter:rfind()*
-    从 |list-iterator| 的末尾取得满足谓词的第一个值。
-
-    会推进迭代器。若未找到值，则返回 nil 并耗尽迭代器。
-
-    示例： >lua
-
-        local it = vim.iter({ 1, 2, 3, 2, 1 }):enumerate()
-        it:rfind(1)
-        -- 5	1
-        it:rfind(1)
-        -- 1	1
-<
-
-    属性：~
-        Since: 0.10.0
-
-    参数：~
-      • {f}  (`any`)
-
-    返回值：~
-        (`any`)
-
-    参见：~
-      • |Iter:find()|
-
-Iter:rpeek()                                                    *Iter:rpeek()*
-    取得 |list-iterator| 的最后一个值而不消耗它。
-
-    示例： >lua
-        local it = vim.iter({1, 2, 3, 4})
-        it:rpeek()
-        -- 4
-        it:rpeek()
-        -- 4
-        it:pop()
-        -- 4
-<
-
-    属性：~
-        Since: 0.10.0
-
-    返回值：~
-        (`any`)
-
-    参见：~
-      • |Iter:last()|
-
-Iter:rskip({n})                                                 *Iter:rskip()*
-    从 |list-iterator| 管道的末尾丢弃 `n` 个值。
-
-    示例： >lua
-        local it = vim.iter({ 1, 2, 3, 4, 5 }):rskip(2)
-        it:next()
-        -- 1
-        it:pop()
-        -- 3
-<
-
-    属性：~
-        Since: 0.10.0
-
-    参数：~
-      • {n}  (`number`) 要跳过的值个数。
-
-    返回值：~
-        (`Iter`)
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
 
 Iter:skip({n})                                                   *Iter:skip()*
     跳过迭代器管道的 `n` 个值，或在谓词返回 |lua-truthy| 时持续跳过值。
@@ -3232,25 +3348,13 @@ Iter:skip({n})                                                   *Iter:skip()*
         Since: 0.10.0
 
     参数：~
-      • {n}  (`integer|fun(...):boolean`) 要跳过的值个数或一个谓词。
+      • {n}  (`integer|fun(v: V1, ...: V...): boolean`) 要跳过的值数或谓词。
 
-    返回值：~
-        (`Iter`)
+    重载：~
+      • `fun<V1, V...>(self: vim.IterArray<V1, V...>, n: integer|fun(v: V1, ...: V...): boolean): vim.IterArray<V1, V...>`
 
-Iter:slice({first}, {last})                                     *Iter:slice()*
-    设置 |list-iterator| 管道的起点与终点。
-
-    等价于 `:skip(first - 1):rskip(len - last + 1)`。
-
-    属性：~
-        Since: 0.10.0
-
-    参数：~
-      • {first}  (`number`)
-      • {last}   (`number`)
-
-    返回值：~
-        (`Iter`)
+    返回：~
+        (`vim.Iter<V1, V...>`)
 
 Iter:take({n})                                                   *Iter:take()*
     变换迭代器，使其只产生前 n 个值，或只产生满足谓词的所有值。
@@ -3276,10 +3380,13 @@ Iter:take({n})                                                   *Iter:take()*
         Since: 0.10.0
 
     参数：~
-      • {n}  (`integer|fun(...):boolean`) 要取值的数量，或一个判定函数。
+      • {n}  (`integer|fun(v: V1, ...: V...): boolean`) 要获取的值数或谓词。
 
-    返回值：~
-        (`Iter`)
+    重载：~
+      • `fun<V1, V...>(self: vim.IterArray<V1, V...>, n: integer|fun(v: V1, ...: V...): boolean): vim.IterArray<V1, V...>`
+
+    返回：~
+        (`vim.Iter<V1, V...>`)
 
 Iter:totable()                                                *Iter:totable()*
     将迭代器收集进一个 table。
@@ -3305,8 +3412,8 @@ Iter:totable()                                                *Iter:totable()*
     属性：~
         Since: 0.10.0
 
-    返回值：~
-        (`table`)
+    返回：~
+        (`any[]`)
 
 Iter:unique({key})                                             *Iter:unique()*
     从迭代器管道中移除重复的值。
@@ -3333,16 +3440,164 @@ Iter:unique({key})                                             *Iter:unique()*
 <
 
     属性：~
-        Since: 0.12.0
+        自版本：0.12.0
 
     参数：~
-      • {key}  (`fun(...):any?`) 可选的哈希函数，用于判定值的唯一性。
+      • {key}  (`fun(v: V1, ...: V...): any?`) 可选的哈希函数，用于
+               确定值的唯一性。
 
-    返回值：~
-        (`Iter`)
+    重载：~
+      • `fun<V1, V...>(self: vim.IterArray<V1, V...>, key: fun(v: V1, ...: V...): any?): vim.IterArray<V1, V...>`
+
+    返回：~
+        (`vim.Iter<V1, V...>`)
 
     另见：~
       • |vim.list.unique()|
+
+IterArray:flatten({depth})                               *IterArray:flatten()*
+    展平一个 |list-iterator|，按给定的 {depth} 解除嵌套值。若试图展平
+    类 dict 的值则报错。
+
+    示例： >lua
+        vim.iter({ 1, { 2 }, { { 3 } } }):flatten():totable()
+        -- { 1, 2, { 3 } }
+
+        vim.iter({1, { { a = 2 } }, { 3 } }):flatten():totable()
+        -- { 1, { a = 2 }, 3 }
+
+        vim.iter({ 1, { { a = 2 } }, { 3 } }):flatten(math.huge):totable()
+        -- error: attempt to flatten a dict-like table
+<
+
+    属性：~
+        Since: 0.10.0
+
+    参数：~
+      • {depth}  (`integer?`) 指定 |list-iterator| 应展平到的深度
+                （默认为 1）
+
+    返回：~
+        (`vim.IterArray<V1, V...>`)
+
+IterArray:pop()                                              *IterArray:pop()*
+    从 |list-iterator|「弹出」一个值（取得最后一个值并让尾部递减）。
+
+    示例： >lua
+        local it = vim.iter({1, 2, 3, 4})
+        it:pop()
+        -- 4
+        it:pop()
+        -- 3
+<
+
+    属性：~
+        Since: 0.10.0
+
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
+
+IterArray:rev()                                              *IterArray:rev()*
+    反转一个 |list-iterator| 管道。
+
+    示例： >lua
+
+        local it = vim.iter({ 3, 6, 9, 12 }):rev()
+        it:totable()
+        -- { 12, 9, 6, 3 }
+<
+
+    属性：~
+        Since: 0.10.0
+
+    返回：~
+        (`vim.IterArray<V1, V...>`)
+
+IterArray:rfind({f})                                       *IterArray:rfind()*
+    从 |list-iterator| 的末尾取得满足谓词的第一个值。
+
+    会推进迭代器。若未找到值，则返回 nil 并耗尽迭代器。
+
+    示例： >lua
+
+        local it = vim.iter({ 1, 2, 3, 2, 1 }):enumerate()
+        it:rfind(1)
+        -- 5	1
+        it:rfind(1)
+        -- 1	1
+<
+
+    属性：~
+        Since: 0.10.0
+
+    参数：~
+      • {f}  (`V1|fun(v: V1, ...: V...): boolean`)
+
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
+
+    参见：~
+      • |Iter:find()|
+
+IterArray:rpeek()                                          *IterArray:rpeek()*
+    取得 |list-iterator| 的最后一个值而不消耗它。
+
+    示例： >lua
+        local it = vim.iter({1, 2, 3, 4})
+        it:rpeek()
+        -- 4
+        it:rpeek()
+        -- 4
+        it:pop()
+        -- 4
+<
+
+    属性：~
+        Since: 0.10.0
+
+    返回值（多个）：~
+        (`V1?`)
+        (`V...`)
+
+    参见：~
+      • |Iter:last()|
+
+IterArray:rskip({n})                                       *IterArray:rskip()*
+    从 |list-iterator| 管道的末尾丢弃 `n` 个值。
+
+    示例： >lua
+        local it = vim.iter({ 1, 2, 3, 4, 5 }):rskip(2)
+        it:next()
+        -- 1
+        it:pop()
+        -- 3
+<
+
+    属性：~
+        Since: 0.10.0
+
+    参数：~
+      • {n}  (`integer`)
+
+    返回：~
+        (`vim.IterArray<V1, V...>`)
+
+IterArray:slice({first}, {last})                           *IterArray:slice()*
+    设置 |list-iterator| 管道的起点与终点。
+
+    等效于 `:skip(first - 1):rskip(len - last)`。
+
+    属性：~
+        Since: 0.10.0
+
+    参数：~
+      • {first}  (`integer`)
+      • {last}   (`integer`)
+
+    返回：~
+        (`vim.IterArray<V1, V...>`)
 
 
 ==============================================================================
@@ -3365,14 +3620,15 @@ vim.json.decode({str}, {opts})                             *vim.json.decode()*
 
     参数：~
       • {str}   (`string`) 字符串形式的 JSON 数据。
-      • {opts}  (`table?`) 包含以下字段的 table：
+      • {opts}  (`table?`) 一个带有下列字段的表：
                 • {luanil}? (`{ object?: boolean, array?: boolean }`，默认值：
-                  `nil`) 把 JSON 对象和/或数组中的 `null` 转换为 Lua 的
-                  `nil`，而不是 |vim.NIL|。
+                  `nil`) 将对象/数组中的 JSON "null" 转换为 Lua `nil`
+                 ，而非 |vim.NIL|。
                 • {skip_comments}? (`boolean`，默认值：`false`) 允许 JSON 数据
                   中出现 JavaScript 风格的注释。注释被当作空白对待，可以出现在
                   JSON 中任何允许空白的位置。支持以 '//' 开头的单行注释，以及
                   用 '/' 和 '/' 裹住的块注释。
+                  '//' 以及由 '/' 和 '/' 包围的块注释。
 
     返回值：~
         (`any`)
@@ -3387,8 +3643,7 @@ vim.json.encode({obj}, {opts})                             *vim.json.encode()*
           local lines = vim.api.nvim_buf_get_lines(0, vim.v.lnum - 1, vim.v.lnum + vim.v.count - 1, true)
           local o = vim.json.decode(table.concat(lines, '\n'))
           local stringified = vim.json.encode(o, { indent = indent, sort_keys = true })
-          lines = vim.split(stringified, '\n')
-          vim.api.nvim_buf_set_lines(0, vim.v.lnum - 1, vim.v.count, true, lines)
+          vim.api.nvim_buf_set_lines(0, vim.v.lnum - 1, vim.v.lnum + vim.v.count - 1, true, stringified)
         end
         vim.o.formatexpr = 'v:lua.fmt_json()'
 <
@@ -3412,24 +3667,27 @@ vim.json.encode({obj}, {opts})                             *vim.json.encode()*
 Lua 模块：vim.keymap                                              *vim.keymap*
 
 vim.keymap.del({modes}, {lhs}, {opts})                      *vim.keymap.del()*
-    移除一个已存在的映射。示例： >lua
-        vim.keymap.del('n', 'lhs')
+    移除一个映射；如果 `lhs` 是一个列表，则移除其中的每个 (模式, 左值) 对。
 
+    示例： >lua
+        vim.keymap.del('n', 'lhs')
         vim.keymap.del({'n', 'i', 'v'}, '<leader>w', { buf = 5 })
 <
 
     参数：~
       • {modes}  (`string|string[]`)
-      • {lhs}    (`string`)
+      • {lhs}    (`string|string[]`)
       • {opts}   (`table?`) 包含以下字段的 table：
                  • {buf}? (`integer`) 从给定 buffer 移除映射。`0` 表示当前
                    buffer。
+                 • {lhs}? (`boolean`) 如果为真，则仅匹配 {lhs}，而不匹配 {rhs}。
 
     另见：~
       • |vim.keymap.set()|
 
 vim.keymap.set({modes}, {lhs}, {rhs}, {opts})               *vim.keymap.set()*
-    定义从 |keycodes| 到函数或 keycodes 的 |mapping|。
+    将一个 |mapping| 的 |keycodes| 定义到函数或键码。如果 `lhs` 是一个
+    列表，则为每个 (模式, 左侧) 对定义一个映射。
 
     示例： >lua
         -- Map "x" to a Lua function:
@@ -3449,17 +3707,26 @@ vim.keymap.set({modes}, {lhs}, {rhs}, {opts})               *vim.keymap.set()*
             type = 'v',
             exclusive = false,
             eol = false,
+            bounds = true,
           })
           local line1 = region[1][1][2]
-          local line2 = region[#region][1][2]
+          local line2 = region[1][2][2]
           vim.print({ line1, line2 })
         end)
+
+        vim.keymap.set({ 'n', 'i' }, { 'a', 'b' }, '<cmd>echom localtime()<cr>')
+        -- ... is the same as:
+        vim.keymap.set('n', 'a', '<cmd>echom localtime()<cr>')
+        vim.keymap.set('i', 'a', '<cmd>echom localtime()<cr>')
+        vim.keymap.set('n', 'b', '<cmd>echom localtime()<cr>')
+        vim.keymap.set('i', 'b', '<cmd>echom localtime()<cr>')
 <
 
     参数：~
       • {modes}  (`string|string[]`) 模式"短名"（见 |nvim_set_keymap()|），
                  或由它们组成的列表。
-      • {lhs}    (`string`) 映射的左侧 |{lhs}|。
+      • {lhs}    (`string|string[]`) 映射的左侧 |{lhs}|，或
+                 其列表。
       • {rhs}    (`string|function`) 映射的右侧 |{rhs}|，可以是 Lua 函数。
       • {opts}   (`table?`) |:map-arguments| 的 table。与 |nvim_set_keymap()|
                  的 {opts} 相同，但有以下例外：
@@ -3534,8 +3801,98 @@ vim.loader.reset({path})                                  *vim.loader.reset()*
 
 
 ==============================================================================
-Lua 模块：vim.lpeg                                                  *vim.lpeg*
+Lua 模块：vim.log                                                  *vim.log*
 
+|vim.log| 模块提供基于文件的日志记录器实例。
+
+使用 `vim.log.new()` 创建一个日志记录器，它会提供五个写入器函数：
+`trace()`、`debug()`、`info()`、`warn()` 和 `error()`。它们分别对应
+由 |vim.log.levels| 定义的日志级别。
+
+示例： >lua
+    local log = vim.log.new({ name = 'my-plugin', })
+    -- By default, logs will be written to {name}.log under `stdpath('log')`.
+
+    log.error('request failed', 'timeout')
+    -- This will write a line like the following to the log file:
+    --   [ERROR][2024-01-01 12:00:00] source.lua:123    request failed    timeout
+
+    -- Set the log level to `INFO`, otherwise the `info()` call below would be ignored,
+    -- since the default level is `WARN`.
+    vim.log.set_level(log, vim.log.levels.INFO)
+    log.info('starting', { buf = vim.api.nvim_get_current_buf() })
+    -- This will write a line like the following to the log file:
+    --   [INFO][2024-01-01 12:01:00] source.lua:124    starting    { buf = 1 }
+<
+
+您也可以提供一个自定义的格式化函数，以自定义日志输出的
+格式。
+
+
+vim.Log                                                              *vim.Log*
+
+    字段：~
+      • {debug}  (`fun(...:any): boolean?`) 在以下位置写入一条消息：
+                 `vim.log.levels.DEBUG`.
+      • {error}  (`fun(...:any): boolean?`) 在以下位置写入一条消息：
+                 `vim.log.levels.ERROR`.
+      • {info}   (`fun(...:any): boolean?`) 在……处写入一条消息
+                 `vim.log.levels.INFO`.
+      • {trace}  (`fun(...:any): boolean?`) 在……处写入一条消息
+                 `vim.log.levels.TRACE`.
+      • {warn}   (`fun(...:any): boolean?`) 在……处写入一条消息
+                 `vim.log.levels.WARN`.
+
+
+get_level({log})                                         *vim.log.get_level()*
+    获取当前的日志级别。
+
+    参数：~
+      • {log}  (`vim.Log`)
+
+    返回：~
+        (`vim.log.levels`)
+
+new({opts})                                                    *vim.log.new()*
+    创建一个日志记录器实例。
+
+    日志记录器使用每个实例的日志级别和格式函数，将格式化后的消息写入文件。
+
+    参数：~
+      • {opts}  (`table`) 一个 table，可含下列字段：
+• {format_func}?
+  (`fun(min_level: vim.log.levels, level: vim.log.levels, ...): string?`)
+  用于每个日志条目的格式化程序。该程序会接收记录器的最低级别、消息级别以及传递给编写器的值。返回一个字符串以写入条目，或返回 `nil` 以跳过该条目。
+                • {level}? (`vim.log.levels`，默认值：`vim.log.levels.WARN`)
+                  将被记录的最小级别。
+                • {name} (`string`) 日志记录器发出的通知中使用的显示名称。
+
+    返回值：~
+        (`vim.Log`)
+
+set_format_func({log}, {func})                     *vim.log.set_format_func()*
+    设置用于生成日志条目的格式化程序。
+
+    格式化程序会接收记录器的最小级别、消息级别以及
+    传递给写入器方法的值。返回一个字符串以写入条目，
+    或返回 `nil` 以跳过该条目。
+
+    参数：~
+      • {log}   (`vim.Log`)
+      • {func}  (`fun(min_level: vim.log.levels, level: vim.log.levels, ...): string?`)
+
+set_level({log}, {level})                                *vim.log.set_level()*
+    设置当前日志级别。
+
+    低于此级别的条目将被跳过。
+
+    参数：~
+      • {log}    (`vim.Log`)
+      • {level}  (`vim.log.levels`)
+
+
+==============================================================================
+Lua 模块：vim.lpeg                                                  *vim.lpeg*
 
 LPeg 是一个用于 Lua 的模式匹配库，基于解析表达式文法（PEG）。
 https://bford.info/packrat/
@@ -3913,55 +4270,90 @@ vim.mpack.encode({obj})                                   *vim.mpack.encode()*
 ==============================================================================
 Lua 模块：vim.net                                                    *vim.net*
 
-*vim.net.request.Response*
+vim.net.request.Response                            *vim.net.request.Response*
 
     字段：~
-      • {body}  (`string`) 该请求的 HTTP 正文
+      • {body}     (`string`) 请求的 HTTP 主体。
+• {headers}  (`table<string, string|string[]>`) 上次响应的标头。名称均为小写；重复出现的标头其值会组成一个列表：
+                   `{ ['content-type'] = 'text/html', ['set-cookie'] = { 'a=1', 'b=2' } }`
+      • {status}   (`integer`) 上次响应的状态码（重定向后），如果协议没有状态码则为 0 (`file://`)。
 
 
-vim.net.request({url}, {opts}, {on_response})              *vim.net.request()*
-    向给定的 URL 发起一个 HTTP GET 请求，并把结果异步地传给指定的
-    `on_response`、`outpath` 或 `outbuf`。
+vim.net.request({method}, {url}, {opts}, {on_response})    *vim.net.request()*
+    向给定的 URL 发起 HTTP 请求，并将结果异步传递给指定的 `on_response`、`outpath` 或 `outbuf`。
+
+    忽略用户的 ".curlrc" 文件。请使用环境变量设置代理或 CA
+    包（`https_proxy`、`no_proxy`、`CURL_CA_BUNDLE`）。
 
     示例： >lua
-        -- Write response body to file
+        -- Write response body to file.
         vim.net.request('https://neovim.io/charter/', {
           outpath = 'vision.html',
         })
 
-        -- Process the response
-        vim.net.request(
-          'https://api.github.com/repos/neovim/neovim',
-          {},
-          function (err, res)
-            if err then return end
-            local stars = vim.json.decode(res.body).stargazers_count
-            vim.print(('Neovim currently has %d stars'):format(stars))
-          end
-        )
+        -- Process the response.
+        vim.net.request('https://api.github.com/repos/neovim/neovim', {}, function(err, res)
+          if err then return end
+          local stars = vim.json.decode(res.body).stargazers_count
+          vim.print(('Neovim currently has %d stars'):format(stars))
+          vim.print(res.status, res.headers['content-type'])
+        end)
 
-        -- Write to both file and current buffer, but cancel it
+        -- Write to both file and current buffer, but cancel it.
         local job = vim.net.request('https://neovim.io/charter/', {
           outpath = 'vision.html',
           outbuf = 0,
         })
         job:close()
+
+        -- Await the response in a task (|lua-async|). Closing the task cancels the request.
+        vim.async.run(function()
+          local err, res = vim.async.await(3, vim.net.request, 'https://neovim.io/charter/', {})
+        end)
+
+        -- Add custom headers in the request.
+        local url = vim.uri.new({
+          scheme = 'https',
+          host = 'api.github.com',
+          path = '/search/repositories',
+          query = { q = 'vim lua' },
+        })
+        vim.net.request(url, {
+          headers = { Authorization = 'Bearer XYZ' },
+        })
+
+        -- POST request with body.
+        vim.net.request('POST', 'https://example.com/api', {
+          body = '{"key": "value"}',
+          headers = {['Content-Type'] = 'application/json' }
+        })
 <
 
     参数：~
-      • {url}          (`string`) 请求的 URL。
+      • {method}       （`vim.net.HttpMethod?`）（默认值：GET）HTTP 方法
+                      （GET、POST、PUT、PATCH、HEAD、DELETE）。
+      • {url}          （`string|vim.Uri`）请求的 URL。
       • {opts}         (`table?`) 一个 table，可含下列字段：
+• {body}? (`string`) POST/PUT/PATCH 请求的请求体。
+                       • {headers}? (`table<string, string|string[]>`) 随请求发送的自定义标头（出于安全考虑，与 curl 参数不同，这些标头对其他进程不可见）。
+                         支持键/值或空值；不支持
+`@filename` 样式，也不会删除内部标题（“Header:”）。列表值会展开为每个项目一个标题：
+                         `{ Accept = { 'text/html', 'application/json' } }`.
                        • {outbuf}? (`integer`) 用于保存响应正文的 buffer。
                        • {outpath}? (`string`) 用于保存响应正文的文件路径。
                        • {retry}? (`integer`) 遇到瞬时失败时的重试次数
-                         （默认：3）。
+                       • {outpath}? (`string`) 用于保存响应正文的文件路径。
                        • {verbose}? (`boolean`) 启用详细输出。
       • {on_response}  (`fun(err: string?, response: vim.net.request.Response?)?`)
                        请求完成时调用的回调。响应参数里的 `body` 字段含有
-                       原始响应数据（文本或二进制）。
+      • {on_response}  (`fun(err?: string, response?: vim.net.request.Response)?`)
+在请求完成时调用（|deferred|）。当 HTTP 状态码 >= 400 时，会设置 `err`，且 `response` 包含状态和标头（`body` 为空）。在 `close()` 之后，或者写入 `outbuf` 失败时，也会设置 `err`（此时 `response` 已完成）。
 
-    返回值：~
-        (`{ close: fun() }`) 带取消方法的 table，与 |vim.SystemObj| 类似。
+    重载：~
+      • `fun(url: string|vim.Uri, opts?: vim.net.request.Opts, on_response?: fun(err?: string, response?: vim.net.request.Response)): vim.async.Closable`
+
+    返回：~
+        (`vim.async.Closable`) 取消请求或检查其状态。
 
 
 ==============================================================================
@@ -3974,11 +4366,8 @@ https://github.com/neovim/neovim/issues/25509
 提供比较、计算与转换由 |vim.Pos| 对象表示的位置的操作。
 
 
-*vim.Pos*
-    表示一个定义明确的位置。
-
-    一个 |vim.Pos| 对象含有某位置的 {row} 与 {col} 坐标。要创建新的
-    |vim.Pos| 对象，调用 `vim.pos()`。
+vim.Pos                                                              *vim.Pos*
+    表示一个基于 |api-indexing| 的缓冲区位置（0 索引，结束位置不包含）。调用 `vim.pos()` 并传入一个位置的 {buf}、{row} 和 {col}，即可创建一个新的 `vim.Pos`。
 
     示例： >lua
         local pos1 = vim.pos(0, 3, 5)
@@ -4005,17 +4394,42 @@ https://github.com/neovim/neovim/issues/25509
 cursor({buf}, {pos})                                        *vim.pos.cursor()*
     由光标位置创建一个新的 |vim.Pos|（见 |api-indexing|）。
 
+    如果省略 {pos}，则第一个参数会被视为 {win} 而非
+    {buf}，并使用 {win} 的当前光标位置。如果 {win} 也被
+    省略，则默认使用当前窗口。
+
+    示例： >lua
+        local buf = vim.api.nvim_win_get_buf(0)
+        local cursor_pos = vim.api.nvim_win_get_cursor(0)
+        local pos = vim.pos.cursor(buf, cursor_pos)
+        -- This is equivalent:
+        local pos = vim.pos.cursor(0)
+<
+
     参数：~
       • {buf}  (`integer`)
-      • {pos}  (`[integer, integer]`)
+      • {pos}  (`[integer, integer]`) (lnum, col) 元组
+
+    重载：~
+      • `fun(win?: integer): vim.Pos`
+
+    返回：~
+        (`vim.Pos`)
 
 extmark({buf}, {row}, {col})                               *vim.pos.extmark()*
     由 extmark 位置创建一个新的 |vim.Pos|（见 |api-indexing|）。
+
+    示例： >lua
+        local pos = vim.pos.extmark(0, 3, 5)
+<
 
     参数：~
       • {buf}  (`integer`)
       • {row}  (`integer`)
       • {col}  (`integer`)
+
+    返回：~
+        (`vim.Pos`)
 
 lsp({buf}, {pos}, {position_encoding})                         *vim.pos.lsp()*
     由 `lsp.Position` 创建一个新的 |vim.Pos|。
@@ -4034,35 +4448,79 @@ lsp({buf}, {pos}, {position_encoding})                         *vim.pos.lsp()*
       • {pos}                (`lsp.Position`)
       • {position_encoding}  (`lsp.PositionEncodingKind`)
 
+    返回：~
+        (`vim.Pos`)
+
+mark({buf}, {lnum}, {col})                                    *vim.pos.mark()*
+    从标记位置（参见 |api-indexing|）创建一个新的 |vim.Pos|。
+
+    示例： >lua
+        local mark_info = vim.api.nvim_get_mark('M')
+        local lnum, col, buf, name = unpack(mark_info)
+
+        if lnum == 0 and col == 0 and buf == 0 then
+          return -- mark 'M' is not set.
+        end
+
+        local pos = vim.pos.mark(buf, lnum, col)
+<
+
+    参数：~
+      • {buf}   (`integer`)
+      • {lnum}  (`integer`)
+      • {col}   (`integer`)
+
+    返回：~
+        (`vim.Pos`)
+
 offset({buf}, {offset})                                     *vim.pos.offset()*
-    由 buffer 偏移创建一个新的 |vim.Pos|。
+    从缓冲区（字节）偏移量创建一个新的 |vim.Pos|。
+
+    示例： >lua
+        local offset = vim.api.nvim_buf_get_offset(0, vim.api.nvim_buf_line_count(0))
+        local pos = vim.pos.offset(0, offset)
+<
 
     参数：~
       • {buf}     (`integer`)
       • {offset}  (`integer`)
 
-    返回值：~
-        (`vim.Pos`) 见 |vim.Pos|。
+    返回：~
+        (`vim.Pos`)
 
 to_cursor({pos})                                         *vim.pos.to_cursor()*
     把 |vim.Pos| 转换为光标位置（见 |api-indexing|）。
 
-    参数：~
-      • {pos}  (`vim.Pos`) 见 |vim.Pos|。
+    示例： >lua
+        local pos = vim.pos(0, 3, 5)
 
-    返回值（多个）：~
-        (`integer`)
-        (`integer`)
+        -- Convert to cursor position, you can call it in a method style.
+        local cursor_pos = pos:to_cursor()
+        vim.api.nvim_win_set_cursor(0, cursor_pos)
+<
+
+    参数：~
+      • {pos}  (`vim.Pos`)
+
+    返回：~
+        (`[integer, integer]`) (lnum, col) 元组
 
 to_extmark({pos})                                       *vim.pos.to_extmark()*
     把 |vim.Pos| 转换为 extmark 位置（见 |api-indexing|）。
 
-    参数：~
-      • {pos}  (`vim.Pos`) 见 |vim.Pos|。
+    示例： >lua
+        local pos = vim.pos(0, 3, 5)
 
-    返回值（多个）：~
-        (`integer`)
-        (`integer`)
+        -- Convert to extmark position, you can call it in a method style.
+        local extmark_pos = pos:to_extmark()
+<
+
+    参数：~
+      • {pos}  (`vim.Pos`)
+
+    返回（多个）：~
+        (`integer`) 行
+        (`integer`) 列
 
 to_lsp({pos}, {position_encoding})                          *vim.pos.to_lsp()*
     把 |vim.Pos| 转换为 `lsp.Position`。
@@ -4075,14 +4533,46 @@ to_lsp({pos}, {position_encoding})                          *vim.pos.to_lsp()*
 <
 
     参数：~
-      • {pos}                (`vim.Pos`) 见 |vim.Pos|。
+      • {pos}                (`vim.Pos`)
       • {position_encoding}  (`lsp.PositionEncodingKind`)
 
-to_offset({pos})                                         *vim.pos.to_offset()*
-    把 |vim.Pos| 转换为 buffer 偏移。
+    返回：~
+        (`lsp.Position`)
+
+to_mark({pos})                                             *vim.pos.to_mark()*
+    将 |vim.Pos| 转换为标记位置（参见 |api-indexing|）。
+
+    示例： >lua
+        local pos = vim.pos(0, 3, 5)
+
+        -- Convert to mark position, you can call it in a method style.
+        local lnum, col = pos:to_mark()
+        vim.api.nvim_buf_set_mark(0, 'M', lnum, col)
+<
 
     参数：~
-      • {pos}  (`vim.Pos`) 见 |vim.Pos|。
+      • {pos}  (`vim.Pos`)
+
+    返回（多个）：~
+        (`integer`) lnum
+        (`integer`) col
+
+to_offset({pos})                                         *vim.pos.to_offset()*
+    将 |vim.Pos| 转换为缓冲区（字节）偏移量。
+
+    示例： >lua
+        local p1 = vim.pos(0, 3, 5)
+        local p2 = vim.pos(0, 4, 0)
+
+        -- Convert to buffer offset, you can call it in a method style.
+        local offset1 = p1:to_offset()
+        local offset2 = p2:to_offset()
+        -- Can be used to calculate the distance between two locations.
+        local distance = offset2 - offset1
+<
+
+    参数：~
+      • {pos}  (`vim.Pos`)
 
     返回值：~
         (`integer`)
@@ -4098,13 +4588,12 @@ https://github.com/neovim/neovim/issues/25509
 提供比较、计算与转换由 |vim.Range| 对象表示的区间的操作。
 
 
-*vim.Range*
-    表示一个区间。调用 `vim.range()` 创建新的区间。
+vim.Range                                                          *vim.Range*
+    表示一个基于 |api-indexing|（0 索引，结束位置不包含）的范围。
+    调用 `vim.range()` 并传入起始和结束位置（|vim.Pos|）来创建新范围。
 
-    一个区间含有一个起始位置与一个结束位置（见 |vim.Pos|）。结束位置是
-    开区间（exclusive）。各位置的 optional 字段必须相同。
-
-    可以含有若干可选字段，用以启用额外能力，例如格式转换。
+    两个位置必须具有相同的可选字段，这些字段可以启用
+    附加功能（例如格式转换）。
 
     示例： >lua
         local pos1 = vim.pos(0, 3, 5)
@@ -4133,24 +4622,7 @@ https://github.com/neovim/neovim/issues/25509
       • {start_row}  (`integer`) 0 起算的字节索引。
 
 
-cursor({buf}, {start_pos}, {end_pos})                     *vim.range.cursor()*
-    由类 mark 的区间创建一个新的 |vim.Range|（见 |api-indexing|）。
-
-    示例： >lua
-        local start = vim.api.nvim_win_get_cursor(0)
-        -- move the cursor
-        local end_ = vim.api.nvim_win_get_cursor(0)
-
-        local range = vim.range.cursor(0, start, end_)
-<
-
-    参数：~
-      • {buf}        (`integer`)
-      • {start_pos}  (`[integer, integer]`)
-      • {end_pos}    (`[integer, integer]`)
-
-                                                         *vim.range.extmark()*
-extmark({buf}, {start_row}, {start_col}, {end_row}, {end_col})
+extmark({buf}, {start_row}, {start_col}, {end_row}, {end_col})  *vim.range.extmark()*
     由 extmark 区间创建一个新的 |vim.Range|（见 |api-indexing|）。
 
     示例： >lua
@@ -4164,11 +4636,14 @@ extmark({buf}, {start_row}, {start_col}, {end_row}, {end_col})
       • {end_row}    (`integer`)
       • {end_col}    (`integer`)
 
+    返回：~
+        (`vim.Range`)
+
 has({outer}, {inner})                                        *vim.range.has()*
     检查 {outer} 区间是否含有 {inner} 区间或位置。
 
     参数：~
-      • {outer}  (`vim.Range`) 见 |vim.Range|。
+      • {outer}  (`vim.Range`)
       • {inner}  (`vim.Range|vim.Pos`)
 
     返回值：~
@@ -4178,18 +4653,18 @@ intersect({r1}, {r2})                                  *vim.range.intersect()*
     计算给定两个区间共有的公共区间。
 
     参数：~
-      • {r1}  (`vim.Range`) 要相交的第一个区间。见 |vim.Range|。
-      • {r2}  (`vim.Range`) 要相交的第二个区间。见 |vim.Range|。
+      • {r1}  (`vim.Range`) 第一个要相交的范围。
+      • {r2}  (`vim.Range`) 要相交的第二个范围
 
-    返回值：~
-        (`vim.Range?`) 同时存在于 `r1` 与 `r2` 内部的区间。若这样的区间
-        不存在则为 `nil`。见 |vim.Range|。
+    返回：~
+        (`vim.Range?`) 同时存在于 `r1` 和 `r2` 内的范围。`nil`
+        如果不存在这样的范围。
 
 is_empty({range})                                       *vim.range.is_empty()*
     检查给定的区间是否为空；即 start >= end。
 
     参数：~
-      • {range}  (`vim.Range`) 见 |vim.Range|。
+      • {range}  (`vim.Range`)
 
     返回值：~
         (`boolean`) 若给定的区间为空则为 `true`。
@@ -4211,18 +4686,30 @@ lsp({buf}, {range}, {position_encoding})                     *vim.range.lsp()*
       • {range}              (`lsp.Range`)
       • {position_encoding}  (`lsp.PositionEncodingKind`)
 
-to_cursor({range})                                     *vim.range.to_cursor()*
-    把 |vim.Range| 转换为类 mark 的区间（见 |api-indexing|）。
+    返回：~
+        (`vim.Range`)
+
+mark({buf}, {start_lnum}, {start_col}, {end_lnum}, {end_col})  *vim.range.mark()*
+    从“标记索引”范围创建一个新的 |vim.Range|（参见 |api-indexing|）。
 
     示例： >lua
-        local range = vim.range(0, 3, 5, 4, 0)
+        -- A range represented by marks may be end-inclusive (decided by 'selection' option).
+        local start_lnum, start_col = unpack(api.nvim_buf_get_mark(bufnr, '<'))
+        local end_lnum, end_col = unpack(api.nvim_buf_get_mark(bufnr, '>'))
 
-        -- Convert to cursor range, you can call it in a method style.
-        local cursor_range = range:to_cursor()
+        -- Create an end-exclusive range.
+        local range = vim.range.mark(0, start_lnum, start_col, end_lnum, end_col)
 <
 
     参数：~
-      • {range}  (`vim.Range`) 见 |vim.Range|。
+      • {buf}         (`integer`)
+      • {start_lnum}  (`integer`)
+      • {start_col}   (`integer`)
+      • {end_lnum}    (`integer`)
+      • {end_col}     (`integer`)
+
+    返回：~
+        (`vim.Range`)
 
 to_extmark({range})                                   *vim.range.to_extmark()*
     把 |vim.Range| 转换为 extmark 区间（见 |api-indexing|）。
@@ -4235,7 +4722,13 @@ to_extmark({range})                                   *vim.range.to_extmark()*
 <
 
     参数：~
-      • {range}  (`vim.Range`) 见 |vim.Range|。
+      • {range}  (`vim.Range`)
+
+    返回（多个）：~
+        (`integer`) start_row
+        (`integer`) start_col
+        (`integer`) end_row
+        (`integer`) end_col
 
 to_lsp({range}, {position_encoding})                      *vim.range.to_lsp()*
     把 |vim.Range| 转换为 `lsp.Range`。
@@ -4248,11 +4741,30 @@ to_lsp({range}, {position_encoding})                      *vim.range.to_lsp()*
 <
 
     参数：~
-      • {range}              (`vim.Range`) 见 |vim.Range|。
+      • {range}              (`vim.Range`)
       • {position_encoding}  (`lsp.PositionEncodingKind`)
 
     返回值：~
         (`lsp.Range`)
+
+to_mark({range})                                         *vim.range.to_mark()*
+    把 |vim.Range| 转换为 extmark 区间（见 |api-indexing|）。
+
+    示例： >lua
+        local range = vim.range(0, 3, 5, 4, 0)
+
+        -- Convert to mark range, you can call it in a method style.
+        local start_lnum, start_col, end_lnum, end_col = range:to_mark()
+<
+
+    参数：~
+      • {range}  (`vim.Range`)
+
+    返回（多个）：~
+        (`integer`) start_lnum
+        (`integer`) start_col
+        (`integer`) end_lnum
+        (`integer`) end_col
 
 
 ==============================================================================
@@ -4328,14 +4840,12 @@ Lua 模块：vim.regex                                                *vim.regex
 
 `vim.regex` 接口允许 Lua 代码使用 Vim 正则表达式。
 • 只在单行内匹配。
-• 不检查中断（CTRL-C），因此可以在 |api-fast| 上下文中使用。
+• 可在 |api-fast| 上下文中使用。
+• 按下 CTRL-C 时：会引发错误 "interrupted"。
 
 
-                                                          *regex:match_line()*
-regex:match_line({buf}, {line_idx}, {start}, {end_})
-    匹配 buffer `buf` 中位于 `line_idx`（0 起算）的那一行。如果给出了
-    `start` 与 `end_`，匹配就限制在该字节索引范围内，否则见
-    |regex:match_str()|。若给出了 `start`，返回的字节索引相对于 `start`。
+regex:match_line({buf}, {line_idx}, {start}, {end_})      *regex:match_line()*
+匹配缓冲区 `line_idx`（从零开始计数）中的行 `buf`。如果已指定，则匹配范围限制在字节索引 `start` 和 `end_` 之间；否则请参见 |regex:match_str()|。如果已指定，则返回的字节索引相对于 `start`。
 
     参数：~
       • {buf}       (`integer`)
@@ -4434,7 +4944,7 @@ session），清空它即可： >lua
 提示：|vim.snippet.jump()| 会在每次跳转时重新注册它们。
 
 
-*vim.snippet.ActiveFilter*
+vim.snippet.ActiveFilter                            *vim.snippet.ActiveFilter*
 
     字段：~
       • {direction}  (`vim.snippet.Direction`) 跳转方向。-1 表示上一个，
@@ -4447,9 +4957,9 @@ vim.snippet.active({filter})                            *vim.snippet.active()*
 
     参数：~
       • {filter}  (`vim.snippet.ActiveFilter?`) 用于约束搜索的 filter：
-                  • `direction` (vim.snippet.Direction)：跳转方向。若 snippet
-                    能沿给定方向跳转就返回 `true`。见
-                    |vim.snippet.ActiveFilter|。
+                  • `direction` (vim.snippet.Direction): 导航方向。
+                    如果代码片段可以朝
+                    指定方向跳转，则返回 `true`。
 
     返回值：~
         (`boolean`)
@@ -4517,7 +5027,7 @@ vim.spell.check({str})                                     *vim.spell.check()*
 ==============================================================================
 Lua 模块：vim.system                                          *lua-vim-system*
 
-*vim.SystemCompleted*
+vim.SystemCompleted                                      *vim.SystemCompleted*
 
     字段：~
       • {code}     (`integer`)
@@ -4525,20 +5035,35 @@ Lua 模块：vim.system                                          *lua-vim-system
       • {stderr}?  (`string`) 若 stderr 已禁用或设有自定义处理函数则为 `nil`。
       • {stdout}?  (`string`) 若 stdout 已禁用或设有自定义处理函数则为 `nil`。
 
-*vim.SystemObj*
+vim.SystemObj                                                  *vim.SystemObj*
 
     字段：~
+      • {close}       (`fun(self: vim.SystemObj, on_close: fun()?)`) 请参阅
+                      |SystemObj:close()|.
       • {cmd}         (`string[]`) 命令名与参数
       • {is_closing}  (`fun(self: vim.SystemObj): boolean`) 见
-                      |SystemObj:is_closing()|。
+                      |SystemObj:is_closing()|.
       • {kill}        (`fun(self: vim.SystemObj, signal: integer|string)`) 见
-                      |SystemObj:kill()|。
+                      |SystemObj:kill()|.
       • {pid}         (`integer`) 进程 ID
-      • {wait}        (`fun(self: vim.SystemObj, timeout: integer?): vim.SystemCompleted`)
+      • {wait}        (`fun(self: vim.SystemObj, timeout: integer?, cond: fun(stdout: string, stderr: string): boolean?): vim.SystemCompleted`)
                       见 |SystemObj:wait()|。
       • {write}       (`fun(self: vim.SystemObj, data: string[]|string?)`) 见
-                      |SystemObj:write()|。
+                      |SystemObj:write()|.
 
+
+SystemObj:close({on_close})                                *SystemObj:close()*
+    停止进程（发送 SIGTERM，2 秒后升级为 SIGKILL）。在进程退出时，无需等待 EOF 即关闭其输出管道（见 `on_exit`），并调用 `on_close`。此函数实现了 |vim.async.Closable|，因此关闭一个正在等待 |vim.system()| 的任务会停止该进程。
+
+    示例： >lua
+        local task = vim.async.run(function()
+          return vim.async.await(3, vim.system, { 'sleep', '10' }, {})
+        end)
+        task:close() -- Stops `sleep`.
+<
+
+    参数：~
+      • {on_close}  (`fun()?`)
 
 SystemObj:is_closing()                                *SystemObj:is_closing()*
     检查该进程句柄是否正在关闭或已经关闭。
@@ -4562,27 +5087,46 @@ SystemObj:kill({signal})                                    *SystemObj:kill()*
     参数：~
       • {signal}  (`integer|string`) 要发送给进程的信号。见 |luv-constants|。
 
-SystemObj:wait({timeout})                                   *SystemObj:wait()*
-    等待进程结束，或等到指定的超时时间过去。
+SystemObj:wait({timeout}, {cond})                           *SystemObj:wait()*
+    等待进程完成，并在超时或按下 CTRL-C 时停止进程。
 
-    此方法会阻塞执行，直到关联的进程已退出，或到达可选的 `timeout`（单位
-    为毫秒）。若进程在超时之前没有退出，它会被 SIGKILL（信号 9）强制终止，
-    并把退出码设为 124。
+    阻塞进程直到其退出且输出管道关闭，或直到
+    `timeout` (ms) 或按下 CTRL-C。如果未提供 `timeout`，则默认为
+    `opts.timeout`；否则将无限期等待。
 
-    若未提供 `timeout`，此方法将无限期等待（或使用启动该进程时在选项中
-    指定的超时）。
+    超时后：
+    • 如果进程正在运行，则停止该进程 (|SystemObj:close()|)，并将退出
+      代码设置为 124。
+    • 等待进程退出（最多 2 秒，随后会升级为 SIGKILL），但不会等待其
+      输出管道（子进程可能会继承这些管道并使其保持打开状态，例如由
+      `xdg-open` 启动的浏览器）。
+    • 返回迄今收集到的输出。
+
+    按下 CTRL-C 时：
+    • 停止进程（见上文）。
+    • 抛出错误 "interrupted"。
 
     示例： >lua
         local obj = vim.system({'echo', 'hello'}, { text = true })
         local result = obj:wait(1000) -- waits up to 1000ms
         print(result.code, result.signal, result.stdout, result.stderr)
+
+        -- Monitor a long-lived process that prints "READY".
+        local result = vim.system({ 'ssh', '-L', … }):wait(nil, function(stdout)
+          return stdout:find('READY') ~= nil
+        end)
 <
 
     参数：~
-      • {timeout}  (`integer?`)
+      • {timeout}  (`integer?`) 等待时长（毫秒）。
+      • {cond}     (`fun(stdout: string, stderr: string): boolean?`) 当返回 true 时停止
+                   等待，但不会终止
+                   进程。`stdout` 和 `stderr` 参数包含
+                   迄今为止的累积输出。结果中不包含 `code` 或
+                   `signal`。
 
     返回：~
-        (`vim.SystemCompleted`) 见 |vim.SystemCompleted|。
+        (`vim.SystemCompleted`)
 
 SystemObj:write({data})                                    *SystemObj:write()*
     向进程的 stdin 写入数据，或关闭 stdin。
@@ -4630,6 +5174,10 @@ vim.system({cmd}, {opts}, {on_exit})                            *vim.system()*
 
     参数：~
       • {cmd}      (`string[]`) 要执行的命令
+      • {opts}     (`table?`) 具有以下字段的表：
+• {clear_env}? (`boolean`) `env` 定义了作业
+    参数：~
+      • {cmd}      (`string[]`) 要执行的命令
       • {opts}     (`table?`) 包含以下字段的表：
                     • {clear_env}? (`boolean`) `env` 精确地定义作业环境，
                       而不是与当前环境合并。注意：若 `env` 为 `nil`，则使用
@@ -4643,28 +5191,28 @@ vim.system({cmd}, {opts}, {on_exit})                            *vim.system()*
                     • {env}? (`table<string,string|number>`) 为新进程设置
                       环境变量。继承当前环境，并将 `NVIM` 设为
                       |v:servername|。
-                    • {stderr}? (`fun(err:string?, data: string?)|boolean`，
+                   • {stderr}? (`fun(err:string?, data: string?)|boolean`,
                       默认：`true`) 处理来自 stderr 的输出。
                     • {stdin}? (`string|string[]|true`) 若为 `true`，则打开
                       一个指向 stdin 的管道，可通过 SystemObj 的 `write()`
                       方法写入。若为 `string` 或 `string[]`，则写入 stdin
                       后关闭。
-                    • {stdout}? (`fun(err:string?, data: string?)|boolean`，
+                   • {stdout}? (`fun(err:string?, data: string?)|boolean`,
                       默认：`true`) 处理来自 stdout 的输出。
                     • {text}? (`boolean`) 把 stdout 与 stderr 按文本处理。
                       通过把 `\r\n` 替换为 `\n` 来规范化行尾。
                     • {timeout}? (`integer`) 以毫秒为单位的时间限制来运行
-                      该命令。超时后向进程发送 TERM 信号（15），并把退出码
-                      置为 124。
-      • {on_exit}  (`fun(out: vim.SystemCompleted)?`) 子进程退出时调用。
-                   提供该参数时，命令异步运行。见 SystemObj:wait() 的返回
-                   值。
+（毫秒）。超时后，进程会被终止
+（|SystemObj:close()|），且退出代码为 124。
+• {on_exit}（`fun(out: vim.SystemCompleted)?`）在进程退出且输出管道关闭后，会传入结果进行调用。如果子进程继承了这些管道但未将其关闭（例如 shell 脚本中的 `cmd &`），则调用可能会被延迟（甚至可能无限期延迟）。
+                   请注意 |SystemObj:close()| 会关闭管道，从而确保
+                   `on_exit` 被调用。
 
     重载：~
       • `fun(cmd: string[], on_exit: fun(out: vim.SystemCompleted)): vim.SystemObj`
 
     返回：~
-        (`vim.SystemObj`) 见 |vim.SystemObj|。
+        (`vim.SystemObj`)
 
 
 ==============================================================================
@@ -4844,9 +5392,8 @@ vim.ui.open({path}, {opt})                                     *vim.ui.open()*
                 • {cmd}? (`string[]`) 用于打开该路径或 URL 的命令。
 
     返回（多个）：~
-        (`vim.SystemObj?`) 命令对象，未找到则为 nil。见
-        |vim.SystemObj|。
-        (`string?`) 失败时的错误消息，成功时为 nil。
+        (`vim.SystemObj?`) 命令对象，如果未找到则为 nil。
+        (`string?`) 失败时返回错误消息，成功时返回 nil。
 
     另见：~
       • |vim.system()|
@@ -4858,12 +5405,9 @@ vim.ui.progress_status()                            *vim.ui.progress_status()*
         (`string`) 进度状态
 
 vim.ui.select({items}, {opts}, {on_choice})                  *vim.ui.select()*
-    提示用户从一组 item 中挑选，允许在此期间进行任意（可能异步的）工作，
-    直到 `on_choice`。
+提示用户从项目列表中选择一个项目，并允许在执行 `on_choice` 之前进行任意的（可能为异步的）操作。这是标准的“选择器”界面，被 |z=|、|:tselect| 等使用。
 
-    插件可以覆盖 `vim.ui.select` 以提供自定义的 "picker" 界面；它们应当调用
-    调用方提供的 `format_item` 与 `preview_item` 处理函数（若有）。它们也可以
-    使用 `kind` 提示（若由调用方提供）来决定如何处理某些 item。
+插件可以覆盖 `vim.ui.select` 以提供自定义选择器；插件应调用调用方提供的 `format_item` 和 `preview_item` 处理程序（如有）。插件还可以使用 `kind` 提示（如果调用方提供）来决定如何处理某些项目。
 
     注意：默认的 `vim.ui.select` 目前不支持预览。
 
@@ -4916,29 +5460,185 @@ vim.ui.select({items}, {opts}, {on_choice})                  *vim.ui.select()*
 
 
 ==============================================================================
+Lua 模块：vim.ui.img                                            *vim.ui.img*
+
+实验性功能：此 API 将来可能会发生变化。其语义尚未最终确定。
+
+此功能为在 Nvim 中显示图像提供了函数式 API。目前通过 Kitty 图形协议支持 PNG 图像。
+
+示例： >lua
+    -- Load image bytes from disk and display at row 5, column 10
+    local id = vim.ui.img.set(
+     vim.fn.readblob('/path/to/img.png'),
+     { row = 5, col = 10, width = 40, height = 20, zindex = 50 }
+    )
+
+    -- Update the image position
+    vim.ui.img.set(id, { row = 8, col = 12 })
+
+    -- Retrieve the current image opts
+    local opts = vim.ui.img.get(id)
+
+    -- Remove the image
+    vim.ui.img.del(id)
+
+    -- Remove all images
+    vim.ui.img.del(math.huge)
+<
+
+
+vim.ui.img.del({id})                                        *vim.ui.img.del()*
+    删除一张图片，如果 `math.huge` 作为 id 提供，则删除所有图片。
+
+    参数：~
+      • {id}  (`integer`) 图片 id，或 `math.huge` 用于删除所有图片
+
+    返回：~
+        如果存在任何图片，(`boolean`) found 为 true
+
+vim.ui.img.get({id})                                        *vim.ui.img.get()*
+    获取图像的 opts。
+
+    参数：~
+      • {id}  (`integer`)
+
+    返回：~
+        (`table?`) 图像 opts 的 opts 副本，如果未找到则返回 nil
+        • {col}? (`integer`) 起始列（从 1 开始计数）
+        • {height}? (`integer`) 以单元格为单位的高度
+        • {row}? (`integer`) 起始行（从 1 开始计数）
+        • {width}? (`integer`) 宽度（单位：单元格）
+        • {zindex}? (`integer`) 堆叠顺序（数值越大越靠上）
+
+vim.ui.img.set({data_or_id}, {opts})                        *vim.ui.img.set()*
+    显示一张图像，或更新现有图像。
+
+    当 {data_or_id} 是字符串时，在由 {opts} 指定的位置显示图像字节。返回一个供后续使用的整数 ID。
+
+    当 {data_or_id} 是整数（先前返回的 ID）时，使用新的 {opts} 更新图像。
+
+    参数：~
+      • {data_or_id}  (`string|integer`) 图像字节（字符串）或现有 ID
+                      （整数）
+      • {opts}  (`table?`) 一个带有下列字段的表：
+                      • {col}? (`integer`) 起始列（从 1 开始计数）
+                      • {height}? (`integer`) 以单元格为单位的高度
+                      • {row}? (`integer`) 起始行（从 1 开始计数）
+                      • {width}? (`integer`) 宽度（单位：单元格）
+                      • {zindex}? (`integer`) 堆叠顺序（数值越大越靠上）
+
+    返回：~
+        (`integer`) id
+
+
+==============================================================================
 Lua 模块：vim.uri                                                    *vim.uri*
 
-vim.uri_decode({str})                                       *vim.uri_decode()*
-    对一个含百分号转义的字符串做 URI 解码。
+vim.Uri                                                              *vim.Uri*
+    URI 组件（参见 |vim.uri.parse()|）。`tostring()` 以字符串形式返回 URI
+    。可通过相等性进行比较（`==`）： >lua
+        vim.uri.parse('HTTP://h/a') == vim.uri.new({ scheme = 'http', host = 'h', path = '/a' }) --> true
+<
+
+    字段：~
+• {fragment}? (`string`) 片段（URI 编码）：“https://h#a%20b” => “a%20b”。
+• {host}?      (`string`) 主机（小写，URI 解码后）：
+                     `ssh://Me@[::1]:22` => "::1"，"https://Example.com" =>
+                     "example.com"。对于 "file:///a" 为空，对于 "file:/a" 为 nil。
+      • {password}?  (`string`) 密码（已解码 URI）：
+                     "https://u:p%40ss@host" => "p@ss"。
+      • {path}       (`string`) 路径（已编码 URI）："https://h/a%20b" =>
+                     "/a%20b"。对于 "https://h" 则为空。
+      • {port}?      (`integer`) 端口："https://example.com:8080" => 8080。
+      • {query}?     (`table<string, string|string[]>`) 查询（由
+                     |vim.uri.decode_query()| 解码）："https://h?q=a+b" =>
+                     `{ q = "a b" }`。
+      • {querystr}?  (`string`) 查询字符串（URI 编码）："https://h?q=a+b"
+                     => "q=a+b"。在 `tostring()` 中，其优先级高于 `query`。
+      • {scheme}     (`string`) 协议（小写）："HTTPS://example.com" =>
+                     "https"。
+      • {user}?      (`string`) 用户（URI 解码后）："ssh://a%40b@host" =>
+                     "a@b"。
+
+
+vim.uri.decode({str})                                       *vim.uri.decode()*
+    解码 URI 编码的字符串。（使用 |vim.uri.parse()| 获取结构化
+    形式。）
+
+    属性：~
+        起始版本：0.13.0
 
     参数：~
-      • {str}  (`string`) 要解码的字符串
+      • {str}  (`string`) URI 编码的字符串。
 
     返回：~
-        (`string`) 解码后的字符串
+        (`string`) 已解码的字符串。
 
-vim.uri_encode({str}, {rfc})                                *vim.uri_encode()*
-    用百分号转义对一个字符串做 URI 编码。
+vim.uri.decode_query({query})                         *vim.uri.decode_query()*
+    解码查询字符串（(`application/x-www-form-urlencoded`)，即 HTML 表单
+    发送的格式）："+" 表示空格，重复的键会生成一个列表。
+
+    示例： >lua
+        vim.uri.decode_query('q=a+b%26c&tag=x&tag=y&flag')
+        --> { q = 'a b&c', tag = { 'x', 'y' }, flag = '' }
+<
+
+    属性：~
+        起始版本：0.13.0
 
     参数：~
-      • {str}  (`string`) 要编码的字符串
-      • {rfc}  (`"rfc2396"|"rfc2732"|"rfc3986"?`)
+      • {query}  (`string?`) 查询字符串，例如表单主体。
 
     返回：~
-        (`string`) 编码后的字符串
+        (`table<string, string|string[]>`)
 
-vim.uri_from_bufnr({buf})                               *vim.uri_from_bufnr()*
-    从 bufnr 获取一个 URI。
+vim.uri.encode({str}, {rfc})                                *vim.uri.encode()*
+    对字符串进行 URI 编码（百分号编码）。对于查询字符串，请使用
+    |vim.uri.encode_query()|。
+
+    示例： >lua
+        vim.uri.encode('/a b?') --> '/a%20b%3f'
+        vim.uri.encode('/a b?', 'rfc2396') --> '%2fa%20b%3f'
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {str}  (`string`) 任意字符串。
+      • {rfc}  (`"rfc2396"|"rfc2732"|"rfc3986"?`) 要保留的字符：
+               • "rfc2396"：仅保留 `A-Za-z0-9-_.!~*'()`。
+               • "rfc2732"："rfc2396" 加上 `[` 和 `]`。
+               • "rfc3986"（默认）：路径中有效的字符，例如 "/"、":"、
+                 "@"、"&"、"="。
+
+    返回值：~
+        (`string`) URI 编码后的字符串。
+
+vim.uri.encode_query({params})                        *vim.uri.encode_query()*
+    将 `params` 编码为查询字符串（`application/x-www-form-urlencoded`，因为
+    HTML 表单会这样发送）：空格转换为 "+"，列表值会重复其键。键
+    会排序。
+
+    示例： >lua
+        vim.uri.encode_query({ q = 'a b&c', tag = { 'x', 'y' }, n = 1 })
+        --> 'n=1&q=a+b%26c&tag=x&tag=y'
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {params}  （`table<string, string|number|boolean|(string|number|boolean)[]>`）
+
+    返回值：~
+        (`string`)
+
+vim.uri.from_buf({buf})                                   *vim.uri.from_buf()*
+    从缓冲区获取 URI。
+
+    属性：~
+        起始版本：0.13.0
 
     参数：~
       • {buf}  (`integer`)
@@ -4946,8 +5646,19 @@ vim.uri_from_bufnr({buf})                               *vim.uri_from_bufnr()*
     返回：~
         (`string`) URI
 
-vim.uri_from_fname({path})                              *vim.uri_from_fname()*
-    从文件路径获取一个 URI。
+vim.uri.from_fname({path})                              *vim.uri.from_fname()*
+从文件路径获取 URI，如果已经是 URL（“scheme:/…”），则返回 `path`。相对路径会被解析为 |current-directory|（RFC 8089 不允许使用相对 URI）。
+
+    示例： >lua
+        vim.uri.from_fname('/a b/c#') --> 'file:///a%20b/c%23'
+        vim.uri.from_fname('C:\\a\\b') --> 'file:///C:/a/b'
+        vim.uri.from_fname('//server/share/a') --> 'file://server/share/a' (UNC)
+        vim.uri.from_fname('a') --> 'file:///home/user/a' (if CWD is "/home/user")
+        vim.uri.from_fname('jdt://a/b') --> 'jdt://a/b'
+<
+
+    属性：~
+        起始版本：0.13.0
 
     参数：~
       • {path}  (`string`) 文件路径
@@ -4955,21 +5666,125 @@ vim.uri_from_fname({path})                              *vim.uri_from_fname()*
     返回：~
         (`string`) URI
 
-vim.uri_to_bufnr({uri})                                   *vim.uri_to_bufnr()*
-    获取某个 uri 的 buffer。若该 uri 尚无对应的 buffer，则创建一个新的、
-    未加载的 buffer。
+vim.uri.join({base}, {...})                                   *vim.uri.join()*
+    将路径段追加到 `base` 的路径中，例如 |vim.fs.joinpath()|，并
+    移除 "." 和 ".." 路径段，但绝不会向上超出根目录或 Windows 驱动器
+    字母。每个路径段都经过 URI 编码，因此文件名中的 "#" 或 "?" 会作为
+    路径的一部分。
+
+    示例： >lua
+        tostring(vim.uri.join('file:///home/u/proj', 'src', 'a#1.lua'))
+        --> 'file:///home/u/proj/src/a%231.lua'
+        tostring(vim.uri.join('file:///C:/a', '../../x')) --> 'file:///C:/x'
+        tostring(vim.uri.join('https://h/api/?v=1', 'users/')) --> 'https://h/api/users/?v=1'
+        vim.uri.join('file:///a', 'file:///b') --> error: a segment can't be a URI
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {base}  (`string|vim.Uri`)
+      • {...}   (`string`) 路径段（未经 URI 编码），而非 URI。
+
+    返回：~
+        (`vim.Uri`)
+
+vim.uri.new({uri})                                             *vim.uri.new()*
+    根据组件创建 |vim.Uri|。
+
+    示例： >lua
+        tostring(vim.uri.new({ scheme = 'https', host = '::1', port = 8080, path = '/a' }))
+        --> 'https://[::1]:8080/a'
+        tostring(vim.uri.new({ scheme = 'https', host = 'h', path = '/s', query = { q = 'a b' } }))
+        --> 'https://h/s?q=a+b'
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {uri}  (`vim.Uri`) `path` 默认为 ""。
+
+    返回：~
+        (`vim.Uri`)
+
+vim.uri.normalize({uri})                                 *vim.uri.normalize()*
+    对 `uri`（RFC 3986 6）进行规范化，使等效 URI 相等（`==`）。
+    除了对 |vim.uri.parse()| 和 `tostring()` 进行规范化外，它
+    还会规范化百分号编码，移除 "." 和 ".." 段，并去掉
+    默认端口。
+
+    示例： >lua
+        tostring(vim.uri.normalize('HTTPS://Example.COM:443/a/./b/../%7e%2f'))
+        --> 'https://example.com/a/~%2F'
+        vim.uri.normalize('HTTP://h:80') == vim.uri.normalize('http://h/') --> true
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {uri} （`string|vim.Uri`）
+
+    返回：~
+        (`vim.Uri`)
+
+vim.uri.parse({uri})                                         *vim.uri.parse()*
+    将 URI 解析为其 RFC 3986 组件。例外情况：单字母方案
+    表示驱动器字母，"C:/a" 不是 URI。
+
+    示例： >lua
+        vim.uri.parse('https://u:p%40ss@example.com:80/a%20b?q=1#section')
+        --> { scheme = 'https', user = 'u', password = 'p@ss', host = 'example.com', port = 80,
+             path = '/a%20b', query = { q = '1' }, querystr = 'q=1', fragment = 'section' }
+        vim.uri.parse('/a/b') --> nil
+        vim.uri.parse('C:/a') --> nil
+        vim.uri.parse('https://h:x') --> nil
+
+        -- tostring() builds the URI from the fields.
+        local u = vim.uri.parse('https://example.com/a')
+        u.host, u.port = '::1', 8080
+        tostring(u) --> 'https://[::1]:8080/a'
+<
+
+    属性：~
+        起始版本：0.13.0
 
     参数：~
       • {uri}  (`string`)
 
     返回：~
-        (`integer`) bufnr
+        (`vim.Uri?`) URI 组件，如果无效则返回 nil。
 
-vim.uri_to_fname({uri})                                   *vim.uri_to_fname()*
-    从 URI 获取文件名。
+vim.uri.to_buf({uri})                                       *vim.uri.to_buf()*
+    获取某个 uri 的 buffer。若该 uri 尚无对应的 buffer，则创建一个新的、
+    未加载的 buffer。
+
+    属性：~
+        起始版本：0.13.0
 
     参数：~
-      • {uri}  (`string`)
+      • {uri} （`string|vim.Uri`）
+
+    返回：~
+        (`integer`) buf
+
+vim.uri.to_fname({uri})                                   *vim.uri.to_fname()*
+    从 URI 获取文件名。会舍弃查询和片段部分，因此文件名中的 "?" 和 "#" 必须使用百分号编码。
+
+    示例： >lua
+        vim.uri.to_fname('file:///a%3Fb?c#d') --> '/a?b'
+        vim.uri.to_fname('file:///C:/a/b') --> 'C:/a/b'
+        vim.uri.to_fname('file://server/share/a') --> '//server/share/a'
+        vim.uri.to_fname('jdt://a/b') --> 'jdt://a/b'
+<
+
+    属性：~
+        起始版本：0.13.0
+
+    参数：~
+      • {uri} （`string|vim.Uri`）
 
     返回：~
         (`string`) 文件名；非文件类 URI 则原样返回 URI
@@ -4988,7 +5803,7 @@ Lua 模块：vim.version                                            *vim.version
     end
 <
 
-*vim.version()* 返回当前 Nvim 进程的版本。
+|vim.version()| 返回当前 Nvim 进程的版本。
 
 版本区间规范                                                   *version-range*
 
@@ -5006,6 +5821,8 @@ Lua 模块：vim.version                                            *vim.version
     ^1.2.3            is >=1.2.3 <2.0.0       "compatible with 1.2.3"
     ^0.2.3            is >=0.2.3 <0.3.0       (0.x.x is special)
     ^0.0.1            is =0.0.1               (0.0.x is special)
+    ^0.0              is >=0.0.0 <0.1.0       (like ^0.0.x)
+    ^0                is >=0.0.0 <1.0.0       (like ^0.x)
     ^1.2              is >=1.2.0 <2.0.0       (like ^1.2.0)
     ~1.2              is >=1.2.0 <1.3.0       (like ~1.2.0)
     ^1                is >=1.0.0 <2.0.0       "compatible with 1"
@@ -5015,6 +5832,7 @@ Lua 模块：vim.version                                            *vim.version
     1                 same
     *                 any version
     x                 same
+    X                 same
 
     1.2.3 - 2.3.4     is >=1.2.3 <2.3.4
 
@@ -5027,7 +5845,7 @@ Lua 模块：vim.version                                            *vim.version
 <
 
 
-*vim.VersionRange*
+vim.VersionRange                                            *vim.VersionRange*
 
     字段：~
       • {from}  (`vim.Version`)
@@ -5063,6 +5881,12 @@ VersionRange:has({version})                               *VersionRange:has()*
 
     另见：~
       • https://github.com/npm/node-semver#ranges
+
+vim.version()                                                  *vim.version()*
+    返回当前的 Nvim 版本。
+
+    返回：~
+        (`vim.Version`)
 
 vim.version.cmp({v1}, {v2})                                *vim.version.cmp()*
     解析并比较两个版本对象（|vim.version.parse()| 的结果，或直接以
@@ -5133,20 +5957,18 @@ vim.version.gt({v1}, {v2})                                  *vim.version.gt()*
         (`boolean`)
 
 vim.version.intersect({r1}, {r2})                    *vim.version.intersect()*
-    计算给定的各个区间共有的部分。
+    计算给定两个区间共有的公共区间。
 
     属性：~
-        自：0.12.0
+        自版本：0.12.0
 
     参数：~
-      • {r1}  (`vim.VersionRange`) 要取交集的第一个区间。见
-              |vim.VersionRange|。
-      • {r2}  (`vim.VersionRange`) 要取交集的第二个区间。见
-              |vim.VersionRange|。
+      • {r1}  (`vim.VersionRange`) 第一个要相交的范围。
+      • {r2}  (`vim.VersionRange`) 要相交的第二个范围。
 
     返回：~
-        (`vim.VersionRange?`) 同时存在于 `r1` 与 `r2` 中的最大区间。若不存在
-        这样的区间则为 `nil`。见 |vim.VersionRange|。
+        (`vim.VersionRange?`) 同时存在于 `r1`
+        和 `r2` 内的最大范围。如果不存在这样的范围，则返回 `nil`。
 
 vim.version.last({versions})                              *vim.version.last()*
     TODO：将其通用化，移到 func.lua
@@ -5210,13 +6032,13 @@ vim.version.range({spec})                                *vim.version.range()*
     解析一个 semver |version-range| "spec"，返回 |vim.VersionRange| 对象：
 
     属性：~
-        自：0.9.0
+        自版本：0.9.0
 
     参数：~
       • {spec}  (`string`) 版本区间 "spec"
 
     返回：~
-        (`vim.VersionRange?`) 见 |vim.VersionRange|。
+        (`vim.VersionRange?`)
 
 
 ==============================================================================
@@ -5224,44 +6046,44 @@ UI2                                                                      *ui2*
 
 警告：这是一个实验性功能，旨在取代内置的消息 + 命令行呈现层。
 
-要启用此功能（默认选项如下）： >lua
+要启用此功能（显示默认选项，另请参阅 'messagesopt'）： >lua
     require('vim._core.ui2').enable({
       enable = true, -- Whether to enable or disable the UI.
       msg = { -- Options related to the message module.
-        ---@type 'cmd'|'msg' Default message target, either in the
-        ---cmdline or in a separate ephemeral message window.
         ---@type string|table<string, 'cmd'|'msg'|'pager'> Default message target
-        ---or table mapping |ui-messages| kinds and triggers to a target.
+        ---or table mapping |ui-messages| kinds, triggers and IDs to a target.
+        ---Table keys are Lua patterns matching the start of the message ID. 'default'
+        ---mapping applies to any omitted kind: { default = 'cmd', progress = 'msg' }.
         targets = 'cmd',
-        cmd = { -- Options related to messages in the cmdline window.
-          height = 0.5 -- Maximum height while expanded for messages beyond 'cmdheight'.
-        },
         dialog = { -- Options related to dialog window.
           height = 0.5, -- Maximum height.
         },
         msg = { -- Options related to msg window.
           height = 0.5, -- Maximum height.
-          timeout = 4000, -- Time a message is visible in the message window.
         },
         pager = { -- Options related to message window.
-          height = 1, -- Maximum height.
+          height = 0.999, -- Maximum height.
         },
       },
     })
 <
 
+ui2 行为也由以下 'messagesopt' 项配置：
+"timeout"。示例： >vim
+    set messagesopt+=maxheight:50,pager:<CR>,timeout:4000
+<
+
 有四个特殊 window/buffer，用于呈现消息与命令行：
-• "cmd"：Cmdline。默认也用于 'showcmd'、'showmode'、'ruler' 以及消息。
-• "msg"：消息 window，显示对 'cmdheight' == 0 有用的临时消息。
-• "pager"：Pager window，显示 |:messages| 以及某些永不「折叠」的消息。
-• "dialog"：对话框 window，显示期待用户输入的模态提示。
+• "cmd"：命令行。也默认用于消息、'showcmd'、'showmode'、
+  'ruler'。
+• "msg"：消息窗口。显示临时消息；如果 'cmdheight' 为 0，则很有用。
+• "pager"：分页窗口。显示 |:messages|，并允许浏览所有消息。
+• “dialog”：对话框窗口。显示等待用户输入的模态提示。
 
-buffer 的 'filetype' 被设为上面列出的 id（"cmd"、"msg"、…）。
-处理 |FileType| 事件，可为这些 window 及其各自 buffer 配置任何局部选项。
+在每个特殊缓冲区中，'filetype' 均按上所列设置（“cmd”、“msg”等）。处理 |FileType| 事件，可为这些窗口/缓冲区配置任何本地选项。
 
-与旧的 |hit-enter| 提示不同，超过 'cmdheight' 的消息会被「折叠」，其后跟一个
-`[+x]`「溢出」指示，其中 `x` 表示溢出的行数。要查看完整消息，可任选一种做法：
-• 交互式 |:| 命令行显示消息之后立即按 ENTER，并返回 |Normal-mode|。
+与旧版 |hit-enter| 提示不同，超出 'cmdheight' 的消息会被折叠，并在其后显示一个 `[+x]` “溢出”指示器，其中 `x` 是溢出行数。要查看所有消息，可执行以下任一操作：
 • 随时按 |g<|。
+• 在交互式 |:| 命令之后，立即输入“分页”字符（如果已在 'messagesopt' 中配置）。
 
  vim:tw=78:ts=8:sw=4:sts=4:et:ft=help:norl:

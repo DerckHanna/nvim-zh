@@ -4,7 +4,8 @@
                    VIM REFERENCE MANUAL    by Bram Moolenaar
 
 
-启动 Vim                                                *starting*
+==============================================================================
+启动 Nvim                                           *starting*
 
                                       输入 |gO| 查看目录。
 
@@ -32,9 +33,9 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
 <                "--" 之后的所有参数都被解释为文件名，后面不能再跟其他选项或
                 "+command" 参数。
 
-                                                        *--*
+*--*
 `-`              是 stdin（标准输入）的别名。
-                示例： >
+                shell）。示例： >
                         echo text | nvim - file
 <                "text" 被读入 buffer 1，"file" 作为 buffer 2 打开。
                 在大多数情况下（-s、-es、|--embed|、--headless 除外），如果
@@ -78,7 +79,7 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
 --version                                               *-v* *--version*
 -v              打印版本信息并退出。输出与 |:version| 命令相同。
 
-                                                        *--clean*
+*--clean*
 --clean         模拟全新安装的 Nvim：
                 - 跳过来自文件和环境变量的初始化。
                 - 不读取也不写入 'shada' 文件。
@@ -155,8 +156,9 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
                 也会被重置，从而禁止写文件。不过可以将 'modifiable' 和 'write' 选项
                 置位以允许改动和写入。
 
--e                                                      *-e* *-E*
--E              以 Ex 模式 |gQ| 启动 Nvim，见 |Ex-mode|。
+-e                                                      *-e*
+-E                                                      *-E*
+                在 |Ex-mode| 中启动 Nvim。
 
                 如果 stdin 不是 TTY：
                 • -e 把 stdin 作为 Ex 命令读取/执行。
@@ -183,11 +185,16 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
                         nvim -es +"verbose echo 'foo'"
                         nvim -V1 -es +"echo 'foo'"
 <
+                等待输入的命令（|input()|、|getchar()| 等）
+                在遇到 EOF 时会停止 Nvim；它们不会消耗 stdin。Lua 可以读取
+                stdin 中的数据： >
+                        printf 'lua vim.g.b = io.read()\nfoo\nput =g:b\np' | nvim -es
+<
                 跳过用户 |config|，除非给出了 |-u|。
                 禁用 |shada|，除非给出了 |-i|。
                 禁用 swapfile（类似 |-n|）。
 
-                                                        *-l*
+*-l*
 -l {script} [args]
                 在处理任何前面的 Nvim |cli-arguments| 之后，以非交互方式（无 UI）
                 执行 Lua {script}，可带可选参数 [args]，然后退出。Lua 出错时以 1
@@ -216,13 +223,6 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
                 禁用插件，除非设置了 'loadplugins'。
                 禁用 |shada|，除非给出了 |-i|。
                 禁用 swapfile（类似 |-n|）。
-
-                                                        *-ll*
--ll {script} [args]
-                执行 Lua 脚本，与 |-l| 类似，但不初始化编辑器。此时得到的 Lua 环境
-                类似于工作线程。见 |lua-loop-threading|。
-
-                与 `-l` 不同，不允许有前面的参数。
 
                                                         *-b*
 -b              二进制模式。文件 I/O 只把 <NL> 识别为行分隔符。'expandtab' 选项会被
@@ -331,18 +331,19 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
 --api-info      打印 msgpack 编码的 |api-metadata| 并退出。
 
                                                         *--embed*
---embed         把 stdin/stdout 用作 msgpack-RPC 通道，因此应用程序可以通过 RPC
-                |API| 嵌入并控制 Nvim。如果通道被关闭（被 |:detach| 关闭除外），
-                Nvim 就会退出。
+--embed         将 stdin/stdout 用作 msgpack-RPC 通道，这样应用程序就可以
+                通过 RPC |API| 嵌入并控制 Nvim。如果通道被关闭，Nvim 就会退出，
+                除非该通道已被分离（|:detach|、
+                |:detach!|、|nvim_chan_set()|），或者仍有另一个 `detach=false`
+                通道处于打开状态。
 
-                在 source 启动文件和读取 buffer 之前，会等待客户端调用
-                |nvim_ui_attach()|，这样 UI 就能处理（显示）早期消息、对话框等。
-                客户端可以在 `nvim_ui_attach` 之前发出其他请求（例如用
-                `nvim_get_api_info` 做特性检测）。在这个启动前阶段，用户配置当然
-                是不可用的（与 `--cmd` 类似）。
+                在加载启动文件和读取缓冲区之前，等待客户端调用 |nvim_ui_attach()|，以便 UI 可以显示早期消息/对话框并发起初步请求（例如，
+                使用 `nvim_chan_set` 设置通道配置，或使用 `nvim_get_api_info`
+                进行功能检测）。在此预启动阶段，用户
+                当然无法使用配置（与 `--cmd` 类似）。
 
                 非 UI 的嵌入方必须传入 |--headless|，这样启动会继续而不等待
-                `nvim_ui_attach`： >
+                在不等待 `nvim_ui_attach` 的情况下继续： >
                     nvim --embed --headless
 <                它等价于： >
                     nvim --headless --cmd "call stdioopen({'rpc': v:true})"
@@ -350,8 +351,17 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
                 希望在 socket（而不是 stdio）上使用 UI 协议的 UI 嵌入方必须同时
                 传入 |--listen| 和 |--embed|： >
                     nvim --embed --listen addr
+<                然后，仅当 stdin 是管道/套接字时，它才是一个 RPC 通道。
+                否则（tty、/dev/null），Nvim 会等待 UI 在以下位置附加：
+                `addr`，例如，为远程主机上的 GUI 启动一个服务器： >
+                    ssh host 'nvim --embed --listen 0.0.0.0:8888 &'
+<                UI 可以调用 |nvim_chan_set()| 并传入 `detach=false`，以
+                启用通道关闭后退出的行为。
 
-<                另见：|ui-startup| |channel-stdio|
+                要将此类服务器“守护进程化”，请使用 |jobstart()| 并传入 "detach"： >
+                    nvim -es +"lua vim.fn.jobstart({'nvim', '--embed', '--listen', 'addr'}, {detach=true, stdin='null'})" +q
+<
+                另请参阅：|ui-startup| |channel-stdio|
 
                                                         *--headless*
 --headless      不启动 UI，也不等待 `nvim_ui_attach`。不使用内置 TUI，因此 stdio
@@ -541,12 +551,12 @@ filename        一个或多个文件名。第一个文件成为当前文件并�
 像 Vim 和 Emacs 这样的编辑器极为灵活，这意味着任何插件或设置都可能以一开始并不明显
 的方式影响整个编辑器。
 
-要找到配置中问题的原因，你必须对它做 "二分"（bisect）：
-1. 移除或禁用一半的 |config|。
-2. 重启 Nvim。
-3. 如果问题仍然出现，转到 1。
-4. 如果问题消失了，恢复被移除行中的一半。
-5. 用这种方式继续缩小配置范围，直到找到导致问题的设置或插件。
+要找出配置中问题的原因，您必须对其进行“二分排查”：
+1. 移除或禁用您的 |config| 中的一半内容。
+2. 重启 Nvim (|:restart|)。
+3. 如果问题仍然存在，请转至第 1 步。
+4. 如果问题消失，请恢复被移除内容中的一半。
+5. 继续以这种方式逐步排查您的配置，直到找到导致问题的设置或插件。
 
 
 介绍消息 ~
@@ -595,16 +605,17 @@ Nvim 会按以下顺序尝试取得 $VIMRUNTIME 的值：
 ==============================================================================
 挂起                                              *suspend*
 
-                                        *CTRL-Z* *v_CTRL-Z*
+*CTRL-Z* *v_CTRL-Z*
 CTRL-Z                  挂起 Nvim，类似 ":stop"。
                         在 Normal 模式和 Visual 模式下都可用。在 Insert 模式和
                         Command-line 模式下，CTRL-Z 会作为普通字符插入。在 Visual
                         模式下，Nvim 会先回到 Normal 模式再挂起。
 
-:sus[pend][!]   或                      *:sus* *:suspend* *:st* *:stop*
-:st[op][!]              使用操作系统的 "job control" 挂起 Nvim；如果再次把它变成
-                        前台作业，它会继续运行。挂起前触发 |VimSuspend|，恢复时
-                        触发 |VimResume|。
+:sus[pend][!]                                           *:sus* *:suspend*
+:st[op][!]                                              *:st* *:stop*
+                        使用操作系统的“作业控制”暂停 Nvim；若再次将其设为前台作业，
+                        则会继续执行。暂停前会触发 |VimSuspend|，恢复时
+                        会触发 |VimResume|。
 
                         如果未给出 "!" 且设置了 'autowrite'，每个有改动且有文件名的
                         buffer 都会被写出去。如果给出了 "!" 或者没有设置
@@ -625,6 +636,12 @@ CTRL-Z                  挂起 Nvim，类似 ":stop"。
 
 使用 `:cquit` 时，或者存在错误消息时，Vim 以退出码 1 退出。错误可以通过使用
 `:silent!` 或 `:catch` 来避免。
+
+如果 Nvim 在没有 UI 的情况下退出，或在收到致命信号（|v:dying|）后退出，
+提示将会被忽略（而不是等待很可能不会到来的用户输入）。
+- |hit-enter| 和 |more-prompt| 会被跳过
+- |confirm()| 恢复其默认值
+- 其他提示（|input()|、|getchar()|）会被中断，效果如同键入了 CTRL-C，从而跳过所有剩余的自动命令（|VimLeavePre|、|VimLeave|……）
 
 ==============================================================================
 保存设置                                         *save-settings*
@@ -695,21 +712,25 @@ View 和 Session 是对 ShaDa 文件的良好补充，后者用于记住所有 V
                         包含 [!] 时，会覆盖已有文件。
                         省略 [file] 时，使用 "Session.vim"。
 
+":mksession" 的输出与 ":mkvimrc" 类似，但会在文件中添加额外命令。具体添加哪些命令取决于 'sessionoptions' 选项。生成的文件若使用 ":source" 命令执行，则：
+1. 如果 'sessionoptions' 包含 "options"，则恢复全局映射和选项。Lua 函数和脚本本地映射不会被写入。
+2. 恢复以大写字母开头且包含
+   至少包含一个小写字母，如果 'sessionoptions' 包含 "globals"。
 ":mksession" 的输出与 ":mkvimrc" 类似，但会向文件添加额外的命令。具体添加哪些取决
 于 'sessionoptions' 选项。生成的文件在以 ":source" 命令执行时：
 1. 恢复全局映射和选项，如果 'sessionoptions' 中含有 "options"。脚本局部映射不会
    被写入。
 2. 恢复以大写字母开头且至少含有一个小写字母的全局变量，如果 'sessionoptions' 中
-   含有 "globals"。
+含有 "globals"。
 3. 关闭当前 tabpage 中除当前 window 之外的所有 window；关闭除当前 tabpage 之外的
    所有 tabpage（这会导致当前已加载的 buffer 被卸载，如果设置了 'hidden' 或有其他
-   指定，有些可能会变为隐藏）；如果当前 buffer 为空且没有名字，则清除它。
+指定，有些可能会变为隐藏）；如果当前 buffer 为空且没有名字，则清除它。
 4. 恢复当前目录，如果 'sessionoptions' 中含有 "curdir"；如果 'sessionoptions' 中
-   含有 "sesdir"，则把当前目录设为 Session 文件所在的目录。
+含有 "sesdir"，则把当前目录设为 Session 文件所在的目录。
 5. 恢复 GUI Vim window 的位置，如果 'sessionoptions' 中含有 "winpos"。
 6. 恢复屏幕尺寸，如果 'sessionoptions' 中含有 "resize"。
 7. 重新加载 buffer 列表，并使用上次的光标位置。如果 'sessionoptions' 中含有
-   "buffers"，则恢复所有 buffer，包括隐藏的和未加载的。否则只恢复 window 中的
+"buffers"，则恢复所有 buffer，包括隐藏的和未加载的。否则只恢复 window 中的
    buffer。
 8. 按相同的布局恢复所有 window。如果 'sessionoptions' 中含有 "help"，help window
    会被恢复。如果 'sessionoptions' 中含有 "blank"，编辑无名字 buffer 的 window 会
@@ -720,9 +741,10 @@ View 和 Session 是对 ShaDa 文件的良好补充，后者用于记住所有 V
 10. 如果存在与 Session 文件同名但以 "x.vim"（表示 eXtra）结尾的文件，也会执行它。
    你可以用 `*x.vim` 文件来指定与某个 Session 关联的附加设置和动作，例如在 GUI
    版本中创建菜单项。
+   例如在 GUI 版本中创建菜单项。
 
 恢复 Session 之后，当前 Session 的完整文件名可以在内部变量 |v:this_session| 中
-取得。一个映射示例： >
+一个映射示例： >
   :nmap <F2> :wa<Bar>exe "mksession! " .. v:this_session<CR>:so ~/sessions/
 这会保存当前 Session，并开始执行加载另一个 Session 的命令。
 
@@ -753,12 +775,17 @@ SessionLoadPost 事件触发之后。
 2. 该 window 中正在编辑的文件。如果没有文件，则把该 window 变为空。
 3. 恢复该 window 局部的映射、缩写和选项，如果 'viewoptions' 中含有 "options" 或
    "localoptions"。只恢复当前 buffer 和当前 window 局部的选项值。在把 view 作为
-   session 的一部分存储且 'sessionoptions' 中含有 "options" 时，局部选项的全局值
+session 的一部分存储且 'sessionoptions' 中含有 "options" 时，局部选项的全局值
    也会被存储。
 4. 在使用手动折叠且 'viewoptions' 中含有 "folds" 时恢复折叠。恢复手动打开和关闭的
    折叠。
 5. 文件中的滚动位置和光标位置。存在关闭的折叠时效果不太好。
+   Lua 函数不会被恢复。
 6. 局部当前目录，如果它与全局当前目录不同且 'viewoptions' 中含有 "curdir"。
+   "folds"。恢复手动打开和关闭的折叠。
+5. 文件中的滚动位置和光标位置。当存在已关闭的折叠时，此功能
+   效果不佳。
+6. 本地当前目录，如果它不同于全局当前目录，且 'viewoptions' 包含 "curdir"。
 
 注意 View 和 Session 并不完美：
 - 它们不会恢复所有东西。例如已定义的函数、自动命令和 ":syntax on" 都不包含在内。
@@ -938,23 +965,25 @@ ShaDa 文件本身也可以手工编辑，不过我们建议你从一个已有�
 文件，并使用 ":autocmd" 命令根据文件名加载它们（见 |:autocmd|）。关于 ShaDa 文件
 格式的更多信息见 |shada-format| 一节。
 
-                                          *E136* *E929* *shada-error-handling*
-有些错误会让 Nvim 留下名为 `{basename}.tmp.X` 的临时文件（X 是 `a` 到 `z` 中任意
-一个空闲字母），而正常情况下它会创建这个文件、写入其中，然后把
-`{basename}.tmp.X` 重命名为 `{basename}`。这类错误包括：
+                                                 *E136* *shada-error-handling*
+某些错误会导致 Nvim 留下一个名为 `{basename}.tmp.X` 的临时文件（X 是
+从 `a` 到 `z` 之间的任意可用字母），而正常情况下，它会创建该文件、
+写入内容，然后将 `{basename}.tmp.X` 重命名为 `{basename}`。此类错误
+包括：
 
-- 让 Nvim 认为正在读取的文件根本不是 ShaDa 文件的错误：
-  出于安全原因，非 ShaDa 文件不会被覆盖，以免意外破坏无关文件。例如把
-  "nvim -i file" 误打成 "nvim -R file" 时就可能发生（是的，至少有人用 Vim 这么干
-  过）。这类错误列在 |shada-critical-contents-errors|。
+- 导致 Nvim 认为正在读取的文件根本不是 ShaDa
+  文件的错误：
+  出于安全考虑，非 ShaDa 文件不会被覆盖，以避免意外
+  破坏无关文件。例如，当输入 "nvim -i
+  file" 而非 "nvim -R file" 时，就可能发生这种情况（是的，至少有人曾用 Vim 这样做过）。
+  此类错误列于 |shada-critical-contents-errors|。如果发生这些错误
+在有效的 ShaDa 标头之后（例如，文件因崩溃而被截断），Nvim 会保留损坏前的条目并替换该文件。
 - 写入临时文件失败：例如剩余空间不足。
 - 重命名文件失败：例如权限不足。
 - 目标 ShaDa 文件的所有者（用户和组）与 Nvim 实例不同，且修改失败。这是 Unix 特有
   的，只在从 root 启动 Nvim 时适用。
 
-在遇到上述任一错误之后，别忘了删除临时文件或者用临时文件替换目标文件，否则所有创建
-ShaDa 文件的尝试都可能失败并报 |E929|。如果你是在使用 |:wshada| 时（而不是退出 Nvim
-时，即你有正在运行的 Nvim 会话时）遇到这些错误之一，你还有额外的选择：
+出现上述任一错误后，别忘了删除临时文件，或用临时文件替换目标文件。当 `.tmp.a…z` 中的所有名称都被占用时，Nvim 会丢弃最早期的此类文件并复用其名称。如果您在使用 |:wshada| 时（即非退出时）出现上述任一错误，您还有以下其他选项：
 
 - 如果遇到的错误不是写入临时文件失败，你首先应该考虑：删除已有文件并用临时文件替换
   它。即使你有正在运行的 Nvim 实例也要这样做。
@@ -970,15 +999,13 @@ ShaDa 文件的尝试都可能失败并报 |E929|。如果你是在使用 |:wsha
                         如果给出 [!]，则任何已经设置的信息（register、标记、
                         |v:oldfiles| 等）都会被覆盖。
 
-                                                    *:wsh* *:wshada* *E137* *E138*
-:wsh[ada][!] [file]     写入 ShaDa 文件 [file]（默认：见上文）。
-                        文件中的信息会先被读入，以便把新旧信息合并。使用 [!] 时，
-                        不会先读取旧信息，只写入内部信息（同时禁用
-                        |shada-error-handling| 中描述的安全检查）。如果 'shada'
-                        为空，最多会写入 100 个文件的标记。
-                        当你遇到错误 "E929: All .tmp.X files exist, cannot write
-                        ShaDa file!" 时，检查是否有旧的临时文件被遗留（例如
-                        ~/.local/state/nvim/shada/main.shada.tmp*）。
+*:wsh* *:wshada* *E137* *E138*
+:wsh[ada][!] [文件]     写入 ShaDa 文件 [文件]（默认：见上文）。
+                        文件中的信息会先被读取，以便将旧信息与新信息
+                        进行合并。当使用 [!] 时，旧信息不会被预先读取，只有
+内部信息将被写入（同时也会禁用 |shada-error-handling| 中描述的安全检查）。如果 'shada' 为空，则会为最多 100 个文件写入标记。当您收到错误“E138: 所有 .tmp.X 文件均已存在，无法写入 ShaDa 文件！”时，请检查旧的临时文件
+                        （例如 ~/.local/state/nvim/shada/main.shada.tmp*）可
+                        以移除。
 
                         注意：执行 :wshada 会重置所有 |'quote| 标记。
 
@@ -1193,12 +1220,15 @@ $XDG_CACHE_HOME、$XDG_CONFIG_DIRS 和 $XDG_DATA_DIRS 环境变量如果已定�
     Unix:         ~/.cache                    ~/.cache/nvim
     Windows:      ~/AppData/Local/Temp        ~/AppData/Local/Temp/nvim-data
 
+日志目录（默认）~
+                  *$XDG_STATE_HOME*/.../logs    Nvim: stdpath("log") >
+    Unix:         Not applicable              ~/.local/state/nvim/logs
+    Windows:      Not applicable              ~/AppData/Local/nvim-data/logs
+
 日志文件（默认） ~
                   `$NVIM_LOG_FILE`              Nvim: stdpath("log")/nvim.log >
-    Unix:         ~/.local/state/nvim         ~/.local/state/nvim/nvim.log
-    Windows:      ~/AppData/Local/nvim-data   ~/AppData/Local/nvim-data/nvim.log
-
-注意 stdpath("log") 目前是 stdpath("state") 的别名。
+    Unix:         ~/.local/state/nvim         ~/.local/state/nvim/logs/nvim.log
+    Windows:      ~/AppData/Local/nvim-data   ~/AppData/Local/nvim-data/logs/nvim.log
 
 附加配置目录（默认） ~
                   *$XDG_CONFIG_DIRS*            Nvim: stdpath("config_dirs") >
@@ -1231,11 +1261,13 @@ $NVIM_APPNAME 的一个用途是 "隔离" Nvim 应用。另一种方式，在 Li
 
 日志文件                                        *log* *$NVIM_LOG_FILE* *E5430*
 除了 'debug' 和 'verbose' 之外，Nvim 还保留一个通用日志文件，供内部调试、插件和 RPC
-客户端使用。 >
-        :echo $NVIM_LOG_FILE
-日志默认写入 stdpath("log") 下的 nvim.log（在 Unix 上是
-$XDG_STATE_HOME/nvim/nvim.log）。默认路径不可访问，或在 |startup| 前设置了
-$NVIM_LOG_FILE 时，会使用其他位置。
+调试、插件和 RPC 客户端。可使用以下命令查看日志文件： >
+        :log nvim
+
+默认位置为 stdpath("log")/nvim.log（$XDG_STATE_HOME/nvim/logs/nvim.log）
+除非该路径不可访问，或是在 |startup| 之前设置了 $NVIM_LOG_FILE。
+
+有关 Nvim 在运行时或由插件创建的其他日志文件的详细信息，请参阅 |log-files|。
 
 
  vim:et:tw=78:ts=8:sw=4:ft=help:norl:

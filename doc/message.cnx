@@ -4,6 +4,9 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
+消息
+
 本文件按字母顺序列出 Vim 产生的各种消息与错误消息。当你弄不懂某条消息的含义时，
 可以查阅这里。不过它并不完整。
 
@@ -90,6 +93,13 @@
   Found a swap file by the name ...
 
 参见 |ATTENTION|。
+
+							*E787*  >
+  Buffer changed unexpectedly
+
+在命令使用缓冲区期间，事件处理程序更改了该缓冲区：
+- 某个 |FileChangedRO| 处理程序在 |:diffget| 或 |:diffput| 期间更改了缓冲区。
+- 某个 |Progress| 处理程序在 |:write| 期间更改了缓冲区。写入操作已中止，原始文件已恢复 ('writebackup')。
 
 							*E92*  >
   Buffer {N} not found
@@ -482,9 +492,10 @@ Vim 只能处理大约 223 种不同的高亮。如果你碰到这个上限，�
 参数的 |:highlight| 命令。":highlight link" 不计入其中。
 
 							*E77*  >
-  Too many file names
+  Too many file names (glob not allowed)
 
-展开文件名时找到了不止一个匹配项。而所用命令只允许有一个匹配项。
+展开文件名时，找到了多个匹配项。而所用命令只允许一个匹配项。
+若想编辑所有匹配 glob 模式的文件，请使用 |:next|。
 
 							*E303*  >
   Unable to open swap file for "{filename}", recovery impossible
@@ -731,6 +742,11 @@ Lua `print()` 未能把第 {i} 个参数转换为字符串。{error} 包含转�
 
 执行 Lua 调试命令字符串失败。{error} 包含运行时错误消息和 traceback。
 
+							*E5117*  >
+  Lua mapping no longer exists
+
+重放的键 (|.|、|CmdAtom| `keys`，或由 |vim.on_key()| 捕获的键) 引用了一个自那以后已被删除或重新定义的 Lua 回调映射。
+
 ==============================================================================
 消息							*messages*
 
@@ -741,7 +757,6 @@ Lua `print()` 未能把第 {i} 个参数转换为字符串。{error} 包含转�
 - 把 'cmdheight' 设为 2 或更大。
 - 给 'shortmess' 添加标志。
 - 重置 'showcmd' 和/或 'ruler'。
-- 确保 `:echo` 的文本在 |v:echospace| 个屏幕单元格之内。
 
 						*more-prompt* *pager*  >
   f/d/j: screen/page/line down, b/u/k: up, <Esc>: stop paging
@@ -749,7 +764,7 @@ Lua `print()` 未能把第 {i} 个参数转换为字符串。{error} 包含转�
 这条消息在 |ui2| 模态对话框处于活动状态时给出。仅在 'more' 选项打开时。用
 |hl-MoreMsg| 组高亮。
 
-在 |ui2| 下：用 "g<" 在 pager 中显示消息。
+使用 |ui2| 时，请使用 "g<" 在分页器中显示消息。当一条命令在上一条消息仍显示时发出消息，这些消息会收集到分页器窗口中，但不会聚焦该窗口：输入 "g<" 聚焦，或输入任意其他键将其关闭。
 
      类型					效果 ~
      <CR> or <NL> or j or <Down>		再向下滚动一行
@@ -758,10 +773,11 @@ Lua `print()` 未能把第 {i} 个参数转换为字符串。{error} 包含转�
      G						一直向下，直到
 						hit-enter 提示
 
-     <BS> or k or <Up>				向上回一行
-     u						向上一页（半屏）
-     b or <PageUp> or CTRL-B			向上一屏
-     g						回到开头
+     键					操作 ~
+     <BS> 或 k 或 <Up>				后退一行
+     u						向上翻页（半屏）
+     b 或 <PageUp> 或 CTRL-B			后退一屏
+     g						返回开头
 
      q, <Esc> or CTRL-C				停止列表显示
      :						停止列表显示并进入
@@ -783,6 +799,10 @@ Lua `print()` 未能把第 {i} 个参数转换为字符串。{error} 包含转�
 调用 |nvim_echo()| 并传入 `kind='progress'` 即可创建或更新一条进度消息。每条消
 息都有一个唯一的 message-id，由 `nvim_echo` 返回。你可以在调用 `nvim_echo` 时
 指定该 id，以更新已有的进度消息。
+
+注意：为避免出现“悬空”进度消息，在任务完成时务必发送一个非“运行中”的
+`status`；否则，通过消息 ID 跟踪该任务的使用方（包括 Nvim 本身）
+将无法知道任务何时完成。
 
 事件： ~
     • msg_show |ui-messages| 事件会在创建/更新一条进度消息时为 ext-ui 触发

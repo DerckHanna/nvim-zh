@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 撤销与重做						*undo-redo*
 
 基础知识在用户手册的 |02.5| 一节中介绍。
@@ -13,10 +14,11 @@
 ==============================================================================
 1. 撤销与重做命令					*undo-commands*
 
-<Undo>		或					*undo* *<Undo>* *u*
-u			撤销 [count] 处改动。
+<Undo>							*<Undo>*
+u							*u* *undo*
+			撤销 [count] 次更改。光标将返回其原始位置。
 
-							*:u* *:un* *:undo*
+*:u* *:un* *:undo*
 :u[ndo]			撤销一处改动。
 								*E830*
 :u[ndo] {N}		跳到改动编号 {N} 之后的位置。{N} 的含义
@@ -29,13 +31,13 @@ u			撤销 [count] 处改动。
 			用 ":undo! {N}" 向后移动，而不能用它重做，也不能
 			用它切换到别的撤销分支。
 
-							*CTRL-R*
+*CTRL-R*
 CTRL-R			重做 [count] 处被撤销的改动。
 
-							*:red* *:redo* *redo*
+*:red* *:redo* *redo*
 :red[o]			重做一处被撤销的改动。
 
-							*U*
+*U*
 U			撤销一行（即最近一次改动所在的那一行）上的所有
 			最新改动。|U| 本身也算一次改动，因此 |U| 会撤销
 			前一个 |U|。
@@ -82,7 +84,7 @@ Vi 兼容方式下，"uu" 什么也不做（撤销一次撤销）。
 如果你编写的函数或脚本不想创建新的可撤销改动，而是并入前一处改动，请使用这条
 命令：
 
-						*:undoj* *:undojoin* *E790*
+*:undoj* *:undojoin* *E790*
 :undoj[oin]		把后续改动并入前一个撤销块。
 			警告：谨慎使用，它可能让用户无法正确撤销改动。
 			不要在撤销或重做之后使用它。
@@ -90,7 +92,8 @@ Vi 兼容方式下，"uu" 什么也不做（撤销一次撤销）。
 当需要在一次改动的中途提示用户时，它最有用。例如在调用 |getchar()| 的函数
 中。请务必确认在此之前有一处相关的改动，是你必须并入的。
 
-它本身不起作用，因为下一次按键又会开始新的一处改动。但你可以这样做： >
+这本身不起作用，因为下一次按键将开始一个新的
+更改。但您可以这样做： >
 
 	:undojoin | delete
 
@@ -121,13 +124,14 @@ Vi 兼容方式下，"uu" 什么也不做（撤销一次撤销）。
 
 用户手册中有相关说明：|usr_32.txt|。
 
-							*:undol* *:undolist*
-:undol[ist]		列出改动树中的叶子。示例：
-			   编号   改动数  时间                已保存 ~
-			       88      88  2010/01/04 14:25:53
-			      108     107  08/07 12:47:51
-			      136      46  13:33:01             7
-			      166     164  3 seconds ago
+:undol[ist]						*:undol* *:undolist*
+			列出更改树中的叶节点。 示例：
+
+			number	changes	when			saved ~
+			88	88	2010/01/04 14:25:53
+			108	107	08/07 12:47:51
+			136	46	13:33:01		7
+			166	164	3 秒前
 
 			"number" 列是改动编号。这个编号会持续增大，可用来
 			标识某一处特定的可撤销改动，见 |:undo|。
@@ -142,7 +146,7 @@ Vi 兼容方式下，"uu" 什么也不做（撤销一次撤销）。
 			写文件。它可以和 |:later| 与 |:earlier| 命令一起
 			使用。更多细节请用 |undotree()| 函数。
 
-							*g-*
+*g-*
 g-			转到更早的文本状态。带计数时重复那么多次。
 							*:ea* *:earlier*
 :ea[rlier] {count}	向更早的文本状态移动 {count} 次。
@@ -158,7 +162,7 @@ g-			转到更早的文本状态。带计数时重复那么多次。
 			当处于第一次写文件时的状态，或文件从未被写过时，
 			":earlier 1f" 会转到第一处改动之前。
 
-							*g+*
+*g+*
 g+			转到更新的文本状态。带计数时重复那么多次。
 							*:lat* *:later*
 :lat[er] {count}	向更新的文本状态移动 {count} 次。
@@ -179,41 +183,41 @@ g+			转到更新的文本状态。带计数时重复那么多次。
 
 示例
 
-从这段文本开始：
-	one two three ~
-
-按三次 "x" 删除第一个单词：
-	ne two three ~
-	e two three ~
-	 two three ~
-
-现在按三次 "u" 撤销刚才的操作：
-	e two three ~
-	ne two three ~
-	one two three ~
-
-按三次 "x" 删除第二个单词：
-	one wo three ~
-	one o three ~
-	one  three ~
-
-现在用三次 "g-" 撤销刚才的操作：
-	one o three ~
-	one wo three ~
-	 two three ~
-
+从这段文本开始： >
+	one two three
+<
+按三次 "x" 删除第一个单词： >
+	ne two three
+	e two three
+	 two three
+<
+现在按三次 "u" 撤销刚才的操作： >
+	e two three
+	ne two three
+	one two three
+<
+按三次 "x" 删除第二个单词： >
+	one wo three
+	one o three
+	one  three
+<
+现在用三次 "g-" 撤销刚才的操作： >
+	one o three
+	one wo three
+	 two three
+<
 现在你回到了第一个撤销分支，位于删除 "one" 之后。继续重复 "g-" 会把你带回
-最初的文本：
-	e two three ~
-	ne two three ~
-	one two three ~
-
-用 ":later 1h" 跳到最后一处改动：
-	one  three ~
-
-再用 ":earlier 1h" 回到起点：
-	one two three ~
-
+最初的文本： >
+	e two three
+	ne two three
+	one two three
+<
+用 ":later 1h" 跳到最后一处改动： >
+	one  three
+<
+再用 ":earlier 1h" 回到起点： >
+	one two three
+<
 
 注意，用 "u" 和 CTRL-R 无法到达所有可能的文本状态，而重复 "g-" 和 "g+" 可以。
 
@@ -250,10 +254,11 @@ Vim 把撤销树保存在单独的撤销文件中，每个被编辑的文件一�
 		名字新建一个文件。因此无法在写保护的目录中覆盖已有的
 		undofile。
 
-							*:rund* *:rundo*
+*:rund* *:rundo*
 :rund[o] {file}	从 {file} 读取撤销历史。
 
-你可以在自动命令中使用它们，显式指定历史文件的名称。例如： >
+您可以在自动命令中使用这些内容，以显式指定
+历史文件的名。 例如： >
 
 	au BufReadPost * call ReadUndo()
 	au BufWritePost * call WriteUndo()

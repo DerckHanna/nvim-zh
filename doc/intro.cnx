@@ -4,7 +4,8 @@
                              NVIM 参考手册
 
 
-Nvim                                                    *ref* *reference*
+==============================================================================
+Nvim 参考手册                               *ref* *reference*
 
                                       输入 |gO| 查看目录。
 
@@ -115,29 +116,36 @@ Nvim 之中。2023 年 8 月 3 日，他逝世，享年 62 岁。如果 Vim 或 
 
 这些键的名称用于文档之中。它们也可以用在 ":map" 命令里。
 
-notation        含义          等价写法  十进制值                  ~
+表示法	含义			等价项	十进制	备注 ~
 <Nul>           零            CTRL-@    0（存为 10） *<Nul>*
 <BS>            退格          CTRL-H    8         *backspace*
+<BackSpace>	与 <BS> 相同		 	 	 
 <Tab>           制表符        CTRL-I    9         *tab* *Tab*
-                                                  *linefeed*
-<NL>            换行          CTRL-J    10（用于 <Nul>）
+<NL>		换行		CTRL-J	 10	(用于 <Nul>) *linefeed*
+<NewLine>	与 <NL> 相同		 	 	 
 <CR>            回车          CTRL-M    13        *carriage-return*
 <Return>        同 <CR>                           *<Return>*
 <Enter>         同 <CR>                           *<Enter>*
 <Esc>           退出          CTRL-[    27        *escape* *<Esc>*
+<Escape>	与 <Esc> 相同		 	 	 
 <Space>         空格                    32        *space*
 <lt>            小于号        <         60        *<lt>*
 <Bslash>        反斜杠        \         92        *backslash* *<Bslash>*
 <Bar>           竖线          |         124       *<Bar>*
 <Del>           删除                    127
+<Delete>	与 <Del> 相同		 	 	 
 <CSI>           命令序列起始  ALT-Esc   155       *<CSI>*
-
-<EOL>           行尾（可以是 <CR>、<NL> 或 <CR><NL>，
-                取决于系统和 'fileformat'）       *<EOL>*
-<Ignore>        取消等待字符                      *<Ignore>*
-<NOP>           什么都不做（no-op），映射中有用   *<Nop>*
-                <Ignore> 是一个键，<NOP> 指「没有键」。
-
+------------------------------------------------------------------------------
+<EOL>		行尾		 	 	(取决于 'fileformat') *<EOL>*
+<Ignore>	取消等待字符	 	 	*<Ignore>*
+<NOP>		不执行任何操作 (空操作)	 	 	*<Nop>* 在映射中很有用。
+							<Ignore> 是一个键，<NOP> 表示“无键”。
+<Cmd>		执行命令	 	 	|<Cmd>|
+<Plug>		插件自定义的映射	 	 	|<Plug>|
+<SNR>		脚本本地前缀	 	 	|<SNR>|
+<Char-…>	按编号表示的字符	 	 	|<Char->|
+<Drop>		尚未实现	 	 	|<Drop>|
+------------------------------------------------------------------------------
 <Up>            光标上移                      *cursor-up* *cursor_up*
 <Down>          光标下移                      *cursor-down* *cursor_down*
 <Left>          光标左移                      *cursor-left* *cursor_left*
@@ -148,13 +156,13 @@ notation        含义          等价写法  十进制值                  ~
 <S-Right>       Shift + 光标右移
 <C-Left>        Control + 光标左移
 <C-Right>       Control + 光标右移
-<F1> - <F12>    功能键 1 到 12                *function_key* *function-key*
-<S-F1> - <S-F12> Shift + 功能键 1 到 12       *<S-F1>*
+<F1> - <F63>	功能键 1 到 63	 	 	*function_key* *function-key*
+<S-F1> - <S-F63>	Shift-F1 到 F63	 	 	*<S-F1>*
 <Help>          Help 键
 <Undo>          Undo 键
 <Find>          Find 键
 <Select>        Select 键
-<Insert>        Insert 键
+<Insert>	插入键		 	 	*<Ins>*
 <Home>          Home 键                       *home*
 <End>           End 键                        *end*
 <PageUp>        向上翻页                      *page_up* *page-up*
@@ -169,6 +177,7 @@ notation        含义          等价写法  十进制值                  ~
 <kPageUp>       小键盘向上翻页（右上角）      *keypad-page-up*
 <kPageDown>     小键盘向下翻页（右下角）      *keypad-page-down*
 <kDel>          小键盘删除                    *keypad-delete*
+<kInsert>	小键盘插入		 	 	*keypad-insert*
 <kPlus>         小键盘 +                      *keypad-plus*
 <kMinus>        小键盘 -                      *keypad-minus*
 <kMultiply>     小键盘 *                      *keypad-multiply*
@@ -182,12 +191,15 @@ notation        含义          等价写法  十进制值                  ~
 <C-…>           Control + 键                  *control* *ctrl* *<C-*
 <M-…>           Alt 键或 meta 键              *META* *ALT* *<M-*
 <A-…>           同 <M-…>                      *<A-*
-<T-…>           meta 键（meta 不是 alt 时）   *<T-*
-<D-…>           Command 键或 "super" 键       *<D-*
+<T-…>		元键		 	 	(非 alt 时) *<T-*
+<D-…>		命令键或“super”键	 	 	*<D-*
+<2-…>		多次点击		 	 	|double-click| (也包括 <3-…>、<4-…>)
 
 
 注意：
 
+- 鼠标按键代码 (<LeftMouse>、<ScrollWheelUp>、<MouseMove>、…) 列于
+  |mouse-using| |mouse-scroll-keys| |<MouseMove>|。
 - 某些键是否可用（<Help>、<S-Right>、…）取决于 UI 或宿主终端。
 - 如果 numlock 打开，|TUI| 收到的是纯 ASCII 值，所以映射 <k0>、<k1>、……、<k9>
   和 <kPoint> 不会生效。
@@ -255,8 +267,7 @@ Vim 有七种基本（BASIC）模式：
                         window 的底部输入一行文本。这用于 Ex 命令 ":"、模式
                         搜索命令 "?" 和 "/"，以及过滤命令 "!"。|Cmdline-mode|
 
-- Ex 模式:              类似 Command-line 模式，但输入一条命令后你仍留在 Ex
-                        模式。对命令行的编辑能力非常有限。|Ex-mode|
+- Ex 模式：与命令行模式类似，但在输入命令后，您仍会留在 |Ex-mode| 中。
 
                                                         *Terminal-mode*
 - Terminal 模式:        在 Terminal 模式下，所有输入（除 CTRL-\ 外）都被发送到
@@ -314,7 +325,7 @@ Vim 有七种基本（BASIC）模式：
  >
  FROM mode      TO mode
                 Normal  Visual  Select  Insert    Replace   Cmd-line  Ex >
- Normal                 v V ^V    *4     *1        R gR     : / ? !   gQ
+ Normal                 v V ^V    *4     *1        R gR     : / ? !   1q:
  Visual          *2               ^G     c C        --        :       --
  Select          *5     ^O ^G            *6         --        --      --
  Insert          <Esc>    --      --              <Insert>    --      --
@@ -349,20 +360,31 @@ Vim 有七种基本（BASIC）模式：
 
                         *CTRL-\_CTRL-N* *i_CTRL-\_CTRL-N* *c_CTRL-\_CTRL-N*
                                       *v_CTRL-\_CTRL-N* *t_CTRL-\_CTRL-N*
-此外，命令 CTRL-\ CTRL-N 或 <C-\><C-N> 可以从任何其他模式进入 Normal 模式。
-这可以用来确保 Vim 处于 Normal 模式，而且不会像 <Esc> 那样引起铃声。不过，这在
-Ex 模式下不起作用。当它用在一个需要参数的命令之后（例如 |f| 或 |m|）时，
-'ttimeoutlen' 所设置的超时时间适用。
+此外，还可以使用 CTRL-\ CTRL-N 或 <C-\><C-N> 命令从任何其他模式切换到
+普通模式。这可用于确保 Vim 处于普通模式，而不会像 <Esc> 那样发出蜂鸣声。当在
+需要参数的命令（例如 |f| 或 |m|）之后使用时，通过
+'ttimeoutlen' 设置的超时时间将生效。
 
         *CTRL-\_CTRL-G* *i_CTRL-\_CTRL-G* *c_CTRL-\_CTRL-G* *v_CTRL-\_CTRL-G*
 为了向后兼容，CTRL-\ CTRL-G 的行为与 |CTRL-\_CTRL-N| 相同。
 
-                                *gQ* *mode-Ex* *Ex-mode* *Ex* *EX* *E501*
-gQ                      切换到 Ex 模式。这就像依次输入 ":" 命令，不同之处
-                        在于：
-                        - 不必一直按着 ":"。
-                        - 屏幕不会在每条命令之后刷新。
-                        使用 `:vi` 命令（|:visual|）退出此模式。
+                                *:exm* *:exmode* *mode-Ex* *Ex-mode* *Ex* *EX* *E501*
+:exm[ode]
+[count]q:               切换到 Ex 模式。这类似于 |cmdwin|，但
+                        该模式会保持打开状态并以插入模式运行，因此您可以继续
+                        输入 ":" 命令（REPL 风格）。使用 |:visual|
+                        退出此模式。
+
+                        如果命令移动了光标或更改了缓冲区，
+                        则会打印当前行。空行会移动到
+                        下一行（并打印该行）。
+
+                        如果没有 [count]，"q:" 会打开常规的 |cmdwin|。
+
+                        实现方式：一个持久的 |cmdwin|，其中 <Enter>
+                        会将当前行作为命令执行（针对
+                        进入 Ex 模式时所在的窗口）。命令输出
+                        会以注释（"）行的形式呈现。
 
 ==============================================================================
 Window 的内容                                           *window-contents*

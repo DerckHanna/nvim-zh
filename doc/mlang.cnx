@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 多语言功能					*multilang* *multi-lang*
 
 本文介绍如何在各种语言下使用消息与菜单。要编辑多字节文本，请参见 |multibyte|。
@@ -18,12 +19,15 @@
 Vim 从环境中获取 locale。多数情况下，这意味着 Vim 会使用你所偏好的语言
 （前提是该语言可用）。
 
-要查看你的系统支持哪些 locale 名称，可以查看下列目录之一（对于 Unix）：
-	/usr/lib/locale ~
-	/usr/share/locale ~
-不幸的是，大小写差异是有影响的。也要注意 "-" 和 "_" 的用法。
+要查看系统上支持的区域设置名称列表，请检查以下其中一个
+目录（适用于 Unix 系统）： >
+	/usr/lib/locale
+	/usr/share/locale
+<
+遗憾的是，大小写差异是有影响的。另外还要注意
+"-" 和 "_" 的使用。
 
-					    *:lan* *:lang* *:language* *E197*
+*:lan* *:lang* *:language* *E197*
 :lan[guage]
 :lan[guage] mes[sages]
 :lan[guage] cty[pe]
@@ -136,7 +140,7 @@ Vim 从环境中获取 locale。多数情况下，这意味着 Vim 会使用你�
 维护者，把你的翻译开放给所有 Vim 用户。可以发送电子邮件给 Vim 维护者
 <maintainer@vim.org>。
 
-					*:menut* *:menutrans* *:menutranslate*
+*:menut* *:menutrans* *:menutranslate*
 :menut[ranslate] clear
 			清除所有菜单翻译。
 
@@ -148,7 +152,8 @@ Vim 从环境中获取 locale。多数情况下，这意味着 Vim 会使用你�
 
 示例见 $VIMRUNTIME/lang 目录。
 
-要试用你的翻译，必须先移除所有菜单。不必重启 Vim 就能这样做的办法是： >
+要试用你的翻译，必须先移除所有菜单。不必重启 Vim 就能这样做的办法是：
+您可以在不重启 Vim 的情况下执行此操作： >
 	:source $VIMRUNTIME/delmenu.vim
 	:source <your-new-menu-file>
 	:source $VIMRUNTIME/menu.vim

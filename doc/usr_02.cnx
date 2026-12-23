@@ -4,7 +4,8 @@
 		     VIM USER MANUAL	by Bram Moolenaar
 
 
-			    Vim 的第一步
+==============================================================================
+Vim 的第一步
 
 
 本章提供用 Vim 编辑文件所需的最基本的信息。谈不上好也谈不上快，但你确实能编辑。
@@ -197,72 +198,65 @@ Normal 模式，按 <Esc> 键即可。有时需要按两次。如果 Vim 向你
 
 删除换行
 
-在 Vim 中你可以把两行连接在一起，这意味着它们之间的换行
-会被删除。"J" 命令就是做这件事的。
-   看这两行：
-
-	A young intelligent ~
-	turtle ~
-
-把光标移到第一行并按 "J"：
-
-	A young intelligent turtle ~
-
+在 Vim 中，您可以将两行合并为一行，即删除它们之间的换行符。
+“J”命令即可实现此操作。
+   看这两行： >
+	A young intelligent
+	turtle
+<
+把光标移到第一行并按 "J"： >
+	A young intelligent turtle
+<
 ==============================================================================
 *02.5*	撤销与重做
 
-假设你删得太多了。你可以重新把它输入一遍，但有更简单的办法。
-"u" 命令会撤销上一次编辑。看看它的实际效果：用 "dd" 删除
-第一行后，"u" 会把它恢复回来。
-   再看一个例子：把光标移到第一行的 A 上：
-
-	A young intelligent turtle ~
-
-现在输入 xxxxxxx 删除 "A young"。结果如下：
-
-	 intelligent turtle ~
-
+假设您删除了太多内容。当然，您可以重新输入，但还有更简单
+的方法。“u”命令可撤销最近一次编辑。请看实际效果：
+使用“dd”删除第一行后，输入“u”即可将其恢复。
+   再看一个例子：把光标移到第一行的 A 上： >
+	A young intelligent turtle
+<
+现在输入 xxxxxxx 删除 "A young"。结果如下： >
+	 intelligent turtle
+<
 输入 "u" 撤销上次删除。那次删除去掉的是 g，所以撤销
 会恢复这个字符。
-
-	g intelligent turtle ~
-
-再输入一次 "u" 会恢复倒数第二个被删除的字符：
-
-	ng intelligent turtle ~
-
-继续输入 "u" 会恢复出 u，依此类推：
-
-	ung intelligent turtle ~
-	oung intelligent turtle ~
-	young intelligent turtle ~
-	 young intelligent turtle ~
-	A young intelligent turtle ~
-
+>
+	g intelligent turtle
+<
+再输入一次 "u" 会恢复倒数第二个被删除的字符： >
+	ng intelligent turtle
+<
+继续输入 "u" 会恢复出 u，依此类推： >
+	ung intelligent turtle
+	oung intelligent turtle
+	young intelligent turtle
+	 young intelligent turtle
+	A young intelligent turtle
+<
 重做
 
-如果撤销的次数太多，你可以按 CTRL-R（redo）来反转前一条命令。
-换句话说，它撤销了那次撤销。要看实际效果，按两次 CTRL-R。
-字符 A 和它后面的空格就会消失：
-
-	young intelligent turtle ~
-
+如果您撤销了太多步，可以按下 CTRL-R（重做）来撤销
+上一步命令。换句话说，它会撤销撤销操作。要查看此效果
+字符 A 和它后面的空格就会消失： >
+	young intelligent turtle
+<
 撤销命令还有一个特殊版本，即 "U"（undo line）命令。undo line
 命令会撤销在最后编辑的那一行上所做的全部改动。输入两次
 这条命令会取消前一次 "U" 的效果。
+>
+	A very intelligent turtle
+	  xxxx				Delete very
 
-	A very intelligent turtle ~
-	  xxxx				删除 very
+	A intelligent turtle
+		      xxxxxx		Delete turtle
 
-	A intelligent turtle ~
-		      xxxxxx		删除 turtle
-
-	A intelligent ~
-					用 "U" 恢复整行
-	A very intelligent turtle ~
-					用 "u" 撤销 "U"
-	A intelligent ~
-
+	A intelligent
+					Restore line with "U"
+	A very intelligent turtle
+					Undo "U" with "u"
+	A intelligent
+<
 "U" 命令本身就是一次改动，"u" 命令可以撤销它，CTRL-R 可以重做它。
 这可能有点让人困惑。别担心，有了 "u" 和 CTRL-R，你可以回到你曾经
 有过的任何一种状态。更多内容见 |32.2| 节。
@@ -280,41 +274,40 @@ Vim 有大量修改文本的命令。见 |Q_in| 及下文。
 想在行尾追加内容呢？为此你需要在光标之后插入文本。
 这可以用 "a"（append）命令完成。
    例如，要把这一行
-
-	and that's not saying much for the turtle. ~
-改成
-	and that's not saying much for the turtle!!! ~
-
+>
+	and that's not saying much for the turtle.
+<
+至
+>
+	and that's not saying much for the turtle!!!
+<
 把光标移到行尾的句点上。然后输入 "x" 删除这个句点。
 此时光标位于行尾 turtle 中的 e 上。
-现在输入 >
+turtle 中的 e。现在输入 >
 
 	a!!!<Esc>
 
-在 turtle 中的 e 之后追加三个感叹号：
-
-	and that's not saying much for the turtle!!! ~
-
+在 turtle 中的 e 之后追加三个感叹号： >
+	and that's not saying much for the turtle!!!
+<
 
 另起一行
 
-"o" 命令会在光标下方创建一条新的空行，并让 Vim 进入 Insert
-模式。然后你就可以输入新行的文本了。
-   假设光标在这两行中第一行的某处：
-
-	A very intelligent turtle ~
-	Found programming Unix a hurdle ~
-
-如果你现在使用 "o" 命令并输入新文本： >
+“o”命令会在光标下方创建一个新的空行，并将 Vim 置于
+插入模式。然后您就可以输入新行的文本了。
+   假设光标在这两行中第一行的某处： >
+	A very intelligent turtle
+	Found programming Unix a hurdle
+<
+现在，如果您使用“o”命令并输入新文本： >
 
 	oThat liked using Vim<Esc>
 
-结果是：
-
-	A very intelligent turtle ~
-	That liked using Vim ~
-	Found programming Unix a hurdle ~
-
+结果是： >
+	A very intelligent turtle
+	That liked using Vim
+	Found programming Unix a hurdle
+<
 "O" 命令（大写）在光标上方另起一行。
 
 
@@ -349,14 +342,11 @@ Vim 有大量修改文本的命令。见 |Q_in| 及下文。
 
 别忘了按 <Enter> 结束这条命令。
 
-如果你对细节感兴趣：这条命令由三部分组成——冒号（:），
-它进入 Command-line 模式；q 命令，它让编辑器退出；以及
-覆盖命令修饰符（!）。
-   之所以需要覆盖命令修饰符，是因为 Vim 不愿意丢弃改动。
-如果你只输入 ":q"，Vim 会显示一条错误消息并拒绝退出：
-
-	E37: No write since last change (use ! to override) ~
-
+对于有兴趣了解细节的用户，此命令由三部分组成：冒号（:）用于进入命令行模式；q 命令用于指示编辑器退出；以及覆盖命令修饰符（!）。
+   之所以需要覆盖命令修饰符，是因为 Vim 不愿丢弃所做的更改。如果您只输入 ":q"，Vim 就会显示一条错误
+信息并拒绝退出： >
+	E37: No write since last change (use ! to override)
+<
 通过指定覆盖修饰符，你实际上是在告诉 Vim：
 「我知道我做的事看起来很蠢，但我真的想这么做。」
 
@@ -452,16 +442,15 @@ Vim 编辑器有许多选项，可以用来配置和定制编辑器。
 
 	:help i_<Up>
 
-如果你看到一条看不懂的错误消息，例如：
-
-	E37: No write since last change (use ! to override) ~
-
+如果你看到一条看不懂的错误消息，例如： >
+	E37: No write since last change (use ! to override)
+<
 你可以用开头的错误 ID 来查找关于它的帮助： >
 
 	:help E37
 
 
-小结：					*help-summary*  >
+摘要：					*help-summary* >
 
 1) 输入主题后按 Ctrl-D，让 Vim 显示所有可用的主题。
    或者按 Tab 补全： >

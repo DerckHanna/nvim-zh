@@ -4,6 +4,7 @@
 		  VIM REFERENCE MANUAL	  by Bram Moolenaar
 
 
+==============================================================================
 拼写检查						*spell*
 
                                       输入 |gO| 查看目录。
@@ -18,10 +19,12 @@
 这会开启 'spell' 选项，并指定检查美式英语。
 
 无法识别的单词会用下列之一高亮：
-	SpellBad	未识别的单词				|hl-SpellBad|
-	SpellCap	未大写的单词				|hl-SpellCap|
-	SpellRare	生僻词					|hl-SpellRare|
-	SpellLocal	所选区域的错误拼写			|hl-SpellLocal|
+
+	组别		含义					参见 ~
+	SpellBad	未识别的单词			|hl-SpellBad|
+	SpellCap	单词未大写			|hl-SpellCap|
+	SpellRare	罕见单词				|hl-SpellRare|
+	SpellLocal	所选区域的拼写错误	|hl-SpellLocal|
 
 Vim 只检查单词拼写，不做语法检查。
 
@@ -31,30 +34,30 @@ Vim 只检查单词拼写，不做语法检查。
 
 要搜索下一个拼写错误的单词：
 
-							*]s*
+*]s*
 ]s			移到光标之后的下一个拼写错误单词。
 			命令前的计数可用于重复。
 			'wrapscan' 生效。
 
-							*[s*
+*[s*
 [s			与 "]s" 类似，但向后搜索，找到光标之前的拼写
 			错误单词。它不识别跨两行拆分的单词，因此可能
 			停在未被高亮为错误的单词处。它不会停在行首
 			缺少大写字母的单词处。
 
-							*]S*
+*]S*
 ]S			与 "]s" 类似，但只停在错误单词处，不会停在
 			生僻词或属于其他区域的单词处。
 
-							*[S*
+*[S*
 [S			与 "]S" 类似，但向后搜索。
 
-							*]r*
+*]r*
 ]r			移到光标之后的下一个 "生僻" 单词。
 			命令前的计数可用于重复。
 			'wrapscan' 生效。
 
-							*[r*
+*[r*
 [r			与 "]r" 类似，但向后搜索，找到光标之前的
 			"生僻" 单词。它不识别跨两行拆分的单词，
 			因此可能停在未被高亮为生僻的单词处。
@@ -62,7 +65,7 @@ Vim 只检查单词拼写，不做语法检查。
 
 要向自己的单词表添加单词：
 
-							*zg*
+*zg*
 zg			把光标下的单词作为正确单词添加到
 			'spellfile' 中的第一个名称。命令前可以带
 			计数，以指明要使用 'spellfile' 中的哪个条目。
@@ -77,17 +80,17 @@ zg			把光标下的单词作为正确单词添加到
 			如果该单词在另一个拼写文件中被明确标记为错误
 			单词，结果不可预测。
 
-							*zG*
+*zG*
 zG			与 "zg" 类似，但把单词添加到内部单词表
 			|internal-wordlist|。
 
-							*zw*
+*zw*
 zw			与 "zg" 类似，但把单词标记为错误（bad）
 			单词。如果该单词已出现在 'spellfile' 中，它
 			会被变成注释行。关于如何清除这些内容，见
 			|spellfile-cleanup|。
 
-							*zW*
+*zW*
 zW			与 "zw" 类似，但把单词添加到内部单词表
 			|internal-wordlist|。
 
@@ -99,7 +102,7 @@ zuW							*zuG* *zuW*
 zuG			撤销 |zW| 和 |zG|，从内部单词表中移除该单词。
 			计数的用法与 |zg| 相同。
 
-						*:spe* *:spellgood* *E1280*
+*:spe* *:spellgood* *E1280*
 :[count]spe[llgood] {word}
 			把 {word} 作为正确单词添加到 'spellfile'，
 			如同 |zg|。没有计数时使用第一个名称，计数为
@@ -108,7 +111,7 @@ zuG			撤销 |zW| 和 |zG|，从内部单词表中移除该单词。
 :spe[llgood]! {word}	把 {word} 作为正确单词添加到内部单词表，如同
 			|zG|。
 
-							*:spellw* *:spellwrong*
+*:spellw* *:spellwrong*
 :[count]spellw[rong] {word}
 			把 {word} 作为错误（bad）单词添加到
 			'spellfile'，如同 |zw|。没有计数时使用第一个
@@ -117,7 +120,7 @@ zuG			撤销 |zW| 和 |zG|，从内部单词表中移除该单词。
 :spellw[rong]! {word}	把 {word} 作为错误（bad）单词添加到内部单词表，
 			如同 |zW|。
 
-							*:spellra* *:spellrare*
+*:spellra* *:spellrare*
 :[count]spellra[re] {word}
 			把 {word} 作为生僻词添加到 'spellfile'，类似
 			于 |zw|。没有计数时使用第一个名称，计数为二时
@@ -126,7 +129,7 @@ zuG			撤销 |zW| 和 |zG|，从内部单词表中移除该单词。
 			没有把单词标记为生僻的普通模式命令，因为这是
 			一个相当少用的命令，而且所有直观的命令都已被
 			占用。如果愿意，你可以用例如下面的方式添加
-			映射： >
+			您可以使用如下方式添加映射： >
 		nnoremap z?  :exe ':spellrare  ' .. expand('<cWORD>')<CR>
 		nnoremap z/  :exe ':spellrare! ' .. expand('<cWORD>')<CR>
 <			|:spellundo|、|zuw| 或 |zuW| 可用来撤销它。
@@ -182,7 +185,7 @@ z=			为光标之下/之后的单词建议拼写正确的单词。这也
 			替换。其工作方式如同 "ciw"、正确单词和 <Esc>。
 			这对泰语以及其他词间没有空格的语言不起作用。
 
-					*:spellr* *:spellrepall* *E752* *E753*
+*:spellr* *:spellrepall* *E752* *E753*
 :spellr[epall]		对当前 window 中所有匹配被替换单词的位置，重复
 			|z=| 所做的替换。
 
@@ -192,10 +195,7 @@ z=			为光标之下/之后的单词建议拼写正确的单词。这也
 
 'spellsuggest' 选项影响建议列表的生成和排序方式。见 'spellsuggest'。
 
-'spellcapcheck' 选项用于检查句子的第一个单词是否以大写字母开头。这对文件中的
-第一个单词不起作用。当句子之后紧跟一个换行时，下一行的高亮可能会被推迟。需要的
-时候请使用 |CTRL-L|。关于在设置 'spelllang' 时如何自动设置它，另见
-|set-spc-auto|。
+'spellcapcheck' 选项用于检查句子的首字母是否大写。当句子后紧跟换行时，下一行的高亮显示可能会被延迟。如有需要，请使用 |CTRL-L|。另请参阅 |set-spc-auto|，了解在 'spelllang' 已设置时如何自动配置此选项。
 
 'spelloptions' 选项还有几个标志会影响拼写检查的工作方式。例如，"camel" 会拆分
 CamelCase 形式的单词，使单词的每一部分被分别检查拼写。
@@ -220,7 +220,8 @@ Vim 进行即时拼写检查。为使其快速工作，单词表被加载到内�
 
 同一个单词在不同区域可能有不同的拼写。例如，英语（至少）有这些变体：
 
-	en		所有区域
+	名称		地区 ~
+	en		所有地区
 	en_au		澳大利亚
 	en_ca		加拿大
 	en_gb		英国
@@ -238,17 +239,21 @@ Vim 进行即时拼写检查。为使其快速工作，单词表被加载到内�
 指定的文件）。
 
 							*spell-german*
-特例：对德语使用这些特殊区域：
-	de		接受所有德语单词
-	de_de		旧式和新式拼写
-	de_19		旧式拼写
-	de_20		新式拼写
+特定例外：对于德语，使用以下特殊地区：
+
+	名称		地区 ~
+	de		所有德语单词均被接受
+	de_de		旧拼写和新拼写
+	de_19		旧拼写
+	de_20		新拼写
 	de_at		奥地利
 	de_ch		瑞士
 
 							*spell-russian*
-特例：对俄语使用这些特殊区域：
-	ru		接受所有俄语单词
+特殊例外：对于俄语，使用以下特定地区：
+
+	名称		区域 ~
+	ru		所有俄语单词均被接受
 	ru_ru		"IE" 字母拼写
 	ru_yo		"YO" 字母拼写
 
@@ -269,12 +274,15 @@ Vim 进行即时拼写检查。为使其快速工作，单词表被加载到内�
 
 拼写文件						*spell-load*
 
-Vim 在 'runtimepath' 中各个目录的 "spell" 子目录里查找拼写文件。名称是：
-LL.EEE.spl，其中：
-	LL	语言名
+Vim 会在 'runtimepath' 中各目录的 "spell" 子目录下搜索拼写文件。其名称为：LL.EEE.spl，其中：
+
+	部分	含义 ~
+	LL	语言名称
 	EEE	'encoding' 的值
 
-"LL" 的值来自 'spelllang'，但不含区域名。示例：
+"LL" 的值来自 'spelllang'，但不包含地区名称。
+示例：
+
 	'spelllang'	LL ~
 	en_us		en
 	en-rare		en-rare
@@ -391,9 +399,10 @@ VIM 脚本
 
 如果你想编写一个做拼写相关工作的 Vim 脚本，你可能会发现这些函数很有用：
 
-    spellbadword()	找到光标处的拼写错误单词
-    spellsuggest()	获取拼写建议的列表
-    soundfold()		获取单词的发音相似形式
+    函数		描述 ~
+    spellbadword()	查找光标处的拼写错误单词
+    spellsuggest()	获取拼写建议列表
+    soundfold()		获取单词的发音相似版本
 
 
 自动设置 'spellcapcheck'				*set-spc-auto*
@@ -434,17 +443,18 @@ Vim 使用二进制文件格式来保存拼写。这大大加快了单词表的�
 你可以从 Myspell 使用的 .aff 和 .dic 文件创建 Vim 拼写文件。Myspell 被
 OpenOffice.org 和 Mozilla 使用。OpenOffice 的 .oxt 文件是包含 .aff 和 .dic
 文件的 zip 文件。你应该能在这里找到它们：
+https://extensions.openoffice.org/en/search@f%5B0%5D%3Dfield_project_tags%253A311.html
 	https://extensions.openoffice.org/en/search@f%5B0%5D%3Dfield_project_tags%253A311.html
-如果这不可用，可以使用较旧的 OpenOffice 2 文件：
-	http://wiki.services.openoffice.org/wiki/Dictionaries
-你也可以使用纯单词表。结果是一样的，选择取决于你能找到什么样的单词表。
+http://wiki.services.openoffice.org/wiki/Dictionaries
+	https://wiki.openoffice.org/wiki/Dictionaries
+您也可以使用纯文本单词列表。效果相同，选择哪种方式取决于您能找到的单词列表。
 
 请确保你的当前 locale 设置正确，否则 Vim 不知道哪些字符是大写/小写字母。如果
 该 locale 不可用（例如在 Unix 上使用 MS-Windows 代码页时），请向 .aff 文件
 添加表 |spell-affix-chars|。如果 .aff 文件没有定义表，则使用当前活动拼写的单词
 表。如果拼写未激活，Vim 会尝试猜测。
 
-							*:mksp* *:mkspell*
+*:mksp* *:mkspell*
 :mksp[ell][!] [-ascii] {outname} {inname} ...
 			从单词表生成 Vim 拼写文件。示例： >
 		:mkspell /tmp/nl nl_NL.words
@@ -478,6 +488,12 @@ OpenOffice.org 和 Mozilla 使用。OpenOffice 的 .oxt 文件是包含 .aff 和
 			Mbyte）。最终结果会小得多，因为使用了压缩。为
 			避免内存耗尽，会不时进行压缩。这可以用
 			'mkspellmem' 选项调节。
+			不时出现。可通过 'mkspellmem'
+			选项进行调整。
+								*E1578*
+			每个单词可存储的延后前缀和
+			复合标记数量存在上限。请减少 .dic
+			文件中超过该上限的词缀/复合标记数量。
 
 			在拼写文件被写入之后，如果它正被某个 buffer
 			使用，会自动重新加载它。
@@ -509,7 +525,7 @@ Vim 报告所有重复单词，请设置 'verbose' 选项。
 
 当 Myspell 文件更新后，你可以合并差异：
 1. 获取新的 Myspell 文件为 xx_YY.new.aff 和 xx_UU.new.dic。
-2. 用 |diff-mode| 查看有什么变化： >
+2. 使用 |diff-mode| 查看变更内容： >
 	nvim -d xx_YY.orig.dic xx_YY.new.dic
 3. 在 xx_YY.dic 中采纳你喜欢的改动。
    你可能还需要修改 xx_YY.aff。
@@ -537,7 +553,7 @@ Vim 报告所有重复单词，请设置 'verbose' 选项。
 
 如果出于某种原因你想查看当前使用的拼写文件支持哪些单词，请使用这条命令：
 
-							*:spelldump* *:spelld*
+*:spelldump* *:spelld*
 :spelld[ump]		打开一个新 window 并用当前所有有效单词填充它。
 			不包括复合词。
 			注意：对某些语言结果可能极其庞大，导致 Vim
@@ -585,19 +601,18 @@ Myspell（Mozilla 和 OpenOffice.org）使用。这需要两个文件，一个�
 此外还会识别以下各项：
 
 - 空行和空白行被忽略。
-
-	# comment ~
+>
+	# comment
+<
 - 以 # 开头的行被忽略（注释行）。
-
-	/encoding=utf-8 ~
-- 在任何单词之前、以 "/encoding=" 开头的行指定文件的编码。第二个 '=' 之后是
-  编码名。这告诉 Vim 设置从指定编码到 'encoding' 的转换。因此你可以把同一个
-  单词表用于多个目标编码。
-
-	/regions=usca ~
-- 以 "/regions=" 开头的行指定所支持的区域名。每个区域名必须是两个 ASCII 字母。
-  第一个是区域 1。因此 "/regions=usca" 的区域 1 是 "us"，区域 2 是 "ca"。
-  在附加单词表中，区域名应当与主单词表相等！
+>
+	/encoding=utf-8
+<
+- 以“/encoding=”开头、且位于任何文字之前的行，用于指定文件的编码。在第二个“'='”之后，应跟上编码名称。这会告诉 Vim 将指定编码转换为“'encoding'”。因此，您可以为多种目标编码使用同一个单词列表。
+>
+	/regions=usca
+<
+- 以 "/regions=" 开头的行用于指定受支持的区域名称。每个区域名称必须由两个 ASCII 字母组成。第一个字母表示区域 1。因此，"/regions=usca" 的区域 1 为 "us"，区域 2 为 "ca"。在附加词表中，区域名称应与主词表中的区域名称一致！
 
 - 其他以 '/' 开头的行保留供将来使用。未被识别的那些会被忽略。你会收到一条
   警告消息，从而知道有些东西不会起作用。
@@ -611,6 +626,7 @@ Myspell（Mozilla 和 OpenOffice.org）使用。这需要两个文件，一个�
 
 示例：
 
+	行					含义 ~
 	# This is an example word list		comment
 	/encoding=latin1			encoding of the file
 	/regions=uscagb				regions "us", "ca" and "gb"
@@ -637,10 +653,9 @@ Myspell（Mozilla 和 OpenOffice.org）使用。这需要两个文件，一个�
 预处理还允许我们取得 Myspell 语言文件，并在生成 Vim 单词表之前修改它们。用于
 此的工具可以在 "src/spell" 目录中找到。
 
-词缀和单词表文件的格式基于 Myspell 所使用的方式（Mozilla 和 OpenOffice.org 的
-拼写检查器）。可以在这里找到描述：
-	https://lingucomponent.openoffice.org/affix.readme
-注意词缀区分大小写，这在描述中并不明显。
+词缀和单词列表文件的格式基于 Myspell 所使用的格式（Myspell 是 Mozilla 和 OpenOffice.org 的拼写检查器）。相关说明可在此处找到：
+	https://www.openoffice.org/lingucomponent/affix.readme
+请注意，词缀是区分大小写的，这一点在说明中并未明确提及。
 
 Vim 支持相当多的额外内容。它们在下文描述 |spell-affix-vim|。我们已努力保持与
 其他拼写检查器兼容，以便同样的文件常常可以通用。另一个提供比 Myspell 更多功能
@@ -649,22 +664,21 @@ Vim 支持相当多的额外内容。它们在下文描述 |spell-affix-vim|。�
 
 单词表格式					*spell-dic-format*
 
-一个简短的示例，带行号：
-
-	1	1234 ~
-	2	aan ~
-	3	Als ~
-	4	Etten-Leur ~
-	5	et al. ~
-	6	's-Gravenhage ~
-	7	's-Gravenhaags ~
-	8	# word that differs between regions ~
-	9	kado/1 ~
-	10	cadeau/2 ~
-	11	TCP,IP ~
-	12	/the S affix may add a 's' ~
-	13	bedel/S ~
-
+一个简短的示例，带行号： >
+	1	1234
+	2	aan
+	3	Als
+	4	Etten-Leur
+	5	et al.
+	6	's-Gravenhage
+	7	's-Gravenhaags
+	8	# word that differs between regions
+	9	kado/1
+	10	cadeau/2
+	11	TCP,IP
+	12	/the S affix may add a 's'
+	13	bedel/S
+<
 第一行包含单词的数目。Vim 会忽略它，但如果它不存在你会收到一条错误消息。
 *E760*
 
@@ -672,10 +686,9 @@ Vim 支持相当多的额外内容。它们在下文描述 |spell-affix-vim|。�
 中指定 |spell-SET|。
 
 注释行以 '#' 或 '/' 开头。见示例的第 8 行和第 12 行。注意，在单词之后放注释是
-不允许的：
-
-		someword   # comment that causes an error! ~
-
+不允许的： >
+		someword   # comment that causes an error!
+<
 单词之后是可选的斜杠和标志。这些标志大多是指示可用于该单词的词缀的字母。它们
 由 .aff 文件中的 SFX 和 PFX 行指定，见 |spell-SFX| 和 |spell-PFX|。Vim 允许
 用词缀文件中的 FLAG 项使用其他标志类型 |spell-FLAG|。
@@ -708,26 +721,25 @@ SLASH 项定义，见 |spell-SLASH|。注意，如果没有这个 SLASH 项，�
 词缀文件格式				*spell-aff-format* *spell-affix-vim*
 
 							*spell-affix-comment*
-.aff 文件中的注释行以 '#' 开头：
-
-	# 注释行 ~
-
-参数数目固定的项后面可以跟注释。但前提是任一参数都不能包含空白。注释必须以 "#"
-字符开头。示例：
-
-	KEEPCASE =  # 为带此标志的单词固定大小写 ~
-
+.aff 文件中的注释行以 '#' 开头： >
+	# comment line
+<
+参数数量固定的项目后可以跟一个注释。但前提是
+所有参数都不能包含空格。注释必须以
+一个 "#" 字符开头。例如： >
+	KEEPCASE =  # fix case for words with this flag
+<
 
 编码								*spell-SET*
 
 词缀文件可以是 "iconv" 支持的任何编码。然而在某些情况下，调用 |:mkspell| 时
 当前 locale 也应当设置正确。添加 FOL/LOW/UPP 行可去除这一要求 |spell-FOL|。
 
-编码应当在任何与编码有关的内容之前指定。编码同时适用于词缀文件和词典文件。它
-通过 SET 行完成：
-
-	SET utf-8 ~
-
+应在任何与编码相关的内容之前指定编码。
+该编码同时适用于词缀文件和词典文件。它是
+通过一个 SET 行来设置： >
+	SET utf-8
+<
 编码可以不同于使用 ":mkspell" 时 'encoding' 选项的值。Vim 随后会把所有内容
 转换为 'encoding'，并为 'encoding' 生成一个拼写文件。如果所用到的某些字符无法
 容纳在 'encoding' 中，你会收到一条错误消息。
@@ -752,23 +764,20 @@ SLASH 项定义，见 |spell-SLASH|。注意，如果没有这个 SLASH 项，�
 
 这些字段会原样放入 .spl 文件中。可以用 |:spellinfo| 命令查看这些信息。
 
-							*:spellinfo* *:spelli*
+*:spellinfo* *:spelli*
 :spelli[nfo]		显示当前 buffer 所用拼写文件的信息。
 
 
 字符表
 							*spell-affix-chars*
-使用 8 位编码时，词缀文件应当定义哪些字符是单词字符。这是因为使用 ":mkspell"
-的系统可能不支持该编码的 locale，isalpha() 不会工作。例如在 Unix 上使用
-"cp1250" 时。
+当使用 8 位编码时，词缀文件应定义哪些字符是单词字符。这是因为使用 ":mkspell" 的系统可能不支持采用此编码的区域设置，导致 isalpha() 无法正常工作。例如，在 Unix 上使用 "cp1250" 时。
 						*E761* *E762* *spell-FOL*
 						*spell-LOW* *spell-UPP*
-需要词缀文件中的三行。一个简单的例子：
-
-	FOL  áëñ ~
-	LOW  áëñ ~
-	UPP  ÁËÑ ~
-
+词缀文件中需要包含三行。简单示例如下： >
+	FOL  áëñ
+	LOW  áëñ
+	UPP  ÁËÑ
+<
 这三行必须含有完全相同的字符数目。
 
 "FOL" 行指定大小写折叠后的字符。它们用于在忽略大小写的情况下比较单词。对大多数
@@ -806,10 +815,9 @@ Vim 允许你在同一个文件中使用多种语言的拼写检查。你可以�
 之间时，它必须是单词的一部分。检测 they'are 这样的拼写错误需要这一点。那本该
 是 they're，但由于 "they" 和 "are" 本身就是单词，这个错误会被忽略。
 
-这些字符用 .aff 文件中的 MIDWORD 定义。示例：
-
-	MIDWORD	'- ~
-
+这些字符用 .aff 文件中的 MIDWORD 定义。示例： >
+	MIDWORD	'-
+<
 
 标志类型						*spell-FLAG*
 
@@ -817,10 +825,11 @@ Vim 允许你在同一个文件中使用多种语言的拼写检查。你可以�
 这限制了可能的标志数目，对 8 位编码尤其如此。如果要使用更多词缀，可以使用
 FLAG 项。可能的值：
 
+	值		含义 ~
 	FLAG long	使用双字符标志
 	FLAG num	使用数字，从 1 到 65000
-	FLAG caplong	使用不含 A-Z 的单字符标志，以及以 A-Z 开头的
-			双字符标志
+	FLAG caplong	使用不含 A-Z 的单字符标志，以及
+			不以 A-Z 开头的双字符标志
 
 使用 "FLAG num" 时，词缀列表中的数字需要用逗号分隔："234,2143,1435"。这种方法
 效率不高，但如果文件是由程序生成的则很有用。
@@ -838,11 +847,11 @@ FLAG 项。可能的值：
 支持通常的 PFX（前缀）和 SFX（后缀）行（见 Myspell 文档或 Aspell 手册：
 http://aspell.net/man-html/Affix-Compression.html）。
 
-摘要：
-	SFX L Y 2 ~
-	SFX L 0 re [^x] ~
-	SFX L 0 ro x ~
-
+摘要： >
+	SFX L Y 2
+	SFX L 0 re [^x]
+	SFX L 0 ro x
+<
 第一行是表头，有四个字段：
 	SFX {flag} {combine} {count}
 
@@ -882,43 +891,40 @@ http://aspell.net/man-html/Affix-Compression.html）。
 		- 以 ^ 开头的一组字符，表示所指定字符的补集。[^abc]
 		  匹配除 a、b 和 c 之外的任何字符。
 
-{extra}		可选的额外文本：
-		    # comment		注释被忽略
-		    -			Hunspell 使用这个，被忽略
+{extra}		可选附加文本：
+		    # 注释		注释会被忽略
+		    `-`			Hunspell 会使用此内容，但会被忽略
 
 对 PFX 来说字段相同，但 {strip}、{add} 和 {condition} 作用于单词的开头。
 
 注意：Myspell 会忽略相关信息之后的任何额外文本。Vim 要求这些文本以 "#" 开头，
-这样错误才不会不被察觉。示例：
-
-	SFX F 0 in   [^i]n      # Spion > Spionin  ~
-	SFX F 0 nen  in		# Bauerin > Bauerinnen ~
-
+这样错误才不会不被察觉。示例： >
+	SFX F 0 in   [^i]n      # Spion > Spionin
+	SFX F 0 nen  in		# Bauerin > Bauerinnen
+<
 然而，为避免在为 Myspell 编写的词缀文件中出现大量错误，你可以添加
 IGNOREEXTRA 标志。
 
-显然 Myspell 允许一个词缀名出现多次。由于这也可能是个错误，Vim 会检查多余的
-"S"。使用这一特性的 Myspell 词缀文件显然带有这个标志。示例：
+Myspell 似乎允许同一个词缀名称出现多次。由于这也可能是一个错误，Vim 会检查是否存在多余的 "S"。Myspell 的词缀文件
+若使用此功能，似乎会包含此标志。示例： >
+	SFX a Y 1 S
+	SFX a 0 an .
 
-	SFX a Y 1 S ~
-	SFX a 0 an . ~
-
-	SFX a Y 2 S ~
-	SFX a 0 en . ~
-	SFX a 0 on . ~
-
+	SFX a Y 2 S
+	SFX a 0 en .
+	SFX a 0 on .
+<
 
 词缀标志						*spell-affix-flags*
 
-这是来自 Hunspell 的一个特性：词缀可以指定标志。这类似于在基本单词上指定的
-标志。这些标志作用于基本单词加词缀（但有一些限制）。示例：
+这是来自 Hunspell 的一项功能：词缀可以指定标志。其工作原理与在基础词上指定的标志类似。这些标志适用于
+基础词和词缀的组合（但存在一些限制）。例如： >
+	SFX S Y 1
+	SFX S 0 s .
 
-	SFX S Y 1 ~
-	SFX S 0 s . ~
-
-	SFX A Y 1 ~
-	SFX A 0 able/S . ~
-
+	SFX A Y 1
+	SFX A 0 able/S .
+<
 当词典文件中含有 "drink/AS" 时，可以有下列单词：
 
 	drink
@@ -961,12 +967,10 @@ CIRCUMFIX 标志，则只能添加带 CIRCUMFIX 标志的后缀，反之亦然�
 
 PFXPOSTPONE						*spell-PFXPOSTPONE*
 
-当一个词缀文件含有非常多可应用于许多单词的前缀时，无法在内存中构建整个单词表。
-这适用于希伯来语（包含所有单词的列表超过一 Gbyte）。这种情况下必须推迟应用
-前缀。这会使拼写检查变慢。它由 .aff 文件中的这个关键字表示：
-
-	PFXPOSTPONE ~
-
+当词缀文件包含大量适用于许多单词的前缀时，无法将整个单词列表加载到内存中。这种情况适用于希伯来语（包含所有单词的列表超过 1 GB）。此时必须推迟应用前缀的操作，这会导致拼写检查速度变慢。该关键词用于表示此情况
+在 .aff 文件中： >
+	PFXPOSTPONE
+<
 只有没有截断字符串且没有标志的前缀才能被推迟。带截断字符串或带标志的前缀仍会
 被包含在单词表中。一个例外是截断字符串为一个字符且等于所添加字符串的最后一个
 字符，但为小写。因此截断字符串可用于允许后续单词以大写字母开头。
@@ -983,14 +987,14 @@ PFXPOSTPONE						*spell-PFXPOSTPONE*
 
 保留大小写的单词					*spell-KEEPCASE*
 
-在词缀文件中可以用 KEEPCASE 行定义用于保留大小写单词的词缀名。示例：
-
-	KEEPCASE = ~
-
+在词缀文件中，可以使用 KEEPCASE 行来定义所使用的词缀名称
+用于保持大小写的单词。例如： >
+	KEEPCASE =
+<
 Myspell 不支持这个标志。它的含义是大小写有意义。当单词在句首时首字母不大写时，
 可以使用它。示例：
 
-    单词表	    匹配		    不匹配 ~
+单词表	    匹配		    不匹配 ~
     's morgens/=    's morgens		    'S morgens 's Morgens 'S MORGENS
     's Morgens	    's Morgens 'S MORGENS   'S morgens 's morgens
 
@@ -999,10 +1003,10 @@ Myspell 不支持这个标志。它的含义是大小写有意义。当单词在
 
 生僻词							*spell-RARE*
 
-在词缀文件中可以用 RARE 行定义用于生僻词的词缀名。示例：
-
-	RARE ? ~
-
+在词缀文件中，可以使用 RARE 行来定义用于
+生僻词。示例： >
+	RARE ?
+<
 生僻词的高亮方式与错误单词不同。它用于这类单词：对该语言来说是正确的，但几乎
 从不使用，而且无论如何都可能是输入错误。
 
@@ -1013,14 +1017,14 @@ Myspell 不支持这个标志。它的含义是大小写有意义。当单词在
 
 错误单词						*spell-BAD*
 
-在词缀文件中可以用 BAD 行定义用于错误单词的词缀名。示例：
-
-	BAD ! ~
-
-这可用于排除本来会正确的单词。例如 .dic 文件中的 "the the"：
-
-	the the/! ~
-
+在词缀文件中，可以使用 BAD 行来定义用于
+生僻词的词缀名称。示例： >
+	BAD !
+<
+这可用于排除那些本应被视为正确的单词。例如
+"the the"（.dic 文件中的内容）： >
+	the the/!
+<
 一旦某个单词被标记为错误，再遇到同一单词为正确也不会撤销这一标记。
 
 该标志也适用于带词缀的单词，因此可以用它把一大批相关单词标记为错误。
@@ -1029,11 +1033,10 @@ Myspell 不支持这个标志。它的含义是大小写有意义。当单词在
 FORBIDDENWORD 的用法与 BAD 相同。为了与 Hunspell 兼容。
 
 							*spell-NEEDAFFIX*
-NEEDAFFIX 标志用于要求某个单词必须与词缀一起使用。该单词本身不是正确单词
-（除非存在一个空词缀）。示例：
-
-	NEEDAFFIX + ~
-
+NEEDAFFIX 标志用于要求单词必须与词缀一起使用。该
+（除非存在一个空词缀）。示例： >
+	NEEDAFFIX +
+<
 
 复合词							*spell-compound*
 
@@ -1042,22 +1045,24 @@ NEEDAFFIX 标志用于要求某个单词必须与词缀一起使用。该单词�
 显然这些标志必须与所用的任何词缀 ID 不同。
 
 							*spell-COMPOUNDFLAG*
-与 Myspell 兼容的方法使用一个标志，由 COMPOUNDFLAG 指定。带此标志的所有单词
-可以任意顺序组合。这意味着无法控制哪个单词在前。示例：
-	COMPOUNDFLAG c ~
-
+与 Myspell 兼容的方法使用一个标志，通过 COMPOUNDFLAG 指定。所有
+带有此标志的单词可以按任意顺序组合。这意味着无法控制
+哪个单词在前。示例： >
+	COMPOUNDFLAG c
+<
 							*spell-COMPOUNDRULE*
-一种更高级的、指定复合词如何构成的方法使用多个带多个标志的项。这与 Myspell 3.0
-不兼容。让我们从一个例子开始：
-	COMPOUNDRULE c+ ~
-	COMPOUNDRULE se ~
-
-第一行定义带 "c" 标志的单词可以任意顺序连接。第二行定义由带 "s" 标志的一个
-单词和带 "e" 标志的一个单词构成的复合词。使用这个词典：
-	bork/c ~
-	onion/s ~
-	soup/e ~
-
+一种更高级的方法可用于指定复合词的形成方式，该方法使用
+多个带有多个标志的条目。此方法与 Myspell 3.0 不兼容。
+我们先来看一个示例： >
+	COMPOUNDRULE c+
+	COMPOUNDRULE se
+<
+第一行定义了带有 "c" 标记的单词可以按任意顺序拼接。第二行定义了由一个带有
+"s" 标记的单词和一个带有 "e" 标记的单词组成的复合词。使用此词典： >
+	bork/c
+	onion/s
+	soup/e
+<
 你可以造出这些单词：
 	bork
 	borkbork
@@ -1090,16 +1095,17 @@ COMPOUNDRULE 项可以出现多次。其参数由一个或多个组构成，每�
     COMPOUNDRULE s[xyz]*e  se sxe sxye sxyxe sye syze sze szye szyxe  etc.
 
 一个具体的例子：允许复合词由两个单词和一个连字符构成：
-	在 .aff 文件中：
-	    COMPOUNDRULE sde ~
-	    NEEDAFFIX x ~
-	    COMPOUNDWORDMAX 3 ~
-	    COMPOUNDMIN 1 ~
-	在 .dic 文件中：
-	    start/s ~
-	    end/e ~
-	    -/xd ~
-
+	在 .aff 文件中： >
+	    COMPOUNDRULE sde
+	    NEEDAFFIX x
+	    COMPOUNDWORDMAX 3
+	    COMPOUNDMIN 1
+<
+	在 .dic 文件中： >
+	    start/s
+	    end/e
+	    -/xd
+<
 这允许单词 "start-end"，但不允许 "startend"。
 
 还有一条隐含的规则：在没有其他标志的情况下，带前缀的单词不能接在另一个单词之后
@@ -1107,34 +1113,36 @@ COMPOUNDRULE 项可以出现多次。其参数由一个或多个组构成，每�
 内部。这可以用 |spell-COMPOUNDPERMITFLAG| 改变。
 
 							*spell-NEEDCOMPOUND*
-NEEDCOMPOUND 标志用于要求某个单词必须作为复合词的一部分使用。该单词本身不是
-正确单词。示例：
-
-	NEEDCOMPOUND & ~
-
+NEEDCOMPOUND 标志用于要求单词必须作为复合词的一部分使用
+正确单词。示例： >
+	NEEDCOMPOUND &
+<
 							*spell-ONLYINCOMPOUND*
 ONLYINCOMPOUND 的作用与 NEEDCOMPOUND 完全相同。为与 Hunspell 兼容而支持。
 
 							*spell-COMPOUNDMIN*
-用于复合的单词的最小字符长度由 COMPOUNDMIN 指定。示例：
-	COMPOUNDMIN 5 ~
-
+用于构成复合词时，单词的最少字符长度通过以下选项指定
+COMPOUNDMIN。示例： >
+	COMPOUNDMIN 5
+<
 省略时没有最小长度。显然你也可以改为从短单词中去掉复合标志，这一特性是为了与
 Myspell 兼容而存在的。
 
 							*spell-COMPOUNDWORDMAX*
-可以连接成一个复合词的单词最大数目由 COMPOUNDWORDMAX 指定。示例：
-	COMPOUNDWORDMAX 3 ~
-
+可拼接成一个复合词的最大单词数为
+由 COMPOUNDWORDMAX 指定。示例： >
+	COMPOUNDWORDMAX 3
+<
 省略时没有上限。它适用于所有复合词。
 
 要为带特定标志的单词设置限制，请确保它们所出现的 COMPOUNDRULE 项不允许过多
 单词。
 
 							*spell-COMPOUNDSYLMAX*
-一个复合词可以包含的音节最大数目由 COMPOUNDSYLMAX 指定。示例：
-	COMPOUNDSYLMAX 6 ~
-
+复合词最多可包含的音节数由
+与 COMPOUNDSYLMAX 一起。示例： >
+	COMPOUNDSYLMAX 6
+<
 如果没有 SYLLABLE 项，这没有效果。没有 COMPOUNDSYLMAX 时音节数目没有限制。
 
 如果同时定义了 COMPOUNDWORDMAX 和 COMPOUNDSYLMAX，则复合词只要满足其中一个
@@ -1142,18 +1150,19 @@ Myspell 兼容而存在的。
 COMPOUNDSYLMAX 个音节。
 
 						    *spell-COMPOUNDFORBIDFLAG*
-COMPOUNDFORBIDFLAG 指定一个可用于词缀的标志。它表示单词加词缀不能用于复合词。
-示例：
-	affix 文件：
-		COMPOUNDFLAG c ~
-		COMPOUNDFORBIDFLAG x ~
-		SFX a Y 2 ~
-		SFX a 0 s   . ~
-		SFX a 0 ize/x . ~
-	词典：
-		word/c ~
-		util/ac ~
-
+COMPOUNDFORBIDFLAG 指定了一个可用于词缀的标志。它
+表示带该词缀的单词不能用于复合词。示例：
+	affix 文件： >
+		COMPOUNDFLAG c
+		COMPOUNDFORBIDFLAG x
+		SFX a Y 2
+		SFX a 0 s   .
+		SFX a 0 ize/x .
+<
+	词典： >
+		word/c
+		util/ac
+<
 这允许 "wordutil" 和 "wordutils"，但不允许 "wordutilize"。
 注意：这对被推迟的前缀还不起作用。
 
@@ -1167,10 +1176,10 @@ COMPOUNDROOT 标志用于词典中本身已经是复合词的单词。这意味�
 计作两个单词。它也可以用于词缀，以把该词缀计作一个复合单词。
 
 						*spell-CHECKCOMPOUNDPATTERN*
-CHECKCOMPOUNDPATTERN 用于定义这样的模式：当它在两个单词复合在一起的位置匹配
-时，禁止该复合。例如：
-	CHECKCOMPOUNDPATTERN o e ~
-
+CHECKCOMPOUNDPATTERN 用于定义一些模式：当这些模式匹配到两个词组合在一起的位置时，将禁止形成该复合词。
+例如： >
+	CHECKCOMPOUNDPATTERN o e
+<
 如果第一个单词以 "o" 结尾且第二个单词以 "e" 开头，这禁止复合。
 
 尽管项名如此，参数必须是纯文本，实际上不支持任何模式。大小写总是被忽略。
@@ -1181,13 +1190,14 @@ Hunspell 中使用三个参数和标志的特性不受支持。
 此项表示用复合来生成建议不是个好主意。当复合用于非常短的单词或单字符单词时
 使用它。例如用数字造出数词。没有这个标志，生成建议会把大部分时间花在尝试各种
 奇怪的复合词上。
-
-	NOCOMPOUNDSUGS ~
-
+>
+	NOCOMPOUNDSUGS
+<
 							*spell-SYLLABLE*
-SYLLABLE 项定义用于计算单词音节数目的字符或字符序列。示例：
-	SYLLABLE aáeéiíoóöõuúüûy/aa/au/ea/ee/ei/ie/oa/oe/oo/ou/uu/ui ~
-
+SYLLABLE 项用于定义将被用作音节划分的字符或字符序列
+统计单词中的音节数。示例： >
+	SYLLABLE aáeéiíoóöõuúüûy/aa/au/ea/ee/ei/ie/oa/oe/oo/ou/uu/ui
+<
 第一个斜杠之前是计作一个音节的字符集，重复和混合时也一样，直到下一个不在该
 集合中的字符为止。斜杠之后是计作一个音节的字符序列。这些优先于使用集合中的
 字符。用这个例子，"ideeen" 有三个音节，分别由 "i"、"ee" 和 "e" 计出。
@@ -1200,19 +1210,21 @@ SYLLABLE 项定义用于计算单词音节数目的字符或字符序列。示�
 
 无限复合						*spell-NOBREAK*
 
-对某些语言（例如泰语），单词之间没有空格。这看起来就像所有单词都复合在一起。
-要指定这一点，请在词缀文件中使用不带参数的 NOBREAK 项：
-	NOBREAK ~
-
+对于某些语言（例如泰语），单词之间没有空格。这
+看起来就像所有单词都是复合词。要指定此情况，请在
+词缀文件中添加 NOBREAK 项，无需附带参数：
+后缀文件，不带参数： >
+	NOBREAK
+<
 Vim 会尝试弄清一个单词在哪里结束、下一个在哪里开始。当有拼写错误时，这可能
 不十分准确。
 
 
 							*spell-COMMON*
-常用单词可以用 COMMON 项指定。这在编辑短文件时会给出更好的建议。示例：
-
-	COMMON  the of to and a in is it you that he she was for on are ~
-
+可使用 COMMON 项指定常见单词。这样在编辑短文件时，就能提供更好
+的拼写建议。示例： >
+	COMMON  the of to and a in is it you that he she was for on are
+<
 这些单词必须用空白分隔，每行最多 25 个。
 当 ":mkspell" 命令中指定了多个区域时，所有区域的常用单词会被合并，并用于所有
 区域。
@@ -1220,46 +1232,44 @@ Vim 会尝试弄清一个单词在哪里结束、下一个在哪里开始。当�
 							*spell-NOSPLITSUGS*
 此项表示把单词拆分来生成建议不是个好主意。只有在相似单词很少时才会出现拆分
 单词的建议。
-
-	NOSPLITSUGS ~
-
+>
+	NOSPLITSUGS
+<
 							*spell-NOSUGGEST*
 用 NOSUGGEST 指定的标志可用于不会被建议的单词。可用于淫秽单词。
-
-	NOSUGGEST % ~
-
+>
+	NOSUGGEST %
+<
 
 替换							*spell-REP*
 
-在词缀文件中可以用 REP 项定义常见错误。这用于生成拼写建议。这些项定义 "from"
-文本和 "to" 替换文本。示例：
-
-	REP 4 ~
-	REP f ph ~
-	REP ph f ~
-	REP k ch ~
-	REP ch k ~
-
+在词缀文件中，可使用 REP 项定义常见错误。这
+用于生成拼写建议。这些项定义了“源”文本和
+"to" 替换。示例： >
+	REP 4
+	REP f ph
+	REP ph f
+	REP k ch
+	REP ch k
+<
 第一行指定后续 REP 行的数目。Vim 会忽略这个数目，但它必须存在（为了与 Myspell
 兼容）。
 
 不要包含简单的单字符替换或交换。Vim 无论如何都会尝试这些。如果你愿意，可以
 包含整个单词，但你可能更想用 'spellsuggest' 中的 "file:" 项。
 
-你可以用下划线表示空格：
-
-	REP the_the the ~
-
+你可以用下划线表示空格： >
+	REP the_the the
+<
 
 相似字符					*spell-MAP* *E783*
 
-在词缀文件中可以用 MAP 项定义非常相似的字母。这主要用于带不同变音符号的字母。
-它用于优先给出把这些字母替换掉之后的建议。示例：
-
-	MAP 2 ~
-	MAP eéëêè ~
-	MAP uüùúû ~
-
+在词缀文件中，可以使用 MAP 项来定义非常相似的字母。这主要用于带有不同重音符号的字母。此功能用于
+优先推荐替换这些字母后的建议。示例： >
+	MAP 2
+	MAP eéëêè
+	MAP uüùúû
+<
 第一行指定后续 MAP 行的数目。Vim 会忽略这个数目，但该行必须存在。
 
 每个字母只能出现在其中一个 MAP 项中。如果第一个字母是 ASCII，或至少是不带变音
@@ -1272,33 +1282,30 @@ Vim 会尝试弄清一个单词在哪里结束、下一个在哪里开始。当�
 文件。该文件用于快速按发音相似形式查找建议。代价是占用大量内存（数量取决于单词
 数目，完成后 |:mkspell| 会显示一个估计值）。
 
-要避免生成 .sug 文件，请在词缀文件中使用此项：
-
-	NOSUGFILE ~
-
+要避免生成 .sug 文件，请在词缀文件中使用此项： >
+	NOSUGFILE
+<
 如果用户不想使用 .sug 文件，直接省略它即可。
 
 
 发音相似						*spell-SAL*
 
-在词缀文件中可以用 SAL 项定义要使用的发音相似机制。主要的项定义 "from" 文本和
-"to" 替换文本。简单的例子：
-
-	SAL CIA			 X ~
-	SAL CH			 X ~
-	SAL C			 K ~
-	SAL K			 K ~
-
+在词缀文件中，可以使用 SAL 项来定义要使用的近音机制。主项定义了“源”文本和“目标”替换内容。
+简单示例： >
+	SAL CIA			 X
+	SAL CH			 X
+	SAL C			 K
+	SAL K			 K
+<
 这有一些规则，而且可能变得相当复杂。关于它如何工作的说明可以在 Aspell 手册中
 找到：
 http://aspell.net/man-html/Phonetic-Code.html。
 
-有几个特殊的项：
-
-	SAL followup		true ~
-	SAL collapse_result	true ~
-	SAL remove_accents	true ~
-
+有几个特殊的项： >
+	SAL followup		true
+	SAL collapse_result	true
+	SAL remove_accents	true
+<
 "1" 的含义与 "true" 相同。任何其他值都表示 "false"。
 
 
@@ -1308,12 +1315,11 @@ SAL 机制复杂而缓慢。一种更简单的机制是把所有字符映射到�
 的字符映射到同一个字符。同时它还做大小写折叠。你不能同时使用 SAL 项和简单发音
 折叠。
 
-需要两个项：一个指定被映射的字符，另一个指定它们被映射到的字符。它们必须含有
-完全相同的字符数目。示例：
-
-    SOFOFROM abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ ~
-    SOFOTO   ebctefghejklnnepkrstevvkesebctefghejklnnepkrstevvkes ~
-
+需要两个项目：一个用于指定要映射的字符，另一个用于指定它们要映射到的字符。它们必须具有
+完全相同的字符数。例如： >
+    SOFOFROM abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
+    SOFOTO   ebctefghejklnnepkrstevvkesebctefghejklnnepkrstevvkes
+<
 在这个例子中，所有元音都被映射到同一个字符 'e'。另一种做法是省略所有元音。
 一些发音几乎相同并且经常混淆的字符，例如 'm' 和 'n'，会被映射到同一个字符。
 不要做得太多，否则所有单词都会看起来相似。

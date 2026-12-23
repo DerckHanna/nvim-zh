@@ -12,6 +12,7 @@ documents, not one), and a prerelease build that claims the pinned version is a
 hard error instead of a silent "unpinned" that skips every comparison.
 """
 
+import json
 import os
 import shutil
 import stat
@@ -24,6 +25,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 ROOT = Path(os.environ['NVIM_ZH_ROOT']).resolve()
 CHECKER = ROOT / 'tools/help_parity.py'
+PINNED_VERSION = json.loads((ROOT / 'manifests/upstreams.json').read_text(encoding='utf-8'))['upstreams']['neovim']['version']
+PINNED_PARTS = tuple(int(part) for part in PINNED_VERSION.split('.'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import help_parity as parity  # noqa: E402
 
@@ -71,12 +74,12 @@ class HelpParityPinGate(unittest.TestCase):
         result = self._run('0.11.5')
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('HELP_PARITY=SKIP', result.stdout)
-        self.assertIn('pinned=0.12.6', result.stdout)
+        self.assertIn(f'pinned={PINNED_VERSION}', result.stdout)
         self.assertIn('runtime=0.11.5', result.stdout)
         self.assertNotIn('PARITY_ERROR', result.stdout)
 
     def test_version_probe_failure_is_a_hard_error(self):
-        result = self._run_shim(self._fake_nvim('0.12.6', fail_version=True))
+        result = self._run_shim(self._fake_nvim(PINNED_VERSION, fail_version=True))
         self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn('HELP_PARITY=SKIP', result.stdout)
 
@@ -84,14 +87,14 @@ class HelpParityPinGate(unittest.TestCase):
         # Negative control: with the pinned version the gate must not fire, so
         # the comparison really runs (and here fails on the empty fake runtime)
         # instead of silently skipping everything.
-        result = self._run('0.12.6')
+        result = self._run(PINNED_VERSION)
         self.assertNotIn('HELP_PARITY=SKIP', result.stdout)
         self.assertNotEqual(result.returncode, 0)
 
     def test_pinned_runtime_with_wrong_content_is_rejected(self):
         # A self-reported version is not evidence: the runtime text has to match
         # the pinned sha256 before any parity comparison is trusted.
-        shim = self._fake_nvim('0.12.6')
+        shim = self._fake_nvim(PINNED_VERSION)
         (self.dir / 'runtime' / 'doc' / 'api-ui-events.txt').write_text('not the pinned text\n', encoding='utf-8')
         result = self._run_shim(shim)
         self.assertIn('reason=pinned_runtime_content_mismatch', result.stdout)
@@ -151,7 +154,7 @@ class PinnedVersionClassificationTests(unittest.TestCase):
                 ROOT / 'tests/integration/nvim/lsp_literals_spec.lua')
 
     def test_prerelease_build_claiming_the_pinned_version_is_a_hard_error(self):
-        shim = self._stub_version_nvim(0, 12, 6, 'dev')
+        shim = self._stub_version_nvim(PINNED_PARTS[0], PINNED_PARTS[1], PINNED_PARTS[2], 'dev')
         for spec in self._specs():
             result = self._run_spec(shim, spec)
             self.assertNotEqual(result.returncode, 0,
@@ -163,7 +166,7 @@ class PinnedVersionClassificationTests(unittest.TestCase):
         # Negative control so the gate is not simply "always error": a prerelease
         # of a *different* version is the ordinary unpinned case (nightly) and
         # must still execute the runtime-independent contract.
-        shim = self._stub_version_nvim(0, 13, 0, 'dev')
+        shim = self._stub_version_nvim(PINNED_PARTS[0], PINNED_PARTS[1] + 1, 0, 'dev')
         result = self._run_spec(shim, ROOT / 'tests/integration/help/selection_spec.lua')
         self.assertEqual(result.returncode, 0, result.stderr)
         # `nvim -l script` writes print() output to stderr, not stdout.
